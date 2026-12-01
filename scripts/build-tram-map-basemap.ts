@@ -3,13 +3,14 @@
  *
  *   bun scripts/build-tram-map-basemap.ts
  *
- * Main streets (motorway to tertiary, scripts/lib/osm-basemap.ts) and a few
- * landmarks (Maksimir, Bundek, Jarun, Mirogoj, the Lenuci horseshoe parks,
- * Gornji grad) are pulled into schematic space by the stop-fitted thin-plate
- * spline (scripts/lib/tram-map/warp.ts), then snapped to octilinear runs on
- * the drawing grid with rounded corners (octilinear.ts), like the tram lines.
- * Streets fade out away from the network in three steps. Run after
- * scripts/build-tram-map.ts; it reads the committed layout.
+ * Everything is pulled into schematic space by the stop-fitted thin-plate
+ * spline (scripts/lib/tram-map/warp.ts) and snapped to octilinear runs on
+ * the drawing grid (octilinear.ts): the HŽ main lines through Glavni and
+ * Zapadni kolodvor, a handful of arterial avenues for orientation (only
+ * where no tram line already draws them), and landmarks as sharp-cornered
+ * flat shapes (Maksimir, Bundek, Jarun, Mirogoj, the Lenuci horseshoe parks,
+ * Gornji grad). Run after scripts/build-tram-map.ts; it reads the committed
+ * layout. OSM data comes from Overpass, cached under .cache/tram-map/.
  *
  * Writes data/karta-tramvaja/background.json.
  */
@@ -17,12 +18,9 @@
 import { existsSync, writeFileSync } from "node:fs"
 
 import { readJson } from "./lib/json"
-import { loadBasemap } from "./lib/osm-basemap"
-import type { Basemap } from "./lib/osm-basemap"
-import { fromKm, loadNetwork, toKm } from "./lib/tram-map/graph"
+import { loadNetwork, toKm } from "./lib/tram-map/graph"
 import type { Pt } from "./lib/tram-map/geometry"
 import { GRID } from "./lib/tram-map/layout"
-import type { Seg } from "./lib/tram-map/octilinear"
 import {
   octilinear,
   rounded,
@@ -31,31 +29,47 @@ import {
 } from "./lib/tram-map/octilinear"
 import type { Warp } from "./lib/tram-map/warp"
 import { stopWarps } from "./lib/tram-map/warp"
+import { vertexRuns } from "@/app/karta-tramvaja/label-placement"
 import type { TramMapBackground, TramMapLayout } from "@/lib/tram-map-layout"
 
 const LAYOUT = "data/karta-tramvaja/layout.json"
 const NETWORK = "data/karta-tramvaja/network.json"
 const OUT_JSON = "data/karta-tramvaja/background.json"
 const LANDMARKS = ".cache/tram-map/landmarks-v2.json"
+const RAIL = ".cache/tram-map/rail-v1.json"
+const ROADS_CACHE = ".cache/tram-map/roads-v1.json"
 const OVERPASS = "https://overpass-api.de/api/interpreter"
 
-/** Street classes kept, as osm-basemap.ts numbers them: motorway to tertiary. */
-const MAX_CLASS = 5
-const RAMP = 1
-/** Half the station grid, so streets share the tram lines' lattice. */
+/** Landmarks snap to half the station grid. Rail and roads take the full
+ * grid, which also folds double track and dual carriageways into one. */
 const SNAP = GRID / 2
-/** Corner radii: streets like the tram lines, landmarks tighter. */
-const STREET_BEND = 20
-const AREA_BEND = 10
+/** The tram lines' corner radius. */
+const BEND = 20
 /** Source wiggle (map units) a run may absorb before it bends. */
-const STREET_TOL = 7
-const AREA_TOL = 5
-/** Streets shorter than this after snapping are dropped as noise. */
-const MIN_STREET = 40
-/** Fade steps by distance from the nearest stop; nothing beyond the last. */
-const TIERS = [110, 185, 260]
-/** Longest straight piece judged as one, so fades step along long runs. */
-const PIECE = 24
+const RAIL_TOL = 12
+const ROAD_TOL = 18
+const AREA_TOL = 8
+/** Strokes shorter than this after snapping are dropped. */
+const MIN_STROKE = 4 * GRID
+/** Nothing further than this from a stop is drawn. */
+const REACH = 280
+/** A road this close to a tram line is left to the tram line. */
+const TRAM_CLEAR = 14
+/** Pieces road strokes are cut into when tested against the tram lines. */
+const PIECE = 10
+const BOX = "45.74,15.84,45.87,16.13"
+const RAIL_QUERY = `[out:json][timeout:90];way["railway"="rail"]["usage"~"^(main|branch)$"][!"service"](${BOX});out geom;`
+/** Arterials that orient a reader; names as tagged in OSM. */
+const ROADS = [
+  "Slavonska avenija",
+  "Avenija Dubrovnik",
+  "Zagrebačka avenija",
+  "Avenija Većeslava Holjevca",
+  "Radnička cesta",
+  "Selska cesta",
+  "Ulica grada Vukovara",
+]
+const ROAD_QUERY = `[out:json][timeout:90];way["highway"~"^(motorway|trunk|primary|secondary)$"]["name"~"^(${ROADS.join("|")})$"](${BOX});out geom;`
 
 /** OSM ids of the landmark shapes. */
 const PARKS = {
@@ -80,11 +94,9 @@ interface Element {
   members?: Array<{ type: string; role: string; geometry?: Array<LatLon> }>
 }
 
-async function landmarks(): Promise<Array<Element>> {
-  if (!existsSync(LANDMARKS)) {
-    const ids = (t: "way" | "relation") =>
-      [PARKS, WATER, OLD_TOWN].flatMap((g) => g[t]).join(",")
-    const query = `[out:json][timeout:90];(way(id:${ids("way")});relation(id:${ids("relation")}););out geom;`
+/** An Overpass query's elements, fetched once and cached at path. */
+async function overpass(path: string, query: string): Promise<Array<Element>> {
+  if (!existsSync(path)) {
     const res = await fetch(OVERPASS, {
       method: "POST",
       headers: { "User-Agent": "doseg-build" },
@@ -93,9 +105,19 @@ async function landmarks(): Promise<Array<Element>> {
     if (!res.ok) {
       throw new Error(`Overpass ${res.status}`)
     }
-    writeFileSync(LANDMARKS, await res.text())
+    writeFileSync(path, await res.text())
   }
-  return readJson<{ elements: Array<Element> }>(LANDMARKS).elements
+  return readJson<{ elements: Array<Element> }>(path).elements
+}
+
+const landmarkIds = (t: "way" | "relation") =>
+  [PARKS, WATER, OLD_TOWN].flatMap((g) => g[t]).join(",")
+
+function landmarks(): Promise<Array<Element>> {
+  return overpass(
+    LANDMARKS,
+    `[out:json][timeout:90];(way(id:${landmarkIds("way")});relation(id:${landmarkIds("relation")}););out geom;`
+  )
 }
 
 const same = (a: LatLon, b: LatLon) => a.lat === b.lat && a.lon === b.lon
@@ -136,7 +158,15 @@ function ringsOf(e: Element): Array<Array<LatLon>> {
   )
 }
 
-/** Landmark rings of one group, schematised, as one SVG path. */
+const toMap = (forward: Warp) => (ll: LatLon) => {
+  const km = toKm(ll.lat, ll.lon)
+  return forward({ x: km.gx, y: km.gy })
+}
+
+const polygon = (v: Array<Pt>) =>
+  v.map((p, i) => `${i === 0 ? "M" : "L"}${p.x} ${p.y}`).join("") + "Z"
+
+/** Landmark rings of one group as sharp-cornered octilinear shapes. */
 function landmarkPath(
   elements: Array<Element>,
   group: { way: Array<number>; relation: Array<number> },
@@ -146,49 +176,20 @@ function landmarkPath(
     .filter((e) => group[e.type].includes(e.id))
     .flatMap((e) => ringsOf(e))
     .map((ring) => {
-      const pts = ring.slice(0, -1).map((ll) => {
-        const km = toKm(ll.lat, ll.lon)
-        return forward({ x: km.gx, y: km.gy })
-      })
+      const pts = ring.slice(0, -1).map(toMap(forward))
       const half = Math.floor(pts.length / 2)
       const loose = [
         ...simplify(pts.slice(0, half + 1), AREA_TOL).slice(0, -1),
         ...simplify(pts.slice(half), AREA_TOL).slice(0, -1),
       ]
       const runs = loose.length > 2 ? octilinear(loose, true, SNAP) : null
-      return runs ? segPath(rounded(runs, AREA_BEND, true), true) : ""
+      return runs ? polygon(runs) : ""
     })
     .join("")
 }
 
-/** Way polylines in lat/lon, joined end to end wherever exactly two meet. */
-function streetChains(
-  bm: Basemap,
-  box: { s: number; w: number; n: number; e: number }
-) {
-  const ll = (k: number): LatLon => ({
-    lon: bm.lines.xy[2 * k] * 360 - 180,
-    lat:
-      (Math.atan(Math.sinh(Math.PI * (1 - 2 * bm.lines.xy[2 * k + 1]))) * 180) /
-      Math.PI,
-  })
-  const ways: Array<Array<LatLon>> = []
-  for (let i = 0; i < bm.lineClass.length; i++) {
-    if (bm.lineClass[i] > MAX_CLASS || (bm.lineFlags[i] & RAMP) !== 0) {
-      continue
-    }
-    const pts = []
-    for (let k = bm.lines.start[i]; k < bm.lines.start[i + 1]; k++) {
-      pts.push(ll(k))
-    }
-    if (
-      pts.some(
-        (p) => p.lat > box.s && p.lat < box.n && p.lon > box.w && p.lon < box.e
-      )
-    ) {
-      ways.push(pts)
-    }
-  }
+/** Ways joined end to end wherever exactly two of them meet. */
+function chains(ways: Array<Array<LatLon>>): Array<Array<LatLon>> {
   const key = (p: LatLon) => `${p.lat},${p.lon}`
   const ends = new Map<string, Array<number>>()
   ways.forEach((w, i) => {
@@ -201,7 +202,7 @@ function streetChains(
     const at = ends.get(key(p)) ?? []
     return at.length === 2 ? at.find((j) => !used.has(j)) : undefined
   }
-  const chains: Array<Array<LatLon>> = []
+  const out: Array<Array<LatLon>> = []
   ways.forEach((w, i) => {
     if (used.has(i)) {
       return
@@ -222,97 +223,89 @@ function streetChains(
           : [...o.toReversed().slice(0, -1), ...chain]
       }
     }
-    chains.push(chain)
+    out.push(chain)
   })
-  return chains
-}
-
-/** Split runs into the fade tiers by their distance from the nearest stop. */
-function tiered(segs: Array<Seg>, near: (p: Pt) => number): Array<Array<Seg>> {
-  const out: Array<Array<Seg>> = TIERS.map(() => [])
-  for (const s of segs) {
-    const n =
-      s.kind === "L"
-        ? Math.max(
-            1,
-            Math.ceil(Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) / PIECE)
-          )
-        : 1
-    for (let k = 0; k < n; k++) {
-      const piece: Seg =
-        s.kind === "A"
-          ? s
-          : {
-              kind: "L",
-              a: {
-                x: s.a.x + ((s.b.x - s.a.x) * k) / n,
-                y: s.a.y + ((s.b.y - s.a.y) * k) / n,
-              },
-              b: {
-                x: s.a.x + ((s.b.x - s.a.x) * (k + 1)) / n,
-                y: s.a.y + ((s.b.y - s.a.y) * (k + 1)) / n,
-              },
-            }
-      const d = near({
-        x: (piece.a.x + piece.b.x) / 2,
-        y: (piece.a.y + piece.b.y) / 2,
-      })
-      const t = TIERS.findIndex((limit) => d <= limit)
-      if (t >= 0) {
-        out[t].push(piece)
-      }
-    }
-  }
   return out
 }
 
-function streets(
-  bm: Basemap,
-  stations: Array<LatLon>,
-  forward: Warp,
-  drawn: Array<Pt>
-) {
-  const lats = stations.map((s) => s.lat)
-  const lons = stations.map((s) => s.lon)
-  const box = {
-    s: Math.min(...lats) - 0.03,
-    n: Math.max(...lats) + 0.03,
-    w: Math.min(...lons) - 0.04,
-    e: Math.max(...lons) + 0.04,
-  }
-  const near = (p: Pt) =>
-    Math.min(...drawn.map((d) => Math.hypot(d.x - p.x, d.y - p.y)))
-  const reach = (TIERS.at(-1) ?? 0) + STREET_TOL * 4
-  const tiers: Array<Array<Seg>> = TIERS.map(() => [])
-  for (const chain of streetChains(bm, box)) {
-    const pts = chain.map((ll) => {
-      const km = toKm(ll.lat, ll.lon)
-      return forward({ x: km.gx, y: km.gy })
-    })
-    const runs: Array<Array<Pt>> = [[]]
-    for (const p of pts) {
-      if (near(p) <= reach) {
-        runs.at(-1)?.push(p)
-      } else if ((runs.at(-1) ?? []).length > 0) {
-        runs.push([])
-      }
-    }
-    for (const run of runs.filter((r) => r.length > 1)) {
-      const v = octilinear(simplify(run, STREET_TOL), false, SNAP)
-      const len = (v ?? []).reduce(
-        (a, p, i, all) =>
-          i === 0 ? 0 : a + Math.hypot(p.x - all[i - 1].x, p.y - all[i - 1].y),
-        0
-      )
-      if (v && len >= MIN_STREET) {
-        tiered(rounded(v, STREET_BEND, false), near).forEach((t, i) => {
-          tiers[i].push(...t)
-        })
-      }
+/** Split a polyline into runs of consecutive points that pass keep. */
+function runsWhere(pts: Array<Pt>, keep: (p: Pt) => boolean): Array<Array<Pt>> {
+  const runs: Array<Array<Pt>> = [[]]
+  for (const p of pts) {
+    if (keep(p)) {
+      runs.at(-1)?.push(p)
+    } else if ((runs.at(-1) ?? []).length > 0) {
+      runs.push([])
     }
   }
-  return tiers.map((t) => segPath(t))
+  return runs.filter((r) => r.length > 1)
 }
+
+/** Points every PIECE map units along a polyline, corners included. */
+function densify(v: Array<Pt>): Array<Pt> {
+  return v.flatMap((p, i) => {
+    if (i === 0) {
+      return [p]
+    }
+    const q = v[i - 1]
+    const n = Math.max(1, Math.ceil(Math.hypot(p.x - q.x, p.y - q.y) / PIECE))
+    return Array.from({ length: n }, (_, j) => ({
+      x: q.x + ((p.x - q.x) * (j + 1)) / n,
+      y: q.y + ((p.y - q.y) * (j + 1)) / n,
+    }))
+  })
+}
+
+const length = (v: Array<Pt>) =>
+  v.reduce(
+    (a, p, i) =>
+      i === 0 ? 0 : a + Math.hypot(p.x - v[i - 1].x, p.y - v[i - 1].y),
+    0
+  )
+
+/** Distance from p to the nearest of the segments. */
+function nearest(segs: Array<[Pt, Pt]>, p: Pt) {
+  let best = Infinity
+  for (const [a, b] of segs) {
+    const [dx, dy] = [b.x - a.x, b.y - a.y]
+    const t = Math.max(
+      0,
+      Math.min(
+        1,
+        ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)
+      )
+    )
+    best = Math.min(best, Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y))
+  }
+  return best
+}
+
+interface StrokeOptions {
+  tol: number
+  /** Keep only points this function accepts, before and after snapping. */
+  near: (p: Pt) => number
+  /** Tram line segments to leave alone, or none. */
+  trams: Array<[Pt, Pt]>
+}
+
+/** Ways as long octilinear strokes with the tram corner radius. */
+function strokes(ways: Array<Array<LatLon>>, forward: Warp, o: StrokeOptions) {
+  const out: Array<Array<Pt>> = []
+  for (const chain of chains(ways)) {
+    const pts = chain.map(toMap(forward))
+    for (const run of runsWhere(pts, (p) => o.near(p) <= REACH)) {
+      const v = octilinear(simplify(run, o.tol), false, GRID)
+      const kept = v
+        ? runsWhere(densify(v), (p) => nearest(o.trams, p) > TRAM_CLEAR)
+        : []
+      out.push(...kept.filter((k) => length(k) >= MIN_STROKE))
+    }
+  }
+  return out.map((v) => segPath(rounded(v, BEND, false))).join("")
+}
+
+const ofWays = (elements: Array<Element>) =>
+  elements.flatMap((e) => (e.type === "way" && e.geometry ? [e.geometry] : []))
 
 async function main() {
   const layout = readJson<TramMapLayout>(LAYOUT)
@@ -327,21 +320,36 @@ async function main() {
     return { x: d.x, y: d.y }
   })
   const { forward } = stopWarps(real, drawn)
+  const near = (p: Pt) =>
+    Math.min(...drawn.map((d) => Math.hypot(d.x - p.x, d.y - p.y)))
+  const trams = layout.lines
+    .filter((l) => !l.isNight)
+    .flatMap((l) => vertexRuns(l.d))
+    .flatMap((run) =>
+      run.slice(1).map(([x, y], i): [Pt, Pt] => [
+        { x: run[i][0], y: run[i][1] },
+        { x, y },
+      ])
+    )
   const elements = await landmarks()
   const background: TramMapBackground = {
-    streets: streets(
-      await loadBasemap(),
-      net.stations.map((s) => fromKm(s.gx, s.gy)),
-      forward,
-      drawn
-    ),
+    rail: strokes(ofWays(await overpass(RAIL, RAIL_QUERY)), forward, {
+      tol: RAIL_TOL,
+      near,
+      trams: [],
+    }),
+    roads: strokes(ofWays(await overpass(ROADS_CACHE, ROAD_QUERY)), forward, {
+      tol: ROAD_TOL,
+      near,
+      trams,
+    }),
     parks: landmarkPath(elements, PARKS, forward),
     water: landmarkPath(elements, WATER, forward),
     oldTown: landmarkPath(elements, OLD_TOWN, forward),
   }
   writeFileSync(OUT_JSON, JSON.stringify(background, null, 1) + "\n")
   console.log(
-    `wrote ${OUT_JSON}: streets ${background.streets.map((s) => s.length).join("/")} chars, parks ${background.parks.length}, water ${background.water.length}, old town ${background.oldTown.length}`
+    `wrote ${OUT_JSON}: rail ${background.rail.length} chars, roads ${background.roads.length}, parks ${background.parks.length}, water ${background.water.length}, old town ${background.oldTown.length}`
   )
 }
 

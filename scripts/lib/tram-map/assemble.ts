@@ -174,7 +174,7 @@ export function assemble(
   river: (d: Drawn) => RiverResult
 ): TramMapLayout {
   const d = draw(ctx, s)
-  const offsets = lineOffsets(ctx, d)
+  const { offsets, before, after } = lineOffsets(ctx, d)
   const stations = stationsLayout(ctx, d, raw, offsets, s)
   const paths = linePaths(ctx, d, offsets)
   const rv = river(d)
@@ -206,6 +206,12 @@ export function assemble(
         Object.entries(sc).map(([k, v]) => [k, Math.round(v * 10) / 10])
       ),
       riverSideErrors: rv.sideErrors,
+      lineSwapsLocal: before.swaps,
+      lineForksLocal: before.forks,
+      lineSeparationsLocal: before.separations,
+      lineSwaps: after.swaps,
+      lineForks: after.forks,
+      lineSeparations: after.separations,
     },
   }
 }

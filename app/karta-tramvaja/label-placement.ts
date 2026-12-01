@@ -1,47 +1,76 @@
 import type { TramMapData } from "@/lib/tram-map-data"
 
 /**
- * Screen-space station labels: every name is drawn at exactly 16px, so how
- * much map it covers depends on the zoom. Each zoom step re-runs a greedy
- * placement: termini, then interchanges, then the rest, each taking the
- * first of its candidate spots (the laid-out one, then the eight around its
- * mark) that clears the tram lines, the station marks and the labels
- * already placed. When no spot clears the lines, termini and
- * interchanges keep their laid-out spot (or else the one crossing the
- * fewest lines) as long as no label is there, and are drawn with a halo.
+ * Screen-space station labels, INAT's hierarchy: termini and interchanges in
+ * 16px Heros Bold, other stops in 12px Geist Mono, true size at every zoom.
+ * A label only ever sits right beside its own mark, in one of eight spots
+ * one gap away, starting from the side the layout chose. Each zoom step
+ * re-runs a greedy pass, termini first, then interchanges, then the rest,
+ * and within each the stations with the fewest spots clear of marks first:
+ * a label takes the first spot clear of other labels, station marks and
+ * tram lines. Termini and interchanges may fall back to a spot that only
+ * crosses lines or ordinary stops' ticks (their halo keeps them legible);
+ * an ordinary stop with no clear spot is hidden.
  */
 
 type Station = TramMapData["stations"][number]
-type Box = [number, number, number, number]
-/** x1, y1, x2, y2 and the clearance it needs, in map units. */
-type Seg = [number, number, number, number, number]
+export type Box = [number, number, number, number]
+/** x1, y1, x2, y2, clearance in map units, and what it is (see Piece). */
+type Seg = [number, number, number, number, number, Piece]
+/** A tram line, an ordinary stop's tick, or a terminus or interchange mark. */
+const Piece = { Line: 0, Tick: 1, Mark: 2 } as const
+type Piece = (typeof Piece)[keyof typeof Piece]
 
-const ASCENT = 12
-const DESCENT = 4
-/** Screen pixels between a label and what it clears. */
-const GAP = 3
+/** Screen pixels between a label and its mark, or another label. */
+export const GAP = 4
 const CELL = 40
 const RANK = { terminal: 0, interchange: 1, tick: 2 }
-const CANDIDATES = 9
+const RETRIES = 4
+/** Geist Mono advances are 0.6 em. */
+const MONO_ADVANCE = 0.6
+const DIAG = Math.SQRT1_2
+/** Unit directions of the eight spots, counter-clockwise from east (y down). */
+const DIRS: Array<[number, number]> = [
+  [1, 0],
+  [DIAG, -DIAG],
+  [0, -1],
+  [-DIAG, -DIAG],
+  [-1, 0],
+  [-DIAG, DIAG],
+  [0, 1],
+  [DIAG, DIAG],
+]
 
 export interface Obstacles {
   cells: Map<string, Array<Seg>>
   lineWidth: number
 }
 
+/** The type a station's label is set in: size, cap height, descender, width. */
+export function labelFont(s: Station) {
+  return s.kind === "tick"
+    ? {
+        size: 12,
+        ascent: 9,
+        descent: 3,
+        width: s.name.normalize("NFC").length * 12 * MONO_ADVANCE,
+      }
+    : { size: 16, ascent: 12, descent: 4, width: s.label.w }
+}
+
 /** Path vertices of M, L and A commands; arcs are short enough to chord. */
-function vertexRuns(d: string): Array<Array<[number, number]>> {
+export function vertexRuns(d: string): Array<Array<[number, number]>> {
   const tokens = d.match(/[MLA]|-?\d*\.?\d+(?:e-?\d+)?/gu) ?? []
   const runs: Array<Array<[number, number]>> = []
   for (let i = 0; i < tokens.length;) {
     const cmd = tokens[i]
     const skip = cmd === "A" ? 5 : 0
-    const x = Number(tokens[i + 1 + skip])
-    const y = Number(tokens[i + 2 + skip])
     if (cmd === "M") {
       runs.push([])
     }
-    runs.at(-1)?.push([x, y])
+    runs
+      .at(-1)
+      ?.push([Number(tokens[i + 1 + skip]), Number(tokens[i + 2 + skip])])
     i += 3 + skip
   }
   return runs
@@ -58,19 +87,30 @@ function add(cells: Obstacles["cells"], s: Seg) {
   }
 }
 
+/** Half the drawn size of a station's mark beyond its centre line. */
+const markPad = (s: Station, lw: number) =>
+  s.kind === "interchange" ? lw * 1.7 : lw / 2
+
 export function obstacles(data: TramMapData): Obstacles {
   const cells: Obstacles["cells"] = new Map()
   const lw = data.lineWidth
   for (const line of data.lines.filter((l) => !l.isNight)) {
     for (const run of vertexRuns(line.d)) {
       run.slice(1).forEach(([x, y], i) => {
-        add(cells, [run[i][0], run[i][1], x, y, lw / 2])
+        add(cells, [run[i][0], run[i][1], x, y, lw / 2, Piece.Line])
       })
     }
   }
   for (const s of data.stations) {
     const { x1, y1, x2, y2 } = s.mark
-    add(cells, [x1, y1, x2, y2, s.kind === "interchange" ? lw * 1.7 : lw / 2])
+    add(cells, [
+      x1,
+      y1,
+      x2,
+      y2,
+      markPad(s, lw),
+      s.kind === "tick" ? Piece.Tick : Piece.Mark,
+    ])
   }
   return { cells, lineWidth: lw }
 }
@@ -105,9 +145,8 @@ function touches(s: Seg, b: Box): boolean {
   return true
 }
 
-/** How many line and mark pieces the box touches. */
-function hits(obs: Obstacles, b: Box): number {
-  const seen = new Set<Seg>()
+/** Whether the box touches a piece of kind at least least. */
+function blocked(obs: Obstacles, b: Box, least: Piece): boolean {
   for (let cx = Math.floor(b[0] / CELL); cx <= Math.floor(b[2] / CELL); cx++) {
     for (
       let cy = Math.floor(b[1] / CELL);
@@ -115,79 +154,112 @@ function hits(obs: Obstacles, b: Box): number {
       cy++
     ) {
       for (const seg of obs.cells.get(`${cx},${cy}`) ?? []) {
-        if (touches(seg, b)) {
-          seen.add(seg)
+        if (seg[5] >= least && touches(seg, b)) {
+          return true
         }
       }
     }
   }
-  return seen.size
+  return false
 }
 
-/** Where a label's baseline starts, and its box, for candidate c at zoom k. */
-export function labelAt(s: Station, c: number, k: number, lw: number) {
-  const { x, y, w } = s.label
-  const [lwk, hk] = [w / k, (ASCENT + DESCENT) / k]
-  if (c === 0) {
-    const from = {
-      x: Math.max(x, Math.min(x + w, s.x)),
-      y: Math.max(y - ASCENT, Math.min(y + DESCENT, s.y)),
-    }
-    const f = Math.max(1, 1 / k)
-    const to = { x: s.x + (from.x - s.x) * f, y: s.y + (from.y - s.y) * f }
-    const ox = to.x + (x - from.x) / k
-    const oy = to.y + (y - from.y) / k
-    return {
-      x: ox,
-      y: oy,
-      box: [ox, oy - ASCENT / k, ox + lwk, oy + DESCENT / k] as Box,
-    }
-  }
-  const m = s.kind === "interchange" ? lw * 1.7 : lw
-  const g = GAP / k
+/** The mark's outline in map units: its centre line grown by its pad. */
+export function markBox(s: Station, lw: number): Box {
   const { x1, y1, x2, y2 } = s.mark
-  const [left, right] = [Math.min(x1, x2) - m - g, Math.max(x1, x2) + m + g]
-  const [top, bottom] = [Math.min(y1, y2) - m - g, Math.max(y1, y2) + m + g]
-  const col = [right, left - lwk, s.x - lwk / 2][
-    [0, 1, 2, 2, 0, 0, 1, 1][c - 1]
+  const m = markPad(s, lw)
+  return [
+    Math.min(x1, x2) - m,
+    Math.min(y1, y2) - m,
+    Math.max(x1, x2) + m,
+    Math.max(y1, y2) + m,
   ]
-  const row = [s.y - hk / 2, top - hk, bottom][[0, 0, 1, 2, 1, 2, 1, 2][c - 1]]
-  return {
-    x: col,
-    y: row + ASCENT / k,
-    box: [col, row, col + lwk, row + hk] as Box,
-  }
+}
+
+/** The eight spots, nearest first to the side the layout put the label on. */
+function spotOrder(s: Station): Array<number> {
+  const f = labelFont(s)
+  const cx = s.label.x + s.label.w / 2 - s.x
+  const cy = s.label.y - f.ascent / 2 - s.y
+  const first = (Math.round(Math.atan2(-cy, cx) / (Math.PI / 4)) + 8) % 8
+  return [0, 1, -1, 2, -2, 3, -3, 4].map((o) => (first + o + 8) % 8)
+}
+
+/** Where a label's baseline starts, and its box, in spot c at zoom k. */
+export function labelAt(s: Station, c: number, k: number, lw: number) {
+  const f = labelFont(s)
+  const [w, h] = [f.width / k, (f.ascent + f.descent) / k]
+  const [m0, n0, m1, n1] = markBox(s, lw)
+  const [dx, dy] = DIRS[c]
+  const g = GAP / k
+  const ax =
+    dx > 0 ? m1 + g * dx : dx < 0 ? m0 + g * dx - w : (m0 + m1) / 2 - w / 2
+  const ay =
+    dy > 0 ? n1 + g * dy : dy < 0 ? n0 + g * dy - h : (n0 + n1) / 2 - h / 2
+  return { x: ax, y: ay + f.ascent / k, box: [ax, ay, ax + w, ay + h] as Box }
 }
 
 const overlaps = (a: Box, b: Box) =>
   a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
 
-/** The candidate each shown label takes at zoom k; hidden labels are absent. */
+/** Termini and interchanges a pass left without a label. */
+const unnamed = (order: Array<Station>, out: Map<string, number>) =>
+  new Set(order.filter((s) => s.kind !== "tick" && !out.has(s.id)))
+
+/** One greedy pass in the given order. */
+function greedy(order: Array<Station>, obs: Obstacles, k: number) {
+  const shown: Array<Box> = []
+  const out = new Map<string, number>()
+  const g = GAP / k
+  for (const s of order) {
+    const marks = s.kind === "tick" ? Piece.Tick : Piece.Mark
+    const open = spotOrder(s).filter((c) => {
+      const b = labelAt(s, c, k, obs.lineWidth).box
+      const grown: Box = [b[0] - g, b[1] - g, b[2] + g, b[3] + g]
+      return !shown.some((q) => overlaps(grown, q)) && !blocked(obs, b, marks)
+    })
+    const clear = open.find(
+      (c) => !blocked(obs, labelAt(s, c, k, obs.lineWidth).box, Piece.Line)
+    )
+    const c = clear ?? (s.kind === "tick" ? undefined : open[0])
+    if (c !== undefined) {
+      out.set(s.id, c)
+      shown.push(labelAt(s, c, k, obs.lineWidth).box)
+    }
+  }
+  return out
+}
+
+/**
+ * The spot each shown label takes at zoom k; hidden labels are absent.
+ * Termini and interchanges a pass leaves out go first in the next, a few
+ * times over, so a crowded centre settles with all of them named.
+ */
 export function placeLabels(
   stations: Array<Station>,
   obs: Obstacles,
   k: number
 ): Map<string, number> {
-  const shown: Array<Box> = []
-  const out = new Map<string, number>()
-  const g = GAP / k
-  for (const s of stations.toSorted((a, b) => RANK[a.kind] - RANK[b.kind])) {
-    let best: { c: number; n: number; box: Box } | null = null
-    for (let c = 0; c < CANDIDATES && best?.n !== 0; c++) {
-      const box = labelAt(s, c, k, obs.lineWidth).box
-      const grown: Box = [box[0] - g, box[1] - g, box[2] + g, box[3] + g]
-      if (shown.some((q) => overlaps(grown, q))) {
-        continue
-      }
-      const n = hits(obs, box)
-      if (best === null || n === 0 || (best.c !== 0 && n < best.n)) {
-        best = { c, n, box }
-      }
+  const room = new Map(
+    stations.map((s) => [
+      s.id,
+      spotOrder(s).filter(
+        (c) => !blocked(obs, labelAt(s, c, k, obs.lineWidth).box, Piece.Tick)
+      ).length,
+    ])
+  )
+  let order = stations.toSorted(
+    (a, b) =>
+      RANK[a.kind] - RANK[b.kind] ||
+      (room.get(a.id) ?? 0) - (room.get(b.id) ?? 0)
+  )
+  let out = greedy(order, obs, k)
+  for (let pass = 0; pass < RETRIES; pass++) {
+    const missed = unnamed(order, out)
+    if (missed.size === 0) {
+      break
     }
-    if (best && (best.n === 0 || s.kind !== "tick")) {
-      out.set(s.id, best.c)
-      shown.push(best.box)
-    }
+    order = [...missed, ...order.filter((s) => !missed.has(s))]
+    out = greedy(order, obs, k)
   }
   return out
 }

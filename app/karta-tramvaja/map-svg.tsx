@@ -8,8 +8,6 @@ import { FADE, StationLabels } from "./labels"
 import type { View } from "./use-pan-zoom"
 
 const DIM = 0.12
-/** Street hairline opacity per fade step, nearest the network first. */
-const STREET_FADE = [1, 0.55, 0.25]
 
 type Station = TramMapData["stations"][number]
 
@@ -113,43 +111,43 @@ function Stations({ data, activeLine, activeStop, onSelect }: LayerProps) {
   )
 }
 
+/** A stroke width that stays px screen pixels at every zoom. */
+const screenWidth = (px: number) => ({
+  strokeWidth: `calc(var(--hairline-width) * ${px})`,
+})
+
 /**
- * The schematised city (scripts/build-tram-map-basemap.ts): main streets as
- * hairlines that fade away from the network, landmarks and water as flat
- * blue fills, all quiet under the lines. Hairlines stay 1px: the
- * non-scaling stroke undoes the view box, --hairline-width the CSS zoom.
+ * The schematised city (scripts/build-tram-map-basemap.ts): landmarks and
+ * water as flat blue shapes, a few arterials as light hairlines and the HŽ
+ * rail as a grey line, all quiet under the tram lines. Strokes keep their
+ * screen width: the non-scaling stroke undoes the view box,
+ * --hairline-width the CSS zoom.
  */
 function Background({ bg }: { bg: TramMapData["background"] }) {
   return (
     <g data-background aria-hidden>
-      <path
-        d={bg.oldTown}
-        fill="var(--blue-wash)"
-        stroke="var(--blue-pale)"
-        style={{ strokeWidth: "var(--hairline-width)" }}
-        vectorEffect="non-scaling-stroke"
-      />
+      <path d={bg.oldTown} fill="var(--blue-wash)" />
       <path
         d={bg.parks}
         fillRule="evenodd"
         style={{
-          fill: "color-mix(in srgb, var(--blue-pale) 40%, transparent)",
+          fill: "color-mix(in srgb, var(--blue-pale) 45%, transparent)",
         }}
       />
       <path d={bg.water} fillRule="evenodd" fill="var(--sava)" />
-      <g
-        fill="none"
-        stroke="var(--ink-ghost)"
-        style={{ strokeWidth: "var(--hairline-width)" }}
-      >
-        {bg.streets.map((d, i) => (
-          <path
-            key={d.slice(0, 24)}
-            d={d}
-            opacity={STREET_FADE[i]}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
+      <g fill="none" strokeLinejoin="round" strokeLinecap="round">
+        <path
+          d={bg.roads}
+          stroke="var(--hairline-strong)"
+          style={screenWidth(2)}
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d={bg.rail}
+          stroke="var(--ink-ghost)"
+          style={screenWidth(2)}
+          vectorEffect="non-scaling-stroke"
+        />
       </g>
     </g>
   )

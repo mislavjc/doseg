@@ -48,12 +48,14 @@ export interface TramMapLayout {
 
 /**
  * The background behind the schematic (scripts/build-tram-map-basemap.ts):
- * main streets and landmarks warped onto the drawing and snapped to
- * octilinear runs, as SVG paths in layout map units.
+ * rail, a few arterials and landmarks warped onto the drawing and snapped
+ * to octilinear runs, as SVG paths in layout map units.
  */
 export interface TramMapBackground {
-  /** Street hairlines in fade steps, nearest the network first. */
-  streets: Array<string>
+  /** HŽ main lines. */
+  rail: string
+  /** Arterial avenues, where no tram line draws them. */
+  roads: string
   parks: string
   water: string
   oldTown: string

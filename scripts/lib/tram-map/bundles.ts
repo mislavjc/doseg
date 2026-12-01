@@ -2,27 +2,18 @@ import type { Context, Drawn } from "./layout"
 import { LINE_W, dirOf } from "./layout"
 import type { Pt } from "./geometry"
 import { dist } from "./geometry"
+import type { Step } from "./ordering"
+import { optimiseOrders, orderCost, signedTurn, travelRoute } from "./ordering"
 
 /**
- * Line bundling: per chain, the left-to-right order of its lines, decided by
- * where each pair of lines eventually splits (the line that turns right at
- * the split runs on the right), then each line drawn as one offset polyline
- * with concentric rounded corners.
+ * Line bundling: per chain, the left-to-right order of its lines, started
+ * from where each pair of lines eventually splits (the line that turns right
+ * at the split runs on the right) and then optimised for the whole network
+ * (ordering.ts), then each line drawn as one offset polyline with concentric
+ * rounded corners.
  */
 
 const CORNER_R = 22
-
-type Step = { chain: number; forward: boolean }
-
-const travelRoute = (d: Drawn, s: Step) =>
-  s.forward ? d.routes[s.chain] : d.routes[s.chain].toReversed()
-
-function signedTurn(din: Pt, dout: Pt): number {
-  return Math.atan2(
-    din.x * dout.y - din.y * dout.x,
-    din.x * dout.x + din.y * dout.y
-  )
-}
 
 /** Positive when line l1 should run right of l2 on chain ci, walking a to b. */
 function compareLines(
@@ -65,16 +56,24 @@ function compareLines(
   return Number(l2) - Number(l1) > 0 ? 1 : -1
 }
 
-/** Offset of each line on each chain, along the chain's right-hand normal. */
-export function lineOffsets(
-  ctx: Context,
-  d: Drawn
-): Array<Map<string, number>> {
-  return ctx.net.chains.map((c, ci) => {
-    const order = c.lines.toSorted((p, q) => -compareLines(ctx, d, ci, p, q))
-    const n = order.length
-    return new Map(order.map((l, i) => [l, ((n - 1) / 2 - i) * LINE_W]))
-  })
+/**
+ * Offset of each line on each chain, along the chain's right-hand normal,
+ * with the crossings and separations of the local split rule (before) and
+ * of the optimised order (after).
+ */
+export function lineOffsets(ctx: Context, d: Drawn) {
+  const local = ctx.net.chains.map((c, ci) =>
+    c.lines.toSorted((p, q) => -compareLines(ctx, d, ci, p, q))
+  )
+  const orders = optimiseOrders(ctx, d, local)
+  return {
+    offsets: orders.map((order) => {
+      const n = order.length
+      return new Map(order.map((l, i) => [l, ((n - 1) / 2 - i) * LINE_W]))
+    }),
+    before: orderCost(ctx, d, local),
+    after: orderCost(ctx, d, orders),
+  }
 }
 
 interface Vertex {

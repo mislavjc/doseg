@@ -3,16 +3,16 @@
 import { memo, useMemo } from "react"
 
 import type { TramMapData } from "@/lib/tram-map-data"
-import { labelAt, obstacles, placeLabels } from "./label-placement"
+import { labelAt, labelFont, obstacles, placeLabels } from "./label-placement"
 
 export const FADE = 0.25
 /** Placement re-runs every sixteenth of a zoom doubling. */
 const STEPS = 16
 
 /**
- * Station names in screen space: 16px Heros at every zoom, bold at
- * interchanges and termini, placed clear of lines, marks and each other
- * (label-placement.ts).
+ * Station names in screen space at true size: termini and interchanges in
+ * 16px Heros Bold, other stops in 12px Geist Mono, each right beside its
+ * mark or hidden (label-placement.ts).
  */
 export const StationLabels = memo(function StationLabels({
   data,
@@ -32,8 +32,6 @@ export const StationLabels = memo(function StationLabels({
   )
   return (
     <g
-      fontFamily="var(--font-heros)"
-      fontSize={16}
       fill="var(--ink)"
       stroke="var(--ground)"
       strokeWidth={4}
@@ -47,11 +45,14 @@ export const StationLabels = memo(function StationLabels({
           return null
         }
         const at = labelAt(s, c, k, data.lineWidth)
+        const tick = s.kind === "tick"
         return (
           <text
             key={s.id}
             transform={`translate(${at.x} ${at.y}) scale(${1 / k})`}
-            fontWeight={s.kind === "tick" ? 400 : 700}
+            fontFamily={tick ? "var(--font-mono)" : "var(--font-heros)"}
+            fontSize={labelFont(s).size}
+            fontWeight={tick ? 400 : 700}
             opacity={
               activeLine === null || s.lines.includes(activeLine) ? 1 : FADE
             }

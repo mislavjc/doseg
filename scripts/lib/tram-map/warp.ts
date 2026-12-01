@@ -44,7 +44,7 @@ function solve(a: Array<Float64Array>, b: Array<Float64Array>) {
 
 export type Warp = (p: Pt) => Pt
 
-export function fitTps(src: Array<Pt>, dst: Array<Pt>, lambda: number): Warp {
+function fitTps(src: Array<Pt>, dst: Array<Pt>, lambda: number): Warp {
   const n = src.length
   const m = n + 3
   const a = Array.from({ length: m }, () => new Float64Array(m))

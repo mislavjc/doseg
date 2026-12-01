@@ -114,9 +114,7 @@ function LastPointMarker({
         x={x + 12}
         y={y - 12}
         fill="var(--zg-blue)"
-        fontSize={12}
-        fontWeight="bold"
-        className=""
+        className="font-mono text-label font-bold"
       >
         {fmtDelaySec(delay)}
       </text>
@@ -170,9 +168,8 @@ function DelayChart({ data }: { data: DelayProfileData }) {
                 x={-8}
                 y={yScale(t)}
                 textAnchor="end"
-                fontSize={11}
                 dominantBaseline="central"
-                className="fill-ink-muted"
+                className="fill-ink-muted font-mono text-label"
               >
                 {fmtDelaySec(t)}
               </text>

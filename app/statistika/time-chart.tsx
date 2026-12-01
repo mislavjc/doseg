@@ -1,6 +1,6 @@
 import type { scaleLinear, scaleTime } from "@visx/scale"
 import { Group } from "@visx/group"
-import { BarRounded } from "@visx/shape"
+import { Bar } from "@visx/shape"
 import { GridRows } from "@visx/grid"
 import { cn } from "@/lib/utils"
 
@@ -103,7 +103,7 @@ export function TimeBars<P extends { ts: number }>({
           4
         )
         return (
-          <BarRounded
+          <Bar
             key={p.ts}
             x={(xScale(new Date(p.ts * 1000)) ?? 0) - barWidth / 2}
             y={INNER_HEIGHT - barHeight}
@@ -111,9 +111,6 @@ export function TimeBars<P extends { ts: number }>({
             height={barHeight}
             fill={color(v)}
             fillOpacity={hovered === p ? 1 : 0.85}
-            radius={Math.min(barWidth / 2, 4)}
-            top
-            bottom={false}
           />
         )
       })}
@@ -198,7 +195,7 @@ export function SvgTooltip({
   color: string
 }) {
   const width = 156
-  const height = subtitle ? 72 : 52
+  const height = subtitle ? 76 : 56
   const adjustedX = Math.max(0, Math.min(x - width / 2, innerWidth - width))
   const adjustedY = Math.max(0, y - height - 12)
 
@@ -211,27 +208,15 @@ export function SvgTooltip({
           className="fill-white stroke-ink-ghost"
           strokeWidth={1}
         />
-        <text
-          x={14}
-          y={22}
-          fontSize={11}
-          fontWeight={500}
-          className="fill-ink-muted"
-        >
+        <text x={14} y={22} className="fill-ink-muted font-mono text-label">
           {title}
         </text>
-        <circle cx={18} cy={37} r={3.5} fill={color} />
-        <text x={28} y={41} fontSize={14} fontWeight={600} className="fill-ink">
+        <circle cx={18} cy={39} r={3.5} fill={color} />
+        <text x={28} y={44} className="fill-ink font-heros text-head font-bold">
           {value}
         </text>
         {subtitle && (
-          <text
-            x={14}
-            y={58}
-            fontSize={11}
-            fontWeight={400}
-            className="fill-ink-muted"
-          >
+          <text x={14} y={64} className="fill-ink-muted font-mono text-label">
             {subtitle}
           </text>
         )}

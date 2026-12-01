@@ -338,7 +338,6 @@ function HeatmapCells({
             y={ri * (HEATMAP_CELL_H + HEATMAP_GAP)}
             width={HEATMAP_CELL_W}
             height={HEATMAP_CELL_H}
-            rx={4}
             fill={dep === 0 ? "transparent" : colorScale(dep)}
             stroke={dep === 0 ? "currentColor" : "none"}
             strokeWidth={dep === 0 ? 0.5 : 0}
@@ -1360,7 +1359,6 @@ function PulseHeatmapCells({
             y={ri * (PULSE_CELL_H + PULSE_GAP)}
             width={PULSE_CELL_W}
             height={PULSE_CELL_H}
-            rx={4}
             fill={pulseHeatColor(wait, maxWait)}
             opacity={wait < 0 ? 0.1 : 0.8}
           />

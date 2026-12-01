@@ -70,28 +70,18 @@ function nodeMark(ctx: Context, d: Drawn, v: number): NodeMark {
       : dirOf(d.routes[main.ci], false)
   const n = { x: -u.y, y: u.x }
   const lines = main.c.lines
-  if (incident.length === 1 && lines.length === 1) {
-    const half = LINE_W / 2 + TICK
-    return {
-      kind: "terminal",
-      mark: {
-        x1: r1(p.x - n.x * half),
-        y1: r1(p.y - n.y * half),
-        x2: r1(p.x + n.x * half),
-        y2: r1(p.y + n.y * half),
-        broj: lines[0],
-      },
-    }
-  }
-  const half = Math.max(0, (bundleWidth(lines.length) - LINE_W) / 2)
+  const terminal = incident.length === 1 && lines.length === 1
+  const half = terminal
+    ? LINE_W / 2 + TICK
+    : Math.max(0, (bundleWidth(lines.length) - LINE_W) / 2)
   return {
-    kind: "interchange",
+    kind: terminal ? "terminal" : "interchange",
     mark: {
       x1: r1(p.x - n.x * half),
       y1: r1(p.y - n.y * half),
       x2: r1(p.x + n.x * half),
       y2: r1(p.y + n.y * half),
-      broj: null,
+      broj: terminal ? lines[0] : null,
     },
   }
 }

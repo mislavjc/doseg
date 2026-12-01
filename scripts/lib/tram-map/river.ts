@@ -6,17 +6,24 @@ import type { Context, Drawn } from "./layout"
 import { GRID, SPACING } from "./layout"
 import type { Pt } from "./geometry"
 import { toKm } from "./graph"
+import { octilinear, rounded, segPath, simplify } from "./octilinear"
 import { stopWarps } from "./warp"
 
 /**
  * The Sava as a stylised band. The real centreline (OSM, cached) is carried
- * into map space by the stop-fitted warp, simplified, and smoothed. Stations that land on the wrong bank are counted.
+ * into map space by the stop-fitted warp, smoothed, then schematised like
+ * the tram lines: octilinear runs on the grid with wide rounded bends.
+ * Stations that land on the wrong bank are counted.
  */
 
 const OVERPASS = "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
 const QUERY =
   '[out:json][timeout:60];way["waterway"="river"]["name"="Sava"](45.70,15.80,45.85,16.15);out geom;'
 const BAND = 26
+/** How far the smoothed centreline may stray before it becomes a run. */
+const SIMPLIFY = 10
+/** Corner radius of the river's bends, wider than the tram lines'. */
+const BEND = 90
 
 export interface RiverResult {
   d: string
@@ -45,33 +52,6 @@ export async function loadSava(cachePath: string): Promise<Array<Pt>> {
     e.geometry.map((g) => toKm(g.lat, g.lon))
   )
   return pts.map((p) => ({ x: p.gx, y: p.gy })).toSorted((a, b) => a.x - b.x)
-}
-
-function perp(p: Pt, a: Pt, b: Pt) {
-  const dx = b.x - a.x
-  const dy = b.y - a.y
-  const l = Math.hypot(dx, dy) || 1
-  return Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) / l
-}
-
-function simplify(pts: Array<Pt>, tol: number): Array<Pt> {
-  if (pts.length < 3) {
-    return pts
-  }
-  let [idx, max] = [0, 0]
-  for (let i = 1; i < pts.length - 1; i++) {
-    const d = perp(pts[i], pts[0], pts.at(-1) ?? pts[0])
-    if (d > max) {
-      ;[idx, max] = [i, d]
-    }
-  }
-  if (max <= tol) {
-    return [pts[0], pts.at(-1) ?? pts[0]]
-  }
-  return [
-    ...simplify(pts.slice(0, idx + 1), tol).slice(0, -1),
-    ...simplify(pts.slice(idx), tol),
-  ]
 }
 
 function chaikin(pts: Array<Pt>, rounds: number): Array<Pt> {
@@ -171,18 +151,16 @@ export function riverFor(ctx: Context, sava: Array<Pt>) {
       settled = clamp(smoothY(settled, 2))
     }
     const smooth = chaikin(settled, 3)
+    const runs =
+      octilinear(simplify(smooth, SIMPLIFY), false, GRID / 2) ?? smooth
     let sideErrors = 0
     ctx.net.stations.forEach((_, i) => {
-      if (ctx.south[i] !== d.pos[i].y > yAt(smooth, d.pos[i].x)) {
+      if (ctx.south[i] !== d.pos[i].y > yAt(runs, d.pos[i].x)) {
         sideErrors++
       }
     })
-    const dPath = simplify(smooth, 1)
-      .map(
-        (p, i) => `${i === 0 ? "M" : "L"}${Math.round(p.x)} ${Math.round(p.y)}`
-      )
-      .join("")
-    const ys = smooth.map((p) => p.y)
+    const dPath = segPath(rounded(runs, BEND, false))
+    const ys = runs.map((p) => p.y)
     return {
       d: dPath,
       width: BAND,

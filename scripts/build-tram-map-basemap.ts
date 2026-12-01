@@ -1,77 +1,83 @@
 /**
- * Background for /karta-tramvaja, aligned with the schematic.
+ * Background for /karta-tramvaja, drawn in the schematic's own language.
  *
  *   bun scripts/build-tram-map-basemap.ts
  *
- * The OSM basemap (buildings and road fills, scripts/lib/osm-basemap.ts, the
- * same figure-ground as the dithered line heroes) is pulled into schematic
- * space through the stop-fitted thin-plate spline (scripts/lib/tram-map/
- * warp.ts), so streets and blocks sit where the schematic puts the stops
- * around them. It fades out away from the network with an ordered dither
- * and is written as a two-colour PNG. A few landmarks (Maksimir, Bundek,
- * Jarun, the Lenuci horseshoe parks, Gornji grad) are warped the same way
- * and kept as vector washes. Run after scripts/build-tram-map.ts; it reads
- * the committed layout.
+ * Main streets (motorway to tertiary, scripts/lib/osm-basemap.ts) and a few
+ * landmarks (Maksimir, Bundek, Jarun, Mirogoj, the Lenuci horseshoe parks,
+ * Gornji grad) are pulled into schematic space by the stop-fitted thin-plate
+ * spline (scripts/lib/tram-map/warp.ts), then snapped to octilinear runs on
+ * the drawing grid with rounded corners (octilinear.ts), like the tram lines.
+ * Streets fade out away from the network in three steps. Run after
+ * scripts/build-tram-map.ts; it reads the committed layout.
  *
- * Writes public/karta-tramvaja/basemap.png and
- * data/karta-tramvaja/background.json.
+ * Writes data/karta-tramvaja/background.json.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs"
-
-import sharp from "sharp"
+import { existsSync, writeFileSync } from "node:fs"
 
 import { readJson } from "./lib/json"
-import { mercX, mercY } from "./lib/dither-crop"
-import { loadBasemap, renderBasemap } from "./lib/osm-basemap"
+import { loadBasemap } from "./lib/osm-basemap"
+import type { Basemap } from "./lib/osm-basemap"
 import { fromKm, loadNetwork, toKm } from "./lib/tram-map/graph"
 import type { Pt } from "./lib/tram-map/geometry"
+import { GRID } from "./lib/tram-map/layout"
+import type { Seg } from "./lib/tram-map/octilinear"
+import {
+  octilinear,
+  rounded,
+  segPath,
+  simplify,
+} from "./lib/tram-map/octilinear"
 import type { Warp } from "./lib/tram-map/warp"
 import { stopWarps } from "./lib/tram-map/warp"
 import type { TramMapBackground, TramMapLayout } from "@/lib/tram-map-layout"
 
 const LAYOUT = "data/karta-tramvaja/layout.json"
 const NETWORK = "data/karta-tramvaja/network.json"
-const OUT_PNG = "public/karta-tramvaja/basemap.png"
 const OUT_JSON = "data/karta-tramvaja/background.json"
-const LANDMARKS = ".cache/tram-map/landmarks.json"
-const OVERPASS = "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+const LANDMARKS = ".cache/tram-map/landmarks-v2.json"
+const OVERPASS = "https://overpass-api.de/api/interpreter"
 
-/** Mirrors --blue-pale in app/globals.css (PNG pixels can't read CSS vars). */
-const BLUE_PALE = [0xc2, 0xd2, 0xf2, 0xff]
-/** Basemap zoom: about 7 m per pixel, a little finer than the drawing. */
-const ZOOM = 14
-const WORLD = 256 * 2 ** ZOOM
-/** Inverse warp evaluated every STEP output pixels, bilinear in between. */
-const STEP = 6
-/** Fade from full density at FULL map units from any stop to none at NONE. */
-const FULL = 90
-const NONE = 260
+/** Street classes kept, as osm-basemap.ts numbers them: motorway to tertiary. */
+const MAX_CLASS = 5
+const RAMP = 1
+/** Half the station grid, so streets share the tram lines' lattice. */
+const SNAP = GRID / 2
+/** Corner radii: streets like the tram lines, landmarks tighter. */
+const STREET_BEND = 20
+const AREA_BEND = 10
+/** Source wiggle (map units) a run may absorb before it bends. */
+const STREET_TOL = 7
+const AREA_TOL = 5
+/** Streets shorter than this after snapping are dropped as noise. */
+const MIN_STREET = 40
+/** Fade steps by distance from the nearest stop; nothing beyond the last. */
+const TIERS = [110, 185, 260]
+/** Longest straight piece judged as one, so fades step along long runs. */
+const PIECE = 24
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
-  (v) => (v + 0.5) / 16
-)
-
-/** OSM ids of the landmark washes. */
+/** OSM ids of the landmark shapes. */
 const PARKS = {
   way: [
     29_023_160, 35_866_855, 141_581_857, 203_987_011, 210_980_637, 210_980_638,
-    435_637_069,
+    435_637_069, 780_197_364, 1_079_006_825,
   ],
   relation: [1_147_778, 14_183_357],
 }
 const WATER = { way: [] as Array<number>, relation: [2_149_852, 4_030_503] }
 const OLD_TOWN = { way: [397_593_718], relation: [] as Array<number> }
 
+interface LatLon {
+  lat: number
+  lon: number
+}
+
 interface Element {
   type: "way" | "relation"
   id: number
-  geometry?: Array<{ lat: number; lon: number }>
-  members?: Array<{
-    type: string
-    role: string
-    geometry?: Array<{ lat: number; lon: number }>
-  }>
+  geometry?: Array<LatLon>
+  members?: Array<{ type: string; role: string; geometry?: Array<LatLon> }>
 }
 
 async function landmarks(): Promise<Array<Element>> {
@@ -81,6 +87,7 @@ async function landmarks(): Promise<Array<Element>> {
     const query = `[out:json][timeout:90];(way(id:${ids("way")});relation(id:${ids("relation")}););out geom;`
     const res = await fetch(OVERPASS, {
       method: "POST",
+      headers: { "User-Agent": "doseg-build" },
       body: new URLSearchParams({ data: query }),
     })
     if (!res.ok) {
@@ -89,11 +96,6 @@ async function landmarks(): Promise<Array<Element>> {
     writeFileSync(LANDMARKS, await res.text())
   }
   return readJson<{ elements: Array<Element> }>(LANDMARKS).elements
-}
-
-interface LatLon {
-  lat: number
-  lon: number
 }
 
 const same = (a: LatLon, b: LatLon) => a.lat === b.lat && a.lon === b.lon
@@ -134,154 +136,182 @@ function ringsOf(e: Element): Array<Array<LatLon>> {
   )
 }
 
-function perp(p: Pt, a: Pt, b: Pt) {
-  const [dx, dy] = [b.x - a.x, b.y - a.y]
-  return (
-    Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) / (Math.hypot(dx, dy) || 1)
-  )
-}
-
-function simplify(pts: Array<Pt>, tol: number): Array<Pt> {
-  if (pts.length < 3) {
-    return pts
-  }
-  let [idx, max] = [0, 0]
-  for (let i = 1; i < pts.length - 1; i++) {
-    const d = perp(pts[i], pts[0], pts.at(-1) ?? pts[0])
-    if (d > max) {
-      ;[idx, max] = [i, d]
-    }
-  }
-  return max <= tol
-    ? [pts[0], pts.at(-1) ?? pts[0]]
-    : [
-        ...simplify(pts.slice(0, idx + 1), tol).slice(0, -1),
-        ...simplify(pts.slice(idx), tol),
-      ]
-}
-
-interface Grid {
-  w: number
-  h: number
-  gw: number
-  /** World pixel at zoom ZOOM per grid node, and the fade there (0-1). */
-  gx: Float64Array
-  gy: Float64Array
-  fade: Float64Array
-}
-
-/** The inverse warp and the fade sampled every STEP output pixels. */
-function warpGrid(
-  layout: TramMapLayout,
-  drawn: Array<Pt>,
-  inverse: Warp
-): Grid {
-  const [vx, vy, vw, vh] = layout.viewBox
-  const [w, h] = [Math.ceil(vw), Math.ceil(vh)]
-  const gw = Math.ceil(w / STEP) + 2
-  const gh = Math.ceil(h / STEP) + 2
-  const grid = {
-    w,
-    h,
-    gw,
-    gx: new Float64Array(gw * gh),
-    gy: new Float64Array(gw * gh),
-    fade: new Float64Array(gw * gh),
-  }
-  for (let j = 0; j < gh; j++) {
-    for (let i = 0; i < gw; i++) {
-      const p = { x: vx + i * STEP, y: vy + j * STEP }
-      const km = inverse(p)
-      const ll = fromKm(km.x, km.y)
-      const near = Math.min(
-        ...drawn.map((d) => Math.hypot(d.x - p.x, d.y - p.y))
-      )
-      const t = Math.max(0, Math.min(1, (NONE - near) / (NONE - FULL)))
-      grid.gx[j * gw + i] = mercX(ll.lon, WORLD)
-      grid.gy[j * gw + i] = mercY(ll.lat, WORLD)
-      grid.fade[j * gw + i] = t * t * (3 - 2 * t)
-    }
-  }
-  return grid
-}
-
-/** The basemap mask pulled through the grid, dithered out by the fade. */
-async function renderImage(g: Grid): Promise<Buffer> {
-  const live = [...g.fade.keys()].filter((k) => g.fade[k] > 0)
-  const x0 = Math.floor(Math.min(...live.map((k) => g.gx[k])))
-  const y0 = Math.floor(Math.min(...live.map((k) => g.gy[k])))
-  const mw = Math.ceil(Math.max(...live.map((k) => g.gx[k]))) - x0 + 1
-  const mh = Math.ceil(Math.max(...live.map((k) => g.gy[k]))) - y0 + 1
-  console.log(`basemap mask ${mw}x${mh} at z${ZOOM}`)
-  const mask = renderBasemap(await loadBasemap(), ZOOM, x0, y0, mw, mh, {
-    erase: 0,
-    blue: -0.5,
-    outline: 0,
-    ss: 2,
-    cov: 0.5,
-  })
-  const rgba = Buffer.alloc(g.w * g.h * 4)
-  for (let y = 0; y < g.h; y++) {
-    const j = Math.floor(y / STEP)
-    const fy = y / STEP - j
-    for (let x = 0; x < g.w; x++) {
-      const i = Math.floor(x / STEP)
-      const fx = x / STEP - i
-      const k = j * g.gw + i
-      const lerp = (a: Float64Array) =>
-        (a[k] * (1 - fx) + a[k + 1] * fx) * (1 - fy) +
-        (a[k + g.gw] * (1 - fx) + a[k + g.gw + 1] * fx) * fy
-      if (lerp(g.fade) <= BAYER[(y % 4) * 4 + (x % 4)]) {
-        continue
-      }
-      const mx = Math.round(lerp(g.gx)) - x0
-      const my = Math.round(lerp(g.gy)) - y0
-      if (
-        mx >= 0 &&
-        my >= 0 &&
-        mx < mw &&
-        my < mh &&
-        mask[my * mw + mx] === 1
-      ) {
-        rgba.set(BLUE_PALE, (y * g.w + x) * 4)
-      }
-    }
-  }
-  return rgba
-}
-
-/** Warped landmark rings of one group as a single SVG path. */
+/** Landmark rings of one group, schematised, as one SVG path. */
 function landmarkPath(
   elements: Array<Element>,
   group: { way: Array<number>; relation: Array<number> },
   forward: Warp
 ): string {
-  const rings = elements
+  return elements
     .filter((e) => group[e.type].includes(e.id))
     .flatMap((e) => ringsOf(e))
-  return rings
-    .flatMap((ring) => {
-      const pts = ring.map((ll) => {
+    .map((ring) => {
+      const pts = ring.slice(0, -1).map((ll) => {
         const km = toKm(ll.lat, ll.lon)
         return forward({ x: km.gx, y: km.gy })
       })
       const half = Math.floor(pts.length / 2)
-      const out = [
-        ...simplify(pts.slice(0, half + 1), 1.5).slice(0, -1),
-        ...simplify(pts.slice(half), 1.5),
+      const loose = [
+        ...simplify(pts.slice(0, half + 1), AREA_TOL).slice(0, -1),
+        ...simplify(pts.slice(half), AREA_TOL).slice(0, -1),
       ]
-      return out.length > 2 ? [out] : []
+      const runs = loose.length > 2 ? octilinear(loose, true, SNAP) : null
+      return runs ? segPath(rounded(runs, AREA_BEND, true), true) : ""
     })
-    .map(
-      (pts) =>
-        pts
-          .map(
-            (p, i) =>
-              `${i === 0 ? "M" : "L"}${Math.round(p.x)} ${Math.round(p.y)}`
-          )
-          .join("") + "Z"
-    )
     .join("")
+}
+
+/** Way polylines in lat/lon, joined end to end wherever exactly two meet. */
+function streetChains(
+  bm: Basemap,
+  box: { s: number; w: number; n: number; e: number }
+) {
+  const ll = (k: number): LatLon => ({
+    lon: bm.lines.xy[2 * k] * 360 - 180,
+    lat:
+      (Math.atan(Math.sinh(Math.PI * (1 - 2 * bm.lines.xy[2 * k + 1]))) * 180) /
+      Math.PI,
+  })
+  const ways: Array<Array<LatLon>> = []
+  for (let i = 0; i < bm.lineClass.length; i++) {
+    if (bm.lineClass[i] > MAX_CLASS || (bm.lineFlags[i] & RAMP) !== 0) {
+      continue
+    }
+    const pts = []
+    for (let k = bm.lines.start[i]; k < bm.lines.start[i + 1]; k++) {
+      pts.push(ll(k))
+    }
+    if (
+      pts.some(
+        (p) => p.lat > box.s && p.lat < box.n && p.lon > box.w && p.lon < box.e
+      )
+    ) {
+      ways.push(pts)
+    }
+  }
+  const key = (p: LatLon) => `${p.lat},${p.lon}`
+  const ends = new Map<string, Array<number>>()
+  ways.forEach((w, i) => {
+    for (const p of [w[0], w.at(-1) ?? w[0]]) {
+      ends.set(key(p), [...(ends.get(key(p)) ?? []), i])
+    }
+  })
+  const used = new Set<number>()
+  const next = (p: LatLon) => {
+    const at = ends.get(key(p)) ?? []
+    return at.length === 2 ? at.find((j) => !used.has(j)) : undefined
+  }
+  const chains: Array<Array<LatLon>> = []
+  ways.forEach((w, i) => {
+    if (used.has(i)) {
+      return
+    }
+    used.add(i)
+    let chain = [...w]
+    for (const forward of [true, false]) {
+      for (;;) {
+        const tip = forward ? (chain.at(-1) ?? chain[0]) : chain[0]
+        const j = next(tip)
+        if (j === undefined) {
+          break
+        }
+        used.add(j)
+        const o = same(ways[j][0], tip) ? ways[j] : ways[j].toReversed()
+        chain = forward
+          ? [...chain, ...o.slice(1)]
+          : [...o.toReversed().slice(0, -1), ...chain]
+      }
+    }
+    chains.push(chain)
+  })
+  return chains
+}
+
+/** Split runs into the fade tiers by their distance from the nearest stop. */
+function tiered(segs: Array<Seg>, near: (p: Pt) => number): Array<Array<Seg>> {
+  const out: Array<Array<Seg>> = TIERS.map(() => [])
+  for (const s of segs) {
+    const n =
+      s.kind === "L"
+        ? Math.max(
+            1,
+            Math.ceil(Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) / PIECE)
+          )
+        : 1
+    for (let k = 0; k < n; k++) {
+      const piece: Seg =
+        s.kind === "A"
+          ? s
+          : {
+              kind: "L",
+              a: {
+                x: s.a.x + ((s.b.x - s.a.x) * k) / n,
+                y: s.a.y + ((s.b.y - s.a.y) * k) / n,
+              },
+              b: {
+                x: s.a.x + ((s.b.x - s.a.x) * (k + 1)) / n,
+                y: s.a.y + ((s.b.y - s.a.y) * (k + 1)) / n,
+              },
+            }
+      const d = near({
+        x: (piece.a.x + piece.b.x) / 2,
+        y: (piece.a.y + piece.b.y) / 2,
+      })
+      const t = TIERS.findIndex((limit) => d <= limit)
+      if (t >= 0) {
+        out[t].push(piece)
+      }
+    }
+  }
+  return out
+}
+
+function streets(
+  bm: Basemap,
+  stations: Array<LatLon>,
+  forward: Warp,
+  drawn: Array<Pt>
+) {
+  const lats = stations.map((s) => s.lat)
+  const lons = stations.map((s) => s.lon)
+  const box = {
+    s: Math.min(...lats) - 0.03,
+    n: Math.max(...lats) + 0.03,
+    w: Math.min(...lons) - 0.04,
+    e: Math.max(...lons) + 0.04,
+  }
+  const near = (p: Pt) =>
+    Math.min(...drawn.map((d) => Math.hypot(d.x - p.x, d.y - p.y)))
+  const reach = (TIERS.at(-1) ?? 0) + STREET_TOL * 4
+  const tiers: Array<Array<Seg>> = TIERS.map(() => [])
+  for (const chain of streetChains(bm, box)) {
+    const pts = chain.map((ll) => {
+      const km = toKm(ll.lat, ll.lon)
+      return forward({ x: km.gx, y: km.gy })
+    })
+    const runs: Array<Array<Pt>> = [[]]
+    for (const p of pts) {
+      if (near(p) <= reach) {
+        runs.at(-1)?.push(p)
+      } else if ((runs.at(-1) ?? []).length > 0) {
+        runs.push([])
+      }
+    }
+    for (const run of runs.filter((r) => r.length > 1)) {
+      const v = octilinear(simplify(run, STREET_TOL), false, SNAP)
+      const len = (v ?? []).reduce(
+        (a, p, i, all) =>
+          i === 0 ? 0 : a + Math.hypot(p.x - all[i - 1].x, p.y - all[i - 1].y),
+        0
+      )
+      if (v && len >= MIN_STREET) {
+        tiered(rounded(v, STREET_BEND, false), near).forEach((t, i) => {
+          tiers[i].push(...t)
+        })
+      }
+    }
+  }
+  return tiers.map((t) => segPath(t))
 }
 
 async function main() {
@@ -296,30 +326,23 @@ async function main() {
     }
     return { x: d.x, y: d.y }
   })
-  const warp = stopWarps(real, drawn)
-  const grid = warpGrid(layout, drawn, warp.inverse)
-  mkdirSync("public/karta-tramvaja", { recursive: true })
-  await sharp(await renderImage(grid), {
-    raw: { width: grid.w, height: grid.h, channels: 4 },
-  })
-    .png({ palette: true, colours: 2, compressionLevel: 9, effort: 10 })
-    .toFile(OUT_PNG)
+  const { forward } = stopWarps(real, drawn)
   const elements = await landmarks()
-  const [vx, vy] = layout.viewBox
   const background: TramMapBackground = {
-    image: {
-      href: "/karta-tramvaja/basemap.png",
-      x: vx,
-      y: vy,
-      width: grid.w,
-      height: grid.h,
-    },
-    parks: landmarkPath(elements, PARKS, warp.forward),
-    water: landmarkPath(elements, WATER, warp.forward),
-    oldTown: landmarkPath(elements, OLD_TOWN, warp.forward),
+    streets: streets(
+      await loadBasemap(),
+      net.stations.map((s) => fromKm(s.gx, s.gy)),
+      forward,
+      drawn
+    ),
+    parks: landmarkPath(elements, PARKS, forward),
+    water: landmarkPath(elements, WATER, forward),
+    oldTown: landmarkPath(elements, OLD_TOWN, forward),
   }
   writeFileSync(OUT_JSON, JSON.stringify(background, null, 1) + "\n")
-  console.log(`wrote ${OUT_PNG} (${grid.w}x${grid.h}) and ${OUT_JSON}`)
+  console.log(
+    `wrote ${OUT_JSON}: streets ${background.streets.map((s) => s.length).join("/")} chars, parks ${background.parks.length}, water ${background.water.length}, old town ${background.oldTown.length}`
+  )
 }
 
 await main()

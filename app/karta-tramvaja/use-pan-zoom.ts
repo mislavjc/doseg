@@ -127,7 +127,7 @@ function usePointers(
 /**
  * Pan, pinch and wheel zoom over a CSS-transformed SVG. `start` picks the
  * opening view from the container size, so mobile and desktop can open on
- * different zooms.
+ * different zooms. `size` is the container's, for zoom-dependent drawing.
  */
 export function usePanZoom(start: (width: number, height: number) => View) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -140,6 +140,18 @@ export function usePanZoom(start: (width: number, height: number) => View) {
     }
   }, [])
   useLayoutEffect(home, [home])
+  const [size, setSize] = useState({ width: 0, height: 0 })
+  useLayoutEffect(() => {
+    const el = containerRef.current
+    if (!el) {
+      return
+    }
+    const observer = new ResizeObserver(() =>
+      setSize({ width: el.clientWidth, height: el.clientHeight })
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
   useWheelZoom(containerRef, setView)
   const pointers = usePointers(containerRef, setView)
   const zoomBy = useCallback((factor: number) => {
@@ -150,5 +162,5 @@ export function usePanZoom(start: (width: number, height: number) => View) {
       )
     }
   }, [])
-  return { containerRef, view, ...pointers, zoomBy, home }
+  return { containerRef, view, size, ...pointers, zoomBy, home }
 }

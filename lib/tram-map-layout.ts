@@ -48,11 +48,12 @@ export interface TramMapLayout {
 
 /**
  * The background behind the schematic (scripts/build-tram-map-basemap.ts):
- * the warped dithered basemap image and landmark washes as SVG paths, all in
- * layout map units.
+ * main streets and landmarks warped onto the drawing and snapped to
+ * octilinear runs, as SVG paths in layout map units.
  */
 export interface TramMapBackground {
-  image: { href: string; x: number; y: number; width: number; height: number }
+  /** Street hairlines in fade steps, nearest the network first. */
+  streets: Array<string>
   parks: string
   water: string
   oldTown: string

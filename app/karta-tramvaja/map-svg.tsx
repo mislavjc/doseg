@@ -4,10 +4,12 @@ import { memo } from "react"
 
 import type { TramMapData } from "@/lib/tram-map-data"
 import { tramLineColor } from "@/lib/tram-lines"
+import { FADE, StationLabels } from "./labels"
 import type { View } from "./use-pan-zoom"
 
 const DIM = 0.12
-const FADE = 0.25
+/** Street hairline opacity per fade step, nearest the network first. */
+const STREET_FADE = [1, 0.55, 0.25]
 
 type Station = TramMapData["stations"][number]
 
@@ -87,17 +89,6 @@ function Stations({ data, activeLine, activeStop, onSelect }: LayerProps) {
           className="transition-opacity duration-200"
         >
           <StationMark s={s} lw={data.lineWidth} />
-          <text
-            x={s.label.x}
-            y={s.label.y}
-            fontFamily="var(--font-heros)"
-            fontSize={16}
-            fontWeight={s.kind === "tick" ? 400 : 700}
-            fill="var(--ink)"
-            className="pointer-events-none select-none"
-          >
-            {s.name}
-          </text>
         </g>
       ))}
       {data.stations.map((s) => (
@@ -123,31 +114,43 @@ function Stations({ data, activeLine, activeStop, onSelect }: LayerProps) {
 }
 
 /**
- * The warped basemap and landmark washes (scripts/build-tram-map-basemap.ts),
- * kept quiet under the lines.
+ * The schematised city (scripts/build-tram-map-basemap.ts): main streets as
+ * hairlines that fade away from the network, landmarks and water as flat
+ * blue fills, all quiet under the lines. Hairlines stay 1px: the
+ * non-scaling stroke undoes the view box, --hairline-width the CSS zoom.
  */
 function Background({ bg }: { bg: TramMapData["background"] }) {
   return (
     <g data-background aria-hidden>
-      <image
-        href={bg.image.href}
-        x={bg.image.x}
-        y={bg.image.y}
-        width={bg.image.width}
-        height={bg.image.height}
-        opacity={0.45}
-        style={{ imageRendering: "pixelated" }}
-      />
       <path
         d={bg.oldTown}
-        style={{ fill: "color-mix(in srgb, var(--ink) 5%, transparent)" }}
+        fill="var(--blue-wash)"
+        stroke="var(--blue-pale)"
+        style={{ strokeWidth: "var(--hairline-width)" }}
+        vectorEffect="non-scaling-stroke"
       />
       <path
         d={bg.parks}
         fillRule="evenodd"
-        style={{ fill: "color-mix(in srgb, var(--poi-park) 16%, transparent)" }}
+        style={{
+          fill: "color-mix(in srgb, var(--blue-pale) 40%, transparent)",
+        }}
       />
       <path d={bg.water} fillRule="evenodd" fill="var(--sava)" />
+      <g
+        fill="none"
+        stroke="var(--ink-ghost)"
+        style={{ strokeWidth: "var(--hairline-width)" }}
+      >
+        {bg.streets.map((d, i) => (
+          <path
+            key={d.slice(0, 24)}
+            d={d}
+            opacity={STREET_FADE[i]}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </g>
     </g>
   )
 }
@@ -171,22 +174,29 @@ const Layers = memo(function Layers(props: LayerProps) {
   )
 })
 
-export function MapSvg({ view, ...props }: LayerProps & { view: View }) {
+export function MapSvg({
+  view,
+  k,
+  ...props
+}: LayerProps & { view: View; k: number }) {
   const [x, y, w, h] = props.data.viewBox
   return (
     <svg
       viewBox={`${x} ${y} ${w} ${h}`}
       preserveAspectRatio="xMidYMid meet"
+      overflow="visible"
       className="h-full w-full"
       role="img"
       aria-label="Shematska karta tramvajskih linija"
       style={{
+        ["--hairline-width" as string]: 1 / view.s,
         transform: `translate(${view.x}px,${view.y}px) scale(${view.s})`,
         transformOrigin: "0 0",
         willChange: "transform",
       }}
     >
       <Layers {...props} />
+      <StationLabels data={props.data} k={k} activeLine={props.activeLine} />
     </svg>
   )
 }

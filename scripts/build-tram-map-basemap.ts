@@ -18,7 +18,7 @@
 import { existsSync, writeFileSync } from "node:fs"
 
 import { readJson } from "./lib/json"
-import { loadNetwork, toKm } from "./lib/tram-map/graph"
+import { toKm } from "./lib/tram-map/graph"
 import type { Pt } from "./lib/tram-map/geometry"
 import { GRID } from "./lib/tram-map/layout"
 import {
@@ -28,10 +28,15 @@ import {
   simplify,
 } from "./lib/tram-map/octilinear"
 import { chaikin, loadSava } from "./lib/tram-map/river"
+import {
+  layoutWarp,
+  ringArea,
+  sameLatLon,
+  stitch,
+} from "./lib/tram-map/osm-shapes"
 import type { Warp } from "./lib/tram-map/warp"
-import { stopWarps } from "./lib/tram-map/warp"
 import { vertexRuns } from "@/app/karta-tramvaja/label-placement"
-import type { TramMapBackground, TramMapLayout } from "@/lib/tram-map-layout"
+import type { TramMapBackground } from "@/lib/tram-map-layout"
 
 const LAYOUT = "data/karta-tramvaja/layout.json"
 const NETWORK = "data/karta-tramvaja/network.json"
@@ -132,30 +137,6 @@ function landmarks(): Promise<Array<Element>> {
   )
 }
 
-const same = (a: LatLon, b: LatLon) => a.lat === b.lat && a.lon === b.lon
-
-/** Join a relation's member ways of one role into closed rings. */
-function stitch(parts: Array<Array<LatLon>>): Array<Array<LatLon>> {
-  const open = parts.filter((p) => p.length > 1)
-  const rings: Array<Array<LatLon>> = []
-  while (open.length > 0) {
-    const ring = [...(open.shift() ?? [])]
-    for (;;) {
-      const end = ring.at(-1) ?? ring[0]
-      const i = same(ring[0], end)
-        ? -1
-        : open.findIndex((p) => same(p[0], end) || same(p.at(-1) ?? end, end))
-      if (i < 0) {
-        break
-      }
-      const [p] = open.splice(i, 1)
-      ring.push(...(same(p[0], end) ? p : p.toReversed()).slice(1))
-    }
-    rings.push(ring)
-  }
-  return rings
-}
-
 function ringsOf(e: Element): Array<Array<LatLon>> {
   if (e.type === "way") {
     return [e.geometry ?? []]
@@ -192,7 +173,7 @@ function loosen(pts: Array<Pt>, tol: number) {
  */
 function cleanRing(pts: Array<Pt>): Array<Pt> | null {
   const outline = hull(pts)
-  if (Math.abs(area(outline)) < MIN_AREA) {
+  if (Math.abs(ringArea(outline)) < MIN_AREA) {
     return null
   }
   let tol = AREA_TOL
@@ -203,13 +184,6 @@ function cleanRing(pts: Array<Pt>): Array<Pt> | null {
   }
   return loose.length > 2 ? octilinear(loose, true, SNAP) : null
 }
-
-/** Shoelace area. */
-const area = (v: Array<Pt>) =>
-  v.reduce((a, p, i) => {
-    const q = v[(i + 1) % v.length]
-    return a + (p.x * q.y - q.x * p.y) / 2
-  }, 0)
 
 const cross = (o: Pt, a: Pt, b: Pt) =>
   (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
@@ -280,7 +254,7 @@ function chains(ways: Array<Array<LatLon>>): Array<Array<LatLon>> {
           break
         }
         used.add(j)
-        const o = same(ways[j][0], tip) ? ways[j] : ways[j].toReversed()
+        const o = sameLatLon(ways[j][0], tip) ? ways[j] : ways[j].toReversed()
         chain = forward
           ? [...chain, ...o.slice(1)]
           : [...o.toReversed().slice(0, -1), ...chain]
@@ -416,7 +390,7 @@ const smoothShapes = (
     .flatMap((e) => (group[e.type].includes(e.id) ? ringsOf(e) : []))
     .flatMap((ring) => {
       const v = hull(ring.map(toMap(forward)))
-      return Math.abs(area(v)) >= MIN_AREA
+      return Math.abs(ringArea(v)) >= MIN_AREA
         ? [smoothPath(loosen(v, GEO_TOL), true)]
         : []
     })
@@ -456,18 +430,7 @@ function writeGeo(
 }
 
 async function main() {
-  const layout = readJson<TramMapLayout>(LAYOUT)
-  const net = loadNetwork(NETWORK)
-  const drawnById = new Map(layout.stations.map((s) => [s.id, s]))
-  const real = net.stations.map((s) => ({ x: s.gx, y: s.gy }))
-  const drawn = net.stations.map((s) => {
-    const d = drawnById.get(s.id)
-    if (d === undefined) {
-      throw new Error(`station ${s.id} missing from the layout`)
-    }
-    return { x: d.x, y: d.y }
-  })
-  const { forward } = stopWarps(real, drawn)
+  const { layout, drawn, forward } = layoutWarp(LAYOUT, NETWORK)
   const near = (p: Pt) =>
     Math.min(...drawn.map((d) => Math.hypot(d.x - p.x, d.y - p.y)))
   const trams = layout.lines

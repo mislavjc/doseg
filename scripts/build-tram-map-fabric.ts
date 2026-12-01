@@ -25,10 +25,10 @@ import sharp from "sharp"
 import { readJson } from "./lib/json"
 import { loadBasemap } from "./lib/osm-basemap"
 import type { Pt } from "./lib/tram-map/geometry"
-import { loadNetwork, toKm } from "./lib/tram-map/graph"
+import { toKm } from "./lib/tram-map/graph"
 import { simplify } from "./lib/tram-map/octilinear"
+import { layoutWarp, ringArea, stitch } from "./lib/tram-map/osm-shapes"
 import type { Warp } from "./lib/tram-map/warp"
-import { stopWarps } from "./lib/tram-map/warp"
 import type { TramMapLayout } from "@/lib/tram-map-layout"
 
 const LAYOUT = "data/karta-tramvaja/layout.json"
@@ -221,32 +221,6 @@ async function areaElements(): Promise<Array<Element>> {
   return readJson<{ elements: Array<Element> }>(AREAS).elements
 }
 
-const sameLl = (a: LatLon, b: LatLon) => a.lat === b.lat && a.lon === b.lon
-
-/** Join member ways of one role into rings (Clipper closes open ends). */
-function stitch(parts: Array<Array<LatLon>>): Array<Array<LatLon>> {
-  const open = parts.filter((p) => p.length > 1)
-  const rings: Array<Array<LatLon>> = []
-  while (open.length > 0) {
-    const ring = [...(open.shift() ?? [])]
-    for (;;) {
-      const end = ring.at(-1) ?? ring[0]
-      const i = sameLl(ring[0], end)
-        ? -1
-        : open.findIndex(
-            (p) => sameLl(p[0], end) || sameLl(p.at(-1) ?? end, end)
-          )
-      if (i < 0) {
-        break
-      }
-      const [p] = open.splice(i, 1)
-      ring.push(...(sameLl(p[0], end) ? p : p.toReversed()).slice(1))
-    }
-    rings.push(ring)
-  }
-  return rings
-}
-
 const toPath = (ring: Array<LatLon>): Path =>
   ring.map((ll) => toLocal(ll.lat, ll.lon))
 
@@ -287,12 +261,6 @@ function simplifyRing(ring: Path, tolM: number): Array<Pt> {
   ]
 }
 
-const ringArea = (v: Array<Pt>) =>
-  v.reduce((a, p, i) => {
-    const q = v[(i + 1) % v.length]
-    return a + (p.x * q.y - q.x * p.y) / 2
-  }, 0)
-
 const tenth = (n: number) => String(n / 10)
 
 /** One ring as a relative SVG subpath from integer tenths of a map unit. */
@@ -328,21 +296,6 @@ function toSvg(paths: Paths, tolM: number, minArea: number, forward: Warp) {
     )
   }
   return { d: parts.join(""), count }
-}
-
-function warps() {
-  const layout = readJson<TramMapLayout>(LAYOUT)
-  const net = loadNetwork(NETWORK)
-  const drawnById = new Map(layout.stations.map((s) => [s.id, s]))
-  const real = net.stations.map((s) => ({ x: s.gx, y: s.gy }))
-  const drawn = net.stations.map((s) => {
-    const d = drawnById.get(s.id)
-    if (d === undefined) {
-      throw new Error(`station ${s.id} missing from the layout`)
-    }
-    return { x: d.x, y: d.y }
-  })
-  return { layout, forward: stopWarps(real, drawn).forward }
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10
@@ -474,7 +427,7 @@ async function preview(fabric: Record<string, string>, layout: TramMapLayout) {
 
 async function main() {
   const t0 = performance.now()
-  const { layout, forward } = warps()
+  const { layout, forward } = layoutWarp(LAYOUT, NETWORK)
   const shapes = await fabricShapes()
   const layer = (k: keyof typeof shapes) =>
     toSvg(shapes[k], SIMPLIFY[k], MIN_AREA[k], forward)

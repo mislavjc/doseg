@@ -4,10 +4,11 @@
  *   bun scripts/build-tram-map.ts                 anneal from geography, 4 seeds in parallel
  *   bun scripts/build-tram-map.ts --refine        anneal again from the committed layout, cooler
  *   bun scripts/build-tram-map.ts --assemble      redraw the committed layout without annealing
+ *   bun scripts/build-tram-map.ts --anchors       draw the anchor structure (anchors.ts) as is
  *
  * Options: --iterations N, --seeds 1,2,3,4, --renders DIR (PNG + score logs).
  *
- * Reads data/karta-tramvaja/network.json (transit crate, --tram-map) and
+ * Annealing starts from the anchor structure. Reads data/karta-tramvaja/network.json (transit crate, --tram-map) and
  * writes data/karta-tramvaja/layout.json. The objective is in
  * scripts/lib/tram-map/score.ts; every run logs its score per 1000 moves.
  */
@@ -19,8 +20,8 @@ import { join } from "node:path"
 import sharp from "sharp"
 
 import { readJson } from "./lib/json"
+import { ANCHORS } from "./lib/tram-map/anchors"
 import { anneal } from "./lib/tram-map/anneal"
-import { findCorridors, loadTramTracks } from "./lib/tram-map/corridors"
 import { assemble } from "./lib/tram-map/assemble"
 import { loadNetwork } from "./lib/tram-map/graph"
 import type { Context, State } from "./lib/tram-map/layout"
@@ -151,21 +152,19 @@ async function runSeeds(): Promise<State & { seed: number }> {
 }
 
 async function main() {
-  const net = loadNetwork(NETWORK)
+  const net = loadNetwork(NETWORK, new Set(Object.keys(ANCHORS)))
   const sava = await loadSava(join(CACHE, "sava.json"))
-  const tracks = await loadTramTracks(join(CACHE, "tram-tracks.json"))
-  const ctx = makeContext(
-    net,
-    southBank(net.stations, sava),
-    findCorridors(net, tracks)
-  )
+  const ctx = makeContext(net, southBank(net.stations, sava))
   if (flag("--worker")) {
     runWorker(ctx)
     return
   }
-  const best = flag("--assemble")
-    ? { ...stateFromLayout(ctx, readLayout()), seed: 0 }
-    : await runSeeds()
+  const fixed = flag("--anchors")
+    ? initialState(ctx)
+    : flag("--assemble")
+      ? stateFromLayout(ctx, readLayout())
+      : null
+  const best = fixed === null ? await runSeeds() : { ...fixed, seed: 0 }
   const sc = score(ctx, best)
   const raw = readJson<TramMapNetwork>(NETWORK)
   const layout = assemble(ctx, best, raw, sc, riverFor(ctx, sava))

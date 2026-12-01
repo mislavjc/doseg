@@ -151,6 +151,7 @@ export function riverFor(ctx: Context, sava: Array<Pt>) {
     const [minX, maxX] = [Math.min(...xs) - SPACING, Math.max(...xs) + SPACING]
     const window = SPACING * 1.5
     const samples: Array<Pt> = []
+    const bands: Array<[number, number]> = []
     for (let x = minX; x <= maxX; x += GRID) {
       const yN = northEdge(north, x, window)
       const yS = Math.min(
@@ -165,12 +166,21 @@ export function riverFor(ctx: Context, sava: Array<Pt>) {
       const want = Number.isFinite(lo)
         ? yAt(real, x)
         : (samples.at(-1)?.y ?? yAt(real, x))
-      samples.push({
-        x,
-        y: lo > hi ? (yN + yS) / 2 : Math.max(lo, Math.min(hi, want)),
-      })
+      const band: [number, number] =
+        lo > hi ? [(yN + yS) / 2, (yN + yS) / 2] : [lo, hi]
+      bands.push(band)
+      samples.push({ x, y: Math.max(band[0], Math.min(band[1], want)) })
     }
-    const smooth = chaikin(smoothY(samples, 4), 3)
+    const clamp = (pts: Array<Pt>) =>
+      pts.map((p, k) => ({
+        x: p.x,
+        y: Math.max(bands[k][0], Math.min(bands[k][1], p.y)),
+      }))
+    let settled = clamp(smoothY(samples, 4))
+    for (let round = 0; round < 8; round++) {
+      settled = clamp(smoothY(settled, 2))
+    }
+    const smooth = chaikin(settled, 3)
     let sideErrors = 0
     ctx.net.stations.forEach((_, i) => {
       if (ctx.south[i] !== d.pos[i].y > yAt(smooth, d.pos[i].x)) {

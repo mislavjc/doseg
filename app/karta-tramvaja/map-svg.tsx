@@ -15,25 +15,21 @@ function StationMark({ s, lw }: { s: Station; lw: number }) {
   const { x1, y1, x2, y2, broj } = s.mark
   if (s.kind === "interchange") {
     return (
-      <g>
-        <line
-          x1={x1}
-          y1={y1}
-          x2={x2}
-          y2={y2}
-          stroke="var(--ink)"
-          strokeWidth={lw + 6}
-          strokeLinecap="round"
-        />
-        <line
-          x1={x1}
-          y1={y1}
-          x2={x2}
-          y2={y2}
-          stroke="var(--ground)"
-          strokeWidth={lw + 1}
-          strokeLinecap="round"
-        />
+      <g stroke="var(--ink)">
+        <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={lw * 0.6} />
+        {[
+          [x1, y1],
+          [x2, y2],
+        ].map(([cx, cy]) => (
+          <circle
+            key={`${cx},${cy}`}
+            cx={cx}
+            cy={cy}
+            r={lw * 0.9}
+            fill="var(--ground)"
+            strokeWidth={lw * 0.4}
+          />
+        ))}
       </g>
     )
   }

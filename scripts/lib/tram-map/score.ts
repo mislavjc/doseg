@@ -6,6 +6,7 @@ import {
   bundleWidth,
   dirOf,
   draw,
+  octant,
   riverRow,
 } from "./layout"
 import type { LabelResult } from "./labels"
@@ -24,15 +25,16 @@ const WEIGHTS = {
   tooClose: 400,
   bend: 6,
   jog: 150,
-  corridor: 300,
+  structure: 3000,
+  anchor: 60,
   turn: 4,
   crossing: 2000,
   clearance: 300,
   direction: 60,
-  geography: 300,
-  displacement: 400,
-  aspect: 3000,
-  heading: 40,
+  geography: 30,
+  displacement: 40,
+  aspect: 300,
+  heading: 10,
   rotation: 60,
   labelOverlap: 4,
   labelSide: 4,
@@ -87,28 +89,36 @@ function turnTerms(ctx: Context, d: Drawn) {
 const neg = (p: Pt): Pt => ({ x: -p.x, y: -p.y })
 
 /**
- * Every station of a corridor, and every corner of the chains along it, must
- * sit on the straight line between the corridor's two ends.
+ * The anchor structure (anchors.ts): structure counts chain legs whose
+ * direction differs from the anchor drawing's, so every corridor keeps the
+ * direction it was given; anchor is the squared drift of each skeleton node
+ * from its anchor once the whole map's mean shift is taken out, so the
+ * optimizer may stretch and settle spacing but not reshape the map.
  */
-function corridorTerm(ctx: Context, d: Drawn) {
-  let bad = 0
-  for (const c of ctx.corridors) {
-    const a = d.pos[c.stations[0]]
-    const b = d.pos[c.stations.at(-1) ?? c.stations[0]]
-    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1
-    const pts = [
-      ...c.stations.map((v) => d.pos[v]),
-      ...c.chains.flatMap((ci) => d.routes[ci]),
-    ]
-    for (const p of pts) {
-      const dev =
-        Math.abs((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / len
-      if (dev > 2) {
-        bad += (dev / SPACING) ** 2 + 0.3
+function anchorTerms(ctx: Context, s: State, d: Drawn) {
+  let structure = 0
+  d.routes.forEach((r, ci) => {
+    const want = ctx.anchorDirs[ci]
+    structure += Math.abs(r.length - 1 - want.length)
+    r.slice(1).forEach((p, k) => {
+      if (want[k] !== undefined && octant(r[k], p) !== want[k]) {
+        structure += 1
       }
-    }
+    })
+  })
+  const n = s.x.length
+  let [mx, my] = [0, 0]
+  for (let i = 0; i < n; i++) {
+    mx += (s.x[i] - ctx.anchor[i].x) / n
+    my += (s.y[i] - ctx.anchor[i].y) / n
   }
-  return bad
+  let anchor = 0
+  for (let i = 0; i < n; i++) {
+    anchor +=
+      (s.x[i] - ctx.anchor[i].x - mx) ** 2 +
+      (s.y[i] - ctx.anchor[i].y - my) ** 2
+  }
+  return { structure, anchor }
 }
 
 /** A bent chain whose short leg is under JOG_MIN reads as a jog, not a turn. */
@@ -364,7 +374,7 @@ export function score(ctx: Context, s: State): Breakdown {
       0
     ),
     jog: jogTerm(d),
-    corridor: corridorTerm(ctx, d),
+    ...anchorTerms(ctx, s, d),
     turn: turnTerms(ctx, d),
     ...crossingTerms(ctx, d, segs),
     ...geoTerms(ctx, d),

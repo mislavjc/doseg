@@ -141,7 +141,11 @@ function routeChains(routes: Array<LineRoute>, chains: Array<Chain>) {
   return out
 }
 
-export function loadNetwork(path: string): Network {
+/** Stations in pinned become skeleton nodes even mid-chain (anchors.ts). */
+export function loadNetwork(
+  path: string,
+  pinned: ReadonlySet<string> = new Set()
+): Network {
   const raw = readJson<TramMapNetwork>(path)
   const index = new Map(raw.stations.map((s, i) => [s.id, i]))
   const stations: Array<Station> = raw.stations.map((s) => ({
@@ -172,6 +176,7 @@ export function loadNetwork(path: string): Network {
     return (
       n.length !== 2 ||
       terminals.has(v) ||
+      pinned.has(stations[v].name) ||
       !sameSet(linesOf(v, n[0]), linesOf(v, n[1]))
     )
   }

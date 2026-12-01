@@ -1,3 +1,4 @@
+import { ANCHORS, AXIS_FIRST } from "./anchors"
 import type { Network } from "./graph"
 import type { BendChoice, Placed, Pt } from "./geometry"
 import { dist, placeStations, routeChain, segmentsTouch } from "./geometry"
@@ -48,19 +49,19 @@ export interface Context {
   geoAll: Array<Pt>
   /** Per station: on the south bank of the Sava. */
   south: Array<boolean>
-  /**
-   * Straight real streets (corridors.ts), each to be drawn as one straight
-   * segment: its stations, the chains that run along it, and the skeleton
-   * node indices on it.
-   */
-  corridors: Array<{
-    stations: Array<number>
-    chains: Array<number>
-    nodes: Array<number>
-  }>
   /** Chain pairs whose tracks really cross without a shared stop ("i|j"). */
   realCrossings: Set<string>
+  /** Anchor grid position per skeleton node (anchors.ts), parallel to net.nodes. */
+  anchor: Array<Pt>
+  /** Bend choice per chain in the anchor structure. */
+  anchorBend: Array<BendChoice>
+  /** Octilinear direction (0-7) of every leg of every chain in the anchor structure. */
+  anchorDirs: Array<Array<number>>
 }
+
+/** Octilinear direction 0-7 of a leg, counted in 45-degree steps from east. */
+export const octant = (a: Pt, b: Pt) =>
+  (Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) + 8) % 8
 
 function geoCrossings(net: Network): Set<string> {
   const out = new Set<string>()
@@ -176,69 +177,68 @@ function reference(net: Network): Array<Pt> {
   }))
 }
 
-export function makeContext(
-  net: Network,
-  south: Array<boolean>,
-  corridors: Array<Array<number>>
-): Context {
+export function makeContext(net: Network, south: Array<boolean>): Context {
   const nodeIndex = new Map(net.nodes.map((s, i) => [s, i]))
   const ref = reference(net)
   const scale = SPACING / GRID / medianGap(net, ref)
   const geoAll = ref.map((p) => ({ x: p.x * scale, y: p.y * scale }))
   const geo = net.nodes.map((s) => geoAll[s])
+  const anchorAt = new Map(Object.entries(ANCHORS))
+  const anchor = net.nodes.map((s, i) => {
+    const hit = anchorAt.get(net.stations[s].name)
+    return hit === undefined
+      ? { x: Math.round(geo[i].x), y: Math.round(geo[i].y) }
+      : { x: hit[0], y: hit[1] }
+  })
+  const anchorBend = net.chains.map((c): BendChoice =>
+    AXIS_FIRST.has(`${net.stations[c.a].name}>${net.stations[c.b].name}`)
+      ? 1
+      : 0
+  )
+  const at = (v: number) => {
+    const p = anchor[nodeIndex.get(v) ?? 0]
+    return { x: p.x * GRID, y: p.y * GRID }
+  }
+  const anchorDirs = net.chains.map((c, ci) => {
+    const r = routeChain(at(c.a), at(c.b), anchorBend[ci])
+    return r.slice(1).map((p, k) => octant(r[k], p))
+  })
   return {
+    anchor,
+    anchorBend,
+    anchorDirs,
     net,
     nodeIndex,
     geo,
     geoAll,
     south,
     realCrossings: geoCrossings(net),
-    corridors: corridors.map((stations) => {
-      const on = new Set(stations)
-      return {
-        stations,
-        chains: net.chains.flatMap((c, ci) =>
-          [c.a, ...c.mids, c.b].every((v) => on.has(v)) ? [ci] : []
-        ),
-        nodes: stations.flatMap((v) => {
-          const i = nodeIndex.get(v)
-          return i === undefined ? [] : [i]
-        }),
-      }
-    }),
   }
 }
 
 export function initialState(ctx: Context): State {
-  const n = ctx.net.nodes.length
-  const x = new Int32Array(n)
-  const y = new Int32Array(n)
-  const taken = new Set<string>()
-  ctx.geo.forEach((g, i) => {
-    let gx = Math.round(g.x)
-    const gy = Math.round(g.y)
-    while (taken.has(`${gx},${gy}`)) {
-      gx += 1
-    }
-    taken.add(`${gx},${gy}`)
-    x[i] = gx
-    y[i] = gy
-  })
-  const ys = ctx.geoAll.map((p) => p.y)
-  let river = 0
+  const x = Int32Array.from(ctx.anchor, (p) => p.x)
+  const y = Int32Array.from(ctx.anchor, (p) => p.y)
+  const s: State = { x, y, bend: [...ctx.anchorBend], river: [0, 0, 0] }
+  const pos = draw(ctx, s).pos.map((p) => ({ x: p.x / GRID, y: p.y / GRID }))
+  const [y0, y1] = [Math.min(...y), Math.max(...y)]
+  const [x0, x1] = [Math.min(...x), Math.max(...x)]
   let fewest = Infinity
-  for (
-    let r = Math.floor(Math.min(...ys));
-    r <= Math.ceil(Math.max(...ys));
-    r++
-  ) {
-    const wrong = ys.filter((v, i) => (ctx.south[i] ? v < r : v > r)).length
-    if (wrong < fewest) {
-      ;[river, fewest] = [r, wrong]
+  for (let west = y0; west <= y1; west++) {
+    for (let east = y0; east <= y1; east++) {
+      for (let step = x0; step <= x1; step++) {
+        const river: [number, number, number] = [west, east, step]
+        const wrong = pos.filter((p, i) => {
+          const row = riverRow(river, p.x)
+          return ctx.south[i] ? p.y < row + 1.5 : p.y > row - 1.5
+        }).length
+        if (wrong < fewest) {
+          ;[s.river, fewest] = [river, wrong]
+        }
+      }
     }
   }
-  const mid = Math.round((Math.min(...x) + Math.max(...x)) / 2)
-  return { x, y, bend: ctx.net.chains.map(() => 0), river: [river, river, mid] }
+  return s
 }
 
 export function draw(ctx: Context, s: State): Drawn {

@@ -1,3 +1,4 @@
+import { LABEL_SIDES } from "./anchors"
 import type { Context, Drawn } from "./layout"
 import { bundleWidth } from "./layout"
 import { textWidth } from "./heros-metrics"
@@ -10,10 +11,11 @@ import type { Pt } from "./geometry"
  * then chain order, so a chain's labels prefer to stay on one side.
  */
 
+const pinnedSides = new Map<string, Side>(Object.entries(LABEL_SIDES))
 const LABEL_H = 16
 const GAP = 5
 
-type Side = "e" | "w" | "n" | "s" | "ne" | "nw" | "se" | "sw"
+export type Side = "e" | "w" | "n" | "s" | "ne" | "nw" | "se" | "sw"
 const SIDES: Array<Side> = ["e", "w", "ne", "nw", "se", "sw", "n", "s"]
 const SIDE_COST: Record<Side, number> = {
   e: 0,
@@ -198,7 +200,8 @@ export function placeLabels(
       box: labelBox(p, w, reach, "e"),
       hit: 0,
     }
-    for (const side of SIDES) {
+    const pinned = pinnedSides.get(ctx.net.stations[station].name)
+    for (const side of pinned === undefined ? SIDES : [pinned]) {
       const box = labelBox(p, w, reach, side)
       let hit = 0
       for (const o of obstacles) {

@@ -249,38 +249,79 @@ function screenOf(data: TramMapData, width: number, height: number): Screen {
   }
 }
 
-/** A path's M, L, H, V, A and Z commands moved to screen pixels. */
+/**
+ * A path's M, L, H, V, A and Z commands, absolute or relative, as absolute
+ * commands in screen pixels.
+ */
 function transform(d: string, s: Screen): string {
   const parts = d.match(/[MLAHVZ]|-?\d*\.?\d+(?:e-?\d+)?/giu) ?? []
   const out: Array<string> = []
-  const X = (v: string) => r1(s.ox + Number(v) * s.k)
-  const Y = (v: string) => r1(s.oy + Number(v) * s.k)
+  const at = (x: number, y: number) =>
+    `${r1(s.ox + x * s.k)} ${r1(s.oy + y * s.k)}`
   let cmd = ""
+  let [x, y, x0, y0] = [0, 0, 0, 0]
   let i = 0
   while (i < parts.length) {
     if (/[a-z]/iu.test(parts[i])) {
-      cmd = parts[i].toUpperCase()
+      cmd = parts[i]
       i += 1
-      if (cmd === "Z") {
+      if (cmd.toUpperCase() === "Z") {
         out.push("Z")
+        ;[x, y] = [x0, y0]
       }
       continue
     }
-    const p = parts.slice(i)
-    if (cmd === "A") {
-      out.push(
-        `A${r1(Number(p[0]) * s.k)} ${r1(Number(p[1]) * s.k)} ${p[2]} ${p[3]} ${p[4]} ${X(p[5])} ${Y(p[6])}`
-      )
-      i += 7
-    } else if (cmd === "H" || cmd === "V") {
-      out.push(`${cmd}${cmd === "H" ? X(p[0]) : Y(p[0])}`)
+    const rel = cmd === cmd.toLowerCase()
+    const v = parts.slice(i, i + 7).map(Number)
+    const up = cmd.toUpperCase()
+    if (up === "H" || up === "V") {
+      ;[x, y] =
+        up === "H" ? [rel ? x + v[0] : v[0], y] : [x, rel ? y + v[0] : v[0]]
+      out.push(`L${at(x, y)}`)
       i += 1
-    } else {
-      out.push(`${cmd}${X(p[0])} ${Y(p[1])}`)
-      i += 2
+      continue
     }
+    const k = up === "A" ? 5 : 0
+    ;[x, y] = rel ? [x + v[k], y + v[k + 1]] : [v[k], v[k + 1]]
+    if (up === "A") {
+      out.push(
+        `A${r1(v[0] * s.k)} ${r1(v[1] * s.k)} ${v[2]} ${v[3]} ${v[4]} ${at(x, y)}`
+      )
+    } else {
+      out.push(`${up === "M" ? "M" : "L"}${at(x, y)}`)
+    }
+    if (up === "M") {
+      ;[x0, y0] = [x, y]
+      cmd = rel ? "l" : "L"
+    }
+    i += k + 2
   }
   return out.join("")
+}
+
+/** Subpaths of an absolute screen path that reach the frame and cover min px². */
+function cull(d: string, width: number, height: number, min: number): string {
+  return d
+    .split(/(?=M)/u)
+    .filter((sub) => {
+      const xs = [...sub.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/gu)]
+      const px = xs.map((m) => Number(m[1]))
+      const py = xs.map((m) => Number(m[2]))
+      const [l, r, t, b] = [
+        Math.min(...px),
+        Math.max(...px),
+        Math.min(...py),
+        Math.max(...py),
+      ]
+      return (
+        r >= 0 &&
+        l <= width &&
+        b >= 0 &&
+        t <= height &&
+        (r - l) * (b - t) >= min
+      )
+    })
+    .join("")
 }
 
 interface Frame {
@@ -567,13 +608,19 @@ function keylines(env: Env, pitch: number, radius: number) {
   })
 }
 
-function fabricAt(fabric: Fabric | null, s: Screen, tx: (d: string) => string) {
+function fabricAt(
+  fabric: Fabric | null,
+  s: Screen,
+  tx: (d: string) => string,
+  frame: [number, number]
+) {
+  const fit = (d: string, min: number) => cull(tx(d), frame[0], frame[1], min)
   return (
     fabric && {
-      buildings: tx(fabric.buildings),
-      roads: tx(fabric.roads),
-      parks: tx(fabric.parks),
-      water: tx(fabric.water),
+      buildings: fit(fabric.buildings, 6),
+      roads: fit(fabric.roads, 0),
+      parks: fit(fabric.parks, 20),
+      water: fit(fabric.water, 0),
       disc: {
         cx: r1(s.ox + fabric.disc.cx * s.k),
         cy: r1(s.oy + fabric.disc.cy * s.k),
@@ -598,7 +645,7 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
     tx,
     river: tx(layout.river.d),
     geo: env.geo,
-    fabric: fabricAt(env.fabric, s, tx),
+    fabric: fabricAt(env.fabric, s, tx, [width, height]),
     token,
   }
   const strokes = [

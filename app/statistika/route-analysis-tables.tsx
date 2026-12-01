@@ -17,12 +17,12 @@ export default function RouteAnalysisTables({
   return (
     <div className="flex flex-col gap-16">
       <ExpandableRouteTable
-        title="Tramvajske linije"
+        title="tramvajske linije"
         routes={trams}
         mode="TRAM"
       />
       <ExpandableRouteTable
-        title="Autobusne linije"
+        title="autobusne linije"
         routes={buses}
         mode="BUS"
       />
@@ -96,9 +96,7 @@ function ExpandableRouteTable({
   return (
     <div className="flex flex-col">
       <div className="mb-8 flex items-baseline gap-3">
-        <h3 className="font-mono text-label font-bold text-ink-muted">
-          {title}
-        </h3>
+        <h3 className="font-mono text-label text-ink-muted">{title}</h3>
         <span className="font-mono text-label text-ink-faint tabular-nums">
           {routes.length} {plural(routes.length, "linija", "linije", "linija")}
         </span>

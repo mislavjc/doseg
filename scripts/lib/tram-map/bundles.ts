@@ -13,7 +13,7 @@ import { optimiseOrders, orderCost, signedTurn, travelRoute } from "./ordering"
  * rounded corners.
  */
 
-const CORNER_R = 22
+export const CORNER_R = 22
 
 /** Positive when line l1 should run right of l2 on chain ci, walking a to b. */
 function compareLines(
@@ -61,7 +61,7 @@ function compareLines(
  * with the crossings and separations of the local split rule (before) and
  * of the optimised order (after).
  */
-export function lineOffsets(ctx: Context, d: Drawn) {
+export function lineOffsets(ctx: Context, d: Drawn, pitch = LINE_W) {
   const local = ctx.net.chains.map((c, ci) =>
     c.lines.toSorted((p, q) => -compareLines(ctx, d, ci, p, q))
   )
@@ -69,7 +69,7 @@ export function lineOffsets(ctx: Context, d: Drawn) {
   return {
     offsets: orders.map((order) => {
       const n = order.length
-      return new Map(order.map((l, i) => [l, ((n - 1) / 2 - i) * LINE_W]))
+      return new Map(order.map((l, i) => [l, ((n - 1) / 2 - i) * pitch]))
     }),
     before: orderCost(ctx, d, local),
     after: orderCost(ctx, d, orders),
@@ -160,13 +160,20 @@ function lineVertices(
 
 const f = (n: number) => Math.round(n * 10) / 10
 
-/** SVG path through the vertices with concentric arcs at every corner. */
-function roundedPath(vs: Array<Vertex>): string {
+/**
+ * SVG path through the vertices with concentric arcs of centreline radius
+ * radius at every corner, or mitred corners when radius is 0.
+ */
+function roundedPath(vs: Array<Vertex>, radius: number): string {
   if (vs.length === 0) {
     return ""
   }
   const parts = [`M${f(vs[0].p.x)} ${f(vs[0].p.y)}`]
   for (let i = 1; i < vs.length - 1; i++) {
+    if (radius === 0) {
+      parts.push(`L${f(vs[i].p.x)} ${f(vs[i].p.y)}`)
+      continue
+    }
     const [a, v, b] = [vs[i - 1].p, vs[i].p, vs[i + 1].p]
     const u = unit(a, v)
     const w = unit(v, b)
@@ -175,7 +182,7 @@ function roundedPath(vs: Array<Vertex>): string {
       continue
     }
     const tanHalf = Math.tan(Math.abs(turn) / 2)
-    let r = Math.max(3, CORNER_R - vs[i].off * Math.sign(turn))
+    let r = Math.max(3, radius - vs[i].off * Math.sign(turn))
     const t = Math.min(r * tanHalf, dist(a, v) / 2, dist(v, b) / 2)
     r = t / tanHalf
     parts.push(
@@ -191,7 +198,8 @@ function roundedPath(vs: Array<Vertex>): string {
 export function linePaths(
   ctx: Context,
   d: Drawn,
-  offsets: Array<Map<string, number>>
+  offsets: Array<Map<string, number>>,
+  radius = CORNER_R
 ) {
   return ctx.net.routes.map((r) => {
     const steps = ctx.net.lineChains.get(r.broj) ?? []
@@ -201,7 +209,21 @@ export function linePaths(
     return {
       broj: r.broj,
       isNight: r.isNight,
-      d: roundedPath(lineVertices(d, steps, offs, r.broj)),
+      d: roundedPath(lineVertices(d, steps, offs, r.broj), radius),
     }
   })
+}
+
+/**
+ * The path along one chain at offset off from its centreline, with the
+ * chain's corners: the seam between two strands, for a keyline.
+ */
+export function chainPath(d: Drawn, ci: number, off: number, radius: number) {
+  const offsets = d.routes.map((_, i) =>
+    i === ci ? new Map([["seam", off]]) : new Map<string, number>()
+  )
+  return roundedPath(
+    lineVertices(d, [{ chain: ci, forward: true }], offsets, "seam"),
+    radius
+  )
 }

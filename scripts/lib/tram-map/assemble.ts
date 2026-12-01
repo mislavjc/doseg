@@ -1,10 +1,10 @@
 import type { Context, Drawn, State } from "./layout"
-import { LINE_W, SPACING, bundleWidth, dirOf, draw } from "./layout"
+import { LINE_W, SPACING, dirOf, draw } from "./layout"
 import type { Breakdown } from "./score"
 import { labelsFor } from "./score"
 import type { Pt } from "./geometry"
 import { dist } from "./geometry"
-import { linePaths, lineOffsets } from "./bundles"
+import { CORNER_R, linePaths, lineOffsets } from "./bundles"
 import { fullName } from "./names"
 import type { RiverResult } from "./river"
 import type {
@@ -37,11 +37,12 @@ function tickMark(
   p: Pt,
   u: Pt,
   lines: Map<string, number>,
-  toward: Pt
+  toward: Pt,
+  pitch: number
 ): TramMapMark {
   const n = { x: -u.y, y: u.x }
   const side = (toward.x - p.x) * n.x + (toward.y - p.y) * n.y >= 0 ? 1 : -1
-  const half = bundleWidth(lines.size) / 2
+  const half = (Math.max(1, lines.size) * pitch) / 2
   const entries = [...lines.entries()].toSorted((a, b) => (b[1] - a[1]) * side)
   return {
     x1: r1(p.x + n.x * side * (half - 0.5)),
@@ -57,7 +58,7 @@ interface NodeMark {
   mark: TramMapMark
 }
 
-function nodeMark(ctx: Context, d: Drawn, v: number): NodeMark {
+function nodeMark(ctx: Context, d: Drawn, v: number, pitch: number): NodeMark {
   const p = d.pos[v]
   const incident = ctx.net.chains
     .map((c, ci) => ({ c, ci }))
@@ -72,8 +73,8 @@ function nodeMark(ctx: Context, d: Drawn, v: number): NodeMark {
   const lines = main.c.lines
   const terminal = incident.length === 1 && lines.length === 1
   const half = terminal
-    ? LINE_W / 2 + TICK
-    : Math.max(0, (bundleWidth(lines.length) - LINE_W) / 2)
+    ? pitch / 2 + TICK
+    : Math.max(0, ((lines.length - 1) * pitch) / 2)
   return {
     kind: terminal ? "terminal" : "interchange",
     mark: {
@@ -91,7 +92,8 @@ function stationsLayout(
   d: Drawn,
   raw: TramMapNetwork,
   offsets: Array<Map<string, number>>,
-  s: State
+  s: State,
+  pitch: number
 ) {
   const labels = new Map(labelsFor(ctx, s).labels.map((l) => [l.station, l]))
   const chainOf = new Map<number, number>()
@@ -108,10 +110,16 @@ function stationsLayout(
     const centre = { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }
     const { kind, mark } =
       ci === undefined
-        ? nodeMark(ctx, d, v)
+        ? nodeMark(ctx, d, v, pitch)
         : {
             kind: "tick" as const,
-            mark: tickMark(p, midDirection(d, ci, p), offsets[ci], centre),
+            mark: tickMark(
+              p,
+              midDirection(d, ci, p),
+              offsets[ci],
+              centre,
+              pitch
+            ),
           }
     const oneWay = raw.lines.flatMap((l) =>
       l.oneWay
@@ -166,17 +174,30 @@ function viewBoxOf(
   ]
 }
 
+/** Strand pitch and centreline corner radius, in map units (0 mitres). */
+export interface Strands {
+  pitch: number
+  radius: number
+}
+
+const APP_STRANDS: Strands = { pitch: LINE_W, radius: CORNER_R }
+
+/**
+ * The layout as drawn. Strands default to the app's pitch (LINE_W) and
+ * corner radius; the variant renders pass their own.
+ */
 export function assemble(
   ctx: Context,
   s: State,
   raw: TramMapNetwork,
   sc: Breakdown,
-  river: (d: Drawn) => RiverResult
+  river: (d: Drawn) => RiverResult,
+  strands: Strands = APP_STRANDS
 ): TramMapLayout {
   const d = draw(ctx, s)
-  const { offsets, before, after } = lineOffsets(ctx, d)
-  const stations = stationsLayout(ctx, d, raw, offsets, s)
-  const paths = linePaths(ctx, d, offsets)
+  const { offsets, before, after } = lineOffsets(ctx, d, strands.pitch)
+  const stations = stationsLayout(ctx, d, raw, offsets, s, strands.pitch)
+  const paths = linePaths(ctx, d, offsets, strands.radius)
   const rv = river(d)
   const nodes: Record<string, [number, number]> = {}
   ctx.net.nodes.forEach((v, i) => {
@@ -190,7 +211,7 @@ export function assemble(
   })
   return {
     viewBox: viewBoxOf(d, stations, rv.bounds),
-    lineWidth: LINE_W,
+    lineWidth: strands.pitch,
     lines: paths.map(({ broj, isNight, d: path }) => {
       const ids = raw.lines.find((l) => l.broj === broj)?.stations ?? []
       const name = (id: string | undefined) =>

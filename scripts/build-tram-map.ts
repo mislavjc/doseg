@@ -25,7 +25,11 @@ import { anneal } from "./lib/tram-map/anneal"
 import { assemble } from "./lib/tram-map/assemble"
 import { loadNetwork } from "./lib/tram-map/graph"
 import type { Context, State } from "./lib/tram-map/layout"
-import { initialState, makeContext } from "./lib/tram-map/layout"
+import {
+  initialState,
+  makeContext,
+  stateFromLayout,
+} from "./lib/tram-map/layout"
 import { loadSava, riverFor, southBank } from "./lib/tram-map/river"
 import type { Breakdown } from "./lib/tram-map/score"
 import { score } from "./lib/tram-map/score"
@@ -44,22 +48,6 @@ const flag = (name: string) => argv.includes(name)
 const opt = (name: string, fallback: string) => {
   const i = argv.indexOf(name)
   return i >= 0 && i + 1 < argv.length ? argv[i + 1] : fallback
-}
-
-function stateFromLayout(ctx: Context, layout: TramMapLayout): State {
-  const s = initialState(ctx)
-  ctx.net.nodes.forEach((v, i) => {
-    const hit = layout.skeleton.nodes[ctx.net.stations[v].id]
-    if (hit !== undefined) {
-      ;[s.x[i], s.y[i]] = hit
-    }
-  })
-  ctx.net.chains.forEach((c, ci) => {
-    const key = `${ctx.net.stations[c.a].id}>${ctx.net.stations[c.b].id}>${c.mids.length}`
-    s.bend[ci] = layout.skeleton.bends[key] ?? 0
-  })
-  s.river = layout.skeleton.river ?? s.river
-  return s
 }
 
 const readLayout = () => readJson<TramMapLayout>(LAYOUT)

@@ -1,0 +1,689 @@
+/**
+ * Pass 8 design variants of /karta-tramvaja for Paper (DOSE-16), drawn from
+ * the committed layout with the style rules in the Captain drive's
+ * handoffs/tram-research/style.md.
+ *
+ *   bun scripts/build-tram-map-basemap.ts --geo ~/.capy/work/variants/geo.json
+ *   bun scripts/build-tram-map-variants.ts [out dir]
+ *
+ * Every recipe shares one base: strands 5-6 px wide that touch, a 1 px
+ * ground keyline only between neighbouring strands of one colour, one mark
+ * per stop across the whole ribbon, one mark per interchange, one
+ * centreline corner radius with concentric strands, and a background drawn
+ * only as areas. Sizes are screen pixels at each viewport's opening zoom:
+ * the strand pitch and radius are converted to map units there and the
+ * layout is redrawn with them (assemble.ts), so the numbers hold in the
+ * render. Writes, per recipe and viewport, <out>/<recipe>-<viewport>.json
+ * ({ name, note, width, height, k, svg, labels }) and an HTML preview.
+ */
+
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { homedir } from "node:os"
+import { join } from "node:path"
+
+import { readJson } from "./lib/json"
+import { ANCHORS } from "./lib/tram-map/anchors"
+import { assemble } from "./lib/tram-map/assemble"
+import { chainPath, lineOffsets } from "./lib/tram-map/bundles"
+import { loadNetwork } from "./lib/tram-map/graph"
+import { draw, makeContext, stateFromLayout } from "./lib/tram-map/layout"
+import { loadSava, riverFor, southBank } from "./lib/tram-map/river"
+import { score } from "./lib/tram-map/score"
+import { openingView } from "@/app/karta-tramvaja/framing"
+import {
+  LEADING,
+  labelAt,
+  labelFont,
+  labelLines,
+  obstacles,
+  placeLabels,
+  vertexRuns,
+} from "@/app/karta-tramvaja/label-placement"
+import type { TramMapNetwork } from "@/lib/generated/TramMapNetwork"
+import type { TramMapData } from "@/lib/tram-map-data"
+import { loadTramMap } from "@/lib/tram-map-data"
+import { tramLineToken } from "@/lib/tram-lines"
+import type { TramMapLayout, TramMapStationLayout } from "@/lib/tram-map-layout"
+
+const OUT = process.argv[2] ?? join(homedir(), ".capy/work/variants")
+const NETWORK = "data/karta-tramvaja/network.json"
+const VIEWPORTS = { desktop: [1440, 900], mobile: [390, 844] } as const
+/** The core interchanges that keep the Heros voice in recipe C. */
+const CORE = new Set([
+  "Frankopanska",
+  "Trg bana Josipa Jelačića",
+  "Draškovićeva",
+  "Branimir centar",
+  "Glavni kolodvor",
+  "Vodnikova",
+])
+
+type Viewport = keyof typeof VIEWPORTS
+/** tick: a line-coloured tick past the outer edge; dot: a white bar inside the ribbon; ink: an ink tick through it. */
+type Stop = "tick" | "dot" | "ink"
+/** bar: a sharp white bar with an ink outline; capsule: rounded, a dot per line. */
+type Hub = "bar" | "capsule"
+
+interface Recipe {
+  name: string
+  note: string
+  /** Strand width and centreline corner radius, px; strands touch, so the pitch is w. */
+  w: number
+  radius: number
+  stop: Stop
+  hub: Hub
+  /** How far a stop's mark reaches past the ribbon edge, px (label anchor). */
+  reach: number
+  /** Every stop but the core interchanges in Geist Mono. */
+  monoHubs: boolean
+  background: (g: Ground) => string
+}
+
+/** Everything a background needs, in screen pixels. */
+interface Ground {
+  width: number
+  height: number
+  tx: (d: string) => string
+  river: string
+  geo: Geo
+  fabric: Fabric | null
+  token: (name: string) => string
+}
+
+interface Geo {
+  sava: string
+  rail: string
+  parks: string
+  water: string
+  oldTown: string
+}
+
+interface Fabric {
+  buildings: string
+  roads: string
+  parks: string
+  water: string
+  disc: { cx: number; cy: number; r: number }
+}
+
+/** Hex values of the design tokens in app/globals.css :root. */
+function tokens(): Map<string, string> {
+  const css = readFileSync("app/globals.css", "utf8")
+  return new Map(
+    [...css.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{3,8})\s*;/giu)].map((m) => [
+      m[1],
+      m[2],
+    ])
+  )
+}
+
+const r1 = (n: number) => Math.round(n * 10) / 10
+
+/** A dot hatch for parks: 1 px dots on a 6 px grid. */
+const hatch = (id: string, fill: string) =>
+  `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="${fill}"/></pattern>`
+
+const savaStroke = (g: Ground, d: string, width: number, corner = "round") =>
+  `<path d="${d}" fill="none" stroke="${g.token("sava")}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="${corner}"/>`
+
+/** An 80 px index grid and a blue-wash south bank under a mitred Sava. */
+function vignelliGround(g: Ground) {
+  const runs = vertexRuns(g.river)
+  const first = runs[0]?.[0] ?? [0, 0]
+  const last = runs.at(-1)?.at(-1) ?? first
+  const [x1, x0] =
+    first[0] < last[0] ? [g.width + 40, -40] : [-40, g.width + 40]
+  const south = `${g.river}L${x1} ${last[1]}L${x1} ${g.height + 40}L${x0} ${g.height + 40}L${x0} ${first[1]}Z`
+  const grid = [
+    ...Array.from(
+      { length: Math.ceil(g.width / 80) },
+      (_, i) => `M${i * 80} 0V${g.height}`
+    ),
+    ...Array.from(
+      { length: Math.ceil(g.height / 80) },
+      (_, i) => `M0 ${i * 80}H${g.width}`
+    ),
+  ].join("")
+  return [
+    `<path d="${grid}" fill="none" stroke="${g.token("hairline")}" stroke-width="1"/>`,
+    `<path d="${south}" fill="${g.token("blue-wash")}"/>`,
+    savaStroke(g, g.river, 26, "miter"),
+  ].join("")
+}
+
+/** Building blocks, knocked-out streets, hatched parks and water inside a disc. */
+function fabricGround(g: Ground) {
+  const river = savaStroke(g, g.river, 24)
+  if (g.fabric === null) {
+    return river
+  }
+  const f = g.fabric
+  const disc = `cx="${f.disc.cx}" cy="${f.disc.cy}" r="${f.disc.r}"`
+  return [
+    `<defs>${hatch("park-d", g.token("blue-pale"))}<clipPath id="disc"><circle ${disc}/></clipPath></defs>`,
+    river,
+    `<g clip-path="url(#disc)">`,
+    `<path d="${f.buildings}" fill="${g.token("hairline")}"/>`,
+    `<path d="${f.roads}" fill="${g.token("ground")}"/>`,
+    `<path d="${f.parks}" fill="url(#park-d)"/>`,
+    `<path d="${f.water}" fill="${g.token("sava")}"/></g>`,
+    `<circle ${disc} fill="none" stroke="${g.token("hairline-strong")}" stroke-width="1"/>`,
+  ].join("")
+}
+
+/** The real Sava, main railway, hatched parks and Gornji grad. */
+function geoGround(g: Ground) {
+  return [
+    `<defs>${hatch("park", g.token("blue-pale"))}</defs>`,
+    `<path d="${g.tx(g.geo.oldTown)}" fill="${g.token("blue-wash")}"/>`,
+    `<path d="${g.tx(g.geo.parks)}" fill="url(#park)"/>`,
+    `<path d="${g.tx(g.geo.water)}" fill="${g.token("sava")}"/>`,
+    savaStroke(g, g.tx(g.geo.sava), 26),
+    `<path d="${g.tx(g.geo.rail)}" fill="none" stroke="${g.token("ink-ghost")}" stroke-width="3" stroke-linejoin="round"/>`,
+    `<path d="${g.tx(g.geo.rail)}" fill="none" stroke="${g.token("ground")}" stroke-width="1" stroke-dasharray="5 5"/>`,
+  ].join("")
+}
+
+const RECIPES = {
+  A: {
+    name: "A Sava",
+    note: "Pure Beck schematic. 6 px touching strands, one 28 px radius, a line-coloured tick for each stop, a sharp white bar per interchange, and the schematic Sava as the only background.",
+    w: 6,
+    radius: 28,
+    stop: "tick",
+    hub: "bar",
+    reach: 5,
+    monoHubs: false,
+    background: (g) => savaStroke(g, g.river, 24),
+  },
+  B: {
+    name: "B INAT-geo",
+    note: "INAT-style geographic ground. 5 px touching strands, a generous 40 px radius, a white bar inside the ribbon for each stop, a rounded capsule with one dot per line at interchanges (the one variant that shows capsules), over the real Sava, the main railway, hatched parks and Gornji grad.",
+    w: 5,
+    radius: 40,
+    stop: "dot",
+    hub: "capsule",
+    reach: 2,
+    monoHubs: false,
+    background: geoGround,
+  },
+  C: {
+    name: "C Vignelli",
+    note: "Vignelli 1972 on our sharp system. 5 px touching strands with mitred corners, an ink tick through the ribbon for each stop, sharp white bars at interchanges, mono labels for everything but the core interchanges, a mitred Sava over a blue-wash south bank and an 80 px index grid.",
+    w: 5,
+    radius: 0,
+    stop: "ink",
+    hub: "bar",
+    reach: 3,
+    monoHubs: true,
+    background: vignelliGround,
+  },
+  D: {
+    name: "D Tiho",
+    note: "A quiet city under the network. Closed building blocks in hairline grey with the main streets knocked out, hatched parks and water inside a 5.5 km disc around Jelačić, and only the network and the Sava outside it. 5 px strands, a soft 60 px radius, white bars for stops and sharp white bars at interchanges.",
+    w: 5,
+    radius: 60,
+    stop: "dot",
+    hub: "bar",
+    reach: 2,
+    monoHubs: false,
+    background: fabricGround,
+  },
+} satisfies Record<string, Recipe>
+
+/** Map units to screen pixels at a view: an affine x' = ox + k x. */
+interface Screen {
+  k: number
+  ox: number
+  oy: number
+}
+
+function screenOf(data: TramMapData, width: number, height: number): Screen {
+  const [vx, vy, vw, vh] = data.viewBox
+  const k0 = Math.min(width / vw, height / vh)
+  const v = openingView(data)(width, height)
+  return {
+    k: v.s * k0,
+    ox: v.x + v.s * ((width - vw * k0) / 2 - vx * k0),
+    oy: v.y + v.s * ((height - vh * k0) / 2 - vy * k0),
+  }
+}
+
+/** A path's M, L, H, V, A and Z commands moved to screen pixels. */
+function transform(d: string, s: Screen): string {
+  const parts = d.match(/[MLAHVZ]|-?\d*\.?\d+(?:e-?\d+)?/giu) ?? []
+  const out: Array<string> = []
+  const X = (v: string) => r1(s.ox + Number(v) * s.k)
+  const Y = (v: string) => r1(s.oy + Number(v) * s.k)
+  let cmd = ""
+  let i = 0
+  while (i < parts.length) {
+    if (/[a-z]/iu.test(parts[i])) {
+      cmd = parts[i].toUpperCase()
+      i += 1
+      if (cmd === "Z") {
+        out.push("Z")
+      }
+      continue
+    }
+    const p = parts.slice(i)
+    if (cmd === "A") {
+      out.push(
+        `A${r1(Number(p[0]) * s.k)} ${r1(Number(p[1]) * s.k)} ${p[2]} ${p[3]} ${p[4]} ${X(p[5])} ${Y(p[6])}`
+      )
+      i += 7
+    } else if (cmd === "H" || cmd === "V") {
+      out.push(`${cmd}${cmd === "H" ? X(p[0]) : Y(p[0])}`)
+      i += 1
+    } else {
+      out.push(`${cmd}${X(p[0])} ${Y(p[1])}`)
+      i += 2
+    }
+  }
+  return out.join("")
+}
+
+interface Frame {
+  /** Station centre in px, the unit vector across the ribbon, the strands. */
+  x: number
+  y: number
+  nx: number
+  ny: number
+  strands: number
+}
+
+/** Unit direction along the nearest day line at a point, map units. */
+function nearestDirection(layout: TramMapLayout, x: number, y: number) {
+  let best = { d: Infinity, ux: 1, uy: 0 }
+  for (const l of layout.lines.filter((q) => !q.isNight)) {
+    for (const run of vertexRuns(l.d)) {
+      for (let i = 1; i < run.length; i++) {
+        const [ax, ay] = run[i - 1]
+        const [bx, by] = run[i]
+        const sl = Math.hypot(bx - ax, by - ay) || 1
+        const t = Math.max(
+          0,
+          Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (sl * sl))
+        )
+        const d = Math.hypot(ax + t * (bx - ax) - x, ay + t * (by - ay) - y)
+        if (d < best.d) {
+          best = { d, ux: (bx - ax) / sl, uy: (by - ay) / sl }
+        }
+      }
+    }
+  }
+  return best
+}
+
+/** Where a station sits on screen and which way its ribbon runs. */
+function frameOf(
+  st: TramMapStationLayout,
+  layout: TramMapLayout,
+  s: Screen,
+  pitch: number
+): Frame {
+  const { x1, y1, x2, y2 } = st.mark
+  const len = Math.hypot(x2 - x1, y2 - y1)
+  const centre = { x: s.ox + st.x * s.k, y: s.oy + st.y * s.k }
+  if (st.kind === "tick") {
+    const half = Math.hypot(x1 - st.x, y1 - st.y) + 0.5
+    return {
+      ...centre,
+      nx: (x2 - x1) / len,
+      ny: (y2 - y1) / len,
+      strands: Math.max(1, Math.round((2 * half) / pitch)),
+    }
+  }
+  if (len > 1e-6) {
+    return {
+      ...centre,
+      nx: (x2 - x1) / len,
+      ny: (y2 - y1) / len,
+      strands: Math.round(len / pitch) + 1,
+    }
+  }
+  const dir = nearestDirection(layout, st.x, st.y)
+  return { ...centre, nx: -dir.uy, ny: dir.ux, strands: 1 }
+}
+
+/** A rotated rectangle centred on (x, y), its long side across the ribbon. */
+function across(
+  f: Frame,
+  long: number,
+  short: number,
+  attrs: string,
+  rx = 0
+): string {
+  const deg = (Math.atan2(f.ny, f.nx) * 180) / Math.PI
+  return `<rect x="${r1(-long / 2)}" y="${r1(-short / 2)}" width="${r1(long)}" height="${r1(short)}" rx="${rx}" transform="translate(${r1(f.x)} ${r1(f.y)}) rotate(${r1(deg)})" ${attrs}/>`
+}
+
+interface Paint {
+  color: (broj: string) => string
+  ink: string
+  ground: string
+}
+
+/** One mark for a plain stop, spanning the whole ribbon. */
+function stopMark(
+  r: Recipe,
+  f: Frame,
+  st: TramMapStationLayout,
+  lines: Array<string>,
+  p: Paint
+) {
+  const ribbon = f.strands * r.w
+  if (r.stop === "dot") {
+    return across(f, Math.max(2, ribbon - 2), 2, `fill="${p.ground}"`)
+  }
+  if (r.stop === "ink") {
+    return across(f, ribbon + 2 * r.reach, 2, `fill="${p.ink}"`)
+  }
+  const out = (ribbon + r.reach) / 2
+  const tip = { ...f, x: f.x + f.nx * out, y: f.y + f.ny * out }
+  return across(
+    tip,
+    r.reach,
+    3,
+    `fill="${p.color(st.mark.broj ?? lines[0] ?? "")}"`
+  )
+}
+
+/** One mark for an interchange or terminus: a sharp bar or a capsule. */
+function hubMark(r: Recipe, f: Frame, lines: Array<string>, p: Paint) {
+  const ribbon = f.strands * r.w
+  if (r.hub === "bar") {
+    return across(
+      f,
+      ribbon + 6,
+      6,
+      `fill="${p.ground}" stroke="${p.ink}" stroke-width="2"`
+    )
+  }
+  const long = Math.max(ribbon, lines.length * 6) + 8
+  const dots = lines.map((l, i) => {
+    const o = ((lines.length - 1) / 2 - i) * 6
+    return `<circle cx="${r1(f.x + f.nx * o)}" cy="${r1(f.y + f.ny * o)}" r="2.2" fill="${p.color(l)}"/>`
+  })
+  return (
+    across(
+      f,
+      long,
+      12,
+      `fill="${p.ground}" stroke="${p.ink}" stroke-width="2"`,
+      6
+    ) + dots.join("")
+  )
+}
+
+function marks(
+  r: Recipe,
+  layout: TramMapLayout,
+  s: Screen,
+  pitch: number,
+  p: Paint
+) {
+  const day = new Set(layout.lines.filter((l) => !l.isNight).map((l) => l.broj))
+  const frames = new Map(
+    layout.stations.map((st) => [st.id, frameOf(st, layout, s, pitch)])
+  )
+  const links: Array<string> = []
+  const groups = Map.groupBy(
+    layout.stations.filter((st) => st.kind !== "tick"),
+    (st) => st.name
+  )
+  for (const group of groups.values()) {
+    const pts = group.flatMap((st) => frames.get(st.id) ?? [])
+    for (let i = 1; i < pts.length; i++) {
+      links.push(
+        `M${r1(pts[i - 1].x)} ${r1(pts[i - 1].y)}L${r1(pts[i].x)} ${r1(pts[i].y)}`
+      )
+    }
+  }
+  const own = layout.stations.flatMap((st) => {
+    const f = frames.get(st.id)
+    if (f === undefined) {
+      return []
+    }
+    const lines = st.lines.filter((l) => day.has(l))
+    return [
+      st.kind === "tick"
+        ? stopMark(r, f, st, lines, p)
+        : hubMark(r, f, lines, p),
+    ]
+  })
+  const link = `<path d="${links.join("")}" fill="none" stroke="${p.ink}" stroke-width="2"/>`
+  return link + own.join("")
+}
+
+/** Stations as the label placement sees them: marks reaching r.reach past the ribbon. */
+function labelStations(r: Recipe, layout: TramMapLayout, k: number) {
+  const reach = r.reach / k
+  return layout.stations.map((st): TramMapStationLayout => {
+    const kind =
+      r.monoHubs && st.kind === "interchange" && !CORE.has(st.name)
+        ? "tick"
+        : st.kind
+    if (st.kind !== "tick") {
+      return { ...st, kind }
+    }
+    const { x1, y1, x2, y2 } = st.mark
+    const len = Math.hypot(x2 - x1, y2 - y1) || 1
+    return {
+      ...st,
+      kind,
+      mark: {
+        ...st.mark,
+        x2: x2 + ((x2 - x1) / len) * reach,
+        y2: y2 + ((y2 - y1) / len) * reach,
+      },
+    }
+  })
+}
+
+interface Label {
+  lines: Array<string>
+  x: number
+  y: number
+  size: number
+  font: "heros" | "mono"
+}
+
+function labels(
+  r: Recipe,
+  layout: TramMapLayout,
+  s: Screen,
+  base: TramMapData
+): Array<Label> {
+  const stations = labelStations(r, layout, s.k)
+  const data: TramMapData = {
+    ...base,
+    lineWidth: layout.lineWidth,
+    stations,
+    lines: layout.lines.map((l) => ({ ...l, stations: [] })),
+  }
+  const placed = placeLabels(stations, obstacles(data), s.k)
+  return stations.flatMap((st) => {
+    const c = placed.get(st.id)
+    if (c === undefined) {
+      return []
+    }
+    const at = labelAt(st, c, s.k, data.lineWidth)
+    return [
+      {
+        lines: labelLines(st, c),
+        x: r1(s.ox + at.x * s.k),
+        y: r1(s.oy + at.y * s.k),
+        size: labelFont(st, c).size,
+        font: st.kind === "tick" ? "mono" : "heros",
+      },
+    ]
+  })
+}
+
+/** The render with labels as SVG text over it, in the app's fonts. */
+function preview(
+  svg: string,
+  placed: Array<Label>,
+  token: (name: string) => string
+) {
+  const fonts = `@font-face{font-family:Heros;font-weight:700;src:url(TeXGyreHeros-Bold.woff2)}`
+  const text = placed.flatMap((l) =>
+    l.lines.map((line, i) => {
+      const heros = l.font === "heros"
+      return `<text x="${l.x}" y="${r1(l.y + i * LEADING)}" font-family="${heros ? "Heros" : "Geist Mono"}" font-size="${l.size}" font-weight="${heros ? 700 : 400}" fill="${token(heros ? "ink" : "ink-2")}" stroke="${token("ground")}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${line}</text>`
+    })
+  )
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${fonts}body{margin:0;overflow:hidden}</style></head><body>${svg.replace("</svg>", `${text.join("")}</svg>`)}</body></html>`
+}
+
+/** What every recipe draws from: the committed layout and the shared ground. */
+interface Env {
+  ctx: ReturnType<typeof makeContext>
+  state: ReturnType<typeof stateFromLayout>
+  raw: TramMapNetwork
+  sc: ReturnType<typeof score>
+  d: ReturnType<typeof draw>
+  sava: Awaited<ReturnType<typeof loadSava>>
+  base: TramMapData
+  geo: Geo
+  fabric: Fabric | null
+  paint: Paint
+  token: (name: string) => string
+}
+
+/** 1 px ground keylines between neighbouring strands of one colour. */
+function keylines(env: Env, pitch: number, radius: number) {
+  const { offsets } = lineOffsets(env.ctx, env.d, pitch)
+  return offsets.flatMap((m, ci) => {
+    const order = [...m.entries()].toSorted((a, b) => a[1] - b[1])
+    return order
+      .slice(1)
+      .flatMap(([l, o], i) =>
+        tramLineToken(l) === tramLineToken(order[i][0])
+          ? [chainPath(env.d, ci, (o + order[i][1]) / 2, radius)]
+          : []
+      )
+  })
+}
+
+function fabricAt(fabric: Fabric | null, s: Screen, tx: (d: string) => string) {
+  return (
+    fabric && {
+      buildings: tx(fabric.buildings),
+      roads: tx(fabric.roads),
+      parks: tx(fabric.parks),
+      water: tx(fabric.water),
+      disc: {
+        cx: r1(s.ox + fabric.disc.cx * s.k),
+        cy: r1(s.oy + fabric.disc.cy * s.k),
+        r: r1(fabric.disc.r * s.k),
+      },
+    }
+  )
+}
+
+function render(env: Env, key: string, r: Recipe, vp: Viewport) {
+  const [width, height] = VIEWPORTS[vp]
+  const s = screenOf(env.base, width, height)
+  const tx = (p: string) => transform(p, s)
+  const strands = { pitch: r.w / s.k, radius: r.radius / s.k }
+  const river = riverFor(env.ctx, env.sava)
+  const layout = assemble(env.ctx, env.state, env.raw, env.sc, river, strands)
+  const seams = keylines(env, strands.pitch, strands.radius)
+  const { paint, token } = env
+  const g: Ground = {
+    width,
+    height,
+    tx,
+    river: tx(layout.river.d),
+    geo: env.geo,
+    fabric: fabricAt(env.fabric, s, tx),
+    token,
+  }
+  const strokes = [
+    ...layout.lines
+      .filter((l) => !l.isNight)
+      .map(
+        (l) =>
+          `<path d="${tx(l.d)}" stroke="${paint.color(l.broj)}" stroke-width="${r.w}"/>`
+      ),
+    ...seams.map(
+      (p) => `<path d="${tx(p)}" stroke="${paint.ground}" stroke-width="1"/>`
+    ),
+  ]
+  const svg = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+    `<rect width="${width}" height="${height}" fill="${paint.ground}"/>`,
+    r.background(g),
+    `<g fill="none" stroke-linejoin="${r.radius === 0 ? "miter" : "round"}" stroke-linecap="butt">${strokes.join("")}</g>`,
+    marks(r, layout, s, strands.pitch, paint),
+    "</svg>",
+  ].join("")
+  const placed = labels(r, layout, s, env.base)
+  const file = join(OUT, `${key}-${vp}.json`)
+  const out = {
+    name: r.name,
+    note: r.note,
+    width,
+    height,
+    k: s.k,
+    svg,
+    labels: placed,
+  }
+  writeFileSync(file, JSON.stringify(out))
+  writeFileSync(join(OUT, `${key}-${vp}.html`), preview(svg, placed, token))
+  console.log(
+    `${file}: k ${s.k.toFixed(3)}, ${seams.length} keylines, ${placed.length} labels`
+  )
+}
+
+async function main() {
+  const net = loadNetwork(NETWORK, new Set(Object.keys(ANCHORS)))
+  const sava = await loadSava(".cache/tram-map/sava.json")
+  const ctx = makeContext(net, southBank(net.stations, sava))
+  const state = stateFromLayout(
+    ctx,
+    readJson<TramMapLayout>("data/karta-tramvaja/layout.json")
+  )
+  let fabric: Fabric | null = null
+  try {
+    fabric = readJson<Fabric>(join(OUT, "fabric.json"))
+  } catch {
+    console.warn("no fabric.json: recipe D draws only the Sava")
+  }
+  const tok = tokens()
+  const token = (name: string) => tok.get(name) ?? "#ff00ff"
+  const env: Env = {
+    ctx,
+    state,
+    raw: readJson<TramMapNetwork>(NETWORK),
+    sc: score(ctx, state),
+    d: draw(ctx, state),
+    sava,
+    base: loadTramMap(),
+    geo: readJson<Geo>(join(OUT, "geo.json")),
+    fabric,
+    paint: {
+      color: (broj) => token(tramLineToken(broj)),
+      ink: token("ink"),
+      ground: token("ground"),
+    },
+    token,
+  }
+  mkdirSync(OUT, { recursive: true })
+  copyFileSync(
+    "app/fonts/TeXGyreHeros-Bold.woff2",
+    join(OUT, "TeXGyreHeros-Bold.woff2")
+  )
+  const only = process.env.RECIPES?.split(",")
+  for (const vp of ["desktop", "mobile"] as const) {
+    for (const [key, r] of Object.entries(RECIPES)) {
+      if (!only || only.includes(key)) {
+        render(env, key, r, vp)
+      }
+    }
+  }
+}
+
+await main()

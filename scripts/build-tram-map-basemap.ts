@@ -27,6 +27,7 @@ import {
   segPath,
   simplify,
 } from "./lib/tram-map/octilinear"
+import { chaikin, loadSava } from "./lib/tram-map/river"
 import type { Warp } from "./lib/tram-map/warp"
 import { stopWarps } from "./lib/tram-map/warp"
 import { vertexRuns } from "@/app/karta-tramvaja/label-placement"
@@ -36,6 +37,7 @@ const LAYOUT = "data/karta-tramvaja/layout.json"
 const NETWORK = "data/karta-tramvaja/network.json"
 const OUT_JSON = "data/karta-tramvaja/background.json"
 const LANDMARKS = ".cache/tram-map/landmarks-v2.json"
+const SAVA = ".cache/tram-map/sava.json"
 const RAIL = ".cache/tram-map/rail-v1.json"
 const ROADS_CACHE = ".cache/tram-map/roads-v1.json"
 const OVERPASS = "https://overpass-api.de/api/interpreter"
@@ -54,6 +56,9 @@ const MAX_EDGES = 6
 const MAX_TOL = 64
 /** Landmarks smaller than three grid squares are noise at this scale. */
 const MIN_AREA = 3 * GRID * GRID
+/** Smoothing tolerance for the variants' geography, map units; Sava in km. */
+const GEO_TOL = 4
+const SAVA_TOL = 0.05
 /** Strokes shorter than this after snapping are dropped. */
 const MIN_STROKE = 8 * GRID
 /** End legs shorter than this after a corner are trimmed away. */
@@ -387,6 +392,69 @@ function strokes(ways: Array<Array<LatLon>>, forward: Warp, o: StrokeOptions) {
 const ofWays = (elements: Array<Element>) =>
   elements.flatMap((e) => (e.type === "way" && e.geometry ? [e.geometry] : []))
 
+const argv = (name: string) => {
+  const i = process.argv.indexOf(name)
+  return i >= 0 ? process.argv[i + 1] : undefined
+}
+
+const smoothPath = (v: Array<Pt>, closed: boolean) =>
+  v.map((p, i) => `${i === 0 ? "M" : "L"}${r1(p.x)} ${r1(p.y)}`).join("") +
+  (closed ? "Z" : "")
+
+const r1 = (n: number) => Math.round(n * 10) / 10
+
+/**
+ * Landmarks as smooth true outlines rather than octilinear cut-outs: the
+ * hull simplified at GEO_TOL, for the design variants' background.
+ */
+const smoothShapes = (
+  elements: Array<Element>,
+  group: { way: Array<number>; relation: Array<number> },
+  forward: Warp
+) =>
+  elements
+    .flatMap((e) => (group[e.type].includes(e.id) ? ringsOf(e) : []))
+    .flatMap((ring) => {
+      const v = hull(ring.map(toMap(forward)))
+      return Math.abs(area(v)) >= MIN_AREA
+        ? [smoothPath(loosen(v, GEO_TOL), true)]
+        : []
+    })
+    .join("")
+
+/**
+ * The design variants' geography (scripts/build-tram-map-variants.ts): the
+ * real Sava centreline and main railway, smoothed but never snapped to the
+ * network's grid, and landmark outlines, all warped onto the drawing.
+ */
+function writeGeo(
+  path: string,
+  src: {
+    elements: Array<Element>
+    rail: Array<Array<LatLon>>
+    sava: Array<Pt>
+    forward: Warp
+    near: (p: Pt) => number
+  }
+) {
+  const { elements, rail, forward, near } = src
+  const sava = chaikin(simplify(src.sava, SAVA_TOL), 3).map((p) => forward(p))
+  const tracks = chains(rail).flatMap((chain) =>
+    runsWhere(chain.map(toMap(forward)), (p) => near(p) <= REACH)
+      .map((run) => chaikin(simplify(run, GEO_TOL), 2))
+      .filter((v) => length(v) >= MIN_STROKE)
+  )
+  const geo = {
+    sava: smoothPath(sava, false),
+    rail: tracks.map((v) => smoothPath(v, false)).join(""),
+    parks: smoothShapes(elements, PARKS, forward),
+    water: smoothShapes(elements, WATER, forward),
+    oldTown: smoothShapes(elements, OLD_TOWN, forward),
+  }
+  writeFileSync(path, JSON.stringify(geo) + "\n")
+  console.log(`wrote ${path}`)
+}
+
 async function main() {
   const layout = readJson<TramMapLayout>(LAYOUT)
   const net = loadNetwork(NETWORK)
@@ -426,6 +494,17 @@ async function main() {
     parks: landmarkPath(elements, PARKS, forward),
     water: landmarkPath(elements, WATER, forward),
     oldTown: landmarkPath(elements, OLD_TOWN, forward),
+  }
+  const geo = argv("--geo")
+  if (geo !== undefined) {
+    writeGeo(geo, {
+      elements,
+      rail: ofWays(await overpass(RAIL, RAIL_QUERY)),
+      sava: await loadSava(SAVA),
+      forward,
+      near,
+    })
+    return
   }
   writeFileSync(OUT_JSON, JSON.stringify(background, null, 1) + "\n")
   console.log(

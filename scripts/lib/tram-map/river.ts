@@ -54,7 +54,7 @@ export async function loadSava(cachePath: string): Promise<Array<Pt>> {
   return pts.map((p) => ({ x: p.gx, y: p.gy })).toSorted((a, b) => a.x - b.x)
 }
 
-function chaikin(pts: Array<Pt>, rounds: number): Array<Pt> {
+export function chaikin(pts: Array<Pt>, rounds: number): Array<Pt> {
   let cur = pts
   for (let r = 0; r < rounds; r++) {
     const next: Array<Pt> = [cur[0]]

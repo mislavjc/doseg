@@ -2,6 +2,7 @@ import { ANCHORS, AXIS_FIRST } from "./anchors"
 import type { Network } from "./graph"
 import type { BendChoice, Placed, Pt } from "./geometry"
 import { dist, placeStations, routeChain, segmentsTouch } from "./geometry"
+import type { TramMapLayout } from "@/lib/tram-map-layout"
 
 /** Target distance between neighbouring stations, map units (px at 1x). */
 export const SPACING = 48
@@ -238,6 +239,23 @@ export function initialState(ctx: Context): State {
       }
     }
   }
+  return s
+}
+
+/** The committed layout's skeleton as an optimizer state. */
+export function stateFromLayout(ctx: Context, layout: TramMapLayout): State {
+  const s = initialState(ctx)
+  ctx.net.nodes.forEach((v, i) => {
+    const hit = layout.skeleton.nodes[ctx.net.stations[v].id]
+    if (hit !== undefined) {
+      ;[s.x[i], s.y[i]] = hit
+    }
+  })
+  ctx.net.chains.forEach((c, ci) => {
+    const key = `${ctx.net.stations[c.a].id}>${ctx.net.stations[c.b].id}>${c.mids.length}`
+    s.bend[ci] = layout.skeleton.bends[key] ?? 0
+  })
+  s.river = layout.skeleton.river ?? s.river
   return s
 }
 

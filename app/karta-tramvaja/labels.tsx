@@ -3,7 +3,14 @@
 import { memo, useMemo } from "react"
 
 import type { TramMapData } from "@/lib/tram-map-data"
-import { labelAt, labelFont, obstacles, placeLabels } from "./label-placement"
+import {
+  LEADING,
+  labelAt,
+  labelFont,
+  labelLines,
+  obstacles,
+  placeLabels,
+} from "./label-placement"
 
 export const FADE = 0.25
 /** Placement re-runs every sixteenth of a zoom doubling. */
@@ -27,7 +34,8 @@ export const StationLabels = memo(function StationLabels({
   const obs = useMemo(() => obstacles(data), [data])
   const step = Math.round(Math.log2(k) * STEPS)
   const placed = useMemo(
-    () => placeLabels(data.stations, obs, 2 ** (step / STEPS)),
+    () =>
+      placeLabels(data.stations, obs, 2 ** (step / STEPS), 2 ** (0.5 / STEPS)),
     [data.stations, obs, step]
   )
   return (
@@ -51,14 +59,18 @@ export const StationLabels = memo(function StationLabels({
             key={s.id}
             transform={`translate(${at.x} ${at.y}) scale(${1 / k})`}
             fontFamily={tick ? "var(--font-mono)" : "var(--font-heros)"}
-            fontSize={labelFont(s).size}
+            fontSize={labelFont(s, c).size}
             fontWeight={tick ? 400 : 700}
             opacity={
               activeLine === null || s.lines.includes(activeLine) ? 1 : FADE
             }
             className="transition-opacity duration-200"
           >
-            {s.name}
+            {labelLines(s, c).map((line, i) => (
+              <tspan key={line} x={0} dy={i === 0 ? 0 : LEADING}>
+                {line}
+              </tspan>
+            ))}
           </text>
         )
       })}

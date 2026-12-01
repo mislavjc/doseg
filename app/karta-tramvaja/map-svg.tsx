@@ -129,12 +129,11 @@ function Background({ bg }: { bg: TramMapData["background"] }) {
       <path d={bg.oldTown} fill="var(--blue-wash)" />
       <path
         d={bg.parks}
-        fillRule="evenodd"
         style={{
           fill: "color-mix(in srgb, var(--blue-pale) 45%, transparent)",
         }}
       />
-      <path d={bg.water} fillRule="evenodd" fill="var(--sava)" />
+      <path d={bg.water} fill="var(--sava)" />
       <g fill="none" strokeLinejoin="round" strokeLinecap="round">
         <path
           d={bg.roads}

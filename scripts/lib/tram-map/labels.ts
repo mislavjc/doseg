@@ -1,7 +1,7 @@
 import { LABEL_SIDES } from "./anchors"
 import type { Context, Drawn } from "./layout"
 import { bundleWidth } from "./layout"
-import { textWidth } from "./heros-metrics"
+import { textWidth } from "@/lib/heros-metrics"
 import type { Pt } from "./geometry"
 
 /**

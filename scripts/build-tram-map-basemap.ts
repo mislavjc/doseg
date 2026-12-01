@@ -49,8 +49,15 @@ const BEND = 20
 const RAIL_TOL = 12
 const ROAD_TOL = 18
 const AREA_TOL = 8
+/** Corners a landmark keeps at most, and the loosest tolerance to get there. */
+const MAX_EDGES = 6
+const MAX_TOL = 64
+/** Landmarks smaller than three grid squares are noise at this scale. */
+const MIN_AREA = 3 * GRID * GRID
 /** Strokes shorter than this after snapping are dropped. */
-const MIN_STROKE = 4 * GRID
+const MIN_STROKE = 8 * GRID
+/** End legs shorter than this after a corner are trimmed away. */
+const STUB = 6 * GRID
 /** Nothing further than this from a stop is drawn. */
 const REACH = 280
 /** A road this close to a tram line is left to the tram line. */
@@ -148,13 +155,10 @@ function ringsOf(e: Element): Array<Array<LatLon>> {
   if (e.type === "way") {
     return [e.geometry ?? []]
   }
-  const members = e.members ?? []
-  return ["outer", "inner"].flatMap((role) =>
-    stitch(
-      members
-        .filter((m) => m.type === "way" && m.role === role)
-        .map((m) => m.geometry ?? [])
-    )
+  return stitch(
+    (e.members ?? [])
+      .filter((m) => m.type === "way" && m.role === "outer")
+      .map((m) => m.geometry ?? [])
   )
 }
 
@@ -166,6 +170,66 @@ const toMap = (forward: Warp) => (ll: LatLon) => {
 const polygon = (v: Array<Pt>) =>
   v.map((p, i) => `${i === 0 ? "M" : "L"}${p.x} ${p.y}`).join("") + "Z"
 
+/** A closed ring simplified at tolerance tol, split in two so DP has ends. */
+function loosen(pts: Array<Pt>, tol: number) {
+  const half = Math.floor(pts.length / 2)
+  return [
+    ...simplify(pts.slice(0, half + 1), tol).slice(0, -1),
+    ...simplify(pts.slice(half), tol).slice(0, -1),
+  ]
+}
+
+/**
+ * A ring as a few long octilinear edges: simplified at a tolerance that
+ * doubles until at most MAX_EDGES corners are left, then snapped, so a park
+ * reads as a cut-out shape rather than a staircase of short steps. Parks
+ * and lakes are near enough convex that their hull keeps their read.
+ */
+function cleanRing(pts: Array<Pt>): Array<Pt> | null {
+  const outline = hull(pts)
+  if (Math.abs(area(outline)) < MIN_AREA) {
+    return null
+  }
+  let tol = AREA_TOL
+  let loose = loosen(outline, tol)
+  while (loose.length > MAX_EDGES && tol < MAX_TOL) {
+    tol *= 2
+    loose = loosen(outline, tol)
+  }
+  return loose.length > 2 ? octilinear(loose, true, SNAP) : null
+}
+
+/** Shoelace area. */
+const area = (v: Array<Pt>) =>
+  v.reduce((a, p, i) => {
+    const q = v[(i + 1) % v.length]
+    return a + (p.x * q.y - q.x * p.y) / 2
+  }, 0)
+
+const cross = (o: Pt, a: Pt, b: Pt) =>
+  (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+
+/** One chain of the hull over points in sweep order, its last point left off. */
+function chainOf(list: Array<Pt>): Array<Pt> {
+  const out: Array<Pt> = []
+  for (const p of list) {
+    while (
+      out.length >= 2 &&
+      cross(out[out.length - 2], out[out.length - 1], p) <= 0
+    ) {
+      out.pop()
+    }
+    out.push(p)
+  }
+  return out.slice(0, -1)
+}
+
+/** Convex hull, Andrew's monotone chain, counter-clockwise (y down). */
+function hull(pts: Array<Pt>): Array<Pt> {
+  const sorted = pts.toSorted((a, b) => a.x - b.x || a.y - b.y)
+  return [...chainOf(sorted), ...chainOf(sorted.toReversed())]
+}
+
 /** Landmark rings of one group as sharp-cornered octilinear shapes. */
 function landmarkPath(
   elements: Array<Element>,
@@ -176,13 +240,7 @@ function landmarkPath(
     .filter((e) => group[e.type].includes(e.id))
     .flatMap((e) => ringsOf(e))
     .map((ring) => {
-      const pts = ring.slice(0, -1).map(toMap(forward))
-      const half = Math.floor(pts.length / 2)
-      const loose = [
-        ...simplify(pts.slice(0, half + 1), AREA_TOL).slice(0, -1),
-        ...simplify(pts.slice(half), AREA_TOL).slice(0, -1),
-      ]
-      const runs = loose.length > 2 ? octilinear(loose, true, SNAP) : null
+      const runs = cleanRing(ring.slice(0, -1).map(toMap(forward)))
       return runs ? polygon(runs) : ""
     })
     .join("")
@@ -280,6 +338,26 @@ function nearest(segs: Array<[Pt, Pt]>, p: Pt) {
   return best
 }
 
+const span = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y)
+
+/**
+ * A stroke without the short legs a corner leaves at either end, which
+ * read as stubs rather than streets.
+ */
+function trimmed(v: Array<Pt>): Array<Pt> {
+  let out = v
+  while (out.length > 2 && span(out[0], out[1]) < STUB) {
+    out = out.slice(1)
+  }
+  while (
+    out.length > 2 &&
+    span(out.at(-2) ?? out[0], out.at(-1) ?? out[0]) < STUB
+  ) {
+    out = out.slice(0, -1)
+  }
+  return out
+}
+
 interface StrokeOptions {
   tol: number
   /** Keep only points this function accepts, before and after snapping. */
@@ -296,7 +374,9 @@ function strokes(ways: Array<Array<LatLon>>, forward: Warp, o: StrokeOptions) {
     for (const run of runsWhere(pts, (p) => o.near(p) <= REACH)) {
       const v = octilinear(simplify(run, o.tol), false, GRID)
       const kept = v
-        ? runsWhere(densify(v), (p) => nearest(o.trams, p) > TRAM_CLEAR)
+        ? runsWhere(densify(v), (p) => nearest(o.trams, p) > TRAM_CLEAR).map(
+            (k) => trimmed(simplify(k, 0.5))
+          )
         : []
       out.push(...kept.filter((k) => length(k) >= MIN_STROKE))
     }

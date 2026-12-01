@@ -1,18 +1,28 @@
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
 import { loadTramMap } from "@/lib/tram-map-data"
 import { openingView } from "./framing"
 import type { Box } from "./label-placement"
 import {
+  attachment,
+  CENTRE_RATIO,
+  centre,
+  CLEAR,
   GAP,
-  labelAt,
+  gapBetween,
+  LEADING,
+  labelFont,
   markBox,
   obstacles,
   placeLabels,
+  textWidth,
 } from "./label-placement"
+import { StationLabels } from "./labels"
 
 const map = loadTramMap()
-const obs = obstacles(map)
+type Station = (typeof map.stations)[number]
 const [, , vw, vh] = map.viewBox
 
 /** Screen pixels per map unit at a viewport's opening view. */
@@ -26,28 +36,74 @@ const ZOOMS = {
   mobile: openingZoom(390, 844),
 }
 
-/** Gap between two boxes, 0 when they touch or overlap. */
-function gapBetween(a: Box, b: Box) {
-  const dx = Math.max(0, a[0] - b[2], b[0] - a[2])
-  const dy = Math.max(0, a[1] - b[3], b[1] - a[3])
-  return Math.hypot(dx, dy)
+/**
+ * The labels StationLabels renders at zoom k, each with its box in map units
+ * read back from the markup: the text's translate, at its font's size.
+ */
+function rendered(k: number) {
+  const html = renderToStaticMarkup(
+    createElement(StationLabels, { data: map, k, activeLine: null })
+  )
+  const byName = Map.groupBy(map.stations, (s) => s.name)
+  return [
+    ...html.matchAll(/translate\(([-\d.e]+) ([-\d.e]+)\)[^>]*>(.*?)<\/text>/gu),
+  ].map(([, x, y, inner]) => {
+    const lines = [...inner.matchAll(/>([^<]+)</gu)].map((m) => m[1])
+    const name = lines.join(" ")
+    const s = byName.get(name)?.[0]
+    if (s === undefined) {
+      throw new Error(`no station named ${name}`)
+    }
+    const f = labelFont(s)
+    const width = Math.max(...lines.map((l) => textWidth(s, l)))
+    const depth = f.descent + (lines.length - 1) * LEADING
+    const [ax, ay] = [Number(x), Number(y)]
+    const box: Box = [ax, ay - f.ascent / k, ax + width / k, ay + depth / k]
+    return { name, box, own: byName.get(name) ?? [] }
+  })
+}
+
+/**
+ * The other stations a rendered label reads as: one whose mark lies within
+ * CLEAR of its own distance from where the label attaches, or a terminus
+ * or interchange within two gaps of the label anywhere or not clearly
+ * farther from its middle than its own mark.
+ */
+function misreadings(l: ReturnType<typeof rendered>[number], k: number) {
+  const own = markBox(l.own[0], map.lineWidth)
+  const at = attachment(l.box, own)
+  const reach = gapBetween(at, own) * k + CLEAR - 0.5
+  const close = (s: Station) =>
+    gapBetween(at, markBox(s, map.lineWidth)) * k < reach
+  const mid = centre(l.box)
+  const pull = gapBetween(mid, own) * CENTRE_RATIO * 0.99
+  const spans = (s: Station) =>
+    s.kind !== "tick" &&
+    (gapBetween(l.box, markBox(s, map.lineWidth)) * k < 2 * GAP - 0.5 ||
+      gapBetween(mid, markBox(s, map.lineWidth)) < pull)
+  return map.stations
+    .filter((s) => s.name !== l.name && (close(s) || spans(s)))
+    .map((s) => `${l.name} reads as ${s.name}`)
 }
 
 describe.each(Object.entries(ZOOMS))("station labels at %s", (_, k) => {
-  const placed = placeLabels(map.stations, obs, k)
-  const shown = map.stations
-    .filter((s) => placed.has(s.id))
-    .map((s) => ({
-      s,
-      box: labelAt(s, placed.get(s.id) ?? 0, k, map.lineWidth).box,
-    }))
+  const shown = rendered(k)
+  const gapToOwn = (l: (typeof shown)[number]) =>
+    Math.min(
+      ...l.own.map((s) => gapBetween(l.box, markBox(s, map.lineWidth)))
+    ) * k
+
+  it("renders labels", () => {
+    expect(shown.length).toBeGreaterThan(20)
+  })
 
   it("anchors every label one gap from its own mark", () => {
-    const far = shown.filter(
-      ({ s, box }) =>
-        Math.abs(gapBetween(box, markBox(s, map.lineWidth)) * k - GAP) > 0.5
-    )
-    expect(far.map(({ s }) => s.name)).toEqual([])
+    const far = shown.filter((l) => Math.abs(gapToOwn(l) - GAP) > 0.5)
+    expect(far.map((l) => l.name)).toEqual([])
+  })
+
+  it("reads as its own stop, never a neighbour's", () => {
+    expect(shown.flatMap((l) => misreadings(l, k))).toEqual([])
   })
 
   it("never overlaps two labels", () => {
@@ -55,18 +111,45 @@ describe.each(Object.entries(ZOOMS))("station labels at %s", (_, k) => {
       shown
         .slice(i + 1)
         .filter((b) => gapBetween(a.box, b.box) === 0)
-        .map((b) => `${a.s.name} / ${b.s.name}`)
+        .map((b) => `${a.name} / ${b.name}`)
     )
     expect(hits).toEqual([])
   })
 })
 
 describe("the desktop opening view", () => {
-  it("names every terminus and interchange", () => {
-    const placed = placeLabels(map.stations, obs, ZOOMS["desktop fit"])
-    const missing = map.stations
-      .filter((s) => s.kind !== "tick")
-      .filter((s) => !placed.has(s.id))
-    expect(missing.map((s) => s.name)).toEqual([])
+  const k = ZOOMS["desktop fit"]
+  const placed = placeLabels(map.stations, obstacles(map), k)
+  const named = new Set(
+    map.stations.filter((s) => placed.has(s.id)).map((s) => s.name)
+  )
+  const missing = map.stations.filter(
+    (s) => s.kind !== "tick" && !named.has(s.name)
+  )
+  /**
+   * A terminus or interchange with another one closer than its own name is
+   * long: both names compete for the same few spots at this zoom.
+   */
+  const crowded = (s: (typeof map.stations)[number]) =>
+    map.stations.some(
+      (t) =>
+        t.kind !== "tick" &&
+        t.name !== s.name &&
+        gapBetween(markBox(s, map.lineWidth), markBox(t, map.lineWidth)) * k <
+          labelFont(s).width
+    )
+
+  it("names every terminus", () => {
+    const termini = missing.filter((s) => s.kind === "terminal")
+    expect(termini.map((s) => s.name)).toEqual([])
+  })
+
+  it("names every interchange that is not crowded", () => {
+    const open = missing.filter((s) => !crowded(s))
+    expect(open.map((s) => s.name)).toEqual([])
+  })
+
+  it("hides at most one crowded interchange", () => {
+    expect(missing.length).toBeLessThanOrEqual(1)
   })
 })

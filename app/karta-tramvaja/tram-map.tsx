@@ -17,8 +17,10 @@ import { usePanZoom } from "./use-pan-zoom"
  * Desktop opens on the network's west-east extent, Prečko to Dubec, below
  * the header and above the collapsed legend; only the Gračani spur (line 15
  * alone) may run off the top. Mobile opens on the city centre, the ring from
- * Trg dr. Franje Tuđmana to Šubićeva with every label whole, framed below
- * the header and zoom buttons and above the collapsed legend.
+ * Trg dr. Franje Tuđmana to Šubićeva and the spur above it with every label
+ * whole, framed below the header and zoom buttons and above the collapsed
+ * legend. Mobile pins the subject to the top of its frame, so what
+ * extends below it gets the spare height.
  */
 const CORE = new Set([
   "Trg dr. Franje Tuđmana",
@@ -47,10 +49,16 @@ function frame(width: number, height: number) {
       }
 }
 
-/** The map-unit box to open on: the centre ring on mobile, else all but the spur. */
+/**
+ * The map-unit box to open on: on mobile the centre ring and the Gračani
+ * spur above it, so the spur's labels open below the zoom buttons; on
+ * desktop everything but the spur.
+ */
 function subject(data: TramMapData, mobile: boolean) {
   const core = data.stations.filter((s) =>
-    mobile ? CORE.has(s.name) : s.lines.some((l) => l !== SPUR)
+    mobile
+      ? CORE.has(s.name) || s.lines.includes(SPUR)
+      : s.lines.some((l) => l !== SPUR)
   )
   return {
     x0: Math.min(...core.map((s) => Math.min(s.x, s.label.x))),
@@ -71,10 +79,11 @@ function openingView(data: TramMapData) {
       (box.y1 - box.y0) / ((area.y1 - area.y0) * k)
     )
     const cx = (width - vw * k) / 2 + ((area.x0 + area.x1) / 2 - vx) * k
-    const cy = (height - vh * k) / 2 + ((area.y0 + area.y1) / 2 - vy) * k
+    const top = (height - vh * k) / 2 + (area.y0 - vy) * k
+    const cy = top + ((area.y1 - area.y0) / 2) * k
     return {
       x: (box.x0 + box.x1) / 2 - s * cx,
-      y: (box.y0 + box.y1) / 2 - s * cy,
+      y: width < MOBILE_MAX ? box.y0 - s * top : (box.y0 + box.y1) / 2 - s * cy,
       s,
     }
   }

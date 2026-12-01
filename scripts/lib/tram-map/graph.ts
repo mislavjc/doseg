@@ -54,6 +54,12 @@ export const toKm = (lat: number, lon: number) => ({
   gy: (LAT0 - lat) * KM_PER_DEG_LAT,
 })
 
+/** Inverse of toKm. */
+export const fromKm = (gx: number, gy: number) => ({
+  lat: LAT0 - gy / KM_PER_DEG_LAT,
+  lon: LON0 + gx / KM_PER_DEG_LON,
+})
+
 const edgeKey = (a: number, b: number) => (a < b ? `${a}|${b}` : `${b}|${a}`)
 
 function buildEdges(routes: Array<LineRoute>) {

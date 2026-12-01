@@ -16,7 +16,7 @@ function StationMark({ s, lw }: { s: Station; lw: number }) {
   if (s.kind === "interchange") {
     return (
       <g stroke="var(--ink)">
-        <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={lw * 0.6} />
+        <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={lw} />
         {[
           [x1, y1],
           [x2, y2],
@@ -25,9 +25,9 @@ function StationMark({ s, lw }: { s: Station; lw: number }) {
             key={`${cx},${cy}`}
             cx={cx}
             cy={cy}
-            r={lw * 0.9}
+            r={lw * 1.4}
             fill="var(--ground)"
-            strokeWidth={lw * 0.4}
+            strokeWidth={lw * 0.6}
           />
         ))}
       </g>
@@ -122,10 +122,41 @@ function Stations({ data, activeLine, activeStop, onSelect }: LayerProps) {
   )
 }
 
+/**
+ * The warped basemap and landmark washes (scripts/build-tram-map-basemap.ts),
+ * kept quiet under the lines.
+ */
+function Background({ bg }: { bg: TramMapData["background"] }) {
+  return (
+    <g data-background aria-hidden>
+      <image
+        href={bg.image.href}
+        x={bg.image.x}
+        y={bg.image.y}
+        width={bg.image.width}
+        height={bg.image.height}
+        opacity={0.45}
+        style={{ imageRendering: "pixelated" }}
+      />
+      <path
+        d={bg.oldTown}
+        style={{ fill: "color-mix(in srgb, var(--ink) 5%, transparent)" }}
+      />
+      <path
+        d={bg.parks}
+        fillRule="evenodd"
+        style={{ fill: "color-mix(in srgb, var(--poi-park) 16%, transparent)" }}
+      />
+      <path d={bg.water} fillRule="evenodd" fill="var(--sava)" />
+    </g>
+  )
+}
+
 const Layers = memo(function Layers(props: LayerProps) {
   const { data } = props
   return (
     <>
+      <Background bg={data.background} />
       <path
         d={data.river.d}
         fill="none"

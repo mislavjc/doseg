@@ -43,13 +43,13 @@ export function layoutSvg(
     const m = s.mark
     if (s.kind === "interchange") {
       parts.push(
-        `<line x1="${m.x1}" y1="${m.y1}" x2="${m.x2}" y2="${m.y2}" stroke="${INK}" stroke-width="${lw * 0.6}"/>`,
+        `<line x1="${m.x1}" y1="${m.y1}" x2="${m.x2}" y2="${m.y2}" stroke="${INK}" stroke-width="${lw}"/>`,
         ...[
           [m.x1, m.y1],
           [m.x2, m.y2],
         ].map(
           ([cx, cy]) =>
-            `<circle cx="${cx}" cy="${cy}" r="${lw * 0.9}" fill="${GROUND}" stroke="${INK}" stroke-width="${lw * 0.4}"/>`
+            `<circle cx="${cx}" cy="${cy}" r="${lw * 1.4}" fill="${GROUND}" stroke="${INK}" stroke-width="${lw * 0.6}"/>`
         )
       )
     } else {

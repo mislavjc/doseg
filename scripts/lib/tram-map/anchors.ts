@@ -52,7 +52,7 @@ export const ANCHORS = {
   Prečko: [-58, 35],
   Sopot: [14, 44],
   Zapruđe: [29, 44],
-  Borovje: [35, 38],
+  Borovje: [35, 35],
 } satisfies Record<string, readonly [number, number]>
 
 /**
@@ -61,6 +61,8 @@ export const ANCHORS = {
  */
 export const AXIS_FIRST = new Set([
   "Sheraton>Draškovićeva",
+  "Borovje>Zapruđe",
+  "Zapruđe>Borovje",
   "Trg bana Josipa Jelačića>Glavni kolodvor",
   "Veslačka>Studentski dom Stjepan Radić",
   "Studentski dom Stjepan Radić>Veslačka",

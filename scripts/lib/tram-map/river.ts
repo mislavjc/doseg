@@ -6,11 +6,11 @@ import type { Context, Drawn } from "./layout"
 import { GRID, SPACING } from "./layout"
 import type { Pt } from "./geometry"
 import { toKm } from "./graph"
+import { stopWarps } from "./warp"
 
 /**
  * The Sava as a stylised band. The real centreline (OSM, cached) is carried
- * into map space by the displacement of the nearest stations, simplified,
- * and smoothed. Stations that land on the wrong bank are counted.
+ * into map space by the stop-fitted warp, simplified, and smoothed. Stations that land on the wrong bank are counted.
  */
 
 const OVERPASS = "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
@@ -110,23 +110,13 @@ export function southBank(
 }
 
 /**
- * The real centreline carried onto the drawing by the uniform scale and
- * translation that best fits the true stop positions to the drawn ones.
+ * The real centreline carried onto the drawing by the same stop-fitted warp
+ * as the background (warp.ts), so the river bends with the schematic.
  */
 function projectSava(ctx: Context, d: Drawn, sava: Array<Pt>): Array<Pt> {
-  const st = ctx.net.stations
-  const n = st.length
-  const gx = st.reduce((a, s) => a + s.gx, 0) / n
-  const gy = st.reduce((a, s) => a + s.gy, 0) / n
-  const px = d.pos.reduce((a, p) => a + p.x, 0) / n
-  const py = d.pos.reduce((a, p) => a + p.y, 0) / n
-  let [num, den] = [0, 0]
-  st.forEach((s, i) => {
-    num += (s.gx - gx) * (d.pos[i].x - px) + (s.gy - gy) * (d.pos[i].y - py)
-    den += (s.gx - gx) ** 2 + (s.gy - gy) ** 2
-  })
-  const k = num / (den || 1)
-  return sava.map((p) => ({ x: px + k * (p.x - gx), y: py + k * (p.y - gy) }))
+  const real = ctx.net.stations.map((s) => ({ x: s.gx, y: s.gy }))
+  const { forward } = stopWarps(real, d.pos)
+  return sava.map((p) => forward(p)).toSorted((a, b) => a.x - b.x)
 }
 
 /**

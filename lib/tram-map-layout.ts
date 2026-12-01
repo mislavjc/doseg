@@ -45,3 +45,15 @@ export interface TramMapLayout {
   }
   score: Record<string, number>
 }
+
+/**
+ * The background behind the schematic (scripts/build-tram-map-basemap.ts):
+ * the warped dithered basemap image and landmark washes as SVG paths, all in
+ * layout map units.
+ */
+export interface TramMapBackground {
+  image: { href: string; x: number; y: number; width: number; height: number }
+  parks: string
+  water: string
+  oldTown: string
+}

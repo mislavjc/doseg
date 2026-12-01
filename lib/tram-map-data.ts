@@ -4,7 +4,7 @@ import { getDataDir } from "@/lib/data-dir"
 import type { TramMapNetwork } from "@/lib/generated/TramMapNetwork"
 import { readJsonCached } from "@/lib/page-data"
 import { resolveStopSlugs } from "@/lib/stop-data"
-import type { TramMapLayout } from "@/lib/tram-map-layout"
+import type { TramMapBackground, TramMapLayout } from "@/lib/tram-map-layout"
 
 /**
  * The /karta-tramvaja schematic: the drawn layout (scripts/build-tram-map.ts)
@@ -24,6 +24,7 @@ export interface TramMapData {
   viewBox: TramMapLayout["viewBox"]
   lineWidth: number
   river: TramMapLayout["river"]
+  background: TramMapBackground
   stations: TramMapLayout["stations"]
   lines: Array<TramMapLine>
   /** Station id to its /stanice page slug, where one exists. */
@@ -34,9 +35,12 @@ export function loadTramMap(): TramMapData {
   const dir = join(getDataDir(), "karta-tramvaja")
   const layout = readJsonCached<TramMapLayout>(join(dir, "layout.json"))
   const network = readJsonCached<TramMapNetwork>(join(dir, "network.json"))
-  if (!layout || !network) {
+  const background = readJsonCached<TramMapBackground>(
+    join(dir, "background.json")
+  )
+  if (!layout || !network || !background) {
     throw new Error(
-      "data/karta-tramvaja missing: run the transit crate with --tram-map, then scripts/build-tram-map.ts"
+      "data/karta-tramvaja missing: run the transit crate with --tram-map, then scripts/build-tram-map.ts and scripts/build-tram-map-basemap.ts"
     )
   }
   const byName = resolveStopSlugs(network.stations)
@@ -52,6 +56,7 @@ export function loadTramMap(): TramMapData {
     viewBox: layout.viewBox,
     lineWidth: layout.lineWidth,
     river: layout.river,
+    background,
     stations: layout.stations,
     lines: layout.lines.map(({ broj, isNight, terminals, d }) => ({
       broj,

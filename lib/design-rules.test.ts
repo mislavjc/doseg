@@ -75,6 +75,17 @@ describe("design rules (AGENTS.md)", () => {
     ).toEqual([])
   })
 
+  it("never scales SVG text through a computed viewBox", () => {
+    const withText = files.filter((file) =>
+      readFileSync(join(root, file), "utf8").includes("<text")
+    )
+    expect(
+      offenders(/viewBox=\{/gu, () => true, withText).filter(
+        (o) => !o.startsWith("components/dither-hero.tsx")
+      )
+    ).toEqual([])
+  })
+
   it("has no all-caps or tracked-caps labels", () => {
     expect(
       offenders(

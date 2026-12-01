@@ -1,12 +1,10 @@
 import { join } from "node:path"
 import { getDataDir } from "@/lib/data-dir"
 import { readJsonCached } from "@/lib/page-data"
-import { scaleLinear } from "@visx/scale"
-import { Group } from "@visx/group"
-import { LinePath } from "@visx/shape"
-import { GridRows, GridColumns } from "@visx/grid"
 import { fmtHR } from "@/lib/format"
 import { StatEyebrow, StatModuleLead, StatModuleTitle } from "./stat-typography"
+import { ProfileChart } from "./accessibility-profile-chart"
+import type { ChartLine, HourDatum } from "./accessibility-profile-chart"
 import type {
   AccessibilityProfileOutput,
   DistrictHourlyProfile,
@@ -28,16 +26,6 @@ interface ProfileInsights {
   biggestDrop: DistrictHourlyProfile
   smallestDrop: DistrictHourlyProfile
   hours: Array<number>
-}
-
-type HourDatum = { hour: number; cells: number }
-
-interface ChartLine {
-  id: string
-  data: Array<HourDatum>
-  color: string
-  width: number
-  dash?: string
 }
 
 function computeInsights(data: AccessibilityProfileOutput): ProfileInsights {
@@ -172,257 +160,17 @@ function ProfileChartCard({ insights }: { insights: ProfileInsights }) {
       <p className="mb-8 text-body text-ink-2">
         Broj dosežnih ćelija po satu za odabrane kvartove i gradski prosjek.
       </p>
-      <ProfileChart insights={insights} />
+      <ProfileChart
+        lines={buildChartLines(insights)}
+        hours={insights.hours}
+        peak={{ hour: insights.cityPeakHour, cells: insights.cityPeakCells }}
+        trough={{
+          hour: insights.cityTroughHour,
+          cells: insights.cityTroughCells,
+        }}
+      />
       <ProfileLegend insights={insights} />
     </div>
-  )
-}
-
-function ProfileChart({ insights }: { insights: ProfileInsights }) {
-  const margin = { top: 16, right: 12, bottom: 36, left: 44 }
-  const w = 520
-  const h = 300
-  const innerW = w - margin.left - margin.right
-  const innerH = h - margin.top - margin.bottom
-
-  const allCells = [
-    ...insights.top3.flatMap((d) => d.reachableCells),
-    ...insights.bottom3.flatMap((d) => d.reachableCells),
-    ...insights.cityAvgByHour,
-  ]
-  const maxCells = Math.max(...allCells)
-  const yMax = Math.ceil(maxCells / 100) * 100 || maxCells + 50
-
-  const xScale = scaleLinear<number>({
-    domain: [insights.hours[0], insights.hours[insights.hours.length - 1]],
-    range: [0, innerW],
-  })
-  const yScale = scaleLinear<number>({ domain: [0, yMax], range: [innerH, 0] })
-  const yTicks = Array.from(
-    { length: Math.min(6, Math.ceil(yMax / 100) + 1) },
-    (_, i) => Math.round((yMax / 5) * i)
-  )
-  const lines = buildChartLines(insights)
-
-  return (
-    <div className="relative mx-auto w-full">
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        className="w-full"
-        role="img"
-        aria-label="24-satni profil dostupnosti - linijski grafikon"
-      >
-        <Group top={margin.top} left={margin.left}>
-          <ChartGrid
-            xScale={xScale}
-            yScale={yScale}
-            innerW={innerW}
-            innerH={innerH}
-            yTicks={yTicks}
-            hours={insights.hours}
-          />
-          <ChartAxes
-            xScale={xScale}
-            yScale={yScale}
-            innerW={innerW}
-            innerH={innerH}
-            yTicks={yTicks}
-            hours={insights.hours}
-          />
-          <ChartLines lines={lines} xScale={xScale} yScale={yScale} />
-          <ChartMarkers insights={insights} xScale={xScale} yScale={yScale} />
-        </Group>
-      </svg>
-    </div>
-  )
-}
-
-type LinearScale = ReturnType<typeof scaleLinear<number>>
-
-function ChartGrid({
-  xScale,
-  yScale,
-  innerW,
-  innerH,
-  yTicks,
-  hours,
-}: {
-  xScale: LinearScale
-  yScale: LinearScale
-  innerW: number
-  innerH: number
-  yTicks: Array<number>
-  hours: Array<number>
-}) {
-  return (
-    <>
-      <GridRows
-        scale={yScale}
-        width={innerW}
-        tickValues={yTicks}
-        stroke="var(--ink-faint)"
-        strokeOpacity={0.15}
-        strokeWidth={1}
-      />
-      <GridColumns
-        scale={xScale}
-        height={innerH}
-        tickValues={hours.filter((h) => h % 3 === 0)}
-        stroke="var(--ink-faint)"
-        strokeOpacity={0.1}
-        strokeWidth={1}
-      />
-      <line
-        x1={0}
-        y1={0}
-        x2={0}
-        y2={innerH}
-        stroke="var(--ink-ghost)"
-        strokeWidth={0.5}
-      />
-      <line
-        x1={0}
-        y1={innerH}
-        x2={innerW}
-        y2={innerH}
-        stroke="var(--ink-ghost)"
-        strokeWidth={0.5}
-      />
-    </>
-  )
-}
-
-function ChartAxes({
-  xScale,
-  yScale,
-  innerW,
-  innerH,
-  yTicks,
-  hours,
-}: {
-  xScale: LinearScale
-  yScale: LinearScale
-  innerW: number
-  innerH: number
-  yTicks: Array<number>
-  hours: Array<number>
-}) {
-  return (
-    <>
-      {yTicks.map((v) => (
-        <text
-          key={v}
-          x={-8}
-          y={yScale(v) + 1}
-          textAnchor="end"
-          dominantBaseline="middle"
-          className="fill-ink-muted font-mono text-label"
-        >
-          {v}
-        </text>
-      ))}
-      {hours
-        .filter((h) => h % 2 === 1 || h === 5 || h === 23)
-        .map((h) => (
-          <text
-            key={h}
-            x={xScale(h)}
-            y={innerH + 16}
-            textAnchor="middle"
-            className="fill-ink-muted font-mono text-label"
-          >
-            {h}:00
-          </text>
-        ))}
-      <text
-        x={innerW / 2}
-        y={innerH + 30}
-        textAnchor="middle"
-        className="fill-ink-muted font-mono text-label font-bold"
-      >
-        Sat
-      </text>
-      <text
-        x={-30}
-        y={-6}
-        textAnchor="start"
-        className="fill-ink-muted font-mono text-label font-bold"
-      >
-        Ćelije
-      </text>
-    </>
-  )
-}
-
-function ChartLines({
-  lines,
-  xScale,
-  yScale,
-}: {
-  lines: Array<ChartLine>
-  xScale: LinearScale
-  yScale: LinearScale
-}) {
-  return (
-    <>
-      {lines.map((line) => (
-        <LinePath<HourDatum>
-          key={line.id}
-          data={line.data}
-          x={(d) => xScale(d.hour)}
-          y={(d) => yScale(d.cells)}
-          stroke={line.color}
-          strokeWidth={line.width}
-          strokeDasharray={line.dash}
-          strokeLinecap="round"
-        />
-      ))}
-    </>
-  )
-}
-
-function ChartMarkers({
-  insights,
-  xScale,
-  yScale,
-}: {
-  insights: ProfileInsights
-  xScale: LinearScale
-  yScale: LinearScale
-}) {
-  return (
-    <>
-      <circle
-        cx={xScale(insights.cityPeakHour)}
-        cy={yScale(insights.cityPeakCells)}
-        r={4}
-        fill="var(--ink-muted)"
-        stroke="white"
-        strokeWidth={1.5}
-      />
-      <circle
-        cx={xScale(insights.cityTroughHour)}
-        cy={yScale(insights.cityTroughCells)}
-        r={4}
-        fill="var(--ink-muted)"
-        stroke="white"
-        strokeWidth={1.5}
-      />
-      <text
-        x={xScale(insights.cityPeakHour) + 6}
-        y={yScale(insights.cityPeakCells) - 6}
-        className="fill-ink-muted font-mono text-label"
-      >
-        vrh
-      </text>
-      <text
-        x={xScale(insights.cityTroughHour) + 6}
-        y={yScale(insights.cityTroughCells) + 12}
-        className="fill-ink-muted font-mono text-label"
-      >
-        dno
-      </text>
-    </>
   )
 }
 

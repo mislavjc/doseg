@@ -57,9 +57,9 @@ function LorenzChart({
 }: {
   lorenzPoints: Array<{ x: number; y: number }>
 }) {
-  const lm = { top: 10, right: 10, bottom: 30, left: 30 }
-  const lw = 280
-  const lh = 280
+  const lm = { top: 12, right: 20, bottom: 44, left: 64 }
+  const lw = 320
+  const lh = 320
   const liw = lw - lm.left - lm.right
   const lih = lh - lm.top - lm.bottom
   const lxScale = scaleLinear<number>({ domain: [0, 1], range: [0, liw] })
@@ -68,8 +68,9 @@ function LorenzChart({
   return (
     <div className="relative mx-auto w-full max-w-[320px]">
       <svg
-        viewBox={`0 0 ${lw} ${lh}`}
-        className="w-full"
+        width={lw}
+        height={lh}
+        className="mx-auto block"
         aria-label="Lorenzova krivulja dostupnosti"
       >
         <Group top={lm.top} left={lm.left}>
@@ -192,21 +193,21 @@ function LorenzAxisLabels({
       ))}
       <text
         x={liw / 2}
-        y={lih + 28}
+        y={lih + 36}
         textAnchor="middle"
         className="fill-ink-muted font-mono text-label"
       >
-        Udio stanovništva (%)
+        udio stanovništva (%)
       </text>
       <text
-        x={-22}
+        x={-52}
         y={lih / 2}
         textAnchor="middle"
         dominantBaseline="middle"
-        transform={`rotate(-90, -22, ${lih / 2})`}
+        transform={`rotate(-90, -52, ${lih / 2})`}
         className="fill-ink-muted font-mono text-label"
       >
-        Udio dostupnosti (%)
+        udio dostupnosti (%)
       </text>
     </>
   )

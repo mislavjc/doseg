@@ -12,11 +12,11 @@ import { plural } from "@/app/linije/copy"
 import {
   ChartGrid,
   ChartSvg,
+  useChartWidth,
   ChartYLabels,
   computeBarLayout,
   HitAreas,
   INNER_HEIGHT,
-  MARGIN,
   SvgTooltip,
   TimeBars,
 } from "./time-chart"
@@ -459,9 +459,6 @@ function EmptyState() {
 
 // --- Charts ---
 
-const CHART_WIDTH = 700
-const INNER_WIDTH = CHART_WIDTH - MARGIN.left - MARGIN.right
-
 const delayColor = (delay: number) =>
   delay < 180 ? "var(--zg-blue)" : "var(--ink-ghost)"
 const cvColor = (cv: number) =>
@@ -481,7 +478,7 @@ function fmtDelayAxis(v: number): string {
   return `${m}m`
 }
 
-function useDelayScales(points: Array<HistoryPoint>) {
+function useDelayScales(points: Array<HistoryPoint>, innerWidth: number) {
   return useMemo(() => {
     const tsMin = points.reduce((m, p) => Math.min(m, p.ts), Infinity)
     const tsMax = points.reduce((m, p) => Math.max(m, p.ts), -Infinity)
@@ -489,7 +486,7 @@ function useDelayScales(points: Array<HistoryPoint>) {
     const minD = points.reduce((m, p) => Math.min(m, p.avgDelay), 0)
     const xScale = scaleTime<number>({
       domain: [new Date(tsMin * 1000), new Date(tsMax * 1000)],
-      range: [0, INNER_WIDTH],
+      range: [0, innerWidth],
     })
     const yScale = scaleLinear<number>({
       domain: [minD < 0 ? minD * 1.15 : 0, maxD * 1.15],
@@ -514,7 +511,7 @@ function useDelayScales(points: Array<HistoryPoint>) {
       totalTrips,
       maxTrips,
     }
-  }, [points])
+  }, [points, innerWidth])
 }
 
 function DelayChartBody({
@@ -528,17 +525,22 @@ function DelayChartBody({
   hovered: HistoryPoint | null
   onHover: (p: HistoryPoint | null) => void
 }) {
-  const { xScale, yScale, xTicks, yTicks } = useDelayScales(points)
+  const [chartRef, chartWidth, innerWidth] = useChartWidth()
+  const { xScale, yScale, xTicks, yTicks } = useDelayScales(points, innerWidth)
   const { gap, barWidth } = computeBarLayout(points, xScale, 8, 0.4)
 
   return (
-    <ChartSvg width={CHART_WIDTH} label="Grafikon prosječnog kašnjenja">
-      <ChartGrid yScale={yScale} yTicks={yTicks} innerWidth={INNER_WIDTH} />
+    <ChartSvg
+      chartRef={chartRef}
+      width={chartWidth}
+      label="Grafikon prosječnog kašnjenja"
+    >
+      <ChartGrid yScale={yScale} yTicks={yTicks} innerWidth={innerWidth} />
       {yTicks[0] < 0 && (
         <line
           x1={0}
           y1={yScale(0) ?? 0}
-          x2={INNER_WIDTH}
+          x2={innerWidth}
           y2={yScale(0) ?? 0}
           stroke="var(--ink-faint)"
           strokeWidth={1}
@@ -561,7 +563,7 @@ function DelayChartBody({
       <ChartYLabels
         ticks={yTicks}
         yScale={yScale}
-        innerWidth={INNER_WIDTH}
+        innerWidth={innerWidth}
         format={fmtDelayAxis}
       />
 
@@ -569,7 +571,7 @@ function DelayChartBody({
         <SvgTooltip
           x={xScale(new Date(hovered.ts * 1000)) ?? 0}
           y={(yScale(Math.max(0, hovered.avgDelay)) ?? 0) - 10}
-          innerWidth={INNER_WIDTH}
+          innerWidth={innerWidth}
           title={fmtTooltipTime(hovered.ts, timeRange)}
           value={fmtDelayDetailed(hovered.avgDelay)}
           subtitle={`${hovered.tripCount} ${plural(hovered.tripCount, "polazak", "polaska", "polazaka")}`}
@@ -674,7 +676,7 @@ function DelayChartHeader({ points }: { points: Array<HistoryPoint> }) {
 
 // --- Headway chart ---
 
-function useHeadwayScales(points: Array<HistoryPoint>) {
+function useHeadwayScales(points: Array<HistoryPoint>, innerWidth: number) {
   return useMemo(() => {
     const pts = points.filter((p) => p.headwayCv !== undefined)
     if (pts.length === 0) {
@@ -685,7 +687,7 @@ function useHeadwayScales(points: Array<HistoryPoint>) {
     const maxCv = pts.reduce((m, p) => Math.max(m, p.headwayCv ?? 0), 0.6)
     const xScale = scaleTime<number>({
       domain: [new Date(tsMin * 1000), new Date(tsMax * 1000)],
-      range: [0, INNER_WIDTH],
+      range: [0, innerWidth],
     })
     const yScale = scaleLinear<number>({
       domain: [0, Math.min(maxCv * 1.2, 1.5)],
@@ -715,7 +717,7 @@ function useHeadwayScales(points: Array<HistoryPoint>) {
       maxTrips,
       pts,
     }
-  }, [points])
+  }, [points, innerWidth])
 }
 
 function HeadwayChartBody({
@@ -727,6 +729,9 @@ function HeadwayChartBody({
   yScale,
   xTicks,
   yTicks,
+  chartRef,
+  chartWidth,
+  innerWidth,
 }: {
   pts: Array<HistoryPoint>
   timeRange: TimeRange
@@ -737,13 +742,20 @@ function HeadwayChartBody({
   xTicks: Array<Date>
   yTicks: Array<number>
   maxTrips: number
+  chartRef: ReturnType<typeof useChartWidth>[0]
+  chartWidth: number
+  innerWidth: number
 }) {
   const { gap, barWidth } = computeBarLayout(pts, xScale, 8, 0.4)
 
   return (
-    <ChartSvg width={CHART_WIDTH} label="Grafikon regularnosti razmaka">
-      <ChartGrid yScale={yScale} yTicks={yTicks} innerWidth={INNER_WIDTH} />
-      <RegularityZone yScale={yScale} />
+    <ChartSvg
+      chartRef={chartRef}
+      width={chartWidth}
+      label="Grafikon regularnosti razmaka"
+    >
+      <ChartGrid yScale={yScale} yTicks={yTicks} innerWidth={innerWidth} />
+      <RegularityZone yScale={yScale} innerWidth={innerWidth} />
 
       <TimeBars
         points={pts}
@@ -760,7 +772,7 @@ function HeadwayChartBody({
       <ChartYLabels
         ticks={yTicks}
         yScale={yScale}
-        innerWidth={INNER_WIDTH}
+        innerWidth={innerWidth}
         format={(v) => v.toFixed(1)}
       />
 
@@ -768,7 +780,7 @@ function HeadwayChartBody({
         <SvgTooltip
           x={xScale(new Date(hovered.ts * 1000)) ?? 0}
           y={(yScale(hovered.headwayCv ?? 0) ?? 0) - 10}
-          innerWidth={INNER_WIDTH}
+          innerWidth={innerWidth}
           title={fmtTooltipTime(hovered.ts, timeRange)}
           value={`CV ${hovered.headwayCv?.toFixed(2)}`}
           subtitle={
@@ -791,7 +803,8 @@ function HeadwayChart({
   timeRange: TimeRange
 }) {
   const [hovered, setHovered] = useState<HistoryPoint | null>(null)
-  const scales = useHeadwayScales(points)
+  const [chartRef, chartWidth, innerWidth] = useChartWidth()
+  const scales = useHeadwayScales(points, innerWidth)
   if (!scales) {
     return null
   }
@@ -821,6 +834,9 @@ function HeadwayChart({
           xTicks={xTicks}
           yTicks={yTicks}
           maxTrips={maxTrips}
+          chartRef={chartRef}
+          chartWidth={chartWidth}
+          innerWidth={innerWidth}
         />
       </div>
     </div>
@@ -829,8 +845,10 @@ function HeadwayChart({
 
 function RegularityZone({
   yScale,
+  innerWidth,
 }: {
   yScale: ReturnType<typeof scaleLinear<number>>
+  innerWidth: number
 }) {
   const y03 = yScale(0.3) ?? 0
   return (
@@ -838,7 +856,7 @@ function RegularityZone({
       <rect
         x={0}
         y={y03}
-        width={INNER_WIDTH}
+        width={innerWidth}
         height={Math.max(0, (yScale(0) ?? 0) - y03)}
         fill="var(--ink-faint)"
         fillOpacity={0.06}
@@ -846,7 +864,7 @@ function RegularityZone({
       <line
         x1={0}
         y1={y03}
-        x2={INNER_WIDTH}
+        x2={innerWidth}
         y2={y03}
         stroke="var(--ink-faint)"
         strokeWidth={1}
@@ -854,7 +872,7 @@ function RegularityZone({
         strokeOpacity={0.35}
       />
       <text
-        x={INNER_WIDTH - 2}
+        x={innerWidth - 2}
         y={y03 - 4}
         textAnchor="end"
         className="fill-ink-muted font-mono text-label"

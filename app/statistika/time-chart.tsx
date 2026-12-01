@@ -3,12 +3,13 @@ import { Group } from "@visx/group"
 import { Bar } from "@visx/shape"
 import { GridRows } from "@visx/grid"
 import { cn } from "@/lib/utils"
+import { useElementWidth } from "@/hooks/use-element-width"
 
 type XScale = ReturnType<typeof scaleTime<number>>
 type YScale = ReturnType<typeof scaleLinear<number>>
 
 const CHART_HEIGHT = 240
-export const MARGIN = { top: 16, right: 48, bottom: 40, left: 16 }
+const MARGIN = { top: 16, right: 48, bottom: 40, left: 16 }
 export const INNER_HEIGHT = CHART_HEIGHT - MARGIN.top - MARGIN.bottom
 
 export function computeBarLayout(
@@ -27,29 +28,43 @@ export function computeBarLayout(
   return { gap, barWidth: Math.max(minWidth, gap * factor) }
 }
 
+export function useChartWidth() {
+  const [ref, width] = useElementWidth<HTMLDivElement>()
+  return [ref, width, Math.max(0, width - MARGIN.left - MARGIN.right)] as const
+}
+
 export function ChartSvg({
+  chartRef,
   width,
   clip,
   label,
   children,
 }: {
+  chartRef: ReturnType<typeof useChartWidth>[0]
   width: number
   clip?: boolean
   label: string
   children: React.ReactNode
 }) {
   return (
-    <div className={cn("relative mx-auto w-full", clip && "overflow-hidden")}>
-      <svg
-        viewBox={`0 0 ${width} ${CHART_HEIGHT}`}
-        className="w-full"
-        role="img"
-        aria-label={label}
-      >
-        <Group top={MARGIN.top} left={MARGIN.left}>
-          {children}
-        </Group>
-      </svg>
+    <div
+      ref={chartRef}
+      className={cn("relative w-full", clip && "overflow-hidden")}
+      style={{ height: CHART_HEIGHT }}
+    >
+      {width > 0 && (
+        <svg
+          width={width}
+          height={CHART_HEIGHT}
+          className="block"
+          role="img"
+          aria-label={label}
+        >
+          <Group top={MARGIN.top} left={MARGIN.left}>
+            {children}
+          </Group>
+        </svg>
+      )}
     </div>
   )
 }

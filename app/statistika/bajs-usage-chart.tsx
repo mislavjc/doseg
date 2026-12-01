@@ -9,11 +9,11 @@ import { plural } from "@/app/linije/copy"
 import {
   ChartGrid,
   ChartSvg,
+  useChartWidth,
   ChartYLabels,
   computeBarLayout,
   HitAreas,
   INNER_HEIGHT,
-  MARGIN,
   SvgTooltip,
   TimeBars,
 } from "./time-chart"
@@ -28,9 +28,6 @@ interface UsagePoint {
 }
 
 // --- Constants ---
-
-const CHART_WIDTH = 600
-const INNER_WIDTH = CHART_WIDTH - MARGIN.left - MARGIN.right
 
 // --- Helpers ---
 
@@ -62,7 +59,7 @@ function useBajsUsageHistory() {
 
 // --- Scales ---
 
-function useUsageScales(points: Array<UsagePoint>) {
+function useUsageScales(points: Array<UsagePoint>, innerWidth: number) {
   return useMemo(() => {
     const tsMin = points.reduce((m, p) => Math.min(m, p.ts), Infinity)
     const tsMax = points.reduce((m, p) => Math.max(m, p.ts), -Infinity)
@@ -70,7 +67,7 @@ function useUsageScales(points: Array<UsagePoint>) {
 
     const xScale = scaleTime<number>({
       domain: [new Date(tsMin * 1000), new Date(tsMax * 1000)],
-      range: [0, INNER_WIDTH],
+      range: [0, innerWidth],
     })
     const yScale = scaleLinear<number>({
       domain: [0, maxBikes * 1.15],
@@ -86,7 +83,7 @@ function useUsageScales(points: Array<UsagePoint>) {
     const avg = points.reduce((s, p) => s + p.bikesInUse, 0) / points.length
 
     return { xScale, yScale, xTicks, yTicks, current, peak, avg }
-  }, [points])
+  }, [points, innerWidth])
 }
 
 // --- Component ---
@@ -111,8 +108,11 @@ export default function BajsUsageChart() {
 
 function ChartCard({ points }: { points: Array<UsagePoint> }) {
   const [hovered, setHovered] = useState<UsagePoint | null>(null)
-  const { xScale, yScale, xTicks, yTicks, current, peak, avg } =
-    useUsageScales(points)
+  const [chartRef, chartWidth, innerWidth] = useChartWidth()
+  const { xScale, yScale, xTicks, yTicks, current, peak, avg } = useUsageScales(
+    points,
+    innerWidth
+  )
   const { gap, barWidth } = computeBarLayout(points, xScale, 2, 0.65)
   const barColor = (v: number) =>
     v > avg * 1.2 ? "var(--zg-blue)" : "var(--blue-pale)"
@@ -125,16 +125,17 @@ function ChartCard({ points }: { points: Array<UsagePoint> }) {
           <h4 className="text-body text-ink-muted">Dnevni trend korištenja</h4>
         </div>
         <ChartSvg
-          width={CHART_WIDTH}
+          chartRef={chartRef}
+          width={chartWidth}
           clip
           label="Grafikon korištenja BAJS bicikala"
         >
-          <ChartGrid yScale={yScale} yTicks={yTicks} innerWidth={INNER_WIDTH} />
+          <ChartGrid yScale={yScale} yTicks={yTicks} innerWidth={innerWidth} />
           {yTicks[0] <= 0 && (
             <line
               x1={0}
               y1={yScale(0) ?? 0}
-              x2={INNER_WIDTH}
+              x2={innerWidth}
               y2={yScale(0) ?? 0}
               stroke="var(--ink-faint)"
               strokeWidth={1}
@@ -163,7 +164,7 @@ function ChartCard({ points }: { points: Array<UsagePoint> }) {
           <ChartYLabels
             ticks={yTicks}
             yScale={yScale}
-            innerWidth={INNER_WIDTH}
+            innerWidth={innerWidth}
             format={fmtHR}
           />
 
@@ -171,7 +172,7 @@ function ChartCard({ points }: { points: Array<UsagePoint> }) {
             <SvgTooltip
               x={xScale(new Date(hovered.ts * 1000)) ?? 0}
               y={(yScale(hovered.bikesInUse) ?? 0) - 10}
-              innerWidth={INNER_WIDTH}
+              innerWidth={innerWidth}
               title={fmtTime(hovered.ts)}
               value={`${hovered.bikesInUse} ${plural(hovered.bikesInUse, "bicikl", "bicikla", "bicikala")}`}
               subtitle={`${hovered.available} dostupno na stanicama`}

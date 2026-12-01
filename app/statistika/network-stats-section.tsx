@@ -251,7 +251,7 @@ function NetworkOverview({ data }: { data: NetworkStatsOutput }) {
 // ---------------------------------------------------------------------------
 // 2. Hourly Frequency Heatmap
 // ---------------------------------------------------------------------------
-const HEATMAP_CELL_W = 28
+const HEATMAP_CELL_W = 26
 const HEATMAP_CELL_H = 28
 const HEATMAP_GAP = 2
 const HEATMAP_LABEL_W = 48
@@ -276,8 +276,7 @@ function HeatmapSvg({
       <svg
         width={svgW}
         height={svgH}
-        viewBox={`0 0 ${svgW} ${svgH}`}
-        className="mx-auto block w-full max-w-none shrink-0 sm:w-auto sm:max-w-full"
+        className="mx-auto block shrink-0"
         role="img"
         aria-label="Heatmap satnih polazaka tramvaja"
       >
@@ -1319,7 +1318,7 @@ function PulseHubRow({ hub }: { hub: PulseHub }) {
   )
 }
 
-const PULSE_CELL_W = 32
+const PULSE_CELL_W = 28
 const PULSE_CELL_H = 28
 const PULSE_GAP = 2
 const PULSE_LABEL_W = 120
@@ -1410,8 +1409,7 @@ function PulseHeatmap({ hubs }: { hubs: Array<PulseHub> }) {
       <svg
         width={svgW}
         height={svgH}
-        viewBox={`0 0 ${svgW} ${svgH}`}
-        className="mx-auto block w-full max-w-none shrink-0 sm:w-auto sm:max-w-full"
+        className="mx-auto block shrink-0"
         role="img"
         aria-label="Toplinska karta prosječnog čekanja na presjedanje po satu"
       >

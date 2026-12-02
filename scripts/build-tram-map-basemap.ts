@@ -27,6 +27,7 @@ import {
   segPath,
   simplify,
 } from "./lib/tram-map/octilinear"
+import { kvartEdges } from "./lib/tram-map/kvart-edges"
 import { chaikin, loadSava } from "./lib/tram-map/river"
 import {
   layoutWarp,
@@ -102,14 +103,6 @@ const OLD_TOWN = { way: [397_593_718], relation: [] as Array<number> }
 interface LatLon {
   lat: number
   lon: number
-}
-
-/** The site's kvarts (lib/district-at.ts), as GeoJSON polygons. */
-interface Districts {
-  features: Array<{
-    properties: { name: string }
-    geometry: { coordinates: Array<Array<[number, number]>> }
-  }>
 }
 
 interface Element {
@@ -407,8 +400,8 @@ const smoothShapes = (
 /**
  * The design variants' geography (scripts/build-tram-map-variants.ts): the
  * real Sava centreline and main railway, smoothed but never snapped to the
- * network's grid, landmark outlines and the kvarts, all warped onto the
- * drawing.
+ * network's grid, landmark outlines, and the kvarts with their boundaries
+ * snapped like the network (kvart-edges.ts), all warped onto the drawing.
  */
 function writeGeo(
   path: string,
@@ -427,17 +420,11 @@ function writeGeo(
       .map((run) => chaikin(simplify(run, GEO_TOL), 2))
       .filter((v) => length(v) >= MIN_STROKE)
   )
-  const districts = readJson<Districts>("data/districts.geojson")
+  const districts = readJson<Parameters<typeof kvartEdges>[0]>(
+    "data/districts.geojson"
+  )
   const geo = {
-    kvarts: districts.features.map((f) => ({
-      name: f.properties.name,
-      rings: f.geometry.coordinates.map((ring) =>
-        simplify(
-          ring.slice(0, -1).map(([lon, lat]) => toMap(forward)({ lat, lon })),
-          GEO_TOL
-        ).map((p): [number, number] => [Math.round(p.x), Math.round(p.y)])
-      ),
-    })),
+    ...kvartEdges(districts, forward),
     sava: smoothPath(sava, false),
     rail: tracks.map((v) => smoothPath(v, false)).join(""),
     parks: smoothShapes(elements, PARKS, forward),

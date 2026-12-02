@@ -100,10 +100,15 @@ interface Ground {
   geo: Geo
   fabric: Fabric | null
   token: (name: string) => string
+  /** Strand centrelines in px and the strand width, for what must give way. */
+  trams: Array<[number, number, number, number]>
+  strand: number
 }
 
 interface Geo {
   kvarts: Array<Kvart>
+  /** Kvart boundaries snapped like the network, shared arcs once. */
+  arcs: Array<Array<[number, number]>>
   sava: string
   rail: string
   parks: string
@@ -190,6 +195,100 @@ function fabricGround(g: Ground) {
   ].join("")
 }
 
+/** Distance from a point to a segment. */
+function toSeg(
+  x: number,
+  y: number,
+  [x1, y1, x2, y2]: [number, number, number, number]
+) {
+  const [dx, dy] = [x2 - x1, y2 - y1]
+  const len = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len))
+  return Math.hypot(x - x1 - t * dx, y - y1 - t * dy)
+}
+
+/**
+ * The snapped kvart boundaries as 1 px hairlines, in 4 px pieces with the
+ * pieces near a strand left out, so a boundary never runs along a line.
+ */
+function kvartHairlines(g: Ground) {
+  const clear = g.strand / 2 + 5
+  const px = ([x, y]: [number, number]) => vertexRuns(g.tx(`M${x} ${y}`))[0][0]
+  const runs = g.geo.arcs.flatMap((arc) => {
+    const pts = arc.map((p) => px(p))
+    const kept: Array<Array<[number, number]>> = [[]]
+    pts.slice(1).forEach(([x2, y2], i) => {
+      const [x1, y1] = pts[i]
+      const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 4))
+      for (let j = 0; j < n; j++) {
+        const [ax, ay] = [x1 + ((x2 - x1) * j) / n, y1 + ((y2 - y1) * j) / n]
+        const [bx, by] = [
+          x1 + ((x2 - x1) * (j + 1)) / n,
+          y1 + ((y2 - y1) * (j + 1)) / n,
+        ]
+        const [mx, my] = [(ax + bx) / 2, (ay + by) / 2]
+        const near = g.trams.some((s) => toSeg(mx, my, s) < clear)
+        const run = kept.at(-1) ?? []
+        if (near) {
+          kept.push([])
+        } else {
+          if (run.length === 0) {
+            run.push([ax, ay])
+          }
+          run.push([bx, by])
+        }
+      }
+    })
+    return kept.filter((run) => run.length > 1)
+  })
+  const d = runs
+    .map((run) =>
+      run.map(([x, y], i) => `${i === 0 ? "M" : "L"}${r1(x)} ${r1(y)}`).join("")
+    )
+    .join("")
+  return `<path d="${d}" fill="none" stroke="${g.token("hairline")}" stroke-width="1" stroke-linejoin="miter"/>`
+}
+
+/**
+ * Each kvart filled in a near-white tone so no two neighbours match; the
+ * fourth, --hairline, only where three tones cannot do it.
+ */
+function kvartWashes(g: Ground) {
+  const tones = ["ground", "surface", "blue-wash", "hairline"]
+  const { kvarts } = g.geo
+  const pts = kvarts.map(
+    (k) => new Set(k.rings.flat().map(([x, y]) => `${x},${y}`))
+  )
+  const touches = (a: number, b: number) =>
+    [...pts[a]].filter((p) => pts[b].has(p)).length >= 2
+  const tone: Array<number> = []
+  const colour = (i: number): boolean =>
+    i === kvarts.length ||
+    tones.some((_, t) => {
+      if (tone.some((u, j) => u === t && touches(i, j))) {
+        return false
+      }
+      tone[i] = t
+      return colour(i + 1) || (tone.splice(i), false)
+    })
+  if (!colour(0)) {
+    throw new Error("kvarts need a fifth wash")
+  }
+  return kvarts
+    .map((k, i) => {
+      const d = k.rings
+        .map(
+          (ring) =>
+            ring
+              .map(([x, y], j) => `${j === 0 ? "M" : "L"}${x} ${y}`)
+              .join("") + "Z"
+        )
+        .join("")
+      return `<path d="${g.tx(d)}" fill="${g.token(tones[tone[i]])}" fill-rule="evenodd"/>`
+    })
+    .join("")
+}
+
 /** The real Sava, main railway, hatched parks and Gornji grad. */
 function geoGround(g: Ground) {
   return [
@@ -271,6 +370,30 @@ const RECIPES = {
     monoHubs: false,
     background: geoGround,
     kvarts: "mono",
+  },
+  G: {
+    name: "G Kvart hairlines",
+    note: "Pass 10. E's map with the kvart boundaries snapped like the network, 0, 45 and 90 degrees on its grid, shared edges snapped once. Drawn as 1 px --hairline under the rail, parks and Sava, broken wherever a boundary would run along a tram line.",
+    w: 5,
+    radius: 40,
+    stop: "dot",
+    hub: "bar",
+    reach: 2,
+    monoHubs: false,
+    background: (g) => kvartHairlines(g) + geoGround(g),
+    kvarts: "heros",
+  },
+  H: {
+    name: "H Kvart washes",
+    note: "Pass 10. The same snapped kvarts with no stroke: each kvart filled in --ground, --surface or --blue-wash so neighbours differ and the kvarts read as areas under everything else.",
+    w: 5,
+    radius: 40,
+    stop: "dot",
+    hub: "bar",
+    reach: 2,
+    monoHubs: false,
+    background: (g) => kvartWashes(g) + geoGround(g),
+    kvarts: "heros",
   },
 } satisfies Record<string, Recipe>
 
@@ -769,6 +892,20 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
     geo: env.geo,
     fabric: fabricAt(env.fabric, s, tx, [width, height]),
     token,
+    trams: layout.lines
+      .filter((l) => !l.isNight)
+      .flatMap((l) => vertexRuns(tx(l.d)))
+      .flatMap((run) =>
+        run
+          .slice(1)
+          .map(([x, y], i): [number, number, number, number] => [
+            run[i][0],
+            run[i][1],
+            x,
+            y,
+          ])
+      ),
+    strand: r.w,
   }
   const strokes = [
     ...layout.lines

@@ -21,7 +21,7 @@ const LAYOUT = "data/karta-tramvaja/layout.json"
 const NETWORK = "data/karta-tramvaja/network.json"
 
 /** The schematic Sava: long runs, few bends, the dip under Novi Zagreb kept. */
-const SAVA_LINE = { grid: GRID, tol: 2 * GRID, inner: 18, minRun: 5 * GRID }
+const SAVA_LINE = { grid: GRID, tol: 2 * GRID, inner: 18, minRun: 10 * GRID }
 /** How far the Sava's centreline stays from a parallel tram, map units. */
 const SAVA_CLEAR = 3 * GRID
 

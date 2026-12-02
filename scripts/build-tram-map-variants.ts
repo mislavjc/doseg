@@ -256,6 +256,19 @@ function kvartWashes(g: Ground, tones = WASHES, opacity = 1) {
     .join("")
 }
 
+/**
+ * Every shared kvart boundary as a plain stroke over the washes and under
+ * the Sava: a ground-coloured cut between blocks, or a hairline.
+ */
+function kvartCuts(g: Ground, colour: string, width: number) {
+  const d = g.geo.arcs
+    .map((arc) =>
+      arc.map(([x, y], j) => `${j === 0 ? "M" : "L"}${x} ${y}`).join("")
+    )
+    .join("")
+  return `<path d="${g.tx(d)}" fill="none" stroke="${g.token(colour)}" stroke-width="${width}" stroke-linejoin="miter"/>`
+}
+
 /** The real Sava, main railway, hatched parks and Gornji grad. */
 function geoGround(g: Ground) {
   return [
@@ -283,7 +296,7 @@ function octiPath(g: Ground, line: Array<[number, number]>, radius: number) {
  * with the tram lines' corners and nothing else, so the network dominates.
  */
 function schematicGround(g: Ground) {
-  return `<path d="${octiPath(g, g.geo.savaLine, SAVA_RADIUS)}" fill="none" stroke="${g.token("sava")}" stroke-width="${SAVA_W}" stroke-linejoin="round"/>`
+  return `<path d="${octiPath(g, g.geo.savaLine, SAVA_RADIUS)}" fill="none" stroke="${g.token("sava")}" stroke-width="${SAVA_W}" stroke-linejoin="miter" stroke-miterlimit="4"/>`
 }
 
 /**
@@ -346,10 +359,13 @@ const WASHES = ["ground", "surface", "blue-wash", "hairline"]
 const GREY_WASHES = ["ground", "surface", "hairline", "blue-wash"]
 /** How strongly the pass-12 washes show over the ground. */
 const KVART_FADE = 0.55
+/** Wash opacity when neighbours should differ a little more. */
+const KVART_CONTRAST = 0.8
 const SAVA_W = 24
 /** Clear space between a name and the Sava's edge, px. */
 const SAVA_GAP = 6
-const SAVA_RADIUS = 48
+/** The Sava bends with sharp 45° mitres, never curves. */
+const SAVA_RADIUS = 0
 
 const RECIPES = {
   A: {
@@ -497,6 +513,54 @@ const RECIPES = {
       kvartWashes(g, GREY_WASHES, KVART_FADE) + schematicGround(g),
     kvarts: "heros",
     schematic: { rail: true },
+  },
+  M: {
+    name: "M Rezovi",
+    note: "Pass 13. K with a 2 px cut of ground white along every shared kvart edge, like a street between blocks.",
+    w: 5,
+    radius: 40,
+    stop: "tick",
+    hub: "bar",
+    reach: 4,
+    monoHubs: false,
+    background: (g) =>
+      kvartWashes(g, GREY_WASHES, KVART_FADE) +
+      kvartCuts(g, "ground", 2) +
+      schematicGround(g),
+    kvarts: "heros",
+    schematic: { rail: false },
+  },
+  N: {
+    name: "N Rezovi, jače plohe",
+    note: "Pass 13. M with the washes at 80% so neighbours differ a little more.",
+    w: 5,
+    radius: 40,
+    stop: "tick",
+    hub: "bar",
+    reach: 4,
+    monoHubs: false,
+    background: (g) =>
+      kvartWashes(g, GREY_WASHES, KVART_CONTRAST) +
+      kvartCuts(g, "ground", 2) +
+      schematicGround(g),
+    kvarts: "heros",
+    schematic: { rail: false },
+  },
+  O: {
+    name: "O Tanki rub",
+    note: "Pass 13. K with a 1 px --hairline-strong edge along every shared kvart boundary.",
+    w: 5,
+    radius: 40,
+    stop: "tick",
+    hub: "bar",
+    reach: 4,
+    monoHubs: false,
+    background: (g) =>
+      kvartWashes(g, GREY_WASHES, KVART_FADE) +
+      kvartCuts(g, "hairline-strong", 1) +
+      schematicGround(g),
+    kvarts: "heros",
+    schematic: { rail: false },
   },
 } satisfies Record<string, Recipe>
 

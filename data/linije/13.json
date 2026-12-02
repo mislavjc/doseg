@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Žitnjak",
-    "Kvat. trg"
+    "Kvaternikov trg"
   ],
   "via": [
     "Lisinski",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Kvat. trg",
+      "headsign": "Kvaternikov trg",
       "stops": [
         {
           "name": "Žitnjak",
@@ -3090,25 +3090,25 @@
         "broj": "201",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "202",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "204",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "207",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       }
     ],
     "tramCrossings": [

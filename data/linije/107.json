@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "RT Jankomir",
-    "Žitnjak-okr."
+    "Žitnjak"
   ],
   "via": [
     "N.S.knjižnica",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Žitnjak-okr.",
+      "headsign": "Žitnjak",
       "stops": [
         {
           "name": "RT Jankomir",
@@ -2306,7 +2306,7 @@
         "broj": "222",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Žitnjak-okr."
+        "terminal": "Žitnjak"
       }
     ],
     "tramCrossings": [

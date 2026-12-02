@@ -11,7 +11,7 @@
       "mode": "tram",
       "isNight": false,
       "terminals": [
-        "Z. kolodvor",
+        "Zapadni kolodvor",
         "Borongaj"
       ],
       "dailyDepartures": 160,
@@ -144,7 +144,7 @@
       "isNight": false,
       "terminals": [
         "Žitnjak",
-        "Kvat. trg"
+        "Kvaternikov trg"
       ],
       "dailyDepartures": 154,
       "peakHeadwayMin": 13.1,
@@ -168,7 +168,7 @@
       "isNight": false,
       "terminals": [
         "Mihaljevac",
-        "Grač. dolje"
+        "Gračansko dolje"
       ],
       "dailyDepartures": 200,
       "peakHeadwayMin": 11.5,
@@ -239,7 +239,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Britan. trg",
+        "Britanski trg",
         "Šestine"
       ],
       "dailyDepartures": 76,
@@ -251,7 +251,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Britan. trg",
+        "Britanski trg",
         "Mihaljevac"
       ],
       "dailyDepartures": 77,
@@ -263,7 +263,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Britan. trg",
+        "Britanski trg",
         "Kraljevec"
       ],
       "dailyDepartures": 78,
@@ -288,7 +288,7 @@
       "isNight": false,
       "terminals": [
         "Kaptol",
-        "Britan. trg"
+        "Britanski trg"
       ],
       "dailyDepartures": 61,
       "peakHeadwayMin": 30.0,
@@ -312,7 +312,7 @@
       "isNight": false,
       "terminals": [
         "RT Jankomir",
-        "Žitnjak-okr."
+        "Žitnjak"
       ],
       "dailyDepartures": 98,
       "peakHeadwayMin": 15.7,
@@ -323,7 +323,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Savski most"
       ],
       "dailyDepartures": 10,
@@ -360,7 +360,7 @@
       "isNight": false,
       "terminals": [
         "Savski most",
-        "Stup. Obrež"
+        "Stupnički Obrež"
       ],
       "dailyDepartures": 33,
       "peakHeadwayMin": 80.0,
@@ -408,7 +408,7 @@
       "isNight": false,
       "terminals": [
         "Ljubljanica",
-        "Špansko-Jank."
+        "Jankomir"
       ],
       "dailyDepartures": 196,
       "peakHeadwayMin": 10.8,
@@ -420,7 +420,7 @@
       "isNight": false,
       "terminals": [
         "Ljubljanica",
-        "Podsus-most"
+        "Podsused most"
       ],
       "dailyDepartures": 76,
       "peakHeadwayMin": 36.7,
@@ -443,7 +443,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Trg Mažur.",
+        "Trg Mažuranića",
         "Voltino"
       ],
       "dailyDepartures": 238,
@@ -504,7 +504,7 @@
       "isNight": false,
       "terminals": [
         "Črnomerec",
-        "Pods. Dolje"
+        "Podsusedsko Dolje"
       ],
       "dailyDepartures": 78,
       "peakHeadwayMin": 30.0,
@@ -516,7 +516,7 @@
       "isNight": false,
       "terminals": [
         "Črnomerec",
-        "G.Stenjevec"
+        "Gornji Stenjevec"
       ],
       "dailyDepartures": 74,
       "peakHeadwayMin": 27.5,
@@ -528,7 +528,7 @@
       "isNight": false,
       "terminals": [
         "Črnomerec",
-        "G. Vrapče"
+        "Gornje Vrapče"
       ],
       "dailyDepartures": 110,
       "peakHeadwayMin": 22.0,
@@ -612,7 +612,7 @@
       "isNight": false,
       "terminals": [
         "Savski most",
-        "G.Breg-Brezo."
+        "Brezovica"
       ],
       "dailyDepartures": 78,
       "peakHeadwayMin": 37.5,
@@ -672,7 +672,7 @@
       "isNight": false,
       "terminals": [
         "Črnomerec",
-        "Per.-Borčec"
+        "Donji Borčec"
       ],
       "dailyDepartures": 43,
       "peakHeadwayMin": 47.5,
@@ -684,7 +684,7 @@
       "isNight": false,
       "terminals": [
         "Britanski trg",
-        "Britan. trg"
+        "Britanski trg"
       ],
       "dailyDepartures": 33,
       "peakHeadwayMin": 30.0,
@@ -756,7 +756,7 @@
       "isNight": false,
       "terminals": [
         "Črnomerec",
-        "Dom Sv.Josipa"
+        "Dom Svetog Josipa"
       ],
       "dailyDepartures": 3,
       "peakHeadwayMin": null,
@@ -803,8 +803,8 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "G. Tuškanac",
-        "T.b.J.Jelačića"
+        "Garaža Tuškanac",
+        "Trg bana J. Jelačića"
       ],
       "dailyDepartures": 88,
       "peakHeadwayMin": 15.0,
@@ -876,7 +876,7 @@
       "isNight": false,
       "terminals": [
         "Savski most",
-        "G. Trpuci"
+        "Gornji Trpuci"
       ],
       "dailyDepartures": 28,
       "peakHeadwayMin": null,
@@ -899,8 +899,8 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
-        "D.Dragonožec"
+        "Glavni kolodvor",
+        "Donji Dragonožec"
       ],
       "dailyDepartures": 19,
       "peakHeadwayMin": null,
@@ -936,7 +936,7 @@
       "isNight": false,
       "terminals": [
         "Zaprešić",
-        "Hru. Kupljenski"
+        "Hruševec Kupljenski"
       ],
       "dailyDepartures": 33,
       "peakHeadwayMin": null,
@@ -948,7 +948,7 @@
       "isNight": false,
       "terminals": [
         "Črnomerec",
-        "G. Bistra"
+        "Gornja Bistra"
       ],
       "dailyDepartures": 88,
       "peakHeadwayMin": 22.0,
@@ -960,7 +960,7 @@
       "isNight": false,
       "terminals": [
         "Črnomerec",
-        "G. Bistra"
+        "Gornja Bistra"
       ],
       "dailyDepartures": 15,
       "peakHeadwayMin": null,
@@ -984,7 +984,7 @@
       "isNight": false,
       "terminals": [
         "Kaptol",
-        "Kvat. trg"
+        "Kvaternikov trg"
       ],
       "dailyDepartures": 84,
       "peakHeadwayMin": 25.0,
@@ -995,7 +995,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Kvat. trg",
+        "Kvaternikov trg",
         "Kozjak"
       ],
       "dailyDepartures": 86,
@@ -1020,7 +1020,7 @@
       "isNight": false,
       "terminals": [
         "Kvaternikov trg",
-        "Kvat. trg"
+        "Kvaternikov trg"
       ],
       "dailyDepartures": 25,
       "peakHeadwayMin": 50.0,
@@ -1056,7 +1056,7 @@
       "isNight": false,
       "terminals": [
         "Kvaternikov trg",
-        "Kvat. trg"
+        "Kvaternikov trg"
       ],
       "dailyDepartures": 24,
       "peakHeadwayMin": 40.0,
@@ -1151,7 +1151,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Kvat. trg",
+        "Kvaternikov trg",
         "Trnava"
       ],
       "dailyDepartures": 197,
@@ -1163,7 +1163,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Kvat. trg",
+        "Kvaternikov trg",
         "Ivanja Reka"
       ],
       "dailyDepartures": 31,
@@ -1175,8 +1175,8 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Kvat. trg",
-        "Petruš. nas."
+        "Kvaternikov trg",
+        "Petruševečko naselje"
       ],
       "dailyDepartures": 112,
       "peakHeadwayMin": 15.0,
@@ -1187,7 +1187,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Borovje"
       ],
       "dailyDepartures": 78,
@@ -1199,7 +1199,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Sloboština"
       ],
       "dailyDepartures": 52,
@@ -1211,7 +1211,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Dugave"
       ],
       "dailyDepartures": 168,
@@ -1223,7 +1223,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Travno"
       ],
       "dailyDepartures": 178,
@@ -1236,7 +1236,7 @@
       "isNight": false,
       "terminals": [
         "Jaruščica",
-        "Žitnjak-okr."
+        "Žitnjak"
       ],
       "dailyDepartures": 34,
       "peakHeadwayMin": 33.3,
@@ -1296,7 +1296,7 @@
       "isNight": false,
       "terminals": [
         "Svetice",
-        "Grač. dolje"
+        "Gračansko dolje"
       ],
       "dailyDepartures": 139,
       "peakHeadwayMin": 13.9,
@@ -1319,7 +1319,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Mala Mlaka"
       ],
       "dailyDepartures": 28,
@@ -1332,7 +1332,7 @@
       "isNight": false,
       "terminals": [
         "Dubrava",
-        "Gran. Novaki"
+        "Granešinski Novaki"
       ],
       "dailyDepartures": 92,
       "peakHeadwayMin": 20.0,
@@ -1379,7 +1379,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Lanište"
       ],
       "dailyDepartures": 98,
@@ -1415,7 +1415,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Kvat. trg",
+        "Kvaternikov trg",
         "Kozari Putevi"
       ],
       "dailyDepartures": 49,
@@ -1440,7 +1440,7 @@
       "isNight": false,
       "terminals": [
         "Čučerje",
-        "Mark.Trnava"
+        "Markuševečka Trnava"
       ],
       "dailyDepartures": 20,
       "peakHeadwayMin": 55.0,
@@ -1451,7 +1451,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Veliko Polje"
       ],
       "dailyDepartures": 36,
@@ -1463,7 +1463,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Podbrežje"
       ],
       "dailyDepartures": 51,
@@ -1475,7 +1475,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Kajzerica"
       ],
       "dailyDepartures": 52,
@@ -1547,8 +1547,8 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
-        "V. Gorica"
+        "Glavni kolodvor",
+        "Velika Gorica"
       ],
       "dailyDepartures": 200,
       "peakHeadwayMin": 10.7,
@@ -1560,7 +1560,7 @@
       "isNight": false,
       "terminals": [
         "Borongaj",
-        "Ses.Kraljev."
+        "Sesvetski Kraljevec"
       ],
       "dailyDepartures": 140,
       "peakHeadwayMin": 13.1,
@@ -1584,7 +1584,7 @@
       "isNight": false,
       "terminals": [
         "Dubec",
-        "Glavnica D."
+        "Glavnica Donja"
       ],
       "dailyDepartures": 40,
       "peakHeadwayMin": 60.0,
@@ -1632,7 +1632,7 @@
       "isNight": false,
       "terminals": [
         "Sesvete",
-        "Sopnica-škola"
+        "Sesvetska Sopnica"
       ],
       "dailyDepartures": 17,
       "peakHeadwayMin": null,
@@ -1643,7 +1643,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Kvat. trg",
+        "Kvaternikov trg",
         "Dumovec"
       ],
       "dailyDepartures": 52,
@@ -1656,7 +1656,7 @@
       "isNight": false,
       "terminals": [
         "Sesvete",
-        "Ses.Selnica"
+        "Sesvetska Selnica"
       ],
       "dailyDepartures": 23,
       "peakHeadwayMin": null,
@@ -1668,7 +1668,7 @@
       "isNight": false,
       "terminals": [
         "Sesvete",
-        "K. Novaki"
+        "Kraljevečki Novaki"
       ],
       "dailyDepartures": 45,
       "peakHeadwayMin": 55.0,
@@ -1703,7 +1703,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Novi Jelkovec"
       ],
       "dailyDepartures": 78,
@@ -1751,8 +1751,8 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Kvat. trg",
-        "V. Gorica"
+        "Kvaternikov trg",
+        "Velika Gorica"
       ],
       "dailyDepartures": 69,
       "peakHeadwayMin": 35.0,
@@ -1776,7 +1776,7 @@
       "isNight": false,
       "terminals": [
         "Zapruđe",
-        "S.Bukevski"
+        "Strmec Bukevski"
       ],
       "dailyDepartures": 22,
       "peakHeadwayMin": null,
@@ -1799,7 +1799,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
+        "Glavni kolodvor",
         "Petrovina"
       ],
       "dailyDepartures": 38,
@@ -1811,8 +1811,8 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
-        "Cerov. vrh"
+        "Glavni kolodvor",
+        "Cerovski Vrh"
       ],
       "dailyDepartures": 13,
       "peakHeadwayMin": null,
@@ -1823,7 +1823,7 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "V. Gorica",
+        "Velika Gorica",
         "Vukomerić"
       ],
       "dailyDepartures": 5,
@@ -1847,8 +1847,8 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Gl.kolodvor",
-        "V. Gorica"
+        "Glavni kolodvor",
+        "Velika Gorica"
       ],
       "dailyDepartures": 56,
       "peakHeadwayMin": 18.8,

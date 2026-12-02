@@ -3,7 +3,7 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "V. Gorica",
+    "Velika Gorica",
     "Vukomerić"
   ],
   "via": [
@@ -825,7 +825,7 @@
       ]
     },
     {
-      "headsign": "V. Gorica",
+      "headsign": "Velika Gorica",
       "stops": [
         {
           "name": "Vukomerić, okretište",
@@ -1796,19 +1796,19 @@
         "broj": "268",
         "mode": "bus",
         "isNight": false,
-        "terminal": "V. Gorica"
+        "terminal": "Velika Gorica"
       },
       {
         "broj": "290",
         "mode": "bus",
         "isNight": false,
-        "terminal": "V. Gorica"
+        "terminal": "Velika Gorica"
       },
       {
         "broj": "330",
         "mode": "bus",
         "isNight": false,
-        "terminal": "V. Gorica"
+        "terminal": "Velika Gorica"
       }
     ],
     "tramCrossings": []

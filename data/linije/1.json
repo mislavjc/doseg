@@ -3,7 +3,7 @@
   "mode": "tram",
   "isNight": false,
   "terminals": [
-    "Z. kolodvor",
+    "Zapadni kolodvor",
     "Borongaj"
   ],
   "via": [
@@ -785,7 +785,7 @@
       ]
     },
     {
-      "headsign": "Z. kolodvor",
+      "headsign": "Zapadni kolodvor",
       "stops": [
         {
           "name": "Borongaj",

@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Borongaj",
-    "Ses.Kraljev."
+    "Sesvetski Kraljevec"
   ],
   "via": [
     "Dubec"
@@ -12,7 +12,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Ses.Kraljev.",
+      "headsign": "Sesvetski Kraljevec",
       "stops": [
         {
           "name": "Borongaj",

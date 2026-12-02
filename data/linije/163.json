@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Savski most",
-    "G. Trpuci"
+    "Gornji Trpuci"
   ],
   "via": [
     "St. dom S. Radić"
@@ -12,7 +12,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "G. Trpuci",
+      "headsign": "Gornji Trpuci",
       "stops": [
         {
           "name": "Savski most",

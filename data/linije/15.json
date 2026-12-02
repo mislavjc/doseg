@@ -4,13 +4,13 @@
   "isNight": false,
   "terminals": [
     "Mihaljevac",
-    "Grač. dolje"
+    "Gračansko dolje"
   ],
   "via": [],
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Grač. dolje",
+      "headsign": "Gračansko dolje",
       "stops": [
         {
           "name": "Mihaljevac",
@@ -1652,7 +1652,7 @@
         "broj": "227",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Grač. dolje"
+        "terminal": "Gračansko dolje"
       },
       {
         "broj": "233",

@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use graphql_client::GraphQLQuery;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::districts::polygon_area_km2;
@@ -47,7 +47,7 @@ const VIA_MIN_LINES: usize = 3;
 // ---------------------------------------------------------------------------
 
 /// Transit mode of a line, exported to TS as the union "tram" | "bus".
-#[derive(Serialize, TS, Clone, Copy, PartialEq)]
+#[derive(Serialize, Deserialize, TS, Clone, Copy, PartialEq)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "lowercase")]
 pub enum LineMode {
@@ -65,7 +65,7 @@ impl LineMode {
     }
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LinePageData {
@@ -93,7 +93,7 @@ pub struct LinePageData {
     pub stats: LineStats,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LineDirection {
@@ -104,7 +104,7 @@ pub struct LineDirection {
     pub shape: Vec<(f64, f64)>,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LineStop {
@@ -119,7 +119,7 @@ pub struct LineStop {
 
 /// One timetable row: GTFS hour (kept verbatim, may be ≥24 for night service)
 /// and the departure minutes within it.
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct HourRow {
@@ -128,7 +128,7 @@ pub struct HourRow {
 }
 
 /// Departures grouped per day type, then per direction (parallel to `directions`).
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LineTimetable {
@@ -137,7 +137,7 @@ pub struct LineTimetable {
     pub nedjelja: Vec<Vec<HourRow>>,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct RelatedLine {
@@ -148,7 +148,7 @@ pub struct RelatedLine {
     pub terminal: String,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct TramCrossing {
@@ -156,7 +156,7 @@ pub struct TramCrossing {
     pub stop_name: String,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct RelatedLines {
@@ -164,7 +164,7 @@ pub struct RelatedLines {
     pub tram_crossings: Vec<TramCrossing>,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LineReach {
@@ -174,7 +174,7 @@ pub struct LineReach {
     pub lon: f64,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LineStats {
@@ -189,7 +189,7 @@ pub struct LineStats {
     pub distance_km: f64,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LineIndexEntry {
@@ -202,7 +202,7 @@ pub struct LineIndexEntry {
     pub avg_headway_min: Option<f64>,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct ServiceDates {
@@ -211,7 +211,7 @@ pub struct ServiceDates {
     pub nedjelja: String,
 }
 
-#[derive(Serialize, TS)]
+#[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LinePagesIndex {
@@ -778,6 +778,146 @@ fn fetch_reach_km2(isochrone_url: &str, lat: f64, lon: f64) -> Result<f64, Reach
 // ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
+// Terminal display names
+// ---------------------------------------------------------------------------
+
+/// Full names for abbreviated ZET headsigns that no stop in the feed spells
+/// out (or whose matching stop is a platform, not the place riders search
+/// for). Checked against the "naziv linije" on ZET's timetable sheets.
+const TERMINAL_NAMES: &[(&str, &str)] = &[
+    ("Žitnjak-okr.", "Žitnjak"),
+    ("Špansko-Jank.", "Jankomir"),
+    ("Podsus-most", "Podsused most"),
+    ("Per.-Borčec", "Donji Borčec"),
+    ("G.Breg-Brezo.", "Brezovica"),
+    ("G. Trpuci", "Gornji Trpuci"),
+    ("G. Bistra", "Gornja Bistra"),
+    ("Hru. Kupljenski", "Hruševec Kupljenski"),
+    ("D.Dragonožec", "Donji Dragonožec"),
+    ("Gran. Novaki", "Granešinski Novaki"),
+    ("Glavnica D.", "Glavnica Donja"),
+    ("Sopnica-škola", "Sesvetska Sopnica"),
+    ("Ses.Selnica", "Sesvetska Selnica"),
+    ("Cerov. vrh", "Cerovski Vrh"),
+];
+
+/// Lowercased name words, each flagged when a "." abbreviates it.
+fn name_words(name: &str) -> Vec<(String, bool)> {
+    let mut words = Vec::new();
+    let mut word = String::new();
+    for c in name.chars() {
+        if c.is_alphanumeric() {
+            word.extend(c.to_lowercase());
+        } else if !word.is_empty() {
+            words.push((std::mem::take(&mut word), c == '.'));
+        }
+    }
+    if !word.is_empty() {
+        words.push((word, false));
+    }
+    words
+}
+
+/// Whether `full` spells out `short` word for word ("Kvat. trg" →
+/// "Kvaternikov trg"): abbreviated words are prefixes, the rest match exactly.
+fn spells_out(short: &[(String, bool)], full: &[(String, bool)]) -> bool {
+    short.len() == full.len()
+        && short.iter().zip(full).all(|((s, abbreviated), (f, _))| {
+            if *abbreviated {
+                f.starts_with(s.as_str())
+            } else {
+                f == s
+            }
+        })
+}
+
+/// Display name for a terminal headsign. GTFS headsigns are sign-length
+/// abbreviations ("Ses.Kraljev.", "Gl.kolodvor"); expand them to a stop name
+/// from the feed that spells them out, preferring the line's own end stop and
+/// the least abbreviated candidate, with `TERMINAL_NAMES` for the rest.
+pub(crate) fn terminal_name(headsign: &str, end_stop: &str, stop_names: &[String]) -> String {
+    if let Some(&(_, full)) = TERMINAL_NAMES.iter().find(|(short, _)| *short == headsign) {
+        return full.to_string();
+    }
+    if !headsign.contains('.') {
+        return headsign.to_string();
+    }
+    let short = name_words(headsign);
+    std::iter::once(end_stop)
+        .chain(stop_names.iter().map(String::as_str))
+        .filter_map(|name| {
+            let words = name_words(name);
+            spells_out(&short, &words).then(|| {
+                (
+                    words.iter().filter(|(_, abbreviated)| *abbreviated).count(),
+                    name,
+                )
+            })
+        })
+        .min_by_key(|&(abbreviations, _)| abbreviations)
+        .map_or_else(
+            || headsign.to_string(),
+            |(_, name)| name.split_whitespace().collect::<Vec<_>>().join(" "),
+        )
+}
+
+/// Re-derive terminal and headsign display names in the committed
+/// data/linije from the headsigns and stop names already there, so a naming
+/// fix ships without a full OTP regeneration (which would also roll the
+/// service dates). Run with `--line-terminals`.
+pub fn rename_terminals(data_dir: &Path) {
+    let dir = data_dir.join("linije");
+    let read = |name: &str| std::fs::read_to_string(dir.join(name)).expect("Cannot read line JSON");
+    let mut index: LinePagesIndex =
+        serde_json::from_str(&read("index.json")).expect("Invalid index.json");
+    let mut pages: Vec<LinePageData> = index
+        .lines
+        .iter()
+        .map(|e| {
+            serde_json::from_str(&read(&format!("{}.json", e.broj))).expect("Invalid line JSON")
+        })
+        .collect();
+
+    let mut stop_names: Vec<String> = pages
+        .iter()
+        .flat_map(|p| {
+            p.directions
+                .iter()
+                .flat_map(|d| d.stops.iter().map(|s| s.name.clone()))
+        })
+        .collect();
+    stop_names.sort();
+    stop_names.dedup();
+
+    for (page, entry) in pages.iter_mut().zip(index.lines.iter_mut()) {
+        let first = page.directions[0].stops[0].name.clone();
+        let last = page.directions[0].stops.last().unwrap().name.clone();
+        let renamed = [
+            terminal_name(&page.terminals[0], &first, &stop_names),
+            terminal_name(&page.terminals[1], &last, &stop_names),
+        ];
+        for related in &mut page.related.shared_terminal {
+            if let Some(i) = page.terminals.iter().position(|t| *t == related.terminal) {
+                related.terminal.clone_from(&renamed[i]);
+            }
+        }
+        for direction in &mut page.directions {
+            let end = direction.stops.last().unwrap().name.clone();
+            direction.headsign = terminal_name(&direction.headsign, &end, &stop_names);
+        }
+        page.terminals = renamed.to_vec();
+        entry.terminals = renamed.to_vec();
+
+        let json = serde_json::to_string_pretty(page).expect("JSON serialization failed");
+        std::fs::write(dir.join(format!("{}.json", page.broj)), json)
+            .expect("Cannot write line JSON");
+    }
+    let json = serde_json::to_string_pretty(&index).expect("JSON serialization failed");
+    std::fs::write(dir.join("index.json"), json).expect("Cannot write index JSON");
+    eprintln!("Renamed terminals in {} line files", pages.len());
+}
+
+// ---------------------------------------------------------------------------
 
 pub fn generate(
     otp_url: &str,
@@ -809,6 +949,13 @@ pub fn generate(
         }
     }
     let grid = StopGrid::build(&global_stops);
+
+    let mut stop_names: Vec<String> = patterns
+        .iter()
+        .flat_map(|p| p.stops.iter().map(|s| s.name.clone()))
+        .collect();
+    stop_names.sort();
+    stop_names.dedup();
 
     // Isochrone circuit breaker: first failure disables reach for the rest.
     let mut isochrone_alive = !skip_isochrone;
@@ -908,11 +1055,13 @@ pub fn generate(
                 day_rows.push(hour_rows(&deps));
             }
 
+            let end_stop = &p.stops.last().unwrap().name;
             directions.push(LineDirection {
-                headsign: p
-                    .headsign
-                    .clone()
-                    .unwrap_or_else(|| p.stops.last().unwrap().name.clone()),
+                headsign: terminal_name(
+                    p.headsign.as_deref().unwrap_or(end_stop),
+                    end_stop,
+                    &stop_names,
+                ),
                 stops,
                 shape,
             });
@@ -953,12 +1102,20 @@ pub fn generate(
         // names the last platform differently from the terminal everyone uses
         // (e.g. 109 ends at stop "Kauzlarićev prilaz" but heads to "Dugave").
         let dir1 = line.dominant.get(1).map(|&pi| patterns[pi]);
+        let first_stop = &dir0.stops[0].name;
+        let last_stop = &dir0.stops.last().unwrap().name;
         let terminals = vec![
-            dir1.and_then(|p| p.headsign.clone())
-                .unwrap_or_else(|| dir0.stops[0].name.clone()),
-            dir0.headsign
-                .clone()
-                .unwrap_or_else(|| dir0.stops.last().unwrap().name.clone()),
+            terminal_name(
+                dir1.and_then(|p| p.headsign.as_deref())
+                    .unwrap_or(first_stop),
+                first_stop,
+                &stop_names,
+            ),
+            terminal_name(
+                dir0.headsign.as_deref().unwrap_or(last_stop),
+                last_stop,
+                &stop_names,
+            ),
         ];
 
         // Via: intermediate hub stops on direction 0 served by the most other lines.
@@ -1152,4 +1309,65 @@ pub fn generate(
         written,
         out_dir.display()
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn stops(names: &[&str]) -> Vec<String> {
+        names.iter().map(|n| (*n).to_string()).collect()
+    }
+
+    #[test]
+    fn expands_headsign_from_the_end_stop() {
+        assert_eq!(
+            terminal_name("Kvat. trg", "Kvaternikov trg", &[]),
+            "Kvaternikov trg"
+        );
+        assert_eq!(
+            terminal_name("Gl.kolodvor", "Glavni kolodvor", &[]),
+            "Glavni kolodvor"
+        );
+    }
+
+    #[test]
+    fn expands_headsign_from_any_stop_in_the_feed() {
+        let names = stops(&["Iver", "Kraljevec", "Sesvetski Kraljevec"]);
+        assert_eq!(
+            terminal_name("Ses.Kraljev.", "Iver", &names),
+            "Sesvetski Kraljevec"
+        );
+    }
+
+    #[test]
+    fn prefers_the_least_abbreviated_match_and_tidies_spaces() {
+        let names = stops(&["Trg bana J. Jelačića"]);
+        assert_eq!(
+            terminal_name("T.b.J.Jelačića", "Trg bana J. Jelačića", &names),
+            "Trg bana J. Jelačića"
+        );
+        assert_eq!(
+            terminal_name("Dom Sv.Josipa", "Dom  Svetog Josipa", &[]),
+            "Dom Svetog Josipa"
+        );
+    }
+
+    #[test]
+    fn uses_the_checked_table_when_no_stop_spells_it_out() {
+        assert_eq!(
+            terminal_name("Žitnjak-okr.", "Žitnjak - okretište", &[]),
+            "Žitnjak"
+        );
+        assert_eq!(
+            terminal_name("Cerov. vrh", "Žužić Brdo", &[]),
+            "Cerovski Vrh"
+        );
+    }
+
+    #[test]
+    fn keeps_full_and_unmatched_names() {
+        assert_eq!(terminal_name("Dugave", "Kauzlarićev prilaz", &[]), "Dugave");
+        assert_eq!(terminal_name("Xy. trg", "Kvaternikov trg", &[]), "Xy. trg");
+    }
 }

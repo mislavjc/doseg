@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Črnomerec",
-    "G. Bistra"
+    "Gornja Bistra"
   ],
   "via": [
     "Vrapčanska aleja"
@@ -12,7 +12,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "G. Bistra",
+      "headsign": "Gornja Bistra",
       "stops": [
         {
           "name": "Črnomerec",

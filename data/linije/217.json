@@ -3,8 +3,8 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "Kvat. trg",
-    "Petruš. nas."
+    "Kvaternikov trg",
+    "Petruševečko naselje"
   ],
   "via": [
     "Heinzelova",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Petruš. nas.",
+      "headsign": "Petruševečko naselje",
       "stops": [
         {
           "name": "Kvaternikov trg",
@@ -426,7 +426,7 @@
       ]
     },
     {
-      "headsign": "Kvat. trg",
+      "headsign": "Kvaternikov trg",
       "stops": [
         {
           "name": "Petruševečko naselje",
@@ -1693,55 +1693,55 @@
         "broj": "201",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "202",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "204",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "207",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "215",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "216",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "237",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "276",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "290",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       }
     ],
     "tramCrossings": [

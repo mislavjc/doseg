@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Ljubljanica",
-    "Špansko-Jank."
+    "Jankomir"
   ],
   "via": [
     "Dragutina Golika",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Špansko-Jank.",
+      "headsign": "Jankomir",
       "stops": [
         {
           "name": "Ljubljanica",
@@ -1942,7 +1942,7 @@
         "broj": "146",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Špansko-Jank."
+        "terminal": "Jankomir"
       }
     ],
     "tramCrossings": []

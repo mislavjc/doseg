@@ -3,7 +3,7 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "Trg Mažur.",
+    "Trg Mažuranića",
     "Voltino"
   ],
   "via": [],
@@ -401,7 +401,7 @@
       ]
     },
     {
-      "headsign": "Trg Mažur.",
+      "headsign": "Trg Mažuranića",
       "stops": [
         {
           "name": "Voltino",

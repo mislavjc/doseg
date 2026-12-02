@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Ljubljanica",
-    "Podsus-most"
+    "Podsused most"
   ],
   "via": [
     "Dragutina Golika",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Podsus-most",
+      "headsign": "Podsused most",
       "stops": [
         {
           "name": "Ljubljanica",
@@ -2225,13 +2225,13 @@
         "broj": "119",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Podsus-most"
+        "terminal": "Podsused most"
       },
       {
         "broj": "122",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Podsus-most"
+        "terminal": "Podsused most"
       }
     ],
     "tramCrossings": []

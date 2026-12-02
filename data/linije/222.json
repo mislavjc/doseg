@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Jaruščica",
-    "Žitnjak-okr."
+    "Žitnjak"
   ],
   "via": [
     "Savski gaj XII.",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Žitnjak-okr.",
+      "headsign": "Žitnjak",
       "stops": [
         {
           "name": "Jaruščica",
@@ -2044,7 +2044,7 @@
         "broj": "107",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Žitnjak-okr."
+        "terminal": "Žitnjak"
       }
     ],
     "tramCrossings": [

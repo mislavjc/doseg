@@ -3,7 +3,7 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "Kvat. trg",
+    "Kvaternikov trg",
     "Trnava"
   ],
   "via": [
@@ -509,7 +509,7 @@
       ]
     },
     {
-      "headsign": "Kvat. trg",
+      "headsign": "Kvaternikov trg",
       "stops": [
         {
           "name": "Trnava",
@@ -2327,55 +2327,55 @@
         "broj": "201",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "202",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "204",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "207",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "216",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "217",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "237",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "276",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       },
       {
         "broj": "290",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Kvat. trg"
+        "terminal": "Kvaternikov trg"
       }
     ],
     "tramCrossings": []

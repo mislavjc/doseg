@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Črnomerec",
-    "G. Vrapče"
+    "Gornje Vrapče"
   ],
   "via": [
     "Kustošijanska",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "G. Vrapče",
+      "headsign": "Gornje Vrapče",
       "stops": [
         {
           "name": "Črnomerec",

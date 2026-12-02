@@ -78,6 +78,7 @@ struct Args {
     otp_url: String,
     centrality: bool,
     line_pages: bool,
+    line_terminals: bool,
     stop_pages: bool,
     isochrone_url: String,
     skip_isochrone: bool,
@@ -150,6 +151,7 @@ fn parse_args() -> Args {
     let mut otp_url = otp::otp_url_from_env();
     let mut centrality = false;
     let mut line_pages = false;
+    let mut line_terminals = false;
     let mut stop_pages = false;
     let mut isochrone_url =
         std::env::var("ISOCHRONE_URL").unwrap_or_else(|_| "http://localhost:3002".into());
@@ -197,6 +199,10 @@ fn parse_args() -> Args {
                 line_pages = true;
                 i += 1;
             }
+            "--line-terminals" => {
+                line_terminals = true;
+                i += 1;
+            }
             "--stop-pages" => {
                 stop_pages = true;
                 i += 1;
@@ -234,6 +240,7 @@ fn parse_args() -> Args {
         otp_url,
         centrality,
         line_pages,
+        line_terminals,
         stop_pages,
         isochrone_url,
         skip_isochrone,
@@ -583,6 +590,12 @@ fn main() {
             args.line.as_deref(),
             Path::new("../data"),
         );
+        return;
+    }
+
+    // Offline terminal renaming over the committed line pages: no OTP needed.
+    if args.line_terminals {
+        line_pages::rename_terminals(Path::new("../data"));
         return;
     }
 

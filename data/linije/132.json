@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Savski most",
-    "G.Breg-Brezo."
+    "Brezovica"
   ],
   "via": [
     "St. dom S. Radić",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "G.Breg-Brezo.",
+      "headsign": "Brezovica",
       "stops": [
         {
           "name": "Savski most",

@@ -4,13 +4,13 @@
   "isNight": false,
   "terminals": [
     "Zapruđe",
-    "S.Bukevski"
+    "Strmec Bukevski"
   ],
   "via": [],
   "oneWay": false,
   "directions": [
     {
-      "headsign": "S.Bukevski",
+      "headsign": "Strmec Bukevski",
       "stops": [
         {
           "name": "Zapruđe",

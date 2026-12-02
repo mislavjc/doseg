@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Črnomerec",
-    "Pods. Dolje"
+    "Podsusedsko Dolje"
   ],
   "via": [
     "Kustošijanska",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Pods. Dolje",
+      "headsign": "Podsusedsko Dolje",
       "stops": [
         {
           "name": "Črnomerec",

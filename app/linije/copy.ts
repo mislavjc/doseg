@@ -1,6 +1,7 @@
 import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineMode } from "@/lib/generated/LineMode"
 import type { LinePageData } from "@/lib/generated/LinePageData"
+import { formatHrDate } from "@/lib/hr-date"
 
 /**
  * Croatian copy templating for the line pages. Terminal names stay in the
@@ -298,4 +299,66 @@ export function introText(data: LinePageData): string {
   }
   const deps = data.stats.dailyDepartures
   return `Polazi ${deps} ${plural(deps, "put", "puta", "puta")} radnim danom. ${tail}`
+}
+
+/** "Borongaj - Sesvetski Kraljevec"; a loop names its one terminal. */
+export function routeName(terminals: Array<string>): string {
+  const [a, b] = terminals
+  return a === b ? `${a}, kružna` : `${a} - ${b}`
+}
+
+/** Search results cut titles past about 60 characters, so the brand suffix
+ *  goes first when a title runs long. */
+export function withBrand(title: string): string {
+  const branded = `${title} | Doseg`
+  return branded.length <= 60 ? branded : title
+}
+
+/** <title> per GSC demand: trams are searched "tramvaj {N}", buses "zet {N}",
+ *  and both by their end stops ("jelkovec dubec"). */
+export function lineTitle(data: LinePageData): string {
+  const lead =
+    data.mode === "tram" ? `Tramvaj ${data.broj}` : `ZET ${data.broj}`
+  return withBrand(`${lead} ${routeName(data.terminals)}: vozni red i stanice`)
+}
+
+const MODE_GEN: Record<LineMode, string> = {
+  tram: "tramvaja",
+  bus: "autobusa",
+}
+
+const SERVICE_DAYS: Record<WeekendKind, string> = {
+  both: "radnim danom, subotom i nedjeljom",
+  saturday: "radnim danom i subotom",
+  sunday: "radnim danom i nedjeljom",
+  none: "radnim danom",
+}
+
+const WEEKEND_DAYS: Record<WeekendKind, string> = {
+  both: "subotom i nedjeljom",
+  saturday: "subotom",
+  sunday: "nedjeljom",
+  none: "",
+}
+
+/** Meta description written for the search snippet: line number and type,
+ *  end stops, the hubs on the way and the date the timetable is valid from.
+ *  The on-page intro (introText) stays the reading copy. */
+export function lineMetaDescription(
+  data: LinePageData,
+  validFrom: string
+): string {
+  const route = routeName(data.terminals)
+  const stops = data.directions[0].stops.length
+  const stanice = `${stops} ${plural(stops, "stanica", "stanice", "stanica")}`
+  const via = data.via.length > 0 ? `, među njima ${data.via.join(" i ")}` : ""
+  const date = formatHrDate(validFrom)
+  const status = serviceStatus(data)
+  if (status === "none") {
+    return `Linija ${data.broj} (${MODE_NOUN[data.mode]}) ${route} trenutno ne prometuje prema voznom redu od ${date} Trasa ima ${stanice}${via}.`
+  }
+  const days = (status === "weekday" ? SERVICE_DAYS : WEEKEND_DAYS)[
+    weekendKind(data)
+  ]
+  return `Vozni red ${MODE_GEN[data.mode]} ${data.broj} ${route}: svi polasci ${days}. ${cap(stanice)}${via}. Vrijedi od ${date}`
 }

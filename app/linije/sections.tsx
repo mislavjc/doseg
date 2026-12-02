@@ -4,6 +4,7 @@ import Link from "next/link"
 import {
   Breadcrumb,
   FactRow,
+  JumpLinks,
   PillLink,
   PrevNext as KitPrevNext,
   SectionHeader,
@@ -16,6 +17,7 @@ import {
   PageTitle,
 } from "@/app/statistika/editorial/primitives"
 import type { LinePageData } from "@/lib/generated/LinePageData"
+import { kvartSlug } from "@/lib/kvart-slug"
 import { cn } from "@/lib/utils"
 
 import {
@@ -27,6 +29,7 @@ import {
   numberWord,
   peakRange,
   plural,
+  routeName,
   serviceHistogram,
   serviceStatus,
   weekendKind,
@@ -41,7 +44,13 @@ import {
 
 // ── Naslov (breadcrumb + title + lede) ──────────────────────────────────────
 
-export function Naslov({ data }: { data: LinePageData }) {
+export function Naslov({
+  data,
+  jumps,
+}: {
+  data: LinePageData
+  jumps: Array<{ href: string; label: string }>
+}) {
   const modeAdj = MODE_ADJ[data.mode]
   return (
     <>
@@ -53,7 +62,7 @@ export function Naslov({ data }: { data: LinePageData }) {
         ]}
       />
       <PageTitle className="mt-4">
-        Linija {data.broj}: {data.terminals[0]} - {data.terminals[1]}.
+        Linija {data.broj}: {routeName(data.terminals)}.
       </PageTitle>
       <Body className="mt-1 text-ink-muted">
         {MODE_NOUN[data.mode]}
@@ -61,6 +70,31 @@ export function Naslov({ data }: { data: LinePageData }) {
         {data.oneWay && " · kružna linija"}
       </Body>
       <Body className="mt-5 max-w-[520px]">{introText(data)}</Body>
+      <JumpLinks links={jumps} />
+    </>
+  )
+}
+
+// ── Kvartovi na trasi ───────────────────────────────────────────────────────
+
+export function KvartoviNaTrasi({ kvartovi }: { kvartovi: Array<string> }) {
+  const n = kvartovi.length
+  return (
+    <>
+      <SectionHeader
+        eyebrow="kvartovi na trasi"
+        hook={`Trasa prolazi kroz ${n} ${plural(n, "kvart", "kvarta", "kvartova")}.`}
+      >
+        Stranica kvarta pokazuje koliko se daleko iz njega stiže javnim
+        prijevozom i koje ga linije povezuju.
+      </SectionHeader>
+      <div className="flex flex-wrap gap-2">
+        {kvartovi.map((k) => (
+          <PillLink key={k} href={`/kvartovi/${kvartSlug(k)}`}>
+            {k}
+          </PillLink>
+        ))}
+      </div>
     </>
   )
 }

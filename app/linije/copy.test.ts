@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import {
   clockTime,
+  lineMetaDescription,
+  lineTitle,
   numberWord,
   numberWordF,
   peakRange,
   plural,
+  routeName,
   serviceHistogram,
   serviceSpan,
 } from "./copy"
@@ -266,5 +269,81 @@ describe("serviceSpan()", () => {
     }
     // @ts-expect-error partial type for testing
     expect(serviceSpan(data)).toBe("vikendom 8:05 - 1:10")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// routeName() / lineTitle() / lineMetaDescription() - the search snippet
+// ---------------------------------------------------------------------------
+
+interface LineOverrides {
+  broj?: string
+  mode?: string
+  terminals?: Array<string>
+  via?: Array<string>
+  timetable?: MinimalLinePageData["timetable"]
+}
+
+function makeLine(overrides: LineOverrides = {}) {
+  const day = [[{ hour: 7, minutes: [0] }], [{ hour: 8, minutes: [0] }]]
+  return {
+    broj: "269",
+    mode: "bus",
+    terminals: ["Borongaj", "Sesvetski Kraljevec"],
+    via: ["Dubec"],
+    directions: [{ stops: Array.from({ length: 18 }, () => ({})) }],
+    timetable: { radniDan: day, subota: day, nedjelja: day },
+    ...overrides,
+  }
+}
+
+describe("routeName()", () => {
+  it("joins the end stops with a hyphen", () => {
+    expect(routeName(["Prečko", "Borongaj"])).toBe("Prečko - Borongaj")
+  })
+
+  it("names a loop's terminal once", () => {
+    expect(routeName(["Dubec", "Dubec"])).toBe("Dubec, kružna")
+  })
+})
+
+describe("lineTitle()", () => {
+  it("leads buses with ZET and drops the brand past 60 characters", () => {
+    // @ts-expect-error partial type for testing
+    expect(lineTitle(makeLine())).toBe(
+      "ZET 269 Borongaj - Sesvetski Kraljevec: vozni red i stanice"
+    )
+  })
+
+  it("leads trams with Tramvaj and keeps the brand when it fits", () => {
+    const tram = makeLine({
+      broj: "17",
+      mode: "tram",
+      terminals: ["Prečko", "Borongaj"],
+    })
+    // @ts-expect-error partial type for testing
+    expect(lineTitle(tram)).toBe(
+      "Tramvaj 17 Prečko - Borongaj: vozni red i stanice | Doseg"
+    )
+  })
+})
+
+describe("lineMetaDescription()", () => {
+  const validFrom = "2026-11-20T00:00:00.000Z"
+
+  it("names type, end stops, hubs, service days and the valid-from date", () => {
+    // @ts-expect-error partial type for testing
+    expect(lineMetaDescription(makeLine(), validFrom)).toBe(
+      "Vozni red autobusa 269 Borongaj - Sesvetski Kraljevec: svi polasci radnim danom, subotom i nedjeljom. 18 stanica, među njima Dubec. Vrijedi od 20. studenoga 2026."
+    )
+  })
+
+  it("stays honest for a suspended line", () => {
+    const none = { radniDan: [], subota: [], nedjelja: [] }
+    const line = makeLine({ via: [], timetable: none })
+    // @ts-expect-error partial type for testing
+    expect(lineMetaDescription(line, validFrom)).toBe(
+      "Linija 269 (autobus) Borongaj - Sesvetski Kraljevec trenutno ne prometuje prema voznom redu od 20. studenoga 2026. Trasa ima 18 stanica."
+    )
   })
 })

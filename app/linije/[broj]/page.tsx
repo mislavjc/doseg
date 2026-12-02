@@ -16,11 +16,12 @@ import { EditorialShell, Section } from "@/app/statistika/editorial/primitives"
 import type { LinePageData } from "@/lib/generated/LinePageData"
 import { loadHeroMeta, loadLineData, loadLineIndex } from "@/lib/line-data"
 import { pseoMetadata } from "@/lib/pseo-metadata"
-import { resolveStopSlugs } from "@/lib/stop-data"
+import { kvartoviOnRoute, resolveStopSlugs } from "@/lib/stop-data"
 
 import {
   departureTerminals,
-  introText,
+  lineMetaDescription,
+  lineTitle,
   plural,
   serviceStatus,
   terminalChips,
@@ -31,6 +32,7 @@ import {
   Cinjenice,
   DosegLinije,
   Frekvencija,
+  KvartoviNaTrasi,
   Naslov,
   PovezaneLinije,
   PrevNext,
@@ -54,17 +56,11 @@ export async function generateMetadata({
   if (!data) {
     return {}
   }
-  // Title keywords follow real GSC demand: trams are searched "tramvaj {N}",
-  // buses "zet {N}" — so each mode leads with its own pattern. Route endpoints
-  // live in the description/page body, not the title (keeps it under ~60 chars
-  // and prioritises the "vozni red"/"stanice" modifiers people actually type).
-  const title =
-    data.mode === "tram"
-      ? `Tramvaj ${data.broj} (ZET): vozni red i stanice | Doseg`
-      : `ZET ${data.broj} (autobus): vozni red i stanice | Doseg`
-  const description = introText(data)
+  const index = loadLineIndex()
+  const title = lineTitle(data)
+  const description = lineMetaDescription(data, index.generatedAt)
   // The v param busts X/Telegram per-URL caches when the feed rolls.
-  const ogVersion = loadLineIndex().serviceDates.radniDan
+  const ogVersion = index.serviceDates.radniDan
   return pseoMetadata({
     title,
     description,
@@ -123,6 +119,13 @@ export default async function LinijaPage({
   const voznickiNote = vozniRedNote(data)
   // Link each stop to its own page; duplicate names resolve by nearest coords.
   const stopSlugs = resolveStopSlugs(data.directions.flatMap((d) => d.stops))
+  const kvartovi = kvartoviOnRoute(data.directions[0].stops, stopSlugs)
+  const jumps = [
+    status !== "none" && { href: "#vozni-red", label: "vozni red" },
+    { href: "#stanice", label: "stanice" },
+    frek && { href: "#frekvencija", label: "koliko često vozi" },
+    kvartovi.length > 0 && { href: "#kvartovi", label: "kvartovi na trasi" },
+  ].filter((j) => j !== false && j !== null)
 
   return (
     <EditorialShell>
@@ -140,7 +143,7 @@ export default async function LinijaPage({
       <LineHero data={data} meta={loadHeroMeta(broj)} />
 
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
-        <Naslov data={data} />
+        <Naslov data={data} jumps={jumps} />
       </Section>
 
       <Section width="article" className="pb-0 sm:pb-0">
@@ -148,6 +151,12 @@ export default async function LinijaPage({
       </Section>
 
       <StopsSection data={data} stopSlugs={stopSlugs} />
+
+      {kvartovi.length > 0 && (
+        <Section id="kvartovi" width="article" className="pb-0 sm:pb-0">
+          <KvartoviNaTrasi kvartovi={kvartovi} />
+        </Section>
+      )}
 
       <Section width="article" className="pb-0 sm:pb-0">
         <DosegLinije data={data} />

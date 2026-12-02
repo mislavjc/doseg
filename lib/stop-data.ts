@@ -160,3 +160,22 @@ export function resolveStopSlugs(
   }
   return out
 }
+
+/** Kvartovi a route passes through, in route order, read from its stops'
+ *  pages (stops outside the city carry no kvart). */
+export function kvartoviOnRoute(
+  stops: Array<{ name: string }>,
+  stopSlugs: Record<string, string>
+): Array<string> {
+  const kvartBySlug = new Map(
+    loadStopIndex().stops.map((s) => [s.slug, s.kvart])
+  )
+  const out: Array<string> = []
+  for (const stop of stops) {
+    const kvart = kvartBySlug.get(stopSlugs[stop.name] ?? "")
+    if (kvart && !out.includes(kvart)) {
+      out.push(kvart)
+    }
+  }
+  return out
+}

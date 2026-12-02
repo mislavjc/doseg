@@ -31,6 +31,7 @@ import { chainPath, lineOffsets } from "./lib/tram-map/bundles"
 import { loadNetwork } from "./lib/tram-map/graph"
 import { draw, makeContext, stateFromLayout } from "./lib/tram-map/layout"
 import { loadSava, riverFor, southBank } from "./lib/tram-map/river"
+import { kvartHairlines } from "./lib/tram-map/kvart-hairlines"
 import { kvartNames as placeKvarts } from "./lib/tram-map/kvart-names"
 import { score } from "./lib/tram-map/score"
 import { openingView } from "@/app/karta-tramvaja/framing"
@@ -195,58 +196,15 @@ function fabricGround(g: Ground) {
   ].join("")
 }
 
-/** Distance from a point to a segment. */
-function toSeg(
-  x: number,
-  y: number,
-  [x1, y1, x2, y2]: [number, number, number, number]
-) {
-  const [dx, dy] = [x2 - x1, y2 - y1]
-  const len = dx * dx + dy * dy || 1
-  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len))
-  return Math.hypot(x - x1 - t * dx, y - y1 - t * dy)
-}
-
-/**
- * The snapped kvart boundaries as 1 px hairlines, in 4 px pieces with the
- * pieces near a strand left out, so a boundary never runs along a line.
- */
-function kvartHairlines(g: Ground) {
-  const clear = g.strand / 2 + 5
+/** The snapped kvart boundaries as 1 px hairlines that give way to strands. */
+function hairlineGround(g: Ground) {
   const px = ([x, y]: [number, number]) => vertexRuns(g.tx(`M${x} ${y}`))[0][0]
-  const runs = g.geo.arcs.flatMap((arc) => {
-    const pts = arc.map((p) => px(p))
-    const kept: Array<Array<[number, number]>> = [[]]
-    pts.slice(1).forEach(([x2, y2], i) => {
-      const [x1, y1] = pts[i]
-      const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 4))
-      for (let j = 0; j < n; j++) {
-        const [ax, ay] = [x1 + ((x2 - x1) * j) / n, y1 + ((y2 - y1) * j) / n]
-        const [bx, by] = [
-          x1 + ((x2 - x1) * (j + 1)) / n,
-          y1 + ((y2 - y1) * (j + 1)) / n,
-        ]
-        const [mx, my] = [(ax + bx) / 2, (ay + by) / 2]
-        const near = g.trams.some((s) => toSeg(mx, my, s) < clear)
-        const run = kept.at(-1) ?? []
-        if (near) {
-          kept.push([])
-        } else {
-          if (run.length === 0) {
-            run.push([ax, ay])
-          }
-          run.push([bx, by])
-        }
-      }
-    })
-    return kept.filter((run) => run.length > 1)
-  })
-  const d = runs
-    .map((run) =>
-      run.map(([x, y], i) => `${i === 0 ? "M" : "L"}${r1(x)} ${r1(y)}`).join("")
-    )
-    .join("")
-  return `<path d="${d}" fill="none" stroke="${g.token("hairline")}" stroke-width="1" stroke-linejoin="miter"/>`
+  return kvartHairlines(
+    g.geo.arcs.map((arc) => arc.map((p) => px(p))),
+    g.trams,
+    g.strand,
+    g.token("hairline")
+  )
 }
 
 /**
@@ -380,7 +338,7 @@ const RECIPES = {
     hub: "bar",
     reach: 2,
     monoHubs: false,
-    background: (g) => kvartHairlines(g) + geoGround(g),
+    background: (g) => hairlineGround(g) + geoGround(g),
     kvarts: "heros",
   },
   H: {

@@ -398,9 +398,10 @@ const NETWORK_AND_NAMES: Recipe = {
   reach: 4,
   monoHubs: false,
   background: (g) =>
-    kvartWashes(g, GREY_WASHES, KVART_CONTRAST) +
-    kvartCuts(g, "ground", 2) +
-    schematicGround(g),
+    layer(
+      "kvartovi",
+      kvartWashes(g, GREY_WASHES, KVART_CONTRAST) + kvartCuts(g, "ground", 2)
+    ) + layer("sava", schematicGround(g)),
   kvarts: "heros",
   schematic: { rail: false },
 }
@@ -538,6 +539,26 @@ const RECIPES = {
     lightHubs: true,
   },
 } satisfies Record<string, Recipe>
+
+/** A toggleable ground layer, tagged so a layers mock-up can drop it. */
+const layer = (name: string, svg: string) =>
+  `<g data-layer="${name}">${svg}</g>`
+
+/** Night lines 31-34 as one navy dashed network over the day ribbons. */
+function nightLines(
+  layout: ReturnType<typeof assemble>,
+  tx: (d: string) => string,
+  token: (name: string) => string
+) {
+  const d = layout.lines
+    .filter((l) => l.isNight)
+    .map((l) => tx(l.d))
+    .join("")
+  return layer(
+    "nocne",
+    `<path d="${d}" fill="none" stroke="${token("navy")}" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>`
+  )
+}
 
 /** Map units to screen pixels at a view: an affine x' = ox + k x. */
 interface Screen {
@@ -1264,13 +1285,17 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
     `<rect width="${width}" height="${height}" fill="${paint.ground}"/>`,
     r.background(g),
     r.schematic?.rail === true
-      ? railStroke(
-          g,
-          stops.map((l) => labelBox(l))
+      ? layer(
+          "pruga",
+          railStroke(
+            g,
+            stops.map((l) => labelBox(l))
+          )
         )
       : "",
     `<g fill="none" stroke-linejoin="${r.radius === 0 ? "miter" : "round"}" stroke-linecap="butt">${strokes.join("")}</g>`,
     marks(r, layout, s, strands.pitch, paint, new Set(stops.map((l) => l.id))),
+    process.env.NIGHT_LINES === "1" ? nightLines(layout, tx, token) : "",
     "</svg>",
   ].join("")
   const placed = [

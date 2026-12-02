@@ -357,9 +357,10 @@ const RAIL_GAP = 4
 const WASHES = ["ground", "surface", "blue-wash", "hairline"]
 /** Neutral washes first, so the only blue on the ground is the Sava. */
 const GREY_WASHES = ["ground", "surface", "hairline", "blue-wash"]
-/** How strongly the pass-12 washes show over the ground. */
-const KVART_FADE = 0.55
-/** Wash opacity when neighbours should differ a little more. */
+/**
+ * How strongly the washes show over the ground (pass 14, Mislav's pick):
+ * enough that neighbours differ, with a 2 px cut of ground between them.
+ */
 const KVART_CONTRAST = 0.8
 const SAVA_W = 24
 /** Clear space between a name and the Sava's edge, px. */
@@ -496,7 +497,9 @@ const RECIPES = {
     reach: 4,
     monoHubs: false,
     background: (g) =>
-      kvartWashes(g, GREY_WASHES, KVART_FADE) + schematicGround(g),
+      kvartWashes(g, GREY_WASHES, KVART_CONTRAST) +
+      kvartCuts(g, "ground", 2) +
+      schematicGround(g),
     kvarts: "heros",
     schematic: { rail: false },
   },
@@ -510,57 +513,11 @@ const RECIPES = {
     reach: 4,
     monoHubs: false,
     background: (g) =>
-      kvartWashes(g, GREY_WASHES, KVART_FADE) + schematicGround(g),
-    kvarts: "heros",
-    schematic: { rail: true },
-  },
-  M: {
-    name: "M Rezovi",
-    note: "Pass 13. K with a 2 px cut of ground white along every shared kvart edge, like a street between blocks.",
-    w: 5,
-    radius: 40,
-    stop: "tick",
-    hub: "bar",
-    reach: 4,
-    monoHubs: false,
-    background: (g) =>
-      kvartWashes(g, GREY_WASHES, KVART_FADE) +
-      kvartCuts(g, "ground", 2) +
-      schematicGround(g),
-    kvarts: "heros",
-    schematic: { rail: false },
-  },
-  N: {
-    name: "N Rezovi, jače plohe",
-    note: "Pass 13. M with the washes at 80% so neighbours differ a little more.",
-    w: 5,
-    radius: 40,
-    stop: "tick",
-    hub: "bar",
-    reach: 4,
-    monoHubs: false,
-    background: (g) =>
       kvartWashes(g, GREY_WASHES, KVART_CONTRAST) +
       kvartCuts(g, "ground", 2) +
       schematicGround(g),
     kvarts: "heros",
-    schematic: { rail: false },
-  },
-  O: {
-    name: "O Tanki rub",
-    note: "Pass 13. K with a 1 px --hairline-strong edge along every shared kvart boundary.",
-    w: 5,
-    radius: 40,
-    stop: "tick",
-    hub: "bar",
-    reach: 4,
-    monoHubs: false,
-    background: (g) =>
-      kvartWashes(g, GREY_WASHES, KVART_FADE) +
-      kvartCuts(g, "hairline-strong", 1) +
-      schematicGround(g),
-    kvarts: "heros",
-    schematic: { rail: false },
+    schematic: { rail: true },
   },
 } satisfies Record<string, Recipe>
 
@@ -998,7 +955,8 @@ function labels(
   layout: TramMapLayout,
   s: Screen,
   base: TramMapData,
-  geo: Geo
+  geo: Geo,
+  [width, height]: [number, number]
 ): Array<Label> {
   const all = labelStations(r, layout, s.k)
   const data: TramMapData = {
@@ -1007,11 +965,25 @@ function labels(
     stations: all,
     lines: layout.lines.map((l) => ({ ...l, stations: [] })),
   }
+  const [x0, y0] = [-s.ox / s.k, -s.oy / s.k]
+  const [x1, y1] = [(width - s.ox) / s.k, (height - s.oy) / s.k]
+  const framed = (d: TramMapData) =>
+    withBand(
+      obstacles(d),
+      linePath([
+        [x0, y0],
+        [x1, y0],
+        [x1, y1],
+        [x0, y1],
+        [x0, y0],
+      ]),
+      1 / s.k
+    )
   const clear = (d: TramMapData) =>
     r.schematic === undefined
-      ? obstacles(d)
+      ? framed(d)
       : withBand(
-          obstacles(d),
+          framed(d),
           linePath(geo.savaLine),
           (SAVA_W / 2 + SAVA_GAP) / s.k
         )
@@ -1044,6 +1016,28 @@ function labels(
       },
     ]
   })
+}
+
+/** The day network's drawn segments, px. */
+const daySegments = (layout: TramMapLayout, tx: (p: string) => string) =>
+  layout.lines
+    .filter((l) => !l.isNight)
+    .flatMap((l) => vertexRuns(tx(l.d)))
+    .flatMap((run) =>
+      run
+        .slice(1)
+        .map(([x, y], i): [number, number, number, number] => [
+          run[i][0],
+          run[i][1],
+          x,
+          y,
+        ])
+    )
+
+/** Whether a name sits wholly inside the frame, so none is cut at its edge. */
+function inFrame(l: Label, width: number, height: number) {
+  const [x0, y0, x1, y1] = labelBox(l)
+  return x0 >= 0 && y0 >= 0 && x1 <= width && y1 <= height
 }
 
 /** The render with labels as SVG text over it, in the app's fonts. */
@@ -1144,19 +1138,7 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
     geo: env.geo,
     fabric: fabricAt(env.fabric, s, tx, [width, height]),
     token,
-    trams: layout.lines
-      .filter((l) => !l.isNight)
-      .flatMap((l) => vertexRuns(tx(l.d)))
-      .flatMap((run) =>
-        run
-          .slice(1)
-          .map(([x, y], i): [number, number, number, number] => [
-            run[i][0],
-            run[i][1],
-            x,
-            y,
-          ])
-      ),
+    trams: daySegments(layout, tx),
     strand: r.w,
   }
   const strokes = [
@@ -1170,7 +1152,13 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
       (p) => `<path d="${tx(p)}" stroke="${paint.ground}" stroke-width="1"/>`
     ),
   ]
-  const stops = railYields(r, g, labels(r, layout, s, env.base, g.geo))
+  const stops = railYields(
+    r,
+    g,
+    labels(r, layout, s, env.base, g.geo, [width, height]).filter((l) =>
+      inFrame(l, width, height)
+    )
+  )
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect width="${width}" height="${height}" fill="${paint.ground}"/>`,

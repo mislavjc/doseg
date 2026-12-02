@@ -124,7 +124,7 @@ export default async function LinijaPage({
     status !== "none" && { href: "#vozni-red", label: "vozni red" },
     { href: "#stanice", label: "stanice" },
     frek && { href: "#frekvencija", label: "koliko često vozi" },
-    kvartovi.length > 0 && { href: "#kvartovi", label: "kvartovi na trasi" },
+    kvartovi.length > 0 && { href: "#kvartovi", label: "kvartovi" },
   ].filter((j) => j !== false && j !== null)
 
   return (

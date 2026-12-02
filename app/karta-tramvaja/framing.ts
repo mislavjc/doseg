@@ -2,9 +2,9 @@ import type { TramMapData } from "@/lib/tram-map-data"
 import type { View } from "./use-pan-zoom"
 
 /**
- * Desktop opens on the network's west-east extent, Prečko to Dubec, below
- * the header and above the collapsed legend; only the Gračani spur (line 15
- * alone) may run off the top. Mobile opens on the city centre, the ring from
+ * Desktop opens on the whole network, Prečko to Dubec and the Gračani spur,
+ * above the collapsed legend; only the spur (line 15 alone) may reach up
+ * beside the header, and its terminus stays on screen. Mobile opens on the city centre, the ring from
  * Trg dr. Franje Tuđmana to Šubićeva and the spur above it with every label
  * whole, framed below the header and zoom buttons and above the collapsed
  * legend. Mobile pins the subject to the top of its frame, so what
@@ -21,7 +21,7 @@ const MOBILE_MAX = 640
 const SPUR = "15"
 const ZOOM_W = 60
 const PAD = 24
-const DESKTOP_TOP = 96
+const DESKTOP_TOP = 16
 const DESKTOP_BOTTOM = 88
 const MOBILE_TOP = 118
 const MOBILE_BOTTOM = 150
@@ -39,8 +39,7 @@ function frame(width: number, height: number) {
 
 /**
  * What to open on: on mobile the centre ring and the Gračani spur above it,
- * so the spur's labels open below the zoom buttons; on desktop everything
- * but the spur. Returns the stations' map-unit box and how far their labels
+ * so the spur's labels open below the zoom buttons; on desktop everything. Returns the stations' map-unit box and how far their labels
  * reach past it. Labels are 16px on screen and keep their screen offsets
  * when zoomed out, so on desktop that reach is reserved in pixels. A phone
  * is too narrow for that: mobile keeps the spur's names on the right whole
@@ -49,9 +48,7 @@ function frame(width: number, height: number) {
  */
 function subject(data: TramMapData, mobile: boolean) {
   const core = data.stations.filter((s) =>
-    mobile
-      ? CORE.has(s.name) || s.lines.includes(SPUR)
-      : s.lines.some((l) => l !== SPUR)
+    mobile ? CORE.has(s.name) || s.lines.includes(SPUR) : true
   )
   const boxes = core.map((s) => [
     s.label.x,

@@ -31,6 +31,7 @@ import { chainPath, lineOffsets } from "./lib/tram-map/bundles"
 import { loadNetwork } from "./lib/tram-map/graph"
 import { draw, makeContext, stateFromLayout } from "./lib/tram-map/layout"
 import { loadSava, riverFor, southBank } from "./lib/tram-map/river"
+import { kvartNames as placeKvarts } from "./lib/tram-map/kvart-names"
 import { score } from "./lib/tram-map/score"
 import { openingView } from "@/app/karta-tramvaja/framing"
 import {
@@ -45,12 +46,18 @@ import {
 import type { TramMapNetwork } from "@/lib/generated/TramMapNetwork"
 import type { TramMapData } from "@/lib/tram-map-data"
 import { loadTramMap } from "@/lib/tram-map-data"
+import { textWidth as herosWidth } from "@/lib/heros-metrics"
 import { tramLineToken } from "@/lib/tram-lines"
 import type { TramMapLayout, TramMapStationLayout } from "@/lib/tram-map-layout"
 
 const OUT = process.argv[2] ?? join(homedir(), ".capy/work/variants")
 const NETWORK = "data/karta-tramvaja/network.json"
-const VIEWPORTS = { desktop: [1440, 900], mobile: [390, 844] } as const
+/** Width, height and zoom over the opening view (one zoom button step is 1.3). */
+const VIEWPORTS = {
+  desktop: [1440, 900, 1],
+  "desktop-in": [1440, 900, 1.3],
+  mobile: [390, 844, 1],
+} as const
 /** The core interchanges that keep the Heros voice in recipe C. */
 const CORE = new Set([
   "Frankopanska",
@@ -80,6 +87,8 @@ interface Recipe {
   /** Every stop but the core interchanges in Geist Mono. */
   monoHubs: boolean
   background: (g: Ground) => string
+  /** Kvart names in the free space: 16px Heros or 12px mono lowercase. */
+  kvarts?: "heros" | "mono"
 }
 
 /** Everything a background needs, in screen pixels. */
@@ -94,11 +103,18 @@ interface Ground {
 }
 
 interface Geo {
+  kvarts: Array<Kvart>
   sava: string
   rail: string
   parks: string
   water: string
   oldTown: string
+}
+
+/** A kvart's outline in map units (data/districts.geojson, warped). */
+interface Kvart {
+  name: string
+  rings: Array<Array<[number, number]>>
 }
 
 interface Fabric {
@@ -232,6 +248,30 @@ const RECIPES = {
     monoHubs: false,
     background: fabricGround,
   },
+  E: {
+    name: "E Kvartovi Heros",
+    note: "Pass 9. B's geography (the real Sava, the main railway, dotted parks, Gornji grad) with A's sharp white bars at interchanges, white bars inside the ribbon for stops, 5 px strands and a 40 px radius. Kvart names in 16px Heros regular in --ink-faint, set in the open space inside each kvart, clear of every line, mark and stop name.",
+    w: 5,
+    radius: 40,
+    stop: "dot",
+    hub: "bar",
+    reach: 2,
+    monoHubs: false,
+    background: geoGround,
+    kvarts: "heros",
+  },
+  F: {
+    name: "F Kvartovi mono",
+    note: "Pass 9. The same map as E with kvart names in 12px Geist Mono lowercase in --ink-faint, the label voice.",
+    w: 5,
+    radius: 40,
+    stop: "dot",
+    hub: "bar",
+    reach: 2,
+    monoHubs: false,
+    background: geoGround,
+    kvarts: "mono",
+  },
 } satisfies Record<string, Recipe>
 
 /** Map units to screen pixels at a view: an affine x' = ox + k x. */
@@ -241,14 +281,17 @@ interface Screen {
   oy: number
 }
 
-function screenOf(data: TramMapData, width: number, height: number): Screen {
+function screenOf(data: TramMapData, vp: Viewport): Screen {
+  const [width, height, zoom] = VIEWPORTS[vp]
   const [vx, vy, vw, vh] = data.viewBox
   const k0 = Math.min(width / vw, height / vh)
   const v = openingView(data)(width, height)
+  const ox = v.x + v.s * ((width - vw * k0) / 2 - vx * k0)
+  const oy = v.y + v.s * ((height - vh * k0) / 2 - vy * k0)
   return {
-    k: v.s * k0,
-    ox: v.x + v.s * ((width - vw * k0) / 2 - vx * k0),
-    oy: v.y + v.s * ((height - vh * k0) / 2 - vy * k0),
+    k: zoom * v.s * k0,
+    ox: width / 2 - zoom * (width / 2 - ox),
+    oy: height / 2 - zoom * (height / 2 - oy),
   }
 }
 
@@ -531,6 +574,79 @@ interface Label {
   y: number
   size: number
   font: "heros" | "mono"
+  /** Kvart names only: weight, colour token and line spacing. */
+  weight?: number
+  fill?: string
+  lh?: number
+}
+
+/** A stop name's box in px, from its first baseline. */
+function labelBox(l: Label): [number, number, number, number] {
+  const heros = l.font === "heros"
+  const w = Math.max(
+    ...l.lines.map((line) =>
+      heros
+        ? herosWidth(line.normalize("NFC"), true)
+        : line.normalize("NFC").length * 12 * 0.6
+    )
+  )
+  const [up, down] = heros ? [12, 4] : [9, 3]
+  return [l.x, l.y - up, l.x + w, l.y + down + (l.lines.length - 1) * LEADING]
+}
+
+/**
+ * Kvart names for a recipe that asks for them, clear of the drawn network,
+ * the Sava and the railway.
+ */
+function kvartNames(
+  r: Recipe,
+  env: Env,
+  layout: TramMapLayout,
+  s: Screen,
+  stops: Array<Label>,
+  frame: [number, number]
+): Array<Label> {
+  if (r.kvarts === undefined) {
+    return []
+  }
+  const px = ([x, y]: [number, number]): [number, number] => [
+    s.ox + x * s.k,
+    s.oy + y * s.k,
+  ]
+  const { sava, rail, water } = env.geo
+  const lines = [
+    ...layout.lines.filter((l) => !l.isNight).map((l) => l.d),
+    sava,
+    rail,
+    water,
+  ]
+    .flatMap((d) => vertexRuns(d))
+    .flatMap((run) =>
+      run.slice(1).map((p, i): [number, number, number, number] => {
+        const [x1, y1] = px(run[i])
+        const [x2, y2] = px(p)
+        return [x1, y1, x2, y2]
+      })
+    )
+  const stopMarks = layout.stations.map(
+    ({ mark }): [number, number, number, number] => {
+      const [x1, y1] = px([mark.x1, mark.y1])
+      const [x2, y2] = px([mark.x2, mark.y2])
+      return [x1, y1, x2, y2]
+    }
+  )
+  return placeKvarts({
+    kvarts: env.geo.kvarts.map((k) => ({
+      name: k.name,
+      rings: k.rings.map((ring) => ring.map((p) => px(p))),
+    })),
+    voice: r.kvarts,
+    lines,
+    marks: stopMarks,
+    taken: stops.map((l) => labelBox(l)),
+    frame,
+    w: r.w,
+  })
 }
 
 function labels(
@@ -571,11 +687,11 @@ function preview(
   placed: Array<Label>,
   token: (name: string) => string
 ) {
-  const fonts = `@font-face{font-family:Heros;font-weight:700;src:url(TeXGyreHeros-Bold.woff2)}`
+  const fonts = `@font-face{font-family:Heros;font-weight:700;src:url(TeXGyreHeros-Bold.woff2)}@font-face{font-family:Heros;font-weight:400;src:url(TeXGyreHeros-Regular.woff2)}`
   const text = placed.flatMap((l) =>
     l.lines.map((line, i) => {
       const heros = l.font === "heros"
-      return `<text x="${l.x}" y="${r1(l.y + i * LEADING)}" font-family="${heros ? "Heros" : "Geist Mono"}" font-size="${l.size}" font-weight="${heros ? 700 : 400}" fill="${token(heros ? "ink" : "ink-2")}" stroke="${token("ground")}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${line}</text>`
+      return `<text x="${l.x}" y="${r1(l.y + i * (l.lh ?? LEADING))}" font-family="${heros ? "Heros" : "Geist Mono"}" font-size="${l.size}" font-weight="${l.weight ?? (heros ? 700 : 400)}" fill="${token(l.fill ?? (heros ? "ink" : "ink-2"))}" stroke="${token("ground")}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${line}</text>`
     })
   )
   return `<!doctype html><html><head><meta charset="utf-8"><style>${fonts}body{margin:0;overflow:hidden}</style></head><body>${svg.replace("</svg>", `${text.join("")}</svg>`)}</body></html>`
@@ -638,7 +754,7 @@ function fabricAt(
 
 function render(env: Env, key: string, r: Recipe, vp: Viewport) {
   const [width, height] = VIEWPORTS[vp]
-  const s = screenOf(env.base, width, height)
+  const s = screenOf(env.base, vp)
   const tx = (p: string) => transform(p, s)
   const strands = { pitch: r.w / s.k, radius: r.radius / s.k }
   const river = riverFor(env.ctx, env.sava)
@@ -673,7 +789,11 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
     marks(r, layout, s, strands.pitch, paint),
     "</svg>",
   ].join("")
-  const placed = labels(r, layout, s, env.base)
+  const stops = labels(r, layout, s, env.base)
+  const placed = [
+    ...stops,
+    ...kvartNames(r, env, layout, s, stops, [width, height]),
+  ]
   const file = join(OUT, `${key}-${vp}.json`)
   const out = {
     name: r.name,
@@ -727,12 +847,18 @@ async function main() {
     token,
   }
   mkdirSync(OUT, { recursive: true })
-  copyFileSync(
-    "app/fonts/TeXGyreHeros-Bold.woff2",
-    join(OUT, "TeXGyreHeros-Bold.woff2")
-  )
+  for (const font of ["Bold", "Regular"]) {
+    copyFileSync(
+      `app/fonts/TeXGyreHeros-${font}.woff2`,
+      join(OUT, `TeXGyreHeros-${font}.woff2`)
+    )
+  }
   const only = process.env.RECIPES?.split(",")
-  for (const vp of ["desktop", "mobile"] as const) {
+  const views = process.env.VIEWS?.split(",") ?? ["desktop", "mobile"]
+  for (const vp of ["desktop", "desktop-in", "mobile"] as const) {
+    if (!views.includes(vp)) {
+      continue
+    }
     for (const [key, r] of Object.entries(RECIPES)) {
       if (!only || only.includes(key)) {
         render(env, key, r, vp)

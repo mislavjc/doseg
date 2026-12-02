@@ -30,7 +30,7 @@ export const ANCHORS = {
   "Gračansko dolje": [17, -30],
   Talovčeva: [-9, 6],
   "Zapadni kolodvor": [-12, 9],
-  Vodnikova: [-4, 13],
+  Vodnikova: [-3, 14],
   "Glavni kolodvor": [9, 13],
   "Branimir centar": [13, 13],
   Sheraton: [13, 9],

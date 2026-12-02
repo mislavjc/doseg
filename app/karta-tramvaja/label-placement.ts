@@ -75,6 +75,15 @@ export interface Obstacles {
   /** Every station's mark outline, to keep labels unambiguous. */
   marks: Array<{ name: string; box: Box; tick: boolean }>
   lineWidth: number
+  /** Stop names only on the side their tick points to. */
+  tickSide?: boolean
+}
+
+/** Whether spot c lies on the side a stop's tick points to. */
+const onTickSide = (s: Station, c: number) => {
+  const { x1, y1, x2, y2 } = s.mark
+  const [dx, dy] = SPOTS[c % WRAPPED]
+  return dx * (x2 - x1) + dy * (y2 - y1) > 0
 }
 
 /**
@@ -418,6 +427,7 @@ class Placement {
     const own = markBox(s, obs.lineWidth)
     const found = spotOrder(s).filter(
       (c) =>
+        (obs.tickSide !== true || s.kind !== "tick" || onTickSide(s, c)) &&
         !blocked(obs, this.box(s, c), marks) &&
         [k / span, k * span].every(
           (z) =>

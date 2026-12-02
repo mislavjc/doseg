@@ -4,6 +4,7 @@ import type { Context, State } from "./layout"
 import { GRID, SPACING, bundleWidth, fitRiver } from "./layout"
 import { stopWarps } from "./warp"
 import { AXIS_FIRST, DIAGONAL_FIRST } from "./anchors"
+import { stretch } from "./stretch"
 
 /**
  * An octilinear grid router after LOOM's octi (Bast, Brosi and Storandt,
@@ -79,6 +80,8 @@ export interface RouterOptions {
    * net.nodes: a finished layout's nodes, so a new cost only nudges it.
    */
   start?: Array<Pt>
+  /** Stretch the settled nodes so every chain holds its stop names at 1x. */
+  labelFit?: boolean
   log?: (line: string) => void
 }
 
@@ -754,7 +757,8 @@ export function routeLayout(
   opts: RouterOptions
 ): State {
   const log = opts.log ?? (() => {})
-  const settled = opts.start ?? warpAnchors(ctx, opts.warp)
+  const placed = opts.start ?? warpAnchors(ctx, opts.warp)
+  const settled = opts.labelFit === true ? stretch(ctx, placed) : placed
   const river = projectSava(ctx, settled, sava)
   const yAt = (x: number) => {
     const i = river.findIndex((p) => p.x >= x)

@@ -69,10 +69,12 @@ export const AXIS_FIRST = new Set([
 /**
  * Chains the grid router takes diagonal first, keyed "from>to" by display
  * name: Savski most leaves for Studentski dom down the bank, not along a
- * hairpin.
+ * hairpin, and the Sopot line crosses the Sava at once so its stops sit on
+ * the south bank.
  */
 export const DIAGONAL_FIRST = new Set([
   "Savski most>Studentski dom Stjepan Radić",
+  "Studentski dom Stjepan Radić>Sopot",
 ])
 
 /**

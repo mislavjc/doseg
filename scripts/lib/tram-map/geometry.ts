@@ -1,3 +1,4 @@
+import { textWidth as herosWidth } from "@/lib/heros-metrics"
 /**
  * Octilinear geometry for the schematic: chain routing between skeleton
  * nodes, even station spacing along a route, and the segment tests the
@@ -46,7 +47,11 @@ export interface Placed {
  * full gap at a skeleton node and half a gap at each corner, so no station
  * sits on a corner.
  */
-function placeOnLegs(route: Array<Pt>, k: number): Placed {
+function placeOnLegs(
+  route: Array<Pt>,
+  k: number,
+  widths?: Array<number>
+): Placed {
   const legs = route.slice(1).map((p, i) => ({
     a: route[i],
     b: p,
@@ -63,10 +68,8 @@ function placeOnLegs(route: Array<Pt>, k: number): Placed {
   const at: Array<number> = [0]
   let start = 0
   for (const l of legs) {
-    const g = spacing(l)
-    const first = l.a === route[0] ? g : g / 2
-    for (let j = 0; j < l.n; j++) {
-      const d = first + j * g
+    const along = alongLeg(l, route, points.length, widths)
+    for (const d of along) {
       points.push(lerp(l.a, l.b, d / (l.len || 1)))
       at.push(start + d)
     }
@@ -76,14 +79,64 @@ function placeOnLegs(route: Array<Pt>, k: number): Placed {
   return { points, gaps: at.slice(1).map((d, i) => d - at[i]) }
 }
 
+/** Geist Mono advance at 12px, px. */
+const MONO = 12 * 0.6
+/** Px between two stop names on one line of text, about three spaces. */
+const WORD_GAP = 24
+
+/** Px a stop's 12px mono name takes along a horizontal run, gap included. */
+export const nameWidth = (name: string) =>
+  name.normalize("NFC").length * MONO + WORD_GAP
+
+/**
+ * Px of a run beside a node its 16px Heros name may take, set above or
+ * below the bar and starting at it, plus a gap to the first stop's name.
+ */
+export const nodeRoom = (name: string) =>
+  herosWidth(name.normalize("NFC"), true) + WORD_GAP
+
+/**
+ * Where a leg's stations sit along it: evenly, or on a horizontal leg with
+ * label widths given (k + 2 of them: the room each end node's name takes,
+ * then each stop's), each name getting room in proportion to its width so
+ * long names and short ones share the run at one gap.
+ */
+function alongLeg(
+  l: { a: Pt; b: Pt; len: number; n: number; ends: number },
+  route: Array<Pt>,
+  done: number,
+  widths?: Array<number>
+): Array<number> {
+  const first = l.a === route[0]
+  const last = l.b === route.at(-1)
+  if (widths === undefined || l.a.y !== l.b.y || l.n === 0) {
+    const g = l.n + l.ends > 0 ? l.len / (l.n + l.ends) : 0
+    return Array.from({ length: l.n }, (_, j) => (first ? g : g / 2) + j * g)
+  }
+  const w = widths.slice(done + 1, done + 1 + l.n)
+  const centres = [(first ? widths[0] : 0) + w[0] / 2]
+  for (let j = 1; j < w.length; j++) {
+    centres.push(centres[j - 1] + (w[j - 1] + w[j]) / 2)
+  }
+  const units =
+    (centres.at(-1) ?? 0) +
+    (w.at(-1) ?? 0) / 2 +
+    (last ? (widths.at(-1) ?? 0) : 0)
+  return centres.map((c) => (c * l.len) / units)
+}
+
 /**
  * Space k stations along a one- or two-segment route. On a bent route the
  * stations split between the legs so that neither sits on the corner and
  * the two legs' spacing is as even as possible.
  */
-export function placeStations(route: Array<Pt>, k: number): Placed {
-  if (route.length > 3) {
-    return placeOnLegs(route, k)
+export function placeStations(
+  route: Array<Pt>,
+  k: number,
+  widths?: Array<number>
+): Placed {
+  if (route.length > 3 || (route.length === 2 && widths !== undefined)) {
+    return placeOnLegs(route, k, widths)
   }
   if (route.length === 2) {
     const gap = dist(route[0], route[1]) / (k + 1)

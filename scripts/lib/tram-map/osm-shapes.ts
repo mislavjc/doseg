@@ -7,6 +7,7 @@
 import { readJson } from "../json"
 import type { Pt } from "./geometry"
 import { loadNetwork } from "./graph"
+import { toSeg } from "./schematic"
 import { stopWarps } from "./warp"
 import type { TramMapLayout } from "@/lib/tram-map-layout"
 
@@ -51,7 +52,21 @@ export const ringArea = (v: Array<Pt>) =>
     return a + (p.x * q.y - q.x * p.y) / 2
   }, 0)
 
-/** Stations' real and drawn positions and the warp between them. */
+const SAVA = "data/karta-tramvaja/sava.json"
+/** Km from the Sava within which a stop pins the warp, to keep its bank. */
+const NEAR_SAVA = 0.6
+/**
+ * A label-fit layout (build-tram-map.ts --label-fit, DOSE-16 pass 15) is
+ * being drawn: its stops sit where their names fit, not where they are.
+ */
+const LABEL_FIT = process.env.TRAM_LABEL_FIT === "1"
+
+/**
+ * Stations' real and drawn positions and the warp between them, fitted on
+ * every station; for a label-fit layout, only on the termini and
+ * interchanges, whose places the layout keeps, and on the stops near the
+ * Sava, so each keeps its bank. Its other stops would only crease the warp.
+ */
 export function layoutWarp(layoutPath: string, networkPath: string) {
   const layout = readJson<TramMapLayout>(layoutPath)
   const net = loadNetwork(networkPath)
@@ -64,5 +79,21 @@ export function layoutWarp(layoutPath: string, networkPath: string) {
     }
     return { x: d.x, y: d.y }
   })
-  return { layout, drawn, forward: stopWarps(real, drawn).forward }
+  const sava = readJson<Array<[number, number]>>(SAVA)
+  const nearSava = (p: Pt) =>
+    sava
+      .slice(1)
+      .some(
+        ([x, y], i) =>
+          toSeg(p, { x: sava[i][0], y: sava[i][1] }, { x, y }) < NEAR_SAVA
+      )
+  const pinned = net.stations.map(
+    (s, i) =>
+      !LABEL_FIT || drawnById.get(s.id)?.kind !== "tick" || nearSava(real[i])
+  )
+  const { forward } = stopWarps(
+    real.filter((_, i) => pinned[i]),
+    drawn.filter((_, i) => pinned[i])
+  )
+  return { layout, drawn, forward }
 }

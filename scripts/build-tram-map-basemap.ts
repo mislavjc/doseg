@@ -469,12 +469,13 @@ function mainLine(
     }
     return s
   }
-  const near = (p: Pt) =>
-    tracks
-      .filter((run) =>
-        run.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 4 * GRID)
-      )
-      .flat()
+  const near = (p: Pt) => {
+    const gap = tracks.map((run) =>
+      Math.min(...run.map((q) => Math.hypot(q.x - p.x, q.y - p.y)))
+    )
+    const reach = Math.max(4 * GRID, Math.min(...gap) + 2 * GRID)
+    return tracks.filter((_, i) => gap[i] < reach).flat()
+  }
   const zapadni = at("Zapadni kolodvor")
   const glavni = at("Glavni kolodvor")
   const west = snap(Math.min(...near(zapadni).map((q) => q.x))) - RAIL_RUNOUT

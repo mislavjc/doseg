@@ -166,6 +166,7 @@ async function main() {
         warp: Number(opt("--warp", "0.7")),
         maxMove: Number(opt("--max-move", "5")),
         start: flag("--refine") ? startFrom(ctx, readLayout()) : undefined,
+        labelFit: flag("--label-fit"),
         log: (line) => console.log(line),
       })
     : flag("--anchors")

@@ -35,6 +35,7 @@ import { kvartHairlines } from "./lib/tram-map/kvart-hairlines"
 import { rounded, segPath } from "./lib/tram-map/octilinear"
 import { kvartNames as placeKvarts } from "./lib/tram-map/kvart-names"
 import { score } from "./lib/tram-map/score"
+import { toSeg } from "./lib/tram-map/schematic"
 import { openingView } from "@/app/karta-tramvaja/framing"
 import {
   LEADING,
@@ -46,6 +47,7 @@ import {
   withBand,
   vertexRuns,
 } from "@/app/karta-tramvaja/label-placement"
+import type { Obstacles } from "@/app/karta-tramvaja/label-placement"
 import type { TramMapNetwork } from "@/lib/generated/TramMapNetwork"
 import type { TramMapData } from "@/lib/tram-map-data"
 import { loadTramMap } from "@/lib/tram-map-data"
@@ -60,7 +62,14 @@ const VIEWPORTS = {
   desktop: [1440, 900, 1],
   "desktop-in": [1440, 900, 1.3],
   mobile: [390, 844, 1],
+  poster: [0, 0, 0],
+  centre: [1440, 900, 0],
+  "centre-mobile": [390, 844, 0],
 } as const
+/** Px per layout unit for the poster and centre views (SCALE). */
+const SCALE = Number(process.env.SCALE ?? "1")
+/** Px of ground the poster keeps around the stations: names, then a margin. */
+const POSTER_PAD = 160
 /** The core interchanges that keep the Heros voice in recipe C. */
 const CORE = new Set([
   "Frankopanska",
@@ -72,6 +81,14 @@ const CORE = new Set([
 ])
 
 type Viewport = keyof typeof VIEWPORTS
+const VIEWS: Array<Viewport> = [
+  "desktop",
+  "desktop-in",
+  "mobile",
+  "poster",
+  "centre",
+  "centre-mobile",
+]
 /** tick: a line-coloured tick past the outer edge; dot: a white bar inside the ribbon; ink: an ink tick through it. */
 type Stop = "tick" | "dot" | "ink"
 /** bar: a sharp white bar with an ink outline; capsule: rounded, a dot per line. */
@@ -94,6 +111,8 @@ interface Recipe {
   kvarts?: "heros" | "mono"
   /** The octilinear Sava, with or without the octilinear main railway. */
   schematic?: { rail: boolean }
+  /** Interchange names in Heros 400, only termini in 700 (the NYC weights). */
+  lightHubs?: boolean
 }
 
 /** Everything a background needs, in screen pixels. */
@@ -368,6 +387,24 @@ const SAVA_GAP = 6
 /** The Sava bends with sharp 45° mitres, never curves. */
 const SAVA_RADIUS = 0
 
+/** Recipe K, the chosen ground (pass 14), which L and M vary. */
+const NETWORK_AND_NAMES: Recipe = {
+  name: "K Mreža i imena",
+  note: "Pass 12. J's ground with the washes at 55% so kvarts read as areas without slabs, line-coloured stubs outside the ribbon for stops instead of white bars across it, and labels that keep a word space from each other and clear of every line.",
+  w: 5,
+  radius: 40,
+  stop: "tick",
+  hub: "bar",
+  reach: 4,
+  monoHubs: false,
+  background: (g) =>
+    kvartWashes(g, GREY_WASHES, KVART_CONTRAST) +
+    kvartCuts(g, "ground", 2) +
+    schematicGround(g),
+  kvarts: "heros",
+  schematic: { rail: false },
+}
+
 const RECIPES = {
   A: {
     name: "A Sava",
@@ -487,37 +524,18 @@ const RECIPES = {
     kvarts: "heros",
     schematic: { rail: false },
   },
-  K: {
-    name: "K Mreža i imena",
-    note: "Pass 12. J's ground with the washes at 55% so kvarts read as areas without slabs, line-coloured stubs outside the ribbon for stops instead of white bars across it, and labels that keep a word space from each other and clear of every line.",
-    w: 5,
-    radius: 40,
-    stop: "tick",
-    hub: "bar",
-    reach: 4,
-    monoHubs: false,
-    background: (g) =>
-      kvartWashes(g, GREY_WASHES, KVART_CONTRAST) +
-      kvartCuts(g, "ground", 2) +
-      schematicGround(g),
-    kvarts: "heros",
-    schematic: { rail: false },
-  },
+  K: NETWORK_AND_NAMES,
   L: {
+    ...NETWORK_AND_NAMES,
     name: "L Mreža i imena, pruga",
     note: "Pass 12. K with the main railway.",
-    w: 5,
-    radius: 40,
-    stop: "tick",
-    hub: "bar",
-    reach: 4,
-    monoHubs: false,
-    background: (g) =>
-      kvartWashes(g, GREY_WASHES, KVART_CONTRAST) +
-      kvartCuts(g, "ground", 2) +
-      schematicGround(g),
-    kvarts: "heros",
     schematic: { rail: true },
+  },
+  M: {
+    ...NETWORK_AND_NAMES,
+    name: "M Mreža i imena, NYC težine",
+    note: "Pass 15. K with only termini in Heros 700; interchanges in Heros 400, ink, after the NYC diagram's two-weight setting.",
+    lightHubs: true,
   },
 } satisfies Record<string, Recipe>
 
@@ -526,6 +544,36 @@ interface Screen {
   k: number
   ox: number
   oy: number
+}
+
+/**
+ * The frame and screen of a view: the opening view, the whole map at SCALE
+ * (poster), or a viewport at SCALE centred on Jelačić.
+ */
+function viewOf(data: TramMapData, vp: Viewport) {
+  const [width, height, zoom] = VIEWPORTS[vp]
+  if (zoom > 0) {
+    return { width, height, s: screenOf(data, vp) }
+  }
+  const k = SCALE
+  if (vp === "poster") {
+    const xs = data.stations.map((st) => st.x)
+    const ys = data.stations.map((st) => st.y)
+    const [vx, vy] = [Math.min(...xs), Math.min(...ys)]
+    const [vw, vh] = [Math.max(...xs) - vx, Math.max(...ys) - vy]
+    return {
+      width: Math.ceil(vw * k + 2 * POSTER_PAD),
+      height: Math.ceil(vh * k + 2 * POSTER_PAD),
+      s: { k, ox: POSTER_PAD - vx * k, oy: POSTER_PAD - vy * k },
+    }
+  }
+  const c = data.stations.find((st) => st.name === "Trg bana Josipa Jelačića")
+  const [x, y] = c === undefined ? [0, 0] : [c.x, c.y]
+  return {
+    width,
+    height,
+    s: { k, ox: width / 2 - x * k, oy: height / 2 - y * k },
+  }
 }
 
 function screenOf(data: TramMapData, vp: Viewport): Screen {
@@ -943,13 +991,6 @@ const schematicLines = (r: Recipe, geo: Geo) =>
     ? []
     : [linePath(geo.savaLine), r.schematic.rail ? linePath(geo.railLine) : ""]
 
-/**
- * A stop named after a named hub plus a suffix (Držićeva-petlja beside
- * Držićeva) stays unnamed: set under the hub's name it reads as a subtitle.
- */
-const offshoot = (st: TramMapStationLayout, hubs: Array<string>) =>
-  st.kind === "tick" && hubs.some((h) => st.name.startsWith(`${h}-`))
-
 function labels(
   r: Recipe,
   layout: TramMapLayout,
@@ -969,7 +1010,7 @@ function labels(
   const [x1, y1] = [(width - s.ox) / s.k, (height - s.oy) / s.k]
   const framed = (d: TramMapData) =>
     withBand(
-      obstacles(d),
+      { ...obstacles(d), tickSide: true },
       linePath([
         [x0, y0],
         [x1, y0],
@@ -993,15 +1034,24 @@ function labels(
       ? st
       : { ...st, kind: "tick" as const }
   )
-  const placed = stations.every((st, i) => st === all[i])
-    ? first
-    : placeLabels(stations, clear({ ...data, stations }), s.k)
-  const hubs = stations
-    .filter((st) => st.kind !== "tick" && placed.has(st.id))
-    .map((st) => st.name)
+  const placed = new Map(
+    stations.every((st, i) => st === all[i])
+      ? first
+      : placeLabels(stations, clear({ ...data, stations }), s.k)
+  )
+  if (r.schematic !== undefined) {
+    const bridge = onTheSava(stations, placed, framed({ ...data, stations }), {
+      k: s.k,
+      lw: data.lineWidth,
+      sava: geo.savaLine,
+    })
+    for (const [id, c] of bridge) {
+      placed.set(id, c)
+    }
+  }
   return stations.flatMap((st) => {
     const c = placed.get(st.id)
-    if (c === undefined || offshoot(st, hubs)) {
+    if (c === undefined) {
       return []
     }
     const at = labelAt(st, c, s.k, data.lineWidth)
@@ -1013,10 +1063,61 @@ function labels(
         size: labelFont(st, c).size,
         font: st.kind === "tick" ? "mono" : "heros",
         id: st.id,
+        weight:
+          r.lightHubs === true && st.kind === "interchange" ? 400 : undefined,
       },
     ]
   })
 }
+
+/**
+ * Names for stops the Sava band left unnamed because they sit on the river
+ * (Most mladosti, at the bridge): placed over the band, clear of every
+ * name already set.
+ */
+function onTheSava(
+  stations: TramMapData["stations"],
+  placed: Map<string, number>,
+  framed: Obstacles,
+  { k, lw, sava }: { k: number; lw: number; sava: Array<[number, number]> }
+) {
+  const near = stations.filter(
+    (st) =>
+      st.kind === "tick" &&
+      !placed.has(st.id) &&
+      toLine([st.x, st.y], sava) < SAVA_W / k
+  )
+  const walls = stations.flatMap((st) => {
+    const c = placed.get(st.id)
+    return c === undefined ? [] : [labelAt(st, c, k, lw).box]
+  })
+  const obs = walls.reduce(
+    (o, [a, b, c, d]) =>
+      withBand(
+        o,
+        linePath([
+          [a, b],
+          [c, b],
+          [c, d],
+          [a, d],
+          [a, b],
+        ]),
+        SAVA_GAP / k
+      ),
+    framed
+  )
+  return placeLabels(near, obs, k)
+}
+
+/** Map units from a point to a polyline. */
+const toLine = ([x, y]: [number, number], line: Array<[number, number]>) =>
+  Math.min(
+    ...line
+      .slice(1)
+      .map(([bx, by], i) =>
+        toSeg({ x, y }, { x: line[i][0], y: line[i][1] }, { x: bx, y: by })
+      )
+  )
 
 /** The day network's drawn segments, px. */
 const daySegments = (layout: TramMapLayout, tx: (p: string) => string) =>
@@ -1112,8 +1213,7 @@ function fabricAt(
 }
 
 function render(env: Env, key: string, r: Recipe, vp: Viewport) {
-  const [width, height] = VIEWPORTS[vp]
-  const s = screenOf(env.base, vp)
+  const { width, height, s } = viewOf(env.base, vp)
   const tx = (p: string) => transform(p, s)
   const strands = { pitch: r.w / s.k, radius: r.radius / s.k }
   const river = riverFor(env.ctx, env.sava)
@@ -1190,7 +1290,7 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
   writeFileSync(file, JSON.stringify(out))
   writeFileSync(join(OUT, `${key}-${vp}.html`), preview(svg, placed, token))
   console.log(
-    `${file}: k ${s.k.toFixed(3)}, ${seams.length} keylines, ${placed.length} labels`
+    `${file}: k ${s.k.toFixed(3)}, ${width}x${height}, ${stops.length}/${layout.stations.length} names, ${placed.length} labels`
   )
 }
 
@@ -1240,7 +1340,7 @@ async function main() {
   }
   const only = process.env.RECIPES?.split(",")
   const views = process.env.VIEWS?.split(",") ?? ["desktop", "mobile"]
-  for (const vp of ["desktop", "desktop-in", "mobile"] as const) {
+  for (const vp of VIEWS) {
     if (!views.includes(vp)) {
       continue
     }

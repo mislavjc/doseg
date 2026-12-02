@@ -1,5 +1,6 @@
 import { readJson } from "../json"
 import { fullName } from "./names"
+import { nameWidth, nodeRoom } from "./geometry"
 
 import type { TramMapNetwork } from "@/lib/generated/TramMapNetwork"
 
@@ -47,6 +48,47 @@ export interface Network {
   nodes: Array<number>
   /** Per line, its chains in travel order with the direction each is run in. */
   lineChains: Map<string, Array<{ chain: number; forward: boolean }>>
+}
+
+/** Stops a tail chain needs before its names go on both sides. */
+const TWO_SIDED = 4
+
+/**
+ * Whether a chain is a tail out to a terminus with enough stops that its
+ * names alternate above and below the line, so the tail can stay short.
+ */
+export function twoSided(net: Network, ci: number): boolean {
+  const c = net.chains[ci]
+  const degree = (v: number) =>
+    net.chains.filter((o) => o.a === v || o.b === v).length
+  return c.mids.length >= TWO_SIDED && (degree(c.a) === 1 || degree(c.b) === 1)
+}
+
+/** Px of a run alternating names leaves each stop, the least a tick needs. */
+const SLOT = 32
+
+/**
+ * Px along a chain each name needs at 1x: the room beside each end node,
+ * then each stop's, halved where the names alternate sides. With no stops
+ * between them, two nodes share the run's room for their names.
+ */
+export function chainWidths(net: Network, ci: number): Array<number> {
+  const c = net.chains[ci]
+  const half = twoSided(net, ci)
+  if (c.mids.length === 0) {
+    return [
+      nodeRoom(net.stations[c.a].name) / 2,
+      nodeRoom(net.stations[c.b].name) / 2,
+    ]
+  }
+  return [
+    nodeRoom(net.stations[c.a].name),
+    ...c.mids.map((m) => {
+      const w = nameWidth(net.stations[m].name)
+      return half ? Math.max(SLOT, w / 2) : w
+    }),
+    nodeRoom(net.stations[c.b].name),
+  ]
 }
 
 export const toKm = (lat: number, lon: number) => ({

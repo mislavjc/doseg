@@ -1,5 +1,6 @@
 import { ANCHORS, AXIS_FIRST } from "./anchors"
 import type { Network } from "./graph"
+import { chainWidths } from "./graph"
 import type { BendChoice, Placed, Pt } from "./geometry"
 import { dist, placeStations, routeChain, segmentsTouch } from "./geometry"
 import type { TramMapLayout } from "@/lib/tram-map-layout"
@@ -300,7 +301,11 @@ export function draw(ctx: Context, s: State): Drawn {
       : routeChain(nodePt(c.a), nodePt(c.b), s.bend[ci])
   })
   const placed = net.chains.map((c, ci) => {
-    const p = placeStations(routes[ci], c.mids.length)
+    const p = placeStations(
+      routes[ci],
+      c.mids.length,
+      s.paths === undefined ? undefined : chainWidths(net, ci)
+    )
     c.mids.forEach((m, k) => {
       pos[m] = p.points[k]
     })

@@ -6,6 +6,7 @@ import type { Pt } from "./geometry"
 import { dist } from "./geometry"
 import type { ChainOffsets } from "./bundles"
 import { CORNER_R, linePaths, lineOffsets, swapGap } from "./bundles"
+import { twoSided } from "./graph"
 import { fullName } from "./names"
 import { toSeg } from "./schematic"
 import type { RiverResult } from "./river"
@@ -99,6 +100,17 @@ function nodeMark(ctx: Context, d: Drawn, v: number, pitch: number): NodeMark {
 /** How far a stop name reaches from its ribbon, map units. */
 const AWAY = 3 * SPACING
 
+/**
+ * -1 for every other stop on a straight two-sided tail (graph.ts), whose
+ * names alternate above and below the line; 1 otherwise.
+ */
+const flip = (ctx: Context, d: Drawn, ci: number, v: number) =>
+  twoSided(ctx.net, ci) &&
+  Math.abs(midDirection(d, ci, d.pos[v]).y) < 0.1 &&
+  ctx.net.chains[ci].mids.indexOf(v) % 2 === 1
+    ? -1
+    : 1
+
 function stationsLayout(
   ctx: Context,
   d: Drawn,
@@ -147,7 +159,7 @@ function stationsLayout(
     const box = label?.box ?? { x0: p.x, y0: p.y, x1: p.x, y1: p.y }
     const ci = chainOf.get(v)
     const n = ci === undefined ? { x: 0, y: 0 } : leftOf(v, ci)
-    const k = ci === undefined ? 0 : side[ci]
+    const k = ci === undefined ? 0 : side[ci] * flip(ctx, d, ci, v)
     const toward = { x: p.x + n.x * k, y: p.y + n.y * k }
     const { kind, mark } =
       ci === undefined

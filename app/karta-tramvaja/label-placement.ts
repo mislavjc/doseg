@@ -70,8 +70,13 @@ export interface Obstacles {
  * neighbour's (misleads).
  */
 export const CLEAR = 8
-/** How much nearer its own mark than any other big mark a label's middle sits. */
+/**
+ * How much nearer its own mark than any other big mark within SPAN screen
+ * pixels of the label a label's middle sits.
+ */
 export const CENTRE_RATIO = 1.5
+/** A big mark farther than a line of text from a label never competes for it. */
+export const SPAN = 16
 
 /** Spot indices from here on set the label on two lines. */
 const WRAPPED = 12
@@ -328,7 +333,8 @@ function misleads(
       (gapBetween(at, m.box) * k < reach ||
         (!m.tick &&
           (gapBetween(b, m.box) * k < 2 * GAP ||
-            gapBetween(mid, m.box) < pull)))
+            (gapBetween(b, m.box) * k < SPAN &&
+              gapBetween(mid, m.box) < pull))))
   )
 }
 
@@ -396,17 +402,22 @@ class Placement {
   }
 
   /**
-   * The first open spot clear of lines; termini and interchanges fall back
-   * to one that crosses lines or ticks, ordinary stops go unlabelled.
+   * The first open spot clear of lines at every zoom in span. No label
+   * ever crosses a line or a mark: a station with no such spot goes
+   * unlabelled, and the layout's anchors keep room for termini and
+   * interchanges.
    */
   choose(s: Station) {
-    const open = this.options(s).filter(
-      (c) => this.conflicts(s, c).length === 0
+    return this.options(s).find(
+      (c) => this.conflicts(s, c).length === 0 && this.clear(s, c)
     )
-    const clear = open.find(
-      (c) => !blocked(this.obs, this.box(s, c), Piece.Line)
+  }
+
+  clear(s: Station, c: number) {
+    const { obs, k, span } = this
+    return [k / span, k * span].every(
+      (z) => !blocked(obs, labelAt(s, c, z, obs.lineWidth).box, Piece.Line)
     )
-    return clear ?? (s.kind === "tick" ? undefined : open[0])
   }
 
   put(s: Station, c: number) {
@@ -424,7 +435,7 @@ class Placement {
    * of that label's own spots, when such a pair of spots exists.
    */
   repair(s: Station, byId: Map<string, Station>) {
-    for (const c of this.options(s)) {
+    for (const c of this.options(s).filter((o) => this.clear(s, o))) {
       const hit = this.conflicts(s, c)
       const q = byId.get(hit[0])
       if (hit.length !== 1 || q === undefined || q.kind === "terminal") {

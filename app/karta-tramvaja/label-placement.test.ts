@@ -8,6 +8,7 @@ import type { Box } from "./label-placement"
 import {
   attachment,
   CENTRE_RATIO,
+  SPAN,
   centre,
   CLEAR,
   GAP,
@@ -18,6 +19,7 @@ import {
   obstacles,
   placeLabels,
   textWidth,
+  vertexRuns,
 } from "./label-placement"
 import { StationLabels } from "./labels"
 
@@ -66,8 +68,8 @@ function rendered(k: number) {
 /**
  * The other stations a rendered label reads as: one whose mark lies within
  * CLEAR of its own distance from where the label attaches, or a terminus
- * or interchange within two gaps of the label anywhere or not clearly
- * farther from its middle than its own mark.
+ * or interchange within two gaps of the label anywhere, or within a line
+ * of text of it and not clearly farther from its middle than its own mark.
  */
 function misreadings(l: ReturnType<typeof rendered>[number], k: number) {
   const own = markBox(l.own[0], map.lineWidth)
@@ -77,13 +79,41 @@ function misreadings(l: ReturnType<typeof rendered>[number], k: number) {
     gapBetween(at, markBox(s, map.lineWidth)) * k < reach
   const mid = centre(l.box)
   const pull = gapBetween(mid, own) * CENTRE_RATIO * 0.99
-  const spans = (s: Station) =>
-    s.kind !== "tick" &&
-    (gapBetween(l.box, markBox(s, map.lineWidth)) * k < 2 * GAP - 0.5 ||
-      gapBetween(mid, markBox(s, map.lineWidth)) < pull)
+  const spans = (s: Station) => {
+    const gap = gapBetween(l.box, markBox(s, map.lineWidth)) * k
+    return (
+      s.kind !== "tick" &&
+      (gap < 2 * GAP - 0.5 ||
+        (gap < SPAN - 0.5 && gapBetween(mid, markBox(s, map.lineWidth)) < pull))
+    )
+  }
   return map.stations
     .filter((s) => s.name !== l.name && (close(s) || spans(s)))
     .map((s) => `${l.name} reads as ${s.name}`)
+}
+
+/** Day-line segments, each grown by half a line width. */
+const segments = map.lines
+  .filter((l) => !l.isNight)
+  .flatMap((l) =>
+    vertexRuns(l.d).flatMap((run) =>
+      run.slice(1).map(([x, y], i) => [run[i][0], run[i][1], x, y] as const)
+    )
+  )
+
+/** Whether a segment grown by r reaches into box b (sampled every unit). */
+function crosses(
+  [x1, y1, x2, y2]: readonly [number, number, number, number],
+  b: Box
+) {
+  const r = map.lineWidth / 2
+  const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1))
+  return Array.from({ length: n + 1 }, (_, i) => i / Math.max(n, 1)).some(
+    (t) => {
+      const [x, y] = [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]
+      return x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r
+    }
+  )
 }
 
 describe.each(Object.entries(ZOOMS))("station labels at %s", (_, k) => {
@@ -106,6 +136,11 @@ describe.each(Object.entries(ZOOMS))("station labels at %s", (_, k) => {
     expect(shown.flatMap((l) => misreadings(l, k))).toEqual([])
   })
 
+  it("never sets a label across a line", () => {
+    const across = shown.filter((l) => segments.some((s) => crosses(s, l.box)))
+    expect(across.map((l) => l.name)).toEqual([])
+  })
+
   it("never overlaps two labels", () => {
     const hits = shown.flatMap((a, i) =>
       shown
@@ -125,6 +160,10 @@ describe("the desktop opening view", () => {
   )
   const missing = map.stations.filter(
     (s) => s.kind !== "tick" && !named.has(s.name)
+  )
+  const closer = placeLabels(map.stations, obstacles(map), k * 1.3)
+  const missingCloser = map.stations.filter(
+    (s) => s.kind !== "tick" && !closer.has(s.id)
   )
   /**
    * A terminus or interchange with another one closer than its own name is
@@ -149,7 +188,11 @@ describe("the desktop opening view", () => {
     expect(open.map((s) => s.name)).toEqual([])
   })
 
-  it("hides at most one crowded interchange", () => {
-    expect(missing.length).toBeLessThanOrEqual(1)
+  it("hides at most two crowded interchanges", () => {
+    expect(missing.length).toBeLessThanOrEqual(2)
+  })
+
+  it("names every terminus and interchange one zoom step in", () => {
+    expect(missingCloser.map((s) => s.name)).toEqual([])
   })
 })

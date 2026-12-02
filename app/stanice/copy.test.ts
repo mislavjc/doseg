@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { StopLine } from "@/lib/generated/StopLine"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 
-import { dosegCopy, lineHeadway, lineModeNoun } from "./copy"
+import { dosegCopy, lineHeadway, lineModeNoun, stopTitle } from "./copy"
 
 // ---------------------------------------------------------------------------
 // lineHeadway()
@@ -163,5 +163,43 @@ describe("dosegCopy()", () => {
       makeStopData({ stations15: 3, stations30: 7, stations45: 11 })
     )
     expect(result!.lede).toContain("11 stanica")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// stopTitle()
+// ---------------------------------------------------------------------------
+
+function makeStopLines(
+  name: string,
+  tramLines: Array<string>,
+  busLines: Array<string>
+) {
+  return {
+    name,
+    tramLines,
+    busLines,
+    lineCount: tramLines.length + busLines.length,
+  }
+}
+
+describe("stopTitle()", () => {
+  it("names the lines serving a small stop", () => {
+    // @ts-expect-error partial type for testing
+    expect(stopTitle(makeStopLines("Voltino", [], ["118"]))).toBe(
+      "Voltino: bus 118, polasci i vozni red (ZET) | Doseg"
+    )
+  })
+
+  it("lists trams first and counts the rest past four lines", () => {
+    const hub = makeStopLines(
+      "Kvaternikov trg",
+      ["4", "7", "11", "12", "13"],
+      ["201", "202"]
+    )
+    // @ts-expect-error partial type for testing
+    expect(stopTitle(hub)).toBe(
+      "Kvaternikov trg: tramvaj 4, 7, 11, 12 i još 3 linije, polasci i vozni red (ZET)"
+    )
   })
 })

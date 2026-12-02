@@ -555,13 +555,16 @@ interface Env {
 /** 1 px ground keylines between neighbouring strands of one colour. */
 function keylines(env: Env, pitch: number, radius: number) {
   const { offsets } = lineOffsets(env.ctx, env.d, pitch)
-  return offsets.flatMap((m, ci) => {
-    const order = [...m.entries()].toSorted((a, b) => a[1] - b[1])
+  return offsets.flatMap(({ a, b }, ci) => {
+    if ([...a].some(([l, o]) => b.get(l) !== o)) {
+      return []
+    }
+    const order = [...a.entries()].toSorted((p, q) => p[1] - q[1])
     return order
       .slice(1)
       .flatMap(([l, o], i) =>
         tramLineToken(l) === tramLineToken(order[i][0])
-          ? [chainPath(env.d, ci, (o + order[i][1]) / 2, radius)]
+          ? [chainPath(env.ctx, env.d, ci, (o + order[i][1]) / 2, radius)]
           : []
       )
   })

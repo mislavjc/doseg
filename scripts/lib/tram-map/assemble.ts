@@ -4,7 +4,8 @@ import type { Breakdown } from "./score"
 import { labelsFor } from "./score"
 import type { Pt } from "./geometry"
 import { dist } from "./geometry"
-import { CORNER_R, linePaths, lineOffsets } from "./bundles"
+import type { ChainOffsets } from "./bundles"
+import { CORNER_R, linePaths, lineOffsets, swapGap } from "./bundles"
 import { fullName } from "./names"
 import type { RiverResult } from "./river"
 import type {
@@ -91,7 +92,7 @@ function stationsLayout(
   ctx: Context,
   d: Drawn,
   raw: TramMapNetwork,
-  offsets: Array<Map<string, number>>,
+  offsets: Array<ChainOffsets>,
   s: State,
   pitch: number
 ) {
@@ -116,7 +117,9 @@ function stationsLayout(
             mark: tickMark(
               p,
               midDirection(d, ci, p),
-              offsets[ci],
+              ctx.net.chains[ci].mids.indexOf(v) < swapGap(ctx, ci)
+                ? offsets[ci].a
+                : offsets[ci].b,
               centre,
               pitch
             ),
@@ -227,12 +230,10 @@ export function assemble(
         Object.entries(sc).map(([k, v]) => [k, Math.round(v * 10) / 10])
       ),
       riverSideErrors: rv.sideErrors,
-      lineSwapsLocal: before.swaps,
-      lineForksLocal: before.forks,
-      lineSeparationsLocal: before.separations,
-      lineSwaps: after.swaps,
-      lineForks: after.forks,
-      lineSeparations: after.separations,
+      ...Object.fromEntries(
+        Object.entries(before).map(([k, v]) => [`${k}Local`, v])
+      ),
+      ...after,
     },
   }
 }

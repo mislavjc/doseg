@@ -3,14 +3,17 @@ import type { Context, Drawn } from "./layout"
 import { dirOf } from "./layout"
 
 /**
- * Line order in bundles, chosen for the whole network at once in the spirit
- * of LOOM (Brosi and Bast, SIGSPATIAL 2018) and Transit's maps: every chain
- * gets a permutation of its lines that minimises, over all stations, the
- * crossings (two lines swap sides between consecutive chains, or split the
- * wrong way round, the line turning left not being leftmost) plus the
- * separations (two lines side by side on one chain parted by a third on the
- * next). The network is small, so a coordinate descent that tries every
- * permutation of one chain at a time, until no chain improves, settles it.
+ * Line order in bundles, chosen for the whole network at once after LOOM
+ * (Bast, Brosi and Storandt, TSAS 2019) and Transit's maps. Every chain
+ * carries an order of its lines at each of its two ends, so two lines may
+ * swap in open track between two stations instead of at a station. The
+ * penalties are LOOM's: a crossing between lines that continue together
+ * costs 4, a fork taken the wrong way round 1, a separation (two lines side
+ * by side parted by a third) 3, and every one of them costs three times as
+ * much at a station. Every skeleton node is a station, so swaps settle in
+ * the track between stations. A line ending at a node is held to the outer
+ * lane there, and lines that run together everywhere ("partners") are
+ * ordered as one. HiGHS solves the whole network to optimality.
  */
 
 export type Step = { chain: number; forward: boolean }
@@ -26,13 +29,21 @@ export function signedTurn(din: Pt, dout: Pt): number {
   )
 }
 
-/** A strand swapping sides inside a bundle reads worst; a fork taken the
- * wrong way round is still a crossing; a separation is a blemish. */
-const SWAP = 6
-const FORK = 3
-const SEPARATION = 1
+const CROSS_SAME = 4
+const CROSS_DIFF = 1
+const SEPARATION = 3
+const STATION = 3
+const PERIPHERY = SEPARATION * STATION
 
-/** Lines a and b run from chain e onto chain f together (pass) or part (split). */
+/**
+ * Orders per chain end: slot 2c is chain c's order at its end a, slot
+ * 2c + 1 at its end b, both read walking from a to b.
+ */
+export type Orders = Array<Array<string>>
+
+const slot = (chain: number, atB: boolean) => 2 * chain + (atB ? 1 : 0)
+
+/** Lines a and b run from slot e onto slot f together (pass) or part (split). */
 type Term =
   | {
       kind: "pass"
@@ -42,8 +53,10 @@ type Term =
       de: number
       f: number
       df: number
+      station: boolean
     }
   | { kind: "split"; a: string; b: string; e: number; de: number; want: number }
+  | { kind: "end"; line: string; e: number }
 
 interface Transition {
   line: string
@@ -90,7 +103,11 @@ function transitions(ctx: Context, d: Drawn): Array<Transition> {
     })
 }
 
-function terms(ctx: Context, d: Drawn): Array<Term> {
+/** The slot a line leaves chain c by, walking it in direction dir. */
+const exitSlot = (c: number, dir: number) => slot(c, dir === 1)
+const entrySlot = (c: number, dir: number) => slot(c, dir !== 1)
+
+function nodeTerms(ctx: Context, d: Drawn): Array<Term> {
   const groups = new Map<string, Array<Transition>>()
   for (const t of transitions(ctx, d)) {
     const key = `${t.e}:${t.de}`
@@ -105,17 +122,18 @@ function terms(ctx: Context, d: Drawn): Array<Term> {
             kind: "pass",
             a: p.line,
             b: q.line,
-            e: p.e,
+            e: exitSlot(p.e, p.de),
             de: p.de,
-            f: p.f,
+            f: entrySlot(p.f, p.df),
             df: p.df,
+            station: true,
           })
         } else if (p.f !== q.f && Math.abs(p.turn - q.turn) > 1e-6) {
           out.push({
             kind: "split",
             a: p.line,
             b: q.line,
-            e: p.e,
+            e: exitSlot(p.e, p.de),
             de: p.de,
             want: Math.sign(p.turn - q.turn),
           })
@@ -126,9 +144,45 @@ function terms(ctx: Context, d: Drawn): Array<Term> {
   return out
 }
 
-type Orders = Array<Array<string>>
+/** Pairs on one chain from end a to end b, and lines ending at a chain end. */
+function trackTerms(ctx: Context): Array<Term> {
+  const out: Array<Term> = []
+  ctx.net.chains.forEach((c, ci) => {
+    c.lines.forEach((a, i) => {
+      for (const b of c.lines.slice(i + 1)) {
+        out.push({
+          kind: "pass",
+          a,
+          b,
+          e: slot(ci, false),
+          de: 1,
+          f: slot(ci, true),
+          df: 1,
+          station: false,
+        })
+      }
+    })
+  })
+  for (const r of ctx.net.routes) {
+    const steps = ctx.net.lineChains.get(r.broj) ?? []
+    const [first, last] = [steps[0], steps.at(-1)]
+    if (r.isNight || first === undefined || last === undefined) {
+      continue
+    }
+    out.push(
+      { kind: "end", line: r.broj, e: slot(first.chain, !first.forward) },
+      { kind: "end", line: r.broj, e: slot(last.chain, last.forward) }
+    )
+  }
+  return out
+}
 
-/** Sign of how far right a runs of b on chain c, walking in direction dir. */
+const terms = (ctx: Context, d: Drawn) => [
+  ...nodeTerms(ctx, d),
+  ...trackTerms(ctx),
+]
+
+/** Sign of how far right a runs of b in slot c, walking in direction dir. */
 function side(orders: Orders, c: number, dir: number, a: string, b: string) {
   const o = orders[c]
   return Math.sign(dir * (o.indexOf(b) - o.indexOf(a)))
@@ -137,33 +191,45 @@ function side(orders: Orders, c: number, dir: number, a: string, b: string) {
 const adjacent = (orders: Orders, c: number, a: string, b: string) =>
   Math.abs(orders[c].indexOf(a) - orders[c].indexOf(b)) === 1
 
-function termCost(t: Term, orders: Orders) {
-  const here = side(orders, t.e, t.de, t.a, t.b)
-  if (t.kind === "split") {
-    return { crossings: here === t.want ? 0 : 1, separations: 0 }
-  }
-  return {
-    crossings: here === side(orders, t.f, t.df, t.a, t.b) ? 0 : 1,
-    separations:
-      adjacent(orders, t.e, t.a, t.b) === adjacent(orders, t.f, t.a, t.b)
-        ? 0
-        : 1,
-  }
-}
+const outer = (orders: Orders, c: number, l: string) =>
+  orders[c].length < 3 ||
+  [0, orders[c].length - 1].includes(orders[c].indexOf(l))
 
 /**
- * Strands swapping sides inside a bundle, forks taken the wrong way round,
- * and separations, each counted once.
+ * Counts, each event once: strands swapping sides at a station and in the
+ * track between stations, forks taken the wrong way round, separations at
+ * stations and in track, and ending lines not on the outer lane.
  */
 export function orderCost(ctx: Context, d: Drawn, orders: Orders) {
-  const sum = { swaps: 0, forks: 0, separations: 0 }
+  const sum = {
+    swapsAtStations: 0,
+    swapsInTrack: 0,
+    forks: 0,
+    separationsAtStations: 0,
+    separationsInTrack: 0,
+    innerEnds: 0,
+  }
   for (const t of terms(ctx, d)) {
-    const c = termCost(t, orders)
-    if (t.kind === "pass") {
-      sum.swaps += c.crossings / 2
-      sum.separations += c.separations / 2
+    if (t.kind === "end") {
+      sum.innerEnds += outer(orders, t.e, t.line) ? 0 : 1
+      continue
+    }
+    const here = side(orders, t.e, t.de, t.a, t.b)
+    if (t.kind === "split") {
+      sum.forks += here === t.want ? 0 : 1
+      continue
+    }
+    const crossed = here === side(orders, t.f, t.df, t.a, t.b) ? 0 : 1
+    const parted =
+      adjacent(orders, t.e, t.a, t.b) === adjacent(orders, t.f, t.a, t.b)
+        ? 0
+        : 1
+    if (t.station) {
+      sum.swapsAtStations += crossed / 2
+      sum.separationsAtStations += parted / 2
     } else {
-      sum.forks += c.crossings
+      sum.swapsInTrack += crossed
+      sum.separationsInTrack += parted
     }
   }
   return sum
@@ -292,6 +358,20 @@ class Programme {
     return z
   }
 
+  /** 1 unless line l takes the first or last lane in slot c. */
+  inner(c: number, l: string): Expr {
+    const others = this.lines[c].filter((m) => m !== l)
+    if (others.length < 2) {
+      return new Map()
+    }
+    const [first, last] = [this.fresh(), this.fresh()]
+    for (const m of others) {
+      this.bound(this.sum([first, 1], [this.before(c, l, m), -1]), null, 0)
+      this.bound(this.sum([last, 1], [this.before(c, m, l), -1]), null, 0)
+    }
+    return this.sum([new Map([["1", 1]]), 1], [first, -1], [last, -1])
+  }
+
   cost(e: Expr, k: number) {
     for (const [v, q] of e) {
       if (v !== "1") {
@@ -315,26 +395,90 @@ class Programme {
 
 const solver = await (await import("highs")).default()
 
+interface Partners {
+  members: Array<string>
+  /** Whether the group walks each chain from a to b. */
+  forward: Map<number, boolean>
+}
+
 /**
- * Orders minimising, over the whole network, SWAP per strand swapping sides,
- * FORK per fork taken the wrong way round and SEPARATION per pair parted,
- * proven optimal by HiGHS.
+ * Lines that run the same chains in the same order (either way round),
+ * keyed by their first member: LOOM's line partners, ordered as one.
  */
-export function optimiseOrders(ctx: Context, d: Drawn, start: Orders): Orders {
-  const p = new Programme(start)
-  for (const t of terms(ctx, d)) {
-    const here = p.before(t.e, t.a, t.b)
-    if (t.kind === "split") {
-      p.cost(t.want * t.de === 1 ? p.sum([here, -1]) : here, FORK)
+function partnerGroups(ctx: Context): Map<string, Partners> {
+  const byKey = new Map<string, Array<{ line: string; steps: Array<Step> }>>()
+  for (const r of ctx.net.routes) {
+    const steps = ctx.net.lineChains.get(r.broj) ?? []
+    if (r.isNight || steps.length === 0) {
       continue
     }
-    const there = p.before(t.f, t.a, t.b)
+    const back = steps
+      .toReversed()
+      .map((s) => ({ chain: s.chain, forward: !s.forward }))
+    const sig = (ss: Array<Step>) =>
+      ss.map((s) => `${s.chain}${s.forward ? "+" : "-"}`).join(" ")
+    const canon = sig(steps) <= sig(back) ? steps : back
+    const key = sig(canon)
+    byKey.set(key, [...(byKey.get(key) ?? []), { line: r.broj, steps: canon }])
+  }
+  const out = new Map<string, Partners>()
+  for (const group of byKey.values()) {
+    if (group.length > 1) {
+      const members = group
+        .map((g) => g.line)
+        .toSorted((p, q) => Number(p) - Number(q))
+      out.set(members[0], {
+        members,
+        forward: new Map(group[0].steps.map((s) => [s.chain, s.forward])),
+      })
+    }
+  }
+  return out
+}
+
+/**
+ * Orders per chain end minimising LOOM's weighted crossings, separations
+ * and inner line ends over the whole network, proven optimal by HiGHS.
+ * start holds one order per chain, used at both of its ends.
+ */
+export function optimiseOrders(
+  ctx: Context,
+  d: Drawn,
+  start: Array<Array<string>>
+): Orders {
+  const groups = partnerGroups(ctx)
+  const repOf = new Map(
+    [...groups].flatMap(([rep, g]) => g.members.map((m) => [m, rep] as const))
+  )
+  const rep = (l: string) => repOf.get(l) ?? l
+  const slots = start.flatMap((ls) => {
+    const tokens = [...new Set(ls.map((l) => rep(l)))]
+    return [tokens, tokens]
+  })
+  const p = new Programme(slots)
+  for (const t of terms(ctx, d)) {
+    if (t.kind === "end") {
+      p.cost(p.inner(t.e, rep(t.line)), PERIPHERY)
+      continue
+    }
+    const [a, b] = [rep(t.a), rep(t.b)]
+    if (a === b) {
+      continue
+    }
+    const here = p.before(t.e, a, b)
+    if (t.kind === "split") {
+      const wrong = t.want * t.de === 1 ? p.sum([here, -1]) : here
+      p.cost(wrong, CROSS_DIFF * STATION)
+      continue
+    }
+    const there = p.before(t.f, a, b)
     const same =
       t.de * t.df === 1 ? there : p.sum([new Map([["1", 1]]), 1], [there, -1])
-    p.cost(p.differ(here, same), SWAP)
+    const weight = t.station ? STATION / 2 : 1
+    p.cost(p.differ(here, same), CROSS_SAME * weight)
     p.cost(
-      p.differ(p.adjacent(t.e, t.a, t.b), p.adjacent(t.f, t.a, t.b)),
-      SEPARATION
+      p.differ(p.adjacent(t.e, a, b), p.adjacent(t.f, a, b)),
+      SEPARATION * weight
     )
   }
   const result = solver.solve(p.text(), { time_limit: 120 })
@@ -345,9 +489,19 @@ export function optimiseOrders(ctx: Context, d: Drawn, start: Orders): Orders {
     v === "1" ? 1 : Math.round(result.Columns[v]?.Primal ?? 0)
   const first = (c: number, a: string, b: string) =>
     [...p.before(c, a, b)].reduce((s, [v, k]) => s + k * value(v), 0) === 1
-  return start.map((ls, c) => {
+  return slots.map((ls, c) => {
     const rank = (a: string) =>
       ls.filter((l) => l !== a && first(c, l, a)).length
-    return ls.toSorted((a, b) => rank(a) - rank(b))
+    return ls
+      .toSorted((a, b) => rank(a) - rank(b))
+      .flatMap((l) => {
+        const g = groups.get(l)
+        if (g === undefined) {
+          return [l]
+        }
+        return g.forward.get(Math.floor(c / 2)) === false
+          ? g.members.toReversed()
+          : g.members
+      })
   })
 }

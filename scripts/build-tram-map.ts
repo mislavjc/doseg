@@ -15,7 +15,7 @@
 
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { spawn } from "node:child_process"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 
 import sharp from "sharp"
 
@@ -161,7 +161,9 @@ async function main() {
     console.error(errors.join("\n"))
     process.exit(1)
   }
-  writeFileSync(LAYOUT, JSON.stringify(layout, null, 1) + "\n")
+  const out = opt("--out", LAYOUT)
+  mkdirSync(dirname(out), { recursive: true })
+  writeFileSync(out, JSON.stringify(layout, null, 1) + "\n")
   console.log(
     `best seed ${best.seed}: ${fmt(sc)} riverSideErrors=${layout.score.riverSideErrors}`
   )
@@ -189,7 +191,7 @@ async function main() {
       join(renders, `${name}-score-log.csv`)
     )
   }
-  console.log(`wrote ${LAYOUT} and ${join(renders, name)}.png`)
+  console.log(`wrote ${out} and ${join(renders, name)}.png`)
 }
 
 await main()

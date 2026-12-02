@@ -2,8 +2,8 @@
  * Kvart boundaries in the network's own geometry (DOSE-16 pass 10): the
  * site's kvarts (data/districts.geojson) cut into the arcs between the
  * points where three kvarts meet or a boundary changes neighbours, each
- * arc warped onto the drawing and snapped once to 0, 45 and 90 degree
- * runs on the network grid. A boundary two kvarts share is one arc, so
+ * arc warped onto the drawing and schematised once (schematic.ts) into two
+ * to four long 0, 45 and 90 degree runs. A boundary two kvarts share is one arc, so
  * neighbours never gap or overlap; every kvart's outline is rebuilt from
  * its arcs.
  */
@@ -11,7 +11,7 @@
 import type { Pt } from "./geometry"
 import { toKm } from "./graph"
 import { GRID } from "./layout"
-import { octilinear, simplify } from "./octilinear"
+import { schematise } from "./schematic"
 import type { Warp } from "./warp"
 
 interface Districts {
@@ -23,7 +23,8 @@ interface Districts {
 
 type XY = [number, number]
 
-const TOL = GRID / 2
+/** Each arc: at most one kept bend, so two to four runs, none under 3 grid. */
+const ARC = { grid: GRID, tol: 3 * GRID, inner: 1, minRun: 3 * GRID }
 
 const keyOf = ([lon, lat]: XY) => `${lon},${lat}`
 
@@ -78,13 +79,7 @@ export function kvartEdges(d: Districts, forward: Warp): KvartEdges {
     const km = toKm(lat, lon)
     return forward({ x: km.gx, y: km.gy })
   }
-  const node = (p: XY): Pt => {
-    const m = toMap(p)
-    return {
-      x: Math.round(m.x / GRID) * GRID,
-      y: Math.round(m.y / GRID) * GRID,
-    }
-  }
+
   const rings = ringsOf(d)
   const side = edgeOwners(rings)
   const arcs: Array<Array<XY>> = []
@@ -111,12 +106,10 @@ export function kvartEdges(d: Districts, forward: Warp): KvartEdges {
       const known = index.get(fwd) ?? index.get(back)
       let id = known
       if (id === undefined) {
-        const [a, b] = [node(part[0]), node(part.at(-1) ?? part[0])]
-        const inner = simplify(
+        const snapped = schematise(
           part.map((p) => toMap(p)),
-          TOL
-        ).slice(1, -1)
-        const snapped = octilinear([a, ...inner, b], false, GRID) ?? [a, b]
+          ARC
+        )
         id = arcs.length
         arcs.push(snapped.map((p): XY => [Math.round(p.x), Math.round(p.y)]))
         index.set(fwd, id)

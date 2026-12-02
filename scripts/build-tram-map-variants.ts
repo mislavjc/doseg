@@ -32,6 +32,7 @@ import { loadNetwork } from "./lib/tram-map/graph"
 import { draw, makeContext, stateFromLayout } from "./lib/tram-map/layout"
 import { loadSava, riverFor, southBank } from "./lib/tram-map/river"
 import { kvartHairlines } from "./lib/tram-map/kvart-hairlines"
+import { rounded, segPath } from "./lib/tram-map/octilinear"
 import { kvartNames as placeKvarts } from "./lib/tram-map/kvart-names"
 import { score } from "./lib/tram-map/score"
 import { openingView } from "@/app/karta-tramvaja/framing"
@@ -90,6 +91,8 @@ interface Recipe {
   background: (g: Ground) => string
   /** Kvart names in the free space: 16px Heros or 12px mono lowercase. */
   kvarts?: "heros" | "mono"
+  /** The octilinear Sava, with or without the octilinear main railway. */
+  schematic?: { rail: boolean }
 }
 
 /** Everything a background needs, in screen pixels. */
@@ -108,6 +111,9 @@ interface Ground {
 
 interface Geo {
   kvarts: Array<Kvart>
+  /** The Sava and the main railway as octilinear lines, map units. */
+  savaLine: Array<[number, number]>
+  railLine: Array<[number, number]>
   /** Kvart boundaries snapped like the network, shared arcs once. */
   arcs: Array<Array<[number, number]>>
   sava: string
@@ -209,10 +215,9 @@ function hairlineGround(g: Ground) {
 
 /**
  * Each kvart filled in a near-white tone so no two neighbours match; the
- * fourth, --hairline, only where three tones cannot do it.
+ * last tone only where the first three cannot do it.
  */
-function kvartWashes(g: Ground) {
-  const tones = ["ground", "surface", "blue-wash", "hairline"]
+function kvartWashes(g: Ground, tones = WASHES) {
   const { kvarts } = g.geo
   const pts = kvarts.map(
     (k) => new Set(k.rings.flat().map(([x, y]) => `${x},${y}`))
@@ -259,6 +264,84 @@ function geoGround(g: Ground) {
     `<path d="${g.tx(g.geo.rail)}" fill="none" stroke="${g.token("ground")}" stroke-width="1" stroke-dasharray="5 5"/>`,
   ].join("")
 }
+
+/** An octilinear line in px with the network's corner radius, as path data. */
+function octiPath(g: Ground, line: Array<[number, number]>, radius: number) {
+  const pts = line.map(([x, y]) => {
+    const [[[px, py]]] = vertexRuns(g.tx(`M${x} ${y}`))
+    return { x: px, y: py }
+  })
+  return segPath(rounded(pts, radius, false))
+}
+
+/**
+ * The ground in the network's own geometry: the Sava as an octilinear band
+ * with the tram lines' corners and nothing else, so the network dominates.
+ */
+function schematicGround(g: Ground) {
+  return `<path d="${octiPath(g, g.geo.savaLine, SAVA_RADIUS)}" fill="none" stroke="${g.token("sava")}" stroke-width="${SAVA_W}" stroke-linejoin="round"/>`
+}
+
+/**
+ * The main railway as one solid octilinear line, broken where a stop name
+ * sits over it so the names never have to give way to the ground.
+ */
+function railStroke(g: Ground, boxes: Array<[number, number, number, number]>) {
+  const holes = boxes
+    .map(
+      ([x0, y0, x1, y1]) =>
+        `M${x0 - RAIL_GAP} ${y0 - RAIL_GAP}H${x1 + RAIL_GAP}V${y1 + RAIL_GAP}H${x0 - RAIL_GAP}Z`
+    )
+    .join("")
+  return [
+    `<clipPath id="rail-clear"><path d="M-1 -1H${g.width + 1}V${g.height + 1}H-1Z${holes}" clip-rule="evenodd"/></clipPath>`,
+    `<path d="${octiPath(g, g.geo.railLine, RAIL_RADIUS)}" fill="none" stroke="${g.token("ink-faint")}" stroke-width="3" stroke-linejoin="round" clip-path="url(#rail-clear)"/>`,
+  ].join("")
+}
+
+/** The railway turns tighter than the Sava, so it visibly reaches Zapadni kolodvor. */
+const RAIL_RADIUS = 20
+/**
+ * A recipe with the railway keeps it legible: plain stop names it would
+ * cross give way, and only terminus and interchange names break it.
+ */
+function railYields(r: Recipe, g: Ground, stops: Array<Label>) {
+  if (r.schematic?.rail !== true) {
+    return stops
+  }
+  const pts = g.geo.railLine.map(
+    ([x, y]) => vertexRuns(g.tx(`M${x} ${y}`))[0][0]
+  )
+  const along = pts.slice(1).flatMap(([x, y], i) => {
+    const [x0, y0] = pts[i]
+    const n = Math.ceil(Math.hypot(x - x0, y - y0) / 2)
+    return Array.from({ length: n + 1 }, (_, j): [number, number] => [
+      x0 + ((x - x0) * j) / n,
+      y0 + ((y - y0) * j) / n,
+    ])
+  })
+  return stops.filter((l) => {
+    const [x0, y0, x1, y1] = labelBox(l)
+    return (
+      l.font !== "mono" ||
+      !along.some(
+        ([x, y]) =>
+          x > x0 - RAIL_GAP &&
+          x < x1 + RAIL_GAP &&
+          y > y0 - RAIL_GAP &&
+          y < y1 + RAIL_GAP
+      )
+    )
+  })
+}
+
+/** Room left around a stop name where the railway breaks, px. */
+const RAIL_GAP = 4
+const WASHES = ["ground", "surface", "blue-wash", "hairline"]
+/** Neutral washes first, so the only blue on the ground is the Sava. */
+const GREY_WASHES = ["ground", "surface", "hairline", "blue-wash"]
+const SAVA_W = 24
+const SAVA_RADIUS = 48
 
 const RECIPES = {
   A: {
@@ -352,6 +435,32 @@ const RECIPES = {
     monoHubs: false,
     background: (g) => kvartWashes(g) + geoGround(g),
     kvarts: "heros",
+  },
+  I: {
+    name: "I Shematska Sava, pruga",
+    note: "Pass 11. H's washes with the Sava as an octilinear band and the main railway as one solid octilinear line through Zapadni and Glavni kolodvor.",
+    w: 5,
+    radius: 40,
+    stop: "dot",
+    hub: "bar",
+    reach: 2,
+    monoHubs: false,
+    background: (g) => kvartWashes(g, GREY_WASHES) + schematicGround(g),
+    kvarts: "heros",
+    schematic: { rail: true },
+  },
+  J: {
+    name: "J Shematska Sava, bez pruge",
+    note: "Pass 11. I without the railway.",
+    w: 5,
+    radius: 40,
+    stop: "dot",
+    hub: "bar",
+    reach: 2,
+    monoHubs: false,
+    background: (g) => kvartWashes(g, GREY_WASHES) + schematicGround(g),
+    kvarts: "heros",
+    schematic: { rail: false },
   },
 } satisfies Record<string, Recipe>
 
@@ -695,11 +804,11 @@ function kvartNames(
     s.oy + y * s.k,
   ]
   const { sava, rail, water } = env.geo
+  const ground =
+    r.schematic === undefined ? [sava, rail, water] : schematicLines(r, env.geo)
   const lines = [
     ...layout.lines.filter((l) => !l.isNight).map((l) => l.d),
-    sava,
-    rail,
-    water,
+    ...ground,
   ]
     .flatMap((d) => vertexRuns(d))
     .flatMap((run) =>
@@ -729,6 +838,15 @@ function kvartNames(
     w: r.w,
   })
 }
+
+const linePath = (line: Array<[number, number]>) =>
+  line.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join("")
+
+/** The schematic Sava and railway a recipe draws, as path data in map units. */
+const schematicLines = (r: Recipe, geo: Geo) =>
+  r.schematic === undefined
+    ? []
+    : [linePath(geo.savaLine), r.schematic.rail ? linePath(geo.railLine) : ""]
 
 function labels(
   r: Recipe,
@@ -876,15 +994,21 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
       (p) => `<path d="${tx(p)}" stroke="${paint.ground}" stroke-width="1"/>`
     ),
   ]
+  const stops = railYields(r, g, labels(r, layout, s, env.base))
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect width="${width}" height="${height}" fill="${paint.ground}"/>`,
     r.background(g),
+    r.schematic?.rail === true
+      ? railStroke(
+          g,
+          stops.map((l) => labelBox(l))
+        )
+      : "",
     `<g fill="none" stroke-linejoin="${r.radius === 0 ? "miter" : "round"}" stroke-linecap="butt">${strokes.join("")}</g>`,
     marks(r, layout, s, strands.pitch, paint),
     "</svg>",
   ].join("")
-  const stops = labels(r, layout, s, env.base)
   const placed = [
     ...stops,
     ...kvartNames(r, env, layout, s, stops, [width, height]),
@@ -932,7 +1056,9 @@ async function main() {
     d: draw(ctx, state),
     sava,
     base: loadTramMap(),
-    geo: readJson<Geo>(join(OUT, "geo.json")),
+    geo: {
+      ...readJson<Geo>(join(OUT, "geo.json")),
+    },
     fabric,
     paint: {
       color: (broj) => token(tramLineToken(broj)),

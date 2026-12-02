@@ -28,6 +28,7 @@ import {
   simplify,
 } from "./lib/tram-map/octilinear"
 import { kvartEdges } from "./lib/tram-map/kvart-edges"
+import { clearOf, schematise } from "./lib/tram-map/schematic"
 import { chaikin, loadSava } from "./lib/tram-map/river"
 import {
   layoutWarp,
@@ -411,6 +412,8 @@ function writeGeo(
     sava: Array<Pt>
     forward: Warp
     near: (p: Pt) => number
+    stations: Array<{ name: string; x: number; y: number }>
+    trams: Array<[Pt, Pt]>
   }
 ) {
   const { elements, rail, forward, near } = src
@@ -425,6 +428,10 @@ function writeGeo(
   )
   const geo = {
     ...kvartEdges(districts, forward),
+    savaLine: xy(
+      clearOf(schematise(sava, SAVA_LINE), src.trams, SAVA_CLEAR, GRID)
+    ),
+    railLine: xy(mainLine(tracks, src.stations, src.trams)),
     sava: smoothPath(sava, false),
     rail: tracks.map((v) => smoothPath(v, false)).join(""),
     parks: smoothShapes(elements, PARKS, forward),
@@ -433,6 +440,78 @@ function writeGeo(
   }
   writeFileSync(path, JSON.stringify(geo) + "\n")
   console.log(`wrote ${path}`)
+}
+
+const xy = (v: Array<Pt>) =>
+  v.map((p): [number, number] => [Math.round(p.x), Math.round(p.y)])
+
+/** The schematic Sava: long runs, few bends, the dip under Novi Zagreb kept. */
+const SAVA_LINE = { grid: GRID, tol: 4 * GRID, inner: 6, minRun: 5 * GRID }
+/** How far the Sava's and the railway's centrelines stay from a parallel tram, map units. */
+const SAVA_CLEAR = 3 * GRID
+const RAIL_CLEAR = 2 * GRID
+/**
+ * How far south of Glavni kolodvor the railway runs: one name's height, so
+ * it crosses Savska between Tehnički muzej and Studentski centar as the
+ * real line does, under the names rather than through them.
+ */
+const RAIL_DROP = 5 * GRID
+/** How far past its data the railway runs, so it leaves the frame. */
+const RAIL_RUNOUT = 40 * GRID
+
+const snap = (n: number) => Math.round(n / GRID) * GRID
+
+/**
+ * The HŽ main line as one octilinear line built on the stations it serves:
+ * in from the west through Zapadni kolodvor, straight down across the
+ * network, one long run just south of Glavni kolodvor, then out to the
+ * north-east where the real track leaves the drawing. The real tracks only
+ * set how far west and east it reaches; both ends run off the frame.
+ */
+function mainLine(
+  tracks: Array<Array<Pt>>,
+  stations: Array<{ name: string; x: number; y: number }>,
+  trams: Array<[Pt, Pt]>
+) {
+  const at = (n: string) => {
+    const s = stations.find((st) => st.name === n)
+    if (s === undefined) {
+      throw new Error(`no station ${n}`)
+    }
+    return s
+  }
+  const near = (p: Pt) =>
+    tracks
+      .filter((run) =>
+        run.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 4 * GRID)
+      )
+      .flat()
+  const zapadni = at("Zapadni kolodvor")
+  const glavni = at("Glavni kolodvor")
+  const west = snap(Math.min(...near(zapadni).map((q) => q.x))) - RAIL_RUNOUT
+  const out = near(glavni).reduce((best, q) => (q.x > best.x ? q : best))
+  const along = (y: number) =>
+    trams.some(
+      ([p, q]) =>
+        Math.abs(p.y - q.y) < 1e-6 &&
+        Math.abs(p.y - y) < RAIL_CLEAR &&
+        Math.min(Math.max(p.x, q.x), out.x) -
+          Math.max(Math.min(p.x, q.x), zapadni.x) >
+          GRID
+    )
+  let y = glavni.y + RAIL_DROP
+  while (along(y)) {
+    y += GRID
+  }
+  const rise = y - snap(out.y)
+  const bend = snap(out.x) - rise
+  return [
+    { x: west, y: zapadni.y },
+    { x: zapadni.x, y: zapadni.y },
+    { x: zapadni.x, y },
+    { x: bend, y },
+    { x: bend + rise + RAIL_RUNOUT, y: y - rise - RAIL_RUNOUT },
+  ]
 }
 
 async function main() {
@@ -472,6 +551,8 @@ async function main() {
       sava: await loadSava(SAVA),
       forward,
       near,
+      stations: layout.stations,
+      trams,
     })
     return
   }

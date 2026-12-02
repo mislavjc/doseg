@@ -43,6 +43,7 @@ import {
   labelLines,
   obstacles,
   placeLabels,
+  withBand,
   vertexRuns,
 } from "@/app/karta-tramvaja/label-placement"
 import type { TramMapNetwork } from "@/lib/generated/TramMapNetwork"
@@ -127,6 +128,7 @@ interface Geo {
 interface Kvart {
   name: string
   rings: Array<Array<[number, number]>>
+  real: Array<Array<[number, number]>>
 }
 
 interface Fabric {
@@ -345,6 +347,8 @@ const GREY_WASHES = ["ground", "surface", "hairline", "blue-wash"]
 /** How strongly the pass-12 washes show over the ground. */
 const KVART_FADE = 0.55
 const SAVA_W = 24
+/** Clear space between a name and the Sava's edge, px. */
+const SAVA_GAP = 6
 const SAVA_RADIUS = 48
 
 const RECIPES = {
@@ -769,15 +773,47 @@ function marks(
 }
 
 /** Stations as the label placement sees them: marks reaching r.reach past the ribbon. */
+/** Clear space between a hub's drawn bar and its name, px, beyond GAP. */
+const BAR_GAP = 2
+
+/**
+ * A hub's mark as long as the bar hubMark draws (the ribbon plus 6 px and
+ * its stroke) and BAR_GAP more, so a name keeps a visible gap from its bar.
+ */
+function barMark(r: Recipe, st: TramMapStationLayout, k: number, lw: number) {
+  const { x1, y1, x2, y2 } = st.mark
+  const len = Math.hypot(x2 - x1, y2 - y1)
+  if (len < 1e-6) {
+    return st.mark
+  }
+  const strands = Math.round(len / (r.w / k)) + 1
+  const pad = st.kind === "interchange" ? lw * 1.7 : lw / 2
+  const grow = Math.max(
+    0,
+    ((strands * r.w + 6) / 2 + 1 + BAR_GAP) / k - len / 2 - pad
+  )
+  const [ux, uy] = [(x2 - x1) / len, (y2 - y1) / len]
+  return {
+    ...st.mark,
+    x1: x1 - ux * grow,
+    y1: y1 - uy * grow,
+    x2: x2 + ux * grow,
+    y2: y2 + uy * grow,
+  }
+}
+
 function labelStations(r: Recipe, layout: TramMapLayout, k: number) {
   const reach = r.reach / k
+  const lw = layout.lineWidth
   return layout.stations.map((st): TramMapStationLayout => {
     const kind =
       r.monoHubs && st.kind === "interchange" && !CORE.has(st.name)
         ? "tick"
         : st.kind
     if (st.kind !== "tick") {
-      return { ...st, kind }
+      return kind === "tick"
+        ? { ...st, kind }
+        : { ...st, mark: barMark(r, st, k, lw) }
     }
     const { x1, y1, x2, y2 } = st.mark
     const len = Math.hypot(x2 - x1, y2 - y1) || 1
@@ -866,6 +902,7 @@ function kvartNames(
     kvarts: env.geo.kvarts.map((k) => ({
       name: k.name,
       rings: k.rings.map((ring) => ring.map((p) => px(p))),
+      real: k.real.map((ring) => ring.map((p) => px(p))),
     })),
     voice: r.kvarts,
     lines,
@@ -885,11 +922,19 @@ const schematicLines = (r: Recipe, geo: Geo) =>
     ? []
     : [linePath(geo.savaLine), r.schematic.rail ? linePath(geo.railLine) : ""]
 
+/**
+ * A stop named after a named hub plus a suffix (Držićeva-petlja beside
+ * Držićeva) stays unnamed: set under the hub's name it reads as a subtitle.
+ */
+const offshoot = (st: TramMapStationLayout, hubs: Array<string>) =>
+  st.kind === "tick" && hubs.some((h) => st.name.startsWith(`${h}-`))
+
 function labels(
   r: Recipe,
   layout: TramMapLayout,
   s: Screen,
-  base: TramMapData
+  base: TramMapData,
+  geo: Geo
 ): Array<Label> {
   const all = labelStations(r, layout, s.k)
   const data: TramMapData = {
@@ -898,7 +943,15 @@ function labels(
     stations: all,
     lines: layout.lines.map((l) => ({ ...l, stations: [] })),
   }
-  const first = placeLabels(all, obstacles(data), s.k)
+  const clear = (d: TramMapData) =>
+    r.schematic === undefined
+      ? obstacles(d)
+      : withBand(
+          obstacles(d),
+          linePath(geo.savaLine),
+          (SAVA_W / 2 + SAVA_GAP) / s.k
+        )
+  const first = placeLabels(all, clear(data), s.k)
   const stations = all.map((st) =>
     st.kind === "tick" || first.has(st.id) || r.stop !== "tick"
       ? st
@@ -906,10 +959,13 @@ function labels(
   )
   const placed = stations.every((st, i) => st === all[i])
     ? first
-    : placeLabels(stations, obstacles({ ...data, stations }), s.k)
+    : placeLabels(stations, clear({ ...data, stations }), s.k)
+  const hubs = stations
+    .filter((st) => st.kind !== "tick" && placed.has(st.id))
+    .map((st) => st.name)
   return stations.flatMap((st) => {
     const c = placed.get(st.id)
-    if (c === undefined) {
+    if (c === undefined || offshoot(st, hubs)) {
       return []
     }
     const at = labelAt(st, c, s.k, data.lineWidth)
@@ -1003,7 +1059,17 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
   const tx = (p: string) => transform(p, s)
   const strands = { pitch: r.w / s.k, radius: r.radius / s.k }
   const river = riverFor(env.ctx, env.sava)
-  const layout = assemble(env.ctx, env.state, env.raw, env.sc, river, strands)
+  const layout = assemble(
+    env.ctx,
+    env.state,
+    env.raw,
+    env.sc,
+    river,
+    strands,
+    r.schematic === undefined
+      ? []
+      : env.geo.savaLine.map(([x, y]) => ({ x, y }))
+  )
   const seams = keylines(env, strands.pitch, strands.radius)
   const { paint, token } = env
   const g: Ground = {
@@ -1040,7 +1106,7 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
       (p) => `<path d="${tx(p)}" stroke="${paint.ground}" stroke-width="1"/>`
     ),
   ]
-  const stops = railYields(r, g, labels(r, layout, s, env.base))
+  const stops = railYields(r, g, labels(r, layout, s, env.base, g.geo))
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect width="${width}" height="${height}" fill="${paint.ground}"/>`,

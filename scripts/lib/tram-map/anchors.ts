@@ -8,7 +8,7 @@
  *
  * Grid coordinates (GRID units, y down) per station, keyed by display name.
  * Every anchored station is a skeleton node, so a station listed here that
- * is not a junction or terminal (Ferenščica, Borovje) becomes the corner the
+ * is not a junction or terminal (Ferenščica) becomes the corner the
  * real street turns at. The optimizer starts from these positions and is
  * held to them and to the direction of every segment they produce
  * (score.ts, anchor term); it only settles spacing and labels.
@@ -52,7 +52,6 @@ export const ANCHORS = {
   Prečko: [-58, 37],
   Sopot: [14, 46],
   Zapruđe: [29, 46],
-  Borovje: [37, 37],
 } satisfies Record<string, readonly [number, number]>
 
 /**
@@ -61,11 +60,19 @@ export const ANCHORS = {
  */
 export const AXIS_FIRST = new Set([
   "Sheraton>Draškovićeva",
-  "Borovje>Zapruđe",
-  "Zapruđe>Borovje",
   "Trg bana Josipa Jelačića>Glavni kolodvor",
   "Veslačka>Studentski dom Stjepan Radić",
   "Studentski dom Stjepan Radić>Veslačka",
+  "Zapruđe>Držićeva",
+])
+
+/**
+ * Chains the grid router takes diagonal first, keyed "from>to" by display
+ * name: Savski most leaves for Studentski dom down the bank, not along a
+ * hairpin.
+ */
+export const DIAGONAL_FIRST = new Set([
+  "Savski most>Studentski dom Stjepan Radić",
 ])
 
 /**

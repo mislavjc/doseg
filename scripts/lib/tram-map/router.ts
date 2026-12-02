@@ -3,6 +3,7 @@ import { segmentsTouch } from "./geometry"
 import type { Context, State } from "./layout"
 import { GRID, SPACING, bundleWidth, fitRiver } from "./layout"
 import { stopWarps } from "./warp"
+import { AXIS_FIRST, DIAGONAL_FIRST } from "./anchors"
 
 /**
  * An octilinear grid router after LOOM's octi (Bast, Brosi and Storandt,
@@ -59,6 +60,13 @@ const SLOT_VERTICAL = 28
 /** Turns lines take at a node, by 45-degree steps. */
 const NODE_TURN = [0, 1, 1.5, 20, 50]
 const FAILED = 1000
+/** A run beside a bend shorter than this many cells reads as a jog. */
+const SHORT_RUN = 2
+const JOG = 8
+/** A terminus this close to the node before it crowds that node's bar. */
+const TERMINAL_RUN = 3
+/** Per bend in a chain the anchor structure draws as one straight leg. */
+const STRAIGHT = 15
 const PAD = 10
 
 export interface RouterOptions {
@@ -66,6 +74,11 @@ export interface RouterOptions {
   warp: number
   /** Cells a node may leave its settled position by. */
   maxMove: number
+  /**
+   * Settled positions to refine instead of the warped anchors, parallel to
+   * net.nodes: a finished layout's nodes, so a new cost only nudges it.
+   */
+  start?: Array<Pt>
   log?: (line: string) => void
 }
 
@@ -99,6 +112,11 @@ interface Job {
   to: Pt
   river: boolean
   margin: number
+  /**
+   * How the route leaves from: on a diagonal (DIAGONAL_FIRST), along an
+   * axis (AXIS_FIRST), or either way.
+   */
+  lead: "diagonal" | "axis" | null
 }
 
 const cheb = (a: Pt, b: Pt) =>
@@ -352,7 +370,11 @@ function search(g: Grid, cl: Claims, job: Job): Routed | null {
   }
   DIRS.forEach(([dx, dy], d) => {
     const [x, y] = [job.from.x + dx, job.from.y + dy]
-    if (inside(x, y)) {
+    const diagonal = dx !== 0 && dy !== 0
+    if (
+      inside(x, y) &&
+      (job.lead === null || (job.lead === "diagonal") === diagonal)
+    ) {
       const c = hopCost(g, cl, job, job.from.x, job.from.y, d)
       relax(state(x, y, d, MIN_RUN + 2), c, x, y, -2)
     }
@@ -523,7 +545,10 @@ interface Problem {
 
 interface Evaluation {
   total: number
-  parts: Record<"paths" | "spring" | "move" | "turns" | "failed", number>
+  parts: Record<
+    "paths" | "spring" | "move" | "turns" | "jogs" | "straight" | "failed",
+    number
+  >
   routes: Array<Routed>
 }
 
@@ -534,14 +559,30 @@ function routeChain(
   ci: number
 ): Routed {
   const c = pr.ctx.net.chains[ci]
-  const [from, to] = [
+  const [a, b] = [
     pos[pr.ctx.nodeIndex.get(c.a) ?? 0],
     pos[pr.ctx.nodeIndex.get(c.b) ?? 0],
   ]
+  const name = (v: number) => pr.ctx.net.stations[v].name
+  const [ab, ba] = [name(c.a) + ">" + name(c.b), name(c.b) + ">" + name(c.a)]
+  const back =
+    !DIAGONAL_FIRST.has(ab) &&
+    !AXIS_FIRST.has(ab) &&
+    (DIAGONAL_FIRST.has(ba) || AXIS_FIRST.has(ba))
+  const key = back ? ba : ab
+  const lead = DIAGONAL_FIRST.has(key)
+    ? ("diagonal" as const)
+    : AXIS_FIRST.has(key)
+      ? ("axis" as const)
+      : null
+  const [from, to] = back ? [b, a] : [a, b]
   for (const margin of [6, 24]) {
-    const r = search(pr.grid, cl, { from, to, river: pr.bridge[ci], margin })
+    const job = { from, to, river: pr.bridge[ci], margin, lead }
+    const r = search(pr.grid, cl, job)
     if (r !== null) {
-      return r
+      return back
+        ? { ...r, path: r.path.toReversed(), cells: r.cells.toReversed() }
+        : r
     }
   }
   return { path: [from, to], cells: [from, to], cost: FAILED, failed: true }
@@ -561,6 +602,35 @@ function springOf(r: Routed, mids: number) {
   const k = Math.max(1, mids)
   const short = mids + 1 - len / slot
   return short > 0 ? (SPRING / (2 * k)) * short * short : 0
+}
+
+/**
+ * Runs shorter than SHORT_RUN beside a bend, and termini nearer than
+ * TERMINAL_RUN to the node before them, over every routed chain.
+ */
+function jogsOf(pr: Problem, routes: Array<Routed>) {
+  const { chains } = pr.ctx.net
+  const degree = new Map<number, number>()
+  for (const c of chains) {
+    for (const v of [c.a, c.b]) {
+      degree.set(v, (degree.get(v) ?? 0) + 1)
+    }
+  }
+  let n = 0
+  routes.forEach(({ path }, ci) => {
+    const c = chains[ci]
+    const stub = degree.get(c.a) === 1 || degree.get(c.b) === 1
+    if (stub && cheb(path[0], path.at(-1) ?? path[0]) < TERMINAL_RUN) {
+      n++
+    }
+    if (path.length < 3) {
+      return
+    }
+    for (let i = 1; i < path.length; i++) {
+      n += cheb(path[i - 1], path[i]) < SHORT_RUN ? 1 : 0
+    }
+  })
+  return n * JOG
 }
 
 /** Turn steps of every chain-to-chain move a line makes, once per pair. */
@@ -608,6 +678,14 @@ function evaluate(pr: Problem, pos: Array<Pt>): Evaluation {
     ),
     move: pos.reduce((s, p, i) => s + MOVE * cheb(p, pr.settled[i]), 0),
     turns: turnsOf(pr, routes),
+    jogs: jogsOf(pr, routes),
+    straight: routes.reduce(
+      (sum, r, ci) =>
+        pr.ctx.anchorDirs[ci].length === 1
+          ? sum + (r.path.length - 2) * STRAIGHT
+          : sum,
+      0
+    ),
     failed: routes.filter((r) => r.failed).length * FAILED,
   }
   const total = Object.values(parts).reduce((a, b) => a + b, 0)
@@ -676,7 +754,7 @@ export function routeLayout(
   opts: RouterOptions
 ): State {
   const log = opts.log ?? (() => {})
-  const settled = warpAnchors(ctx, opts.warp)
+  const settled = opts.start ?? warpAnchors(ctx, opts.warp)
   const river = projectSava(ctx, settled, sava)
   const yAt = (x: number) => {
     const i = river.findIndex((p) => p.x >= x)

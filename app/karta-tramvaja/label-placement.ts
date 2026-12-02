@@ -203,6 +203,20 @@ export function obstacles(data: TramMapData): Obstacles {
   }
 }
 
+/**
+ * The obstacles with a band added that names keep clear of, such as the
+ * drawn Sava: a path whose runs reach pad either side of their centreline.
+ */
+export function withBand(obs: Obstacles, d: string, pad: number): Obstacles {
+  const cells: Obstacles["cells"] = new Map(obs.cells)
+  for (const run of vertexRuns(d)) {
+    run.slice(1).forEach(([x, y], i) => {
+      add(cells, [run[i][0], run[i][1], x, y, pad, Piece.Line])
+    })
+  }
+  return { ...obs, cells }
+}
+
 /** Liang-Barsky: does the segment, grown by its clearance, touch the box? */
 function touches(s: Seg, b: Box): boolean {
   const [x0, y0, x1, y1] = [b[0] - s[4], b[1] - s[4], b[2] + s[4], b[3] + s[4]]

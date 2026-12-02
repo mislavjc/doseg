@@ -26,7 +26,12 @@ export interface KvartName {
 }
 
 interface Input {
-  kvarts: Array<{ name: string; rings: Array<Array<[number, number]>> }>
+  /** Drawn outlines, and the real ones a name must also sit inside. */
+  kvarts: Array<{
+    name: string
+    rings: Array<Array<[number, number]>>
+    real?: Array<Array<[number, number]>>
+  }>
   voice: "heros" | "mono"
   /** Strand centrelines and stop marks, px. */
   lines: Array<Seg>
@@ -173,12 +178,13 @@ function widthOf(line: string, voice: Input["voice"]) {
 
 /** The quietest spot for one kvart's name, or undefined when none is open. */
 function spot(
-  rings: Array<Array<[number, number]>>,
+  kvart: Input["kvarts"][number],
   size: [number, number],
   input: Input,
   near: ReturnType<typeof grid>,
   names: Array<Box>
 ) {
+  const { rings, real = rings } = kvart
   const [w, h] = size
   const [fw, fh] = input.frame
   const xs = rings.flat().map((p) => p[0])
@@ -196,7 +202,11 @@ function spot(
       const probes = [0, 0.5, 1].flatMap((u) =>
         [0, 0.5, 1].map((v) => [x + u * w, y + v * h])
       )
-      if (!probes.every(([px, py]) => inside(rings, px, py))) {
+      if (
+        !probes.every(
+          ([px, py]) => inside(rings, px, py) && inside(real, px, py)
+        )
+      ) {
         continue
       }
       if (
@@ -253,7 +263,7 @@ export function kvartNames(input: Input): Array<KvartName> {
     if (area(k.rings) < ROOM * w * h) {
       continue
     }
-    const b = spot(k.rings, [w, h], input, near, names)
+    const b = spot(k, [w, h], input, near, names)
     if (b === undefined) {
       continue
     }

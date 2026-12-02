@@ -59,6 +59,12 @@ const opt = (name: string, fallback: string) => {
 }
 
 const readLayout = () => readJson<TramMapLayout>(LAYOUT)
+
+/** The committed layout's node positions, for the router to refine. */
+const startFrom = (ctx: Context, layout: TramMapLayout) => {
+  const s = stateFromLayout(ctx, layout)
+  return Array.from(s.x, (x, i) => ({ x, y: s.y[i] }))
+}
 const fmt = (b: Breakdown) =>
   Object.entries(b)
     .map(([k, v]) => `${k}=${Math.round(v)}`)
@@ -159,6 +165,7 @@ async function main() {
     ? routeLayout(ctx, sava, {
         warp: Number(opt("--warp", "0.7")),
         maxMove: Number(opt("--max-move", "5")),
+        start: flag("--refine") ? startFrom(ctx, readLayout()) : undefined,
         log: (line) => console.log(line),
       })
     : flag("--anchors")

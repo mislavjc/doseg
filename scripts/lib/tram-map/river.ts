@@ -7,6 +7,7 @@ import { GRID, SPACING } from "./layout"
 import type { Pt } from "./geometry"
 import { toKm } from "./graph"
 import { octilinear, rounded, segPath, simplify } from "./octilinear"
+import { stitch } from "./osm-shapes"
 import { stopWarps } from "./warp"
 
 /**
@@ -52,6 +53,25 @@ export async function loadSava(cachePath: string): Promise<Array<Pt>> {
     e.geometry.map((g) => toKm(g.lat, g.lon))
   )
   return pts.map((p) => ({ x: p.gx, y: p.gy })).toSorted((a, b) => a.x - b.x)
+}
+
+/**
+ * The Sava as one ordered course, west to east: its ways stitched end to
+ * end in OSM order. loadSava's x-sorted cloud is enough for the router's
+ * bank test, but scrambles the meanders where the river runs north-south.
+ */
+export function savaCourse(cachePath: string): Array<Pt> {
+  const json = readJson<{
+    elements: Array<{ geometry: Array<{ lat: number; lon: number }> }>
+  }>(cachePath)
+  const course = stitch(json.elements.map((e) => e.geometry)).reduce((a, b) =>
+    b.length > a.length ? b : a
+  )
+  const pts = course.map((g) => {
+    const k = toKm(g.lat, g.lon)
+    return { x: k.gx, y: k.gy }
+  })
+  return pts[0].x > pts[pts.length - 1].x ? pts.toReversed() : pts
 }
 
 export function chaikin(pts: Array<Pt>, rounds: number): Array<Pt> {

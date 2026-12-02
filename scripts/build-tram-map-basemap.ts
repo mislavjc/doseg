@@ -27,9 +27,8 @@ import {
   segPath,
   simplify,
 } from "./lib/tram-map/octilinear"
-import { kvartEdges } from "./lib/tram-map/kvart-edges"
-import { clearOf, schematise } from "./lib/tram-map/schematic"
-import { chaikin, loadSava } from "./lib/tram-map/river"
+import { SAVA_KM, schematicGround, tramSegments } from "./lib/tram-map/ground"
+import { chaikin, savaCourse } from "./lib/tram-map/river"
 import {
   layoutWarp,
   ringArea,
@@ -37,7 +36,6 @@ import {
   stitch,
 } from "./lib/tram-map/osm-shapes"
 import type { Warp } from "./lib/tram-map/warp"
-import { vertexRuns } from "@/app/karta-tramvaja/label-placement"
 import type { TramMapBackground } from "@/lib/tram-map-layout"
 
 const LAYOUT = "data/karta-tramvaja/layout.json"
@@ -409,29 +407,23 @@ function writeGeo(
   src: {
     elements: Array<Element>
     rail: Array<Array<LatLon>>
-    sava: Array<Pt>
-    forward: Warp
     near: (p: Pt) => number
-    stations: Array<{ name: string; x: number; y: number }>
-    trams: Array<[Pt, Pt]>
   }
 ) {
-  const { elements, rail, forward, near } = src
-  const sava = chaikin(simplify(src.sava, SAVA_TOL), 3).map((p) => forward(p))
+  const { elements, rail, near } = src
+  const ground = schematicGround()
+  const { forward, trams } = ground
+  const sava = chaikin(ground.km, 3).map((p) => forward(p))
   const tracks = chains(rail).flatMap((chain) =>
     runsWhere(chain.map(toMap(forward)), (p) => near(p) <= REACH)
       .map((run) => chaikin(simplify(run, GEO_TOL), 2))
       .filter((v) => length(v) >= MIN_STROKE)
   )
-  const districts = readJson<Parameters<typeof kvartEdges>[0]>(
-    "data/districts.geojson"
-  )
   const geo = {
-    ...kvartEdges(districts, forward),
-    savaLine: xy(
-      clearOf(schematise(sava, SAVA_LINE), src.trams, SAVA_CLEAR, GRID)
-    ),
-    railLine: xy(mainLine(tracks, src.stations, src.trams)),
+    arcs: ground.arcs,
+    kvarts: ground.kvarts,
+    savaLine: xy(ground.savaLine),
+    railLine: xy(mainLine(tracks, ground.layout.stations, trams)),
     sava: smoothPath(sava, false),
     rail: tracks.map((v) => smoothPath(v, false)).join(""),
     parks: smoothShapes(elements, PARKS, forward),
@@ -445,10 +437,7 @@ function writeGeo(
 const xy = (v: Array<Pt>) =>
   v.map((p): [number, number] => [Math.round(p.x), Math.round(p.y)])
 
-/** The schematic Sava: long runs, few bends, the dip under Novi Zagreb kept. */
-const SAVA_LINE = { grid: GRID, tol: 4 * GRID, inner: 6, minRun: 5 * GRID }
-/** How far the Sava's and the railway's centrelines stay from a parallel tram, map units. */
-const SAVA_CLEAR = 3 * GRID
+/** How far the railway's centreline stays from a parallel tram, map units. */
 const RAIL_CLEAR = 2 * GRID
 /**
  * How far south of Glavni kolodvor the railway runs: one name's height, so
@@ -518,15 +507,7 @@ async function main() {
   const { layout, drawn, forward } = layoutWarp(LAYOUT, NETWORK)
   const near = (p: Pt) =>
     Math.min(...drawn.map((d) => Math.hypot(d.x - p.x, d.y - p.y)))
-  const trams = layout.lines
-    .filter((l) => !l.isNight)
-    .flatMap((l) => vertexRuns(l.d))
-    .flatMap((run) =>
-      run.slice(1).map(([x, y], i): [Pt, Pt] => [
-        { x: run[i][0], y: run[i][1] },
-        { x, y },
-      ])
-    )
+  const trams = tramSegments(layout.lines)
   const elements = await landmarks()
   const background: TramMapBackground = {
     rail: strokes(ofWays(await overpass(RAIL, RAIL_QUERY)), forward, {
@@ -545,14 +526,20 @@ async function main() {
   }
   const geo = argv("--geo")
   if (geo !== undefined) {
+    const sava = simplify(savaCourse(SAVA), SAVA_TOL)
+    writeFileSync(
+      SAVA_KM,
+      JSON.stringify(
+        sava.map((p) => [
+          Math.round(p.x * 1000) / 1000,
+          Math.round(p.y * 1000) / 1000,
+        ])
+      ) + "\n"
+    )
     writeGeo(geo, {
       elements,
       rail: ofWays(await overpass(RAIL, RAIL_QUERY)),
-      sava: await loadSava(SAVA),
-      forward,
       near,
-      stations: layout.stations,
-      trams,
     })
     return
   }

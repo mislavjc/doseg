@@ -27,7 +27,8 @@ const snapPt = (p: Pt, g: number): Pt => ({
   y: Math.round(p.y / g) * g,
 })
 
-function toSeg(p: Pt, a: Pt, b: Pt) {
+/** Distance from p to the segment a-b. */
+export function toSeg(p: Pt, a: Pt, b: Pt) {
   const [dx, dy] = [b.x - a.x, b.y - a.y]
   const len = dx * dx + dy * dy || 1
   const t = Math.max(

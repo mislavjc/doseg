@@ -4,7 +4,7 @@ import {
 } from "@central-icons-react/square-outlined-radius-0-stroke-2"
 import type { Metadata } from "next"
 
-import { Breadcrumb } from "@/app/statistika/editorial/blocks"
+import { Breadcrumb, JumpLinks } from "@/app/statistika/editorial/blocks"
 import { Footer } from "@/app/statistika/editorial/footer"
 import { Hero } from "@/app/statistika/editorial/hero"
 import { JsonLd } from "@/app/statistika/editorial/json-ld"
@@ -17,20 +17,25 @@ import {
   Section,
 } from "@/app/statistika/editorial/primitives"
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
+import { formatHrDate } from "@/lib/hr-date"
 import { loadLineIndex } from "@/lib/line-data"
 
-import { plural } from "./copy"
+import { plural, routeName } from "./copy"
 import { LineRow } from "./line-row"
 
-export const metadata: Metadata = {
-  title: "Sve ZET linije na jednom mjestu: vozni redovi i stanice | Doseg",
-  description:
-    "Vozni red, trasa i doseg svake tramvajske i autobusne linije ZET-a. Podaci iz službenog GTFS feeda, osvježavaju se automatski.",
-  alternates: { canonical: "/linije" },
-  openGraph: {
-    type: "website",
-    images: [{ url: "/og.jpg", width: 1200, height: 630 }],
-  },
+export function generateMetadata(): Metadata {
+  const index = loadLineIndex()
+  const trams = index.lines.filter((l) => l.mode === "tram").length
+  const buses = index.lines.length - trams
+  return {
+    title: "ZET vozni red: sve tramvajske i autobusne linije u Zagrebu | Doseg",
+    description: `ZET vozni red za ${trams} ${plural(trams, "tramvajsku", "tramvajske", "tramvajskih")} i ${buses} ${plural(buses, "autobusnu", "autobusne", "autobusnih")} ${plural(buses, "liniju", "linije", "linija")}, s noćnim linijama: polasci po satu, stanice i trasa svake linije. Vozni red vrijedi od ${formatHrDate(index.generatedAt)}`,
+    alternates: { canonical: "/linije" },
+    openGraph: {
+      type: "website",
+      images: [{ url: "/og.jpg", width: 1200, height: 630 }],
+    },
+  }
 }
 
 function LineGroup({
@@ -74,6 +79,60 @@ function LineGroup({
   )
 }
 
+const HUB_JUMPS = [
+  { href: "#tramvaji", label: "tramvaji" },
+  { href: "#autobusi", label: "autobusi" },
+  { href: "#nocne-linije", label: "noćne linije" },
+]
+
+function HubIntro() {
+  return (
+    <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
+      <Breadcrumb trail={[{ label: "doseg.hr" }, { label: "sve linije" }]} />
+      <PageTitle className="mt-4">
+        ZET vozni red: sve tramvajske i autobusne linije.
+      </PageTitle>
+      <Body className="mt-1 text-ink-muted">
+        polasci, stanice, trasa i doseg svake linije
+      </Body>
+      <Body className="mt-5 max-w-[520px]">
+        Svaka linija ima svoju stranicu: polasci po satu za radni dan, subotu i
+        nedjelju, popis stanica s presjedanjima i doseg s karte. Tu su i noćne
+        linije. Podaci dolaze iz službenog GTFS feeda i osvježavaju se
+        automatski.
+      </Body>
+      <JumpLinks links={HUB_JUMPS} />
+    </Section>
+  )
+}
+
+function NightLines({ lines }: { lines: Array<LineIndexEntry> }) {
+  const headway = lines[0]?.avgHeadwayMin
+  return (
+    <Section id="nocne-linije" width="article">
+      <Eyebrow>
+        noćne linije · {lines.length}{" "}
+        {plural(lines.length, "linija", "linije", "linija")}
+      </Eyebrow>
+      <Hook className="mt-4">Grad ne spava skroz.</Hook>
+      <Body className="mt-3 max-w-[520px] text-ink-muted">
+        Noćni tramvaji 31 do 34 preuzimaju mrežu dok dnevne linije spavaju
+        {headway !== null && headway !== undefined && headway !== 0
+          ? `, s polascima otprilike svakih ${Math.round(headway)} minuta`
+          : ""}
+        .
+      </Body>
+      <div className="pt-2">
+        <ul>
+          {lines.map((l) => (
+            <LineRow key={l.broj} line={l} />
+          ))}
+        </ul>
+      </div>
+    </Section>
+  )
+}
+
 export const ensureStatic = "navigation"
 
 export default function LinijeIndexPage() {
@@ -82,7 +141,6 @@ export default function LinijeIndexPage() {
   const dayTrams = index.lines.filter((l) => l.mode === "tram" && !l.isNight)
   const nightLines = index.lines.filter((l) => l.isNight)
   const buses = index.lines.filter((l) => l.mode === "bus" && !l.isNight)
-  const nightHeadway = nightLines[0]?.avgHeadwayMin
 
   // Declares /linije as the machine-readable hub for the 154 line pages, so
   // Googlebot treats them as one curated set rather than orphaned spokes.
@@ -93,7 +151,7 @@ export default function LinijeIndexPage() {
     itemListElement: index.lines.map((l, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      name: `Linija ${l.broj}: ${l.terminals[0]} - ${l.terminals[1]}`,
+      name: `Linija ${l.broj}: ${routeName(l.terminals)}`,
       url: `https://doseg.hr/linije/${l.broj}`,
     })),
   }
@@ -103,20 +161,9 @@ export default function LinijeIndexPage() {
       <JsonLd data={lineListJsonLd} />
       <Hero active="linije" />
 
-      <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
-        <Breadcrumb trail={[{ label: "doseg.hr" }, { label: "sve linije" }]} />
-        <PageTitle className="mt-4">Sve ZET linije na jednom mjestu.</PageTitle>
-        <Body className="mt-1 text-ink-muted">
-          vozni red, trasa i doseg svake linije
-        </Body>
-        <Body className="mt-5 max-w-[520px]">
-          Svaka linija ima svoju stranicu: polasci po satu, popis stanica s
-          presjedanjima i doseg s karte. Podaci dolaze iz službenog GTFS feeda i
-          osvježavaju se automatski.
-        </Body>
-      </Section>
+      <HubIntro />
 
-      <Section width="article" className="pb-0 sm:pb-0">
+      <Section id="tramvaji" width="article" className="pb-0 sm:pb-0">
         <Eyebrow>
           tramvaji · {dayTrams.length}{" "}
           {plural(
@@ -134,7 +181,7 @@ export default function LinijeIndexPage() {
         />
       </Section>
 
-      <Section width="article" className="pb-0 sm:pb-0">
+      <Section id="autobusi" width="article" className="pb-0 sm:pb-0">
         <Eyebrow>
           autobusi · {buses.length}{" "}
           {plural(buses.length, "linija", "linije", "linija")}
@@ -147,29 +194,7 @@ export default function LinijeIndexPage() {
         />
       </Section>
 
-      <Section width="article">
-        <Eyebrow>
-          noćne linije · {nightLines.length}{" "}
-          {plural(nightLines.length, "linija", "linije", "linija")}
-        </Eyebrow>
-        <Hook className="mt-4">Grad ne spava skroz.</Hook>
-        <Body className="mt-3 max-w-[520px] text-ink-muted">
-          Noćni tramvaji 31 do 34 preuzimaju mrežu dok dnevne linije spavaju
-          {nightHeadway !== null &&
-          nightHeadway !== undefined &&
-          nightHeadway !== 0
-            ? `, s polascima otprilike svakih ${Math.round(nightHeadway)} minuta`
-            : ""}
-          .
-        </Body>
-        <div className="pt-2">
-          <ul>
-            {nightLines.map((l) => (
-              <LineRow key={l.broj} line={l} />
-            ))}
-          </ul>
-        </div>
-      </Section>
+      <NightLines lines={nightLines} />
 
       <Footer updated={index.generatedAt} />
     </EditorialShell>

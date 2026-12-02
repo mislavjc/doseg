@@ -42,6 +42,8 @@ export interface TramMapLayout {
     nodes: Record<string, [number, number]>
     bends: Record<string, 0 | 1>
     river: [number, number, number]
+    /** Grid-router polylines per chain, grid units (scripts/lib/tram-map/router.ts). */
+    paths?: Record<string, Array<[number, number]>>
   }
   score: Record<string, number>
 }

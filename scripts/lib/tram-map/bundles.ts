@@ -2,7 +2,7 @@ import type { Context, Drawn } from "./layout"
 import { LINE_W, dirOf } from "./layout"
 import type { Pt } from "./geometry"
 import { dist } from "./geometry"
-import type { Step } from "./ordering"
+import type { Orders, Step } from "./ordering"
 import { optimiseOrders, orderCost, signedTurn, travelRoute } from "./ordering"
 
 /**
@@ -56,22 +56,48 @@ function compareLines(
   return Number(l2) - Number(l1) > 0 ? 1 : -1
 }
 
+/** A chain's line offsets at its end a and at its end b. */
+export interface ChainOffsets {
+  a: Map<string, number>
+  b: Map<string, number>
+}
+
 /**
- * Offset of each line on each chain, along the chain's right-hand normal,
- * with the crossings and separations of the local split rule (before) and
- * of the optimised order (after).
+ * The gap a chain's lines change order in, counted from end a (gap 0 runs
+ * from a to the first station): the one beside the busier end, so a swap
+ * reads as part of the junction it serves but never sits on a station.
+ */
+export function swapGap(ctx: Context, ci: number) {
+  const c = ctx.net.chains[ci]
+  const degree = (v: number) =>
+    ctx.net.chains.filter((o) => o.a === v || o.b === v).length
+  return degree(c.a) >= degree(c.b) ? 0 : c.mids.length
+}
+
+/**
+ * Offset of each line at each end of each chain, along the chain's
+ * right-hand normal, with the crossings and separations of the local split
+ * rule (before) and of the optimised order (after).
  */
 export function lineOffsets(ctx: Context, d: Drawn, pitch = LINE_W) {
   const local = ctx.net.chains.map((c, ci) =>
     c.lines.toSorted((p, q) => -compareLines(ctx, d, ci, p, q))
   )
   const orders = optimiseOrders(ctx, d, local)
+  const offsetsOf = (order: Array<string>) => {
+    const n = order.length
+    return new Map(order.map((l, i) => [l, ((n - 1) / 2 - i) * pitch]))
+  }
   return {
-    offsets: orders.map((order) => {
-      const n = order.length
-      return new Map(order.map((l, i) => [l, ((n - 1) / 2 - i) * pitch]))
-    }),
-    before: orderCost(ctx, d, local),
+    offsets: ctx.net.chains.map((_, ci): ChainOffsets => ({
+      a: offsetsOf(orders[2 * ci]),
+      b: offsetsOf(orders[2 * ci + 1]),
+    })),
+    before: orderCost(
+      ctx,
+      d,
+      local.flatMap((o): Orders => [o, o])
+    ),
     after: orderCost(ctx, d, orders),
   }
 }
@@ -113,19 +139,61 @@ function joinAt(v: Pt, u: Pt, w: Pt, o1: number, o2: number): Array<Vertex> {
   return [{ p: { x: a.x + u.x * t, y: a.y + u.y * t }, off: (o1 + o2) / 2 }]
 }
 
+/** Route r cut at arc length at into the part before and the part after. */
+function cutAt(r: Array<Pt>, at: number): [Array<Pt>, Array<Pt>] {
+  let left = at
+  for (let i = 1; i < r.length; i++) {
+    const len = dist(r[i - 1], r[i])
+    if (left < len || i === r.length - 1) {
+      const t = Math.min(1, left / (len || 1))
+      const p = {
+        x: r[i - 1].x + (r[i].x - r[i - 1].x) * t,
+        y: r[i - 1].y + (r[i].y - r[i - 1].y) * t,
+      }
+      return [
+        [...r.slice(0, i), p],
+        [p, ...r.slice(i)],
+      ]
+    }
+    left -= len
+  }
+  return [r, r]
+}
+
+/** Arc length from end a to the middle of the chain's swap gap. */
+function swapAt(ctx: Context, d: Drawn, ci: number) {
+  const gaps = d.placed[ci].gaps
+  const g = swapGap(ctx, ci)
+  return gaps.slice(0, g).reduce((a, b) => a + b, 0) + gaps[g] / 2
+}
+
 function lineVertices(
+  ctx: Context,
   d: Drawn,
   steps: Array<Step>,
-  offsets: Array<Map<string, number>>,
+  offsets: Array<ChainOffsets>,
   broj: string
 ) {
   const segs: Array<{ a: Pt; b: Pt; off: number }> = []
+  const push = (r: Array<Pt>, off: number) => {
+    for (let i = 1; i < r.length; i++) {
+      segs.push({ a: r[i - 1], b: r[i], off })
+    }
+  }
   for (const s of steps) {
     const r = travelRoute(d, s)
-    const o = (offsets[s.chain].get(broj) ?? 0) * (s.forward ? 1 : -1)
-    for (let i = 1; i < r.length; i++) {
-      segs.push({ a: r[i - 1], b: r[i], off: o })
+    const sign = s.forward ? 1 : -1
+    const oa = (offsets[s.chain].a.get(broj) ?? 0) * sign
+    const ob = (offsets[s.chain].b.get(broj) ?? 0) * sign
+    if (oa === ob) {
+      push(r, oa)
+      continue
     }
+    const at = swapAt(ctx, d, s.chain)
+    const total = d.placed[s.chain].gaps.reduce((a, b) => a + b, 0)
+    const [head, tail] = cutAt(r, s.forward ? at : total - at)
+    push(head, s.forward ? oa : ob)
+    push(tail, s.forward ? ob : oa)
   }
   if (segs.length === 0) {
     return []
@@ -195,21 +263,21 @@ function roundedPath(vs: Array<Vertex>, radius: number): string {
   return parts.join("")
 }
 
+const NO_OFFSETS: ChainOffsets = { a: new Map(), b: new Map() }
+
 export function linePaths(
   ctx: Context,
   d: Drawn,
-  offsets: Array<Map<string, number>>,
+  offsets: Array<ChainOffsets>,
   radius = CORNER_R
 ) {
   return ctx.net.routes.map((r) => {
     const steps = ctx.net.lineChains.get(r.broj) ?? []
-    const offs = r.isNight
-      ? offsets.map(() => new Map<string, number>())
-      : offsets
+    const offs = r.isNight ? offsets.map(() => NO_OFFSETS) : offsets
     return {
       broj: r.broj,
       isNight: r.isNight,
-      d: roundedPath(lineVertices(d, steps, offs, r.broj), radius),
+      d: roundedPath(lineVertices(ctx, d, steps, offs, r.broj), radius),
     }
   })
 }
@@ -218,12 +286,19 @@ export function linePaths(
  * The path along one chain at offset off from its centreline, with the
  * chain's corners: the seam between two strands, for a keyline.
  */
-export function chainPath(d: Drawn, ci: number, off: number, radius: number) {
+export function chainPath(
+  ctx: Context,
+  d: Drawn,
+  ci: number,
+  off: number,
+  radius: number
+) {
+  const seam = new Map([["seam", off]])
   const offsets = d.routes.map((_, i) =>
-    i === ci ? new Map([["seam", off]]) : new Map<string, number>()
+    i === ci ? { a: seam, b: seam } : NO_OFFSETS
   )
   return roundedPath(
-    lineVertices(d, [{ chain: ci, forward: true }], offsets, "seam"),
+    lineVertices(ctx, d, [{ chain: ci, forward: true }], offsets, "seam"),
     radius
   )
 }

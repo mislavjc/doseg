@@ -22,6 +22,11 @@ export interface State {
    * row. North-bank stations stay above it, south-bank stations below.
    */
   river: [number, number, number]
+  /**
+   * Octilinear polyline per chain in grid units, from the grid router
+   * (router.ts); absent, each chain is drawn with its one-bend route.
+   */
+  paths?: Array<Array<Pt>>
 }
 
 /** The river's grid row at grid column x. */
@@ -221,7 +226,15 @@ export function initialState(ctx: Context): State {
   const x = Int32Array.from(ctx.anchor, (p) => p.x)
   const y = Int32Array.from(ctx.anchor, (p) => p.y)
   const s: State = { x, y, bend: [...ctx.anchorBend], river: [0, 0, 0] }
+  s.river = fitRiver(ctx, s)
+  return s
+}
+
+/** The river state that puts the fewest stations on the wrong bank. */
+export function fitRiver(ctx: Context, s: State): [number, number, number] {
+  const { x, y } = s
   const pos = draw(ctx, s).pos.map((p) => ({ x: p.x / GRID, y: p.y / GRID }))
+  let best: [number, number, number] = [0, 0, 0]
   const [y0, y1] = [Math.min(...y), Math.max(...y)]
   const [x0, x1] = [Math.min(...x), Math.max(...x)]
   let fewest = Infinity
@@ -234,13 +247,19 @@ export function initialState(ctx: Context): State {
           return ctx.south[i] ? p.y < row + 1.5 : p.y > row - 1.5
         }).length
         if (wrong < fewest) {
-          ;[s.river, fewest] = [river, wrong]
+          ;[best, fewest] = [river, wrong]
         }
       }
     }
   }
-  return s
+  return best
 }
+
+/** A chain's key in the layout's skeleton: end ids and station count. */
+export const chainKey = (
+  ctx: Context,
+  c: { a: number; b: number; mids: Array<number> }
+) => `${ctx.net.stations[c.a].id}>${ctx.net.stations[c.b].id}>${c.mids.length}`
 
 /** The committed layout's skeleton as an optimizer state. */
 export function stateFromLayout(ctx: Context, layout: TramMapLayout): State {
@@ -252,10 +271,15 @@ export function stateFromLayout(ctx: Context, layout: TramMapLayout): State {
     }
   })
   ctx.net.chains.forEach((c, ci) => {
-    const key = `${ctx.net.stations[c.a].id}>${ctx.net.stations[c.b].id}>${c.mids.length}`
-    s.bend[ci] = layout.skeleton.bends[key] ?? 0
+    s.bend[ci] = layout.skeleton.bends[chainKey(ctx, c)] ?? 0
   })
   s.river = layout.skeleton.river ?? s.river
+  const paths = layout.skeleton.paths
+  if (paths !== undefined) {
+    s.paths = ctx.net.chains.map((c) =>
+      (paths[chainKey(ctx, c)] ?? []).map(([x, y]) => ({ x, y }))
+    )
+  }
   return s
 }
 
@@ -269,9 +293,12 @@ export function draw(ctx: Context, s: State): Drawn {
   for (const v of net.nodes) {
     pos[v] = nodePt(v)
   }
-  const routes = net.chains.map((c, ci) =>
-    routeChain(nodePt(c.a), nodePt(c.b), s.bend[ci])
-  )
+  const routes = net.chains.map((c, ci) => {
+    const path = s.paths?.[ci]
+    return path !== undefined && path.length > 1
+      ? path.map((p) => ({ x: p.x * GRID, y: p.y * GRID }))
+      : routeChain(nodePt(c.a), nodePt(c.b), s.bend[ci])
+  })
   const placed = net.chains.map((c, ci) => {
     const p = placeStations(routes[ci], c.mids.length)
     c.mids.forEach((m, k) => {

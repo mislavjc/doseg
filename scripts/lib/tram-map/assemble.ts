@@ -1,10 +1,11 @@
 import type { Context, Drawn, State } from "./layout"
-import { LINE_W, SPACING, dirOf, draw } from "./layout"
+import { LINE_W, SPACING, chainKey, dirOf, draw } from "./layout"
 import type { Breakdown } from "./score"
 import { labelsFor } from "./score"
 import type { Pt } from "./geometry"
 import { dist } from "./geometry"
-import { CORNER_R, linePaths, lineOffsets } from "./bundles"
+import type { ChainOffsets } from "./bundles"
+import { CORNER_R, linePaths, lineOffsets, swapGap } from "./bundles"
 import { fullName } from "./names"
 import type { RiverResult } from "./river"
 import type {
@@ -91,7 +92,7 @@ function stationsLayout(
   ctx: Context,
   d: Drawn,
   raw: TramMapNetwork,
-  offsets: Array<Map<string, number>>,
+  offsets: Array<ChainOffsets>,
   s: State,
   pitch: number
 ) {
@@ -116,7 +117,9 @@ function stationsLayout(
             mark: tickMark(
               p,
               midDirection(d, ci, p),
-              offsets[ci],
+              ctx.net.chains[ci].mids.indexOf(v) < swapGap(ctx, ci)
+                ? offsets[ci].a
+                : offsets[ci].b,
               centre,
               pitch
             ),
@@ -204,11 +207,18 @@ export function assemble(
     nodes[ctx.net.stations[v].id] = [s.x[i], s.y[i]]
   })
   const bends: Record<string, 0 | 1> = {}
+  const routed: Record<string, Array<[number, number]>> = {}
   ctx.net.chains.forEach((c, ci) => {
-    bends[
-      `${ctx.net.stations[c.a].id}>${ctx.net.stations[c.b].id}>${c.mids.length}`
-    ] = s.bend[ci]
+    bends[chainKey(ctx, c)] = s.bend[ci]
+    const path = s.paths?.[ci]
+    if (path !== undefined) {
+      routed[chainKey(ctx, c)] = path.map((p) => [p.x, p.y])
+    }
   })
+  const skeleton: TramMapLayout["skeleton"] = { nodes, bends, river: s.river }
+  if (s.paths !== undefined) {
+    skeleton.paths = routed
+  }
   return {
     viewBox: viewBoxOf(d, stations, rv.bounds),
     lineWidth: strands.pitch,
@@ -221,18 +231,16 @@ export function assemble(
     }),
     stations,
     river: { d: rv.d, width: rv.width },
-    skeleton: { nodes, bends, river: s.river },
+    skeleton,
     score: {
       ...Object.fromEntries(
         Object.entries(sc).map(([k, v]) => [k, Math.round(v * 10) / 10])
       ),
       riverSideErrors: rv.sideErrors,
-      lineSwapsLocal: before.swaps,
-      lineForksLocal: before.forks,
-      lineSeparationsLocal: before.separations,
-      lineSwaps: after.swaps,
-      lineForks: after.forks,
-      lineSeparations: after.separations,
+      ...Object.fromEntries(
+        Object.entries(before).map(([k, v]) => [`${k}Local`, v])
+      ),
+      ...after,
     },
   }
 }

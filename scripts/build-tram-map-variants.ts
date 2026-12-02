@@ -6,6 +6,9 @@
  *   bun scripts/build-tram-map-basemap.ts --geo ~/.capy/work/variants/geo.json
  *   bun scripts/build-tram-map-variants.ts [out dir]
  *
+ * TRAM_LAYOUT=path draws another layout instead, such as the grid
+ * router's (build-tram-map.ts --router --out path).
+ *
  * Every recipe shares one base: strands 5-6 px wide that touch, a 1 px
  * ground keyline only between neighbouring strands of one colour, one mark
  * per stop across the whole ribbon, one mark per interchange, one
@@ -596,13 +599,16 @@ interface Env {
 /** 1 px ground keylines between neighbouring strands of one colour. */
 function keylines(env: Env, pitch: number, radius: number) {
   const { offsets } = lineOffsets(env.ctx, env.d, pitch)
-  return offsets.flatMap((m, ci) => {
-    const order = [...m.entries()].toSorted((a, b) => a[1] - b[1])
+  return offsets.flatMap(({ a, b }, ci) => {
+    if ([...a].some(([l, o]) => b.get(l) !== o)) {
+      return []
+    }
+    const order = [...a.entries()].toSorted((p, q) => p[1] - q[1])
     return order
       .slice(1)
       .flatMap(([l, o], i) =>
         tramLineToken(l) === tramLineToken(order[i][0])
-          ? [chainPath(env.d, ci, (o + order[i][1]) / 2, radius)]
+          ? [chainPath(env.ctx, env.d, ci, (o + order[i][1]) / 2, radius)]
           : []
       )
   })
@@ -691,7 +697,9 @@ async function main() {
   const ctx = makeContext(net, southBank(net.stations, sava))
   const state = stateFromLayout(
     ctx,
-    readJson<TramMapLayout>("data/karta-tramvaja/layout.json")
+    readJson<TramMapLayout>(
+      process.env.TRAM_LAYOUT ?? "data/karta-tramvaja/layout.json"
+    )
   )
   let fabric: Fabric | null = null
   try {

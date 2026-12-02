@@ -41,11 +41,50 @@ export interface Placed {
 }
 
 /**
+ * Space k stations along a route of three or more legs: each station goes
+ * to the leg whose spacing is widest so far, a leg's spacing counting a
+ * full gap at a skeleton node and half a gap at each corner, so no station
+ * sits on a corner.
+ */
+function placeOnLegs(route: Array<Pt>, k: number): Placed {
+  const legs = route.slice(1).map((p, i) => ({
+    a: route[i],
+    b: p,
+    len: dist(route[i], p),
+    n: 0,
+    ends: (i === 0 ? 1 : 0.5) + (i === route.length - 2 ? 1 : 0.5) - 1,
+  }))
+  const spacing = (l: (typeof legs)[number]) =>
+    l.n + l.ends > 0 ? l.len / (l.n + l.ends) : Infinity
+  for (let i = 0; i < k; i++) {
+    legs.reduce((w, l) => (spacing(l) > spacing(w) ? l : w)).n++
+  }
+  const points: Array<Pt> = []
+  const at: Array<number> = [0]
+  let start = 0
+  for (const l of legs) {
+    const g = spacing(l)
+    const first = l.a === route[0] ? g : g / 2
+    for (let j = 0; j < l.n; j++) {
+      const d = first + j * g
+      points.push(lerp(l.a, l.b, d / (l.len || 1)))
+      at.push(start + d)
+    }
+    start += l.len
+  }
+  at.push(start)
+  return { points, gaps: at.slice(1).map((d, i) => d - at[i]) }
+}
+
+/**
  * Space k stations along a one- or two-segment route. On a bent route the
  * stations split between the legs so that neither sits on the corner and
  * the two legs' spacing is as even as possible.
  */
 export function placeStations(route: Array<Pt>, k: number): Placed {
+  if (route.length > 3) {
+    return placeOnLegs(route, k)
+  }
   if (route.length === 2) {
     const gap = dist(route[0], route[1]) / (k + 1)
     const points = Array.from({ length: k }, (_, i) =>

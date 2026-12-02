@@ -65,7 +65,34 @@ const VIEWPORTS = {
   poster: [0, 0, 0],
   centre: [1440, 900, 0],
   "centre-mobile": [390, 844, 0],
+  "desktop-open": [1440, 900, 1],
 } as const
+/** Px the desktop map re-fits into while the layers panel is open. */
+const OPEN_FIT_W = 1118
+type Rect = [number, number, number, number]
+/**
+ * The page chrome a viewport draws over the map, px: header, zoom and
+ * layers column, line legend and, on desktop-open, the layers panel. With
+ * CHROME=1 labels keep clear of it.
+ */
+function chromeOf(vp: string, width: number, height: number): Array<Rect> {
+  if (process.env.CHROME !== "1") {
+    return []
+  }
+  if (width < 640) {
+    return [
+      [12, 16, 314, 106],
+      [width - 58, 16, width - 12, 161],
+      [12, height - 126, width - 12, height - 12],
+    ]
+  }
+  return [
+    [16, 16, 333, 106],
+    [width - 62, 16, width - 16, 161],
+    [16, height - 58, 336, height - 16],
+    ...(vp === "desktop-open" ? [[1050, 16, 1370, 346] as Rect] : []),
+  ]
+}
 /** Px per layout unit for the poster and centre views (SCALE). */
 const SCALE = Number(process.env.SCALE ?? "1")
 /** Px of ground the poster keeps around the stations: names, then a margin. */
@@ -84,6 +111,7 @@ type Viewport = keyof typeof VIEWPORTS
 const VIEWS: Array<Viewport> = [
   "desktop",
   "desktop-in",
+  "desktop-open",
   "mobile",
   "poster",
   "centre",
@@ -598,7 +626,8 @@ function viewOf(data: TramMapData, vp: Viewport) {
 }
 
 function screenOf(data: TramMapData, vp: Viewport): Screen {
-  const [width, height, zoom] = VIEWPORTS[vp]
+  const [full, height, zoom] = VIEWPORTS[vp]
+  const width = vp === "desktop-open" ? OPEN_FIT_W : full
   const [vx, vy, vw, vh] = data.viewBox
   const k0 = Math.min(width / vw, height / vh)
   const v = openingView(data)(width, height)
@@ -956,7 +985,7 @@ function kvartNames(
   env: Env,
   layout: TramMapLayout,
   s: Screen,
-  stops: Array<Label>,
+  taken: Array<Rect>,
   frame: [number, number]
 ): Array<Label> {
   if (r.kvarts === undefined) {
@@ -997,7 +1026,7 @@ function kvartNames(
     voice: r.kvarts,
     lines,
     marks: stopMarks,
-    taken: stops.map((l) => labelBox(l)),
+    taken,
     frame,
     w: r.w,
   })
@@ -1012,13 +1041,31 @@ const schematicLines = (r: Recipe, geo: Geo) =>
     ? []
     : [linePath(geo.savaLine), r.schematic.rail ? linePath(geo.railLine) : ""]
 
+/** Page chrome as solid obstacles: one band per box, as thick as the box. */
+function withChrome(chrome: Array<Rect>, s: Screen, obs: Obstacles) {
+  return chrome.reduce((o, [a, b, c, e]) => {
+    const [h, w] = [(e - b) / 2 + 4, (c - a) / 2 + 4]
+    const [cx, cy] = [(a + c) / 2, (b + e) / 2]
+    const [dx, dy] = w > h ? [w - h, 0] : [0, h - w]
+    return withBand(
+      o,
+      linePath([
+        [(cx - dx - s.ox) / s.k, (cy - dy - s.oy) / s.k],
+        [(cx + dx - s.ox) / s.k, (cy + dy - s.oy) / s.k],
+      ]),
+      Math.min(w, h) / s.k
+    )
+  }, obs)
+}
+
 function labels(
   r: Recipe,
   layout: TramMapLayout,
   s: Screen,
   base: TramMapData,
   geo: Geo,
-  [width, height]: [number, number]
+  [width, height]: [number, number],
+  chrome: Array<Rect>
 ): Array<Label> {
   const all = labelStations(r, layout, s.k)
   const data: TramMapData = {
@@ -1030,16 +1077,20 @@ function labels(
   const [x0, y0] = [-s.ox / s.k, -s.oy / s.k]
   const [x1, y1] = [(width - s.ox) / s.k, (height - s.oy) / s.k]
   const framed = (d: TramMapData) =>
-    withBand(
-      { ...obstacles(d), tickSide: true },
-      linePath([
-        [x0, y0],
-        [x1, y0],
-        [x1, y1],
-        [x0, y1],
-        [x0, y0],
-      ]),
-      1 / s.k
+    withChrome(
+      chrome,
+      s,
+      withBand(
+        { ...obstacles(d), tickSide: true },
+        linePath([
+          [x0, y0],
+          [x1, y0],
+          [x1, y1],
+          [x0, y1],
+          [x0, y0],
+        ]),
+        1 / s.k
+      )
     )
   const clear = (d: TramMapData) =>
     r.schematic === undefined
@@ -1233,8 +1284,34 @@ function fabricAt(
   )
 }
 
+/** The railway a recipe draws, as a toggleable layer. */
+const railLayer = (r: Recipe, g: Ground, stops: Array<Label>) =>
+  r.schematic?.rail === true
+    ? layer(
+        "pruga",
+        railStroke(
+          g,
+          stops.map((l) => labelBox(l))
+        )
+      )
+    : ""
+
+/** Line paths and station points in px, for overlays such as live trams. */
+function onScreen(layout: TramMapLayout, s: Screen, tx: (d: string) => string) {
+  return {
+    paths: layout.lines.map((l) => ({ broj: l.broj, d: tx(l.d) })),
+    stations: layout.stations.map((st) => ({
+      id: st.id,
+      name: st.name,
+      x: r1(s.ox + st.x * s.k),
+      y: r1(s.oy + st.y * s.k),
+    })),
+  }
+}
+
 function render(env: Env, key: string, r: Recipe, vp: Viewport) {
   const { width, height, s } = viewOf(env.base, vp)
+  const chrome = chromeOf(vp, width, height)
   const tx = (p: string) => transform(p, s)
   const strands = { pitch: r.w / s.k, radius: r.radius / s.k }
   const river = riverFor(env.ctx, env.sava)
@@ -1276,7 +1353,7 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
   const stops = railYields(
     r,
     g,
-    labels(r, layout, s, env.base, g.geo, [width, height]).filter((l) =>
+    labels(r, layout, s, env.base, g.geo, [width, height], chrome).filter((l) =>
       inFrame(l, width, height)
     )
   )
@@ -1284,15 +1361,7 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect width="${width}" height="${height}" fill="${paint.ground}"/>`,
     r.background(g),
-    r.schematic?.rail === true
-      ? layer(
-          "pruga",
-          railStroke(
-            g,
-            stops.map((l) => labelBox(l))
-          )
-        )
-      : "",
+    railLayer(r, g, stops),
     `<g fill="none" stroke-linejoin="${r.radius === 0 ? "miter" : "round"}" stroke-linecap="butt">${strokes.join("")}</g>`,
     marks(r, layout, s, strands.pitch, paint, new Set(stops.map((l) => l.id))),
     process.env.NIGHT_LINES === "1" ? nightLines(layout, tx, token) : "",
@@ -1300,7 +1369,14 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
   ].join("")
   const placed = [
     ...stops,
-    ...kvartNames(r, env, layout, s, stops, [width, height]),
+    ...kvartNames(
+      r,
+      env,
+      layout,
+      s,
+      [...stops.map((l) => labelBox(l)), ...chrome],
+      [width, height]
+    ),
   ]
   const file = join(OUT, `${key}-${vp}.json`)
   const out = {
@@ -1311,6 +1387,7 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
     k: s.k,
     svg,
     labels: placed,
+    ...onScreen(layout, s, tx),
   }
   writeFileSync(file, JSON.stringify(out))
   writeFileSync(join(OUT, `${key}-${vp}.html`), preview(svg, placed, token))

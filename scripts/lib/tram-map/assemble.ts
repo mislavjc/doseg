@@ -1,5 +1,5 @@
 import type { Context, Drawn, State } from "./layout"
-import { LINE_W, SPACING, dirOf, draw } from "./layout"
+import { LINE_W, SPACING, chainKey, dirOf, draw } from "./layout"
 import type { Breakdown } from "./score"
 import { labelsFor } from "./score"
 import type { Pt } from "./geometry"
@@ -207,11 +207,18 @@ export function assemble(
     nodes[ctx.net.stations[v].id] = [s.x[i], s.y[i]]
   })
   const bends: Record<string, 0 | 1> = {}
+  const routed: Record<string, Array<[number, number]>> = {}
   ctx.net.chains.forEach((c, ci) => {
-    bends[
-      `${ctx.net.stations[c.a].id}>${ctx.net.stations[c.b].id}>${c.mids.length}`
-    ] = s.bend[ci]
+    bends[chainKey(ctx, c)] = s.bend[ci]
+    const path = s.paths?.[ci]
+    if (path !== undefined) {
+      routed[chainKey(ctx, c)] = path.map((p) => [p.x, p.y])
+    }
   })
+  const skeleton: TramMapLayout["skeleton"] = { nodes, bends, river: s.river }
+  if (s.paths !== undefined) {
+    skeleton.paths = routed
+  }
   return {
     viewBox: viewBoxOf(d, stations, rv.bounds),
     lineWidth: strands.pitch,
@@ -224,7 +231,7 @@ export function assemble(
     }),
     stations,
     river: { d: rv.d, width: rv.width },
-    skeleton: { nodes, bends, river: s.river },
+    skeleton,
     score: {
       ...Object.fromEntries(
         Object.entries(sc).map(([k, v]) => [k, Math.round(v * 10) / 10])

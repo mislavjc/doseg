@@ -5,6 +5,12 @@
  *   bun scripts/build-tram-map.ts --refine        anneal again from the committed layout, cooler
  *   bun scripts/build-tram-map.ts --assemble      redraw the committed layout without annealing
  *   bun scripts/build-tram-map.ts --anchors       draw the anchor structure (anchors.ts) as is
+ *   bun scripts/build-tram-map.ts --router        grid-route the warped anchors instead (router.ts)
+ *
+ * Router options: --warp K (radial centre warp, default 0.7), --max-move N
+ * (cells local search may move a node from its warped anchor, default 5). Pass --out
+ * PATH to write the layout somewhere other than the committed file (the
+ * router writes ROUTER_OUT unless told otherwise).
  *
  * Options: --iterations N, --seeds 1,2,3,4, --renders DIR (PNG + score logs).
  *
@@ -34,6 +40,7 @@ import { loadSava, riverFor, southBank } from "./lib/tram-map/river"
 import type { Breakdown } from "./lib/tram-map/score"
 import { score } from "./lib/tram-map/score"
 import { overlayLayers } from "./lib/tram-map/overlay"
+import { routeLayout } from "./lib/tram-map/router"
 import { layoutSvg } from "./lib/tram-map/svg"
 import { validateLayout } from "./lib/tram-map/validate"
 import type { TramMapLayout } from "@/lib/tram-map-layout"
@@ -42,6 +49,7 @@ import type { TramMapNetwork } from "@/lib/generated/TramMapNetwork"
 const NETWORK = "data/karta-tramvaja/network.json"
 const LAYOUT = "data/karta-tramvaja/layout.json"
 const CACHE = ".cache/tram-map"
+const ROUTER_OUT = join(CACHE, "router", "layout.json")
 
 const argv = process.argv.slice(2)
 const flag = (name: string) => argv.includes(name)
@@ -147,11 +155,17 @@ async function main() {
     runWorker(ctx)
     return
   }
-  const fixed = flag("--anchors")
-    ? initialState(ctx)
-    : flag("--assemble")
-      ? stateFromLayout(ctx, readLayout())
-      : null
+  const fixed = flag("--router")
+    ? routeLayout(ctx, sava, {
+        warp: Number(opt("--warp", "0.7")),
+        maxMove: Number(opt("--max-move", "5")),
+        log: (line) => console.log(line),
+      })
+    : flag("--anchors")
+      ? initialState(ctx)
+      : flag("--assemble")
+        ? stateFromLayout(ctx, readLayout())
+        : null
   const best = fixed === null ? await runSeeds() : { ...fixed, seed: 0 }
   const sc = score(ctx, best)
   const raw = readJson<TramMapNetwork>(NETWORK)
@@ -161,7 +175,7 @@ async function main() {
     console.error(errors.join("\n"))
     process.exit(1)
   }
-  const out = opt("--out", LAYOUT)
+  const out = opt("--out", flag("--router") ? ROUTER_OUT : LAYOUT)
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, JSON.stringify(layout, null, 1) + "\n")
   console.log(

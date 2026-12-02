@@ -6,6 +6,9 @@
  *   bun scripts/build-tram-map-basemap.ts --geo ~/.capy/work/variants/geo.json
  *   bun scripts/build-tram-map-variants.ts [out dir]
  *
+ * TRAM_LAYOUT=path draws another layout instead, such as the grid
+ * router's (build-tram-map.ts --router --out path).
+ *
  * Every recipe shares one base: strands 5-6 px wide that touch, a 1 px
  * ground keyline only between neighbouring strands of one colour, one mark
  * per stop across the whole ribbon, one mark per interchange, one
@@ -647,7 +650,9 @@ async function main() {
   const ctx = makeContext(net, southBank(net.stations, sava))
   const state = stateFromLayout(
     ctx,
-    readJson<TramMapLayout>("data/karta-tramvaja/layout.json")
+    readJson<TramMapLayout>(
+      process.env.TRAM_LAYOUT ?? "data/karta-tramvaja/layout.json"
+    )
   )
   let fabric: Fabric | null = null
   try {

@@ -66,9 +66,25 @@ const VIEWPORTS = {
   centre: [1440, 900, 0],
   "centre-mobile": [390, 844, 0],
   "desktop-open": [1440, 900, 1],
+  "desktop-legend": [1440, 900, 1],
+  "desktop-legend-in": [1440, 900, 1.3],
 } as const
-/** Px the desktop map re-fits into while the layers panel is open. */
-const OPEN_FIT_W = 1118
+/**
+ * The px a view fits the network into when a panel takes part of the
+ * screen: the open layers panel on the right, the expanded line legend
+ * along the bottom.
+ */
+function fitOf(vp: Viewport, width: number, height: number) {
+  if (vp === "desktop-open") {
+    return [1118, 900]
+  }
+  if (vp === "desktop-legend" || vp === "desktop-legend-in") {
+    return [1440, 790]
+  }
+  return [width, height]
+}
+/** The expanded desktop line legend, px. */
+const LEGEND: Rect = [16, 714, 1074, 884]
 type Rect = [number, number, number, number]
 /**
  * The page chrome a viewport draws over the map, px: header, zoom and
@@ -83,13 +99,15 @@ function chromeOf(vp: string, width: number, height: number): Array<Rect> {
     return [
       [12, 16, 314, 106],
       [width - 58, 16, width - 12, 161],
-      [12, height - 126, width - 12, height - 12],
+      [12, height - 82, width - 12, height - 12],
     ]
   }
   return [
     [16, 16, 333, 106],
     [width - 62, 16, width - 16, 161],
-    [16, height - 58, 336, height - 16],
+    vp.startsWith("desktop-legend")
+      ? LEGEND
+      : [16, height - 58, 336, height - 16],
     ...(vp === "desktop-open" ? [[1050, 16, 1370, 346] as Rect] : []),
   ]
 }
@@ -112,6 +130,8 @@ const VIEWS: Array<Viewport> = [
   "desktop",
   "desktop-in",
   "desktop-open",
+  "desktop-legend",
+  "desktop-legend-in",
   "mobile",
   "poster",
   "centre",
@@ -626,8 +646,8 @@ function viewOf(data: TramMapData, vp: Viewport) {
 }
 
 function screenOf(data: TramMapData, vp: Viewport): Screen {
-  const [full, height, zoom] = VIEWPORTS[vp]
-  const width = vp === "desktop-open" ? OPEN_FIT_W : full
+  const [full, tall, zoom] = VIEWPORTS[vp]
+  const [width, height] = fitOf(vp, full, tall)
   const [vx, vy, vw, vh] = data.viewBox
   const k0 = Math.min(width / vw, height / vh)
   const v = openingView(data)(width, height)

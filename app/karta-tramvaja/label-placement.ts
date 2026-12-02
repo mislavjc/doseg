@@ -25,6 +25,19 @@ type Piece = (typeof Piece)[keyof typeof Piece]
 
 /** Screen pixels between a label and its mark, or another label. */
 export const GAP = 4
+/**
+ * Screen pixels between two labels side by side on a line of text, so
+ * neighbouring names never read as one: about three spaces where a stop's
+ * mono name meets another name, two between bold names, whose weight
+ * already sets them apart.
+ */
+const WORD_GAP = 20
+const BOLD_GAP = 12
+/**
+ * Screen pixels an ordinary stop's name keeps from any tram line. Termini
+ * and interchanges sit on bars the lines run through, so theirs may touch.
+ */
+const LINE_GAP = 3
 const CELL = 40
 const RANK = { terminal: 0, interchange: 1, tick: 2 }
 const RETRIES = 4
@@ -250,6 +263,22 @@ export function markBox(s: Station, lw: number): Box {
   ]
 }
 
+/** Shortest line a name may break into: "trg" alone reads as a stray word. */
+const MIN_LINE = 4
+
+/** Whether a name may break onto two lines without stranding a short word. */
+const wraps = (name: string) => {
+  const words = name.split(" ")
+  if (words.length < 2) {
+    return false
+  }
+  const cut = words
+    .map((_, i) => i)
+    .slice(1)
+    .reduce((best, i) => (longer(words, i) < longer(words, best) ? i : best))
+  return Math.min(...halves(words, cut).map((l) => l.length)) >= MIN_LINE
+}
+
 /** The spots, nearest first to the side the layout put the label on. */
 function spotOrder(s: Station): Array<number> {
   const f = labelFont(s)
@@ -259,7 +288,7 @@ function spotOrder(s: Station): Array<number> {
   const whole = [0, 1, -1, 2, -2, 3, -3, 4]
     .map((o) => (first + o + 8) % 8)
     .flatMap((c) => [c].concat(ALIGNED.get(c) ?? []))
-  return s.kind === "tick" || !s.name.includes(" ")
+  return s.kind === "tick" || !wraps(s.name)
     ? whole
     : [...whole, ...whole.map((c) => c + WRAPPED)]
 }
@@ -351,7 +380,7 @@ const unnamed = (order: Array<Station>, out: Map<string, number>) =>
  */
 class Placement {
   out = new Map<string, number>()
-  private boxes = new Map<string, Box>()
+  private boxes = new Map<string, { box: Box; tick: boolean }>()
   private spots = new Map<string, Array<number>>()
 
   constructor(
@@ -395,10 +424,11 @@ class Placement {
   conflicts(s: Station, c: number) {
     const g = GAP / this.k
     const b = this.box(s, c)
-    const grown: Box = [b[0] - g, b[1] - g, b[2] + g, b[3] + g]
-    return [...this.boxes].flatMap(([id, q]) =>
-      overlaps(grown, q) ? [id] : []
-    )
+    return [...this.boxes].flatMap(([id, q]) => {
+      const wg = (s.kind === "tick" || q.tick ? WORD_GAP : BOLD_GAP) / this.k
+      const grown: Box = [b[0] - wg, b[1] - g, b[2] + wg, b[3] + g]
+      return overlaps(grown, q.box) ? [id] : []
+    })
   }
 
   /**
@@ -415,14 +445,16 @@ class Placement {
 
   clear(s: Station, c: number) {
     const { obs, k, span } = this
-    return [k / span, k * span].every(
-      (z) => !blocked(obs, labelAt(s, c, z, obs.lineWidth).box, Piece.Line)
-    )
+    return [k / span, k * span].every((z) => {
+      const [x0, y0, x1, y1] = labelAt(s, c, z, obs.lineWidth).box
+      const g = s.kind === "tick" ? LINE_GAP / z : 0
+      return !blocked(obs, [x0 - g, y0 - g, x1 + g, y1 + g], Piece.Line)
+    })
   }
 
   put(s: Station, c: number) {
     this.out.set(s.id, c)
-    this.boxes.set(s.id, this.box(s, c))
+    this.boxes.set(s.id, { box: this.box(s, c), tick: s.kind === "tick" })
   }
 
   remove(id: string) {

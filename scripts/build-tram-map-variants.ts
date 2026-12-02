@@ -217,7 +217,7 @@ function hairlineGround(g: Ground) {
  * Each kvart filled in a near-white tone so no two neighbours match; the
  * last tone only where the first three cannot do it.
  */
-function kvartWashes(g: Ground, tones = WASHES) {
+function kvartWashes(g: Ground, tones = WASHES, opacity = 1) {
   const { kvarts } = g.geo
   const pts = kvarts.map(
     (k) => new Set(k.rings.flat().map(([x, y]) => `${x},${y}`))
@@ -247,7 +247,9 @@ function kvartWashes(g: Ground, tones = WASHES) {
               .join("") + "Z"
         )
         .join("")
-      return `<path d="${g.tx(d)}" fill="${g.token(tones[tone[i]])}" fill-rule="evenodd"/>`
+      const fade =
+        opacity < 1 && tone[i] > 0 ? ` fill-opacity="${opacity}"` : ""
+      return `<path d="${g.tx(d)}" fill="${g.token(tones[tone[i]])}" fill-rule="evenodd"${fade}/>`
     })
     .join("")
 }
@@ -340,6 +342,8 @@ const RAIL_GAP = 4
 const WASHES = ["ground", "surface", "blue-wash", "hairline"]
 /** Neutral washes first, so the only blue on the ground is the Sava. */
 const GREY_WASHES = ["ground", "surface", "hairline", "blue-wash"]
+/** How strongly the pass-12 washes show over the ground. */
+const KVART_FADE = 0.55
 const SAVA_W = 24
 const SAVA_RADIUS = 48
 
@@ -461,6 +465,34 @@ const RECIPES = {
     background: (g) => kvartWashes(g, GREY_WASHES) + schematicGround(g),
     kvarts: "heros",
     schematic: { rail: false },
+  },
+  K: {
+    name: "K Mreža i imena",
+    note: "Pass 12. J's ground with the washes at 55% so kvarts read as areas without slabs, line-coloured stubs outside the ribbon for stops instead of white bars across it, and labels that keep a word space from each other and clear of every line.",
+    w: 5,
+    radius: 40,
+    stop: "tick",
+    hub: "bar",
+    reach: 4,
+    monoHubs: false,
+    background: (g) =>
+      kvartWashes(g, GREY_WASHES, KVART_FADE) + schematicGround(g),
+    kvarts: "heros",
+    schematic: { rail: false },
+  },
+  L: {
+    name: "L Mreža i imena, pruga",
+    note: "Pass 12. K with the main railway.",
+    w: 5,
+    radius: 40,
+    stop: "tick",
+    hub: "bar",
+    reach: 4,
+    monoHubs: false,
+    background: (g) =>
+      kvartWashes(g, GREY_WASHES, KVART_FADE) + schematicGround(g),
+    kvarts: "heros",
+    schematic: { rail: true },
   },
 } satisfies Record<string, Recipe>
 
@@ -620,7 +652,7 @@ function frameOf(
     }
   }
   const dir = nearestDirection(layout, st.x, st.y)
-  return { ...centre, nx: -dir.uy, ny: dir.ux, strands: 1 }
+  return { ...centre, nx: -dir.uy, ny: dir.ux, strands: 2 }
 }
 
 /** A rotated rectangle centred on (x, y), its long side across the ribbon. */
@@ -693,12 +725,18 @@ function hubMark(r: Recipe, f: Frame, lines: Array<string>, p: Paint) {
   )
 }
 
+/**
+ * Every station's mark. With stop ticks, a terminus or interchange left
+ * unnamed at this zoom gets an ordinary stop's tick, so a bar always carries
+ * a name.
+ */
 function marks(
   r: Recipe,
   layout: TramMapLayout,
   s: Screen,
   pitch: number,
-  p: Paint
+  p: Paint,
+  named: Set<string | undefined>
 ) {
   const day = new Set(layout.lines.filter((l) => !l.isNight).map((l) => l.broj))
   const frames = new Map(
@@ -723,11 +761,8 @@ function marks(
       return []
     }
     const lines = st.lines.filter((l) => day.has(l))
-    return [
-      st.kind === "tick"
-        ? stopMark(r, f, st, lines, p)
-        : hubMark(r, f, lines, p),
-    ]
+    const plain = st.kind === "tick" || (r.stop === "tick" && !named.has(st.id))
+    return [plain ? stopMark(r, f, st, lines, p) : hubMark(r, f, lines, p)]
   })
   const link = `<path d="${links.join("")}" fill="none" stroke="${p.ink}" stroke-width="2"/>`
   return link + own.join("")
@@ -764,6 +799,8 @@ interface Label {
   y: number
   size: number
   font: "heros" | "mono"
+  /** Stop names only: the station named. */
+  id?: string
   /** Kvart names only: weight, colour token and line spacing. */
   weight?: number
   fill?: string
@@ -854,14 +891,22 @@ function labels(
   s: Screen,
   base: TramMapData
 ): Array<Label> {
-  const stations = labelStations(r, layout, s.k)
+  const all = labelStations(r, layout, s.k)
   const data: TramMapData = {
     ...base,
     lineWidth: layout.lineWidth,
-    stations,
+    stations: all,
     lines: layout.lines.map((l) => ({ ...l, stations: [] })),
   }
-  const placed = placeLabels(stations, obstacles(data), s.k)
+  const first = placeLabels(all, obstacles(data), s.k)
+  const stations = all.map((st) =>
+    st.kind === "tick" || first.has(st.id) || r.stop !== "tick"
+      ? st
+      : { ...st, kind: "tick" as const }
+  )
+  const placed = stations.every((st, i) => st === all[i])
+    ? first
+    : placeLabels(stations, obstacles({ ...data, stations }), s.k)
   return stations.flatMap((st) => {
     const c = placed.get(st.id)
     if (c === undefined) {
@@ -875,6 +920,7 @@ function labels(
         y: r1(s.oy + at.y * s.k),
         size: labelFont(st, c).size,
         font: st.kind === "tick" ? "mono" : "heros",
+        id: st.id,
       },
     ]
   })
@@ -1006,7 +1052,7 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
         )
       : "",
     `<g fill="none" stroke-linejoin="${r.radius === 0 ? "miter" : "round"}" stroke-linecap="butt">${strokes.join("")}</g>`,
-    marks(r, layout, s, strands.pitch, paint),
+    marks(r, layout, s, strands.pitch, paint, new Set(stops.map((l) => l.id))),
     "</svg>",
   ].join("")
   const placed = [

@@ -41,9 +41,9 @@ interface Input {
 const STEP = 6
 const EDGE = 12
 /** Clearance from a strand centreline beyond its half width: arcs are chorded. */
-const LINE_GAP = 14
-const MARK_GAP = 8
-const NAME_GAP = 8
+const LINE_GAP = 24
+const MARK_GAP = 12
+const NAME_GAP = 32
 const KVART_GAP = 24
 /** A kvart must be this many times the name's area to carry it. */
 const ROOM = 5

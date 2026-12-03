@@ -3,6 +3,7 @@ import { geistMono, heros } from "@/app/fonts/root"
 import { JsonLd } from "@/app/statistika/editorial/json-ld"
 import { PlausibleProvider } from "@/components/plausible-provider"
 import { Agentation } from "@/components/agentation"
+import { color } from "@/lib/design-tokens"
 import SwrProvider from "@/lib/swr-config"
 
 import "./globals.css"
@@ -11,7 +12,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: color.ground,
 }
 
 export const metadata: Metadata = {
@@ -60,7 +61,7 @@ export default function RootLayout({
         <PlausibleProvider />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-slate-800 focus:px-4 focus:py-2 focus:text-white focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-ground focus:outline-none"
         >
           Preskoči na sadržaj
         </a>

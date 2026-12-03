@@ -6,11 +6,17 @@
  * the colour language stays identical across the page. See docs/design-system.md.
  */
 
-// Ramp endpoints (must match --rank-100 / --rank-0 in globals.css).
-// Score 100: navy.
-const HI: [number, number, number] = [0x0e, 0x3f, 0xb0]
-// Score 0: pale.
-const LO: [number, number, number] = [0xf4, 0xf8, 0xfe]
+import { color } from "@/lib/design-tokens"
+
+const channels = (hex: string): [number, number, number] => [
+  Number.parseInt(hex.slice(1, 3), 16),
+  Number.parseInt(hex.slice(3, 5), 16),
+  Number.parseInt(hex.slice(5, 7), 16),
+]
+// Score 100: navy (--rank-100).
+const HI = channels(color.rank100)
+// Score 0: pale (--rank-0).
+const LO = channels(color.rank0)
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n))
 const hex2 = (n: number) => Math.round(n).toString(16).padStart(2, "0")
@@ -30,5 +36,5 @@ export function isDarkScore(score: number): boolean {
 
 /** Readable text colour to sit on top of `scoreColor(score)`. */
 export function scoreTextColor(score: number): string {
-  return isDarkScore(score) ? "#ffffff" : "#0a0a0a"
+  return isDarkScore(score) ? color.ground : color.ink
 }

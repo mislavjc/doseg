@@ -4,11 +4,13 @@
  * the model) and the client timeline (search/filter/expand) can import it.
  */
 
-export const INK = "#0A0A0A",
-  MUTE = "#6A7178",
+import { color } from "@/lib/design-tokens"
+
+export const INK = color.ink,
+  MUTE = color.inkMuted,
   FAINT = "#6E757C",
   OLD = "#565E68",
-  BLUE = "#0E51C9",
+  BLUE = color.zgBlue,
   HAIR = "#E5E8EC",
   DOT = "#D8DCE2",
   KEPT = "#A3A9B0"

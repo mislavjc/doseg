@@ -1,5 +1,7 @@
 # Statistika — design system (locked)
 
+> Superseded by [DESIGN.md](../DESIGN.md) at the repo root, which is generated from the code and kept current. This file is the original Paper-era spec.
+
 The flat / halftone / 84F redesign. When porting to code, these are CSS-variable values.
 
 ## Type — exactly two sizes

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
  *
  * Two physical type sizes only (16px Heros prose / 12px Geist Mono labels);
  * hierarchy comes from weight + colour + space. Sharp corners, Zagreb blue,
- * the four-step ink ramp. See docs/design-system.md + docs/statistika-build-plan.md.
+ * the four-step ink ramp. See DESIGN.md.
  *
  * Deliberately separate from the old `stat-typography`/`stat-shared` kit, which
  * keeps the legacy dashboard (now → /statistika/podaci) running until cutover.

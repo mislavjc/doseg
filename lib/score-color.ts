@@ -3,7 +3,7 @@
  *
  * High score (good connectivity) = navy `#0E3FB0`; low score = pale `#F4F8FE`.
  * Shared by the ranking board, the povezanost choropleth, and any score fill so
- * the colour language stays identical across the page. See docs/design-system.md.
+ * the colour language stays identical across the page. See DESIGN.md.
  */
 
 import { color } from "@/lib/design-tokens"

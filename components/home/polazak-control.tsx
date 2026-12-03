@@ -1,10 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import {
-  IconChevronDownSmall,
-  IconClock,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconChevronDownSmall } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconChevronDownSmall"
+import { IconClock } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconClock"
 
 import { useCloseOnEscape } from "@/hooks/use-close-on-escape"
 import { formatClock } from "./reach-state"

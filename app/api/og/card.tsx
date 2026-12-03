@@ -3,18 +3,14 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { CSSProperties, ReactNode } from "react"
 
-// Editorial tokens (globals.css). Satori can't resolve CSS vars, so the
-// values are mirrored here. Keep in sync with the :root block.
-// --ground
-export const GROUND = "#ffffff"
-// --ink
-export const INK = "#0a0a0a"
-// --ink-muted
-export const INK_MUTED = "#6a7178"
-// --zg-blue
-export const ZG_BLUE = "#0e51c9"
-// --navy
-const NAVY = "#0e3fb0"
+import { color } from "@/lib/design-tokens"
+
+// Satori can't resolve CSS vars; lib/design-tokens.ts mirrors :root.
+export const GROUND = color.ground
+export const INK = color.ink
+export const INK_MUTED = color.inkMuted
+export const ZG_BLUE = color.zgBlue
+const NAVY = color.navy
 
 const ASSETS_DIR = join(process.cwd(), "app/api/og/assets")
 

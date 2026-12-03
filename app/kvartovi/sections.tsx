@@ -1,4 +1,4 @@
-import { IconArrowUpRight } from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowUpRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowUpRight"
 import Link from "next/link"
 
 import {

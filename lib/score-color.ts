@@ -3,14 +3,20 @@
  *
  * High score (good connectivity) = navy `#0E3FB0`; low score = pale `#F4F8FE`.
  * Shared by the ranking board, the povezanost choropleth, and any score fill so
- * the colour language stays identical across the page. See docs/design-system.md.
+ * the colour language stays identical across the page. See DESIGN.md.
  */
 
-// Ramp endpoints (must match --rank-100 / --rank-0 in globals.css).
-// Score 100: navy.
-const HI: [number, number, number] = [0x0e, 0x3f, 0xb0]
-// Score 0: pale.
-const LO: [number, number, number] = [0xf4, 0xf8, 0xfe]
+import { color } from "@/lib/design-tokens"
+
+const channels = (hex: string): [number, number, number] => [
+  Number.parseInt(hex.slice(1, 3), 16),
+  Number.parseInt(hex.slice(3, 5), 16),
+  Number.parseInt(hex.slice(5, 7), 16),
+]
+// Score 100: navy (--rank-100).
+const HI = channels(color.rank100)
+// Score 0: pale (--rank-0).
+const LO = channels(color.rank0)
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n))
 const hex2 = (n: number) => Math.round(n).toString(16).padStart(2, "0")
@@ -23,12 +29,15 @@ export function scoreColor(score: number): string {
   return `#${hex2(mix(HI[0], LO[0]))}${hex2(mix(HI[1], LO[1]))}${hex2(mix(HI[2], LO[2]))}`
 }
 
-/** Whether `scoreColor(score)` is dark enough to need light text on top. */
+/**
+ * Whether `scoreColor(score)` is dark enough to need light text on top. 67 is
+ * where white text first clears WCAG AA (4.5:1) on the ramp; below it ink does.
+ */
 export function isDarkScore(score: number): boolean {
-  return score >= 75
+  return score >= 67
 }
 
 /** Readable text colour to sit on top of `scoreColor(score)`. */
 export function scoreTextColor(score: number): string {
-  return isDarkScore(score) ? "#ffffff" : "#0a0a0a"
+  return isDarkScore(score) ? color.ground : color.ink
 }

@@ -1,9 +1,7 @@
 "use client"
 
-import {
-  IconArrowRight,
-  IconLocation,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
+import { IconLocation } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconLocation"
 import Link from "next/link"
 
 import {

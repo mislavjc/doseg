@@ -12,10 +12,8 @@ import type {
   StyleSpecification,
 } from "@/lib/maplibre"
 import "maplibre-gl/dist/maplibre-gl.css"
-import {
-  IconMinusMedium,
-  IconPlusMedium,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconMinusMedium } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconMinusMedium"
+import { IconPlusMedium } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconPlusMedium"
 
 import {
   BASEMAP_BACKGROUND,

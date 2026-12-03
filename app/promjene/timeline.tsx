@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { MountWhenNear } from "@/components/mount-when-near"
-import { IconCircleBanSign } from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconCircleBanSign } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCircleBanSign"
 import {
   INK,
   MUTE,

@@ -9,10 +9,8 @@ import {
   useReducedMotion,
 } from "motion/react"
 import { Drawer } from "vaul"
-import {
-  IconChevronTop,
-  IconLocation,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconChevronTop } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconChevronTop"
+import { IconLocation } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconLocation"
 
 import { NAV_LINKS, NavLink } from "@/app/statistika/editorial/site-nav"
 import { legLineColors } from "@/lib/mode-colors"

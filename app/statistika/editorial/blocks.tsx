@@ -1,7 +1,5 @@
-import {
-  IconArrowLeft,
-  IconArrowRight,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowLeft } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowLeft"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
 import Link from "next/link"
 import type { ReactNode } from "react"
 

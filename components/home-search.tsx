@@ -1,10 +1,8 @@
 "use client"
 
 import { Autocomplete } from "@base-ui/react/autocomplete"
-import {
-  IconArrowRight,
-  IconMagnifyingGlass,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
+import { IconMagnifyingGlass } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconMagnifyingGlass"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"

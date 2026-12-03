@@ -1,8 +1,6 @@
-import {
-  IconArrowDown,
-  IconArrowLeftRight,
-  IconArrowRight,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowDown } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowDown"
+import { IconArrowLeftRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowLeftRight"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
 
 import { plural } from "@/app/linije/copy"
 import { SectionHeader } from "@/app/statistika/editorial/blocks"

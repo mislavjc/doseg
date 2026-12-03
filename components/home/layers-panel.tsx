@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { IconLayersThree } from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconLayersThree } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconLayersThree"
 
 import { useCloseOnEscape } from "@/hooks/use-close-on-escape"
 import { POI_CATEGORIES } from "@/lib/poi"

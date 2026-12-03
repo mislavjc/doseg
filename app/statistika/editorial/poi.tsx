@@ -1,9 +1,7 @@
-import {
-  IconArrowRight,
-  IconMedicalCross,
-  IconPark,
-  IconSchool,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
+import { IconMedicalCross } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconMedicalCross"
+import { IconPark } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconPark"
+import { IconSchool } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconSchool"
 import Link from "next/link"
 
 import type { PoiKey } from "@/lib/kvart-data"

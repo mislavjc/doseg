@@ -29,9 +29,12 @@ export function scoreColor(score: number): string {
   return `#${hex2(mix(HI[0], LO[0]))}${hex2(mix(HI[1], LO[1]))}${hex2(mix(HI[2], LO[2]))}`
 }
 
-/** Whether `scoreColor(score)` is dark enough to need light text on top. */
+/**
+ * Whether `scoreColor(score)` is dark enough to need light text on top. 67 is
+ * where white text first clears WCAG AA (4.5:1) on the ramp; below it ink does.
+ */
 export function isDarkScore(score: number): boolean {
-  return score >= 75
+  return score >= 67
 }
 
 /** Readable text colour to sit on top of `scoreColor(score)`. */

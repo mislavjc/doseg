@@ -659,20 +659,21 @@ fn main() {
         graph.bajs_stations.len()
     );
 
-    // Compute route-level stats (before heavy scoring passes)
-    route_stats::compute_and_write(
-        &graph,
-        &data_dir.join("route-stats.json"),
-        args.service_date.is_some(),
-    );
-
-    // Compute network-wide stats (hourly heatmap, fleet, dead-ends, etc.)
-    network_stats::compute_and_write(
-        &graph,
-        data_dir,
-        &data_dir.join("network-stats.json"),
-        args.service_date.is_some(),
-    );
+    if matches!(args.day.as_deref(), Some("saturday" | "sunday")) {
+        eprintln!("Weekend pass: keeping weekday route-stats.json and network-stats.json");
+    } else {
+        route_stats::compute_and_write(
+            &graph,
+            &data_dir.join("route-stats.json"),
+            args.service_date.is_some(),
+        );
+        network_stats::compute_and_write(
+            &graph,
+            data_dir,
+            &data_dir.join("network-stats.json"),
+            args.service_date.is_some(),
+        );
+    }
 
     // Compute centrality metrics (if requested — heavy computation)
     if args.centrality {

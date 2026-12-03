@@ -1,4 +1,4 @@
-import { IconBike } from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconBike } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconBike"
 
 import { isBikeMode, isWalkMode, modeColorFor } from "@/lib/mode-colors"
 

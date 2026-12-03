@@ -1,6 +1,6 @@
 "use client"
 
-import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"

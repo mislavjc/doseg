@@ -8,6 +8,7 @@ run by the `e2e` job in `.github/workflows/ci.yml` on every PR.
 | `smoke.spec.ts` | every route family answers 200 with no console errors, page errors or CSP violations; OG images render; `/?lat=` redirects to `/karta` |
 | `behaviour.spec.ts` | `/karta` map click paints an isochrone and fills the reach panel, the minutes toggle refetches, the `/bajs` station popup opens, the tram map legend and zoom work |
 | `mobile.spec.ts` | the `/karta` bottom sheet opens and closes (Pixel 7) |
+| `svg-text-size.spec.ts` | every SVG chart label on `/statistika/podaci` renders at 12 or 16px, at 390 and 1440 wide, with all sections expanded |
 | `visual.spec.ts` | full-page screenshots of the editorial pages and three line pages, desktop and Pixel 7 |
 
 ## Commands

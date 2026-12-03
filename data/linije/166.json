@@ -3,8 +3,8 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "Gl.kolodvor",
-    "D.Dragonožec"
+    "Glavni kolodvor",
+    "Donji Dragonožec"
   ],
   "via": [
     "Lisinski",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "D.Dragonožec",
+      "headsign": "Donji Dragonožec",
       "stops": [
         {
           "name": "Glavni kolodvor",
@@ -962,7 +962,7 @@
       ]
     },
     {
-      "headsign": "Gl.kolodvor",
+      "headsign": "Glavni kolodvor",
       "stops": [
         {
           "name": "Dragonožec-škola",
@@ -2217,91 +2217,91 @@
         "broj": "108",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "218",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "219",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "220",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "221",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "229",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "234",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "241",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "242",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "243",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "268",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "281",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "310",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "311",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "330",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       }
     ],
     "tramCrossings": [

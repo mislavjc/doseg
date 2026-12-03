@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Dubec",
-    "Glavnica D."
+    "Glavnica Donja"
   ],
   "via": [
     "Bistrička-Zagrebačka",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Glavnica D.",
+      "headsign": "Glavnica Donja",
       "stops": [
         {
           "name": "Dubec",

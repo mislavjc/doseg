@@ -3,7 +3,7 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "Gl.kolodvor",
+    "Glavni kolodvor",
     "Lanište"
   ],
   "via": [
@@ -811,7 +811,7 @@
       ]
     },
     {
-      "headsign": "Gl.kolodvor",
+      "headsign": "Glavni kolodvor",
       "stops": [
         {
           "name": "Lanište",
@@ -2324,67 +2324,67 @@
         "broj": "108",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "218",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "219",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "220",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "221",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "241",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "242",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "243",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "268",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "281",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       },
       {
         "broj": "330",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Gl.kolodvor"
+        "terminal": "Glavni kolodvor"
       }
     ],
     "tramCrossings": [

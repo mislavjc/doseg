@@ -3,6 +3,8 @@ import Link from "next/link"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
 
+import { routeName } from "./copy"
+
 /**
  * The canonical imenik row for a line (badge · terminals · dotted leader ·
  * headway fact) — shared by the /linije hub and the homepage directory.
@@ -26,7 +28,7 @@ export function LineRow({ line }: { line: LineIndexEntry }) {
       >
         <LineBadge broj={line.broj} />
         <span className="min-w-0 truncate font-heros text-body leading-6 text-ink transition-colors group-hover:text-zg-blue">
-          {line.terminals[0]} - {line.terminals[1]}
+          {routeName(line.terminals)}
         </span>
         <span className="h-3 min-w-3 flex-1 border-b border-dotted border-hairline-strong" />
         <span className="shrink-0 font-mono text-label text-ink-muted">

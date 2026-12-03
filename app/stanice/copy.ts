@@ -2,7 +2,7 @@ import type { StopLine } from "@/lib/generated/StopLine"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { serviceWindow } from "@/lib/stop-data"
 
-import { numberWordF, plural } from "../linije/copy"
+import { numberWordF, plural, withBrand } from "../linije/copy"
 
 /**
  * Croatian copy templating for the /stanice/[slug] pages. Stop names stay in the
@@ -156,15 +156,26 @@ export function subtitle(data: StopPageData): string {
   return `${kind}${where}${smjer}`
 }
 
-/** Mode-aware <title>: leads with the bare stop name, mirrors line-page titles. */
+/** Lines a stop title names before it counts the rest. */
+const TITLE_LINES = 4
+
+/** <title> that answers "voltino bus" / "kvaternikov trg tramvaj": the stop
+ *  name, then the lines serving it, trams first. */
 export function stopTitle(data: StopPageData): string {
-  const kind =
-    data.mode === "both"
-      ? "tramvaji i autobusi"
-      : data.mode === "tram"
-        ? "tramvajska stanica"
-        : "autobusna stanica"
-  return `${data.name}: ${kind} (ZET) | Doseg`
+  const trams = data.tramLines.slice(0, TITLE_LINES)
+  const buses = data.busLines.slice(0, TITLE_LINES - trams.length)
+  const groups = [
+    trams.length > 0 && `tramvaj ${trams.join(", ")}`,
+    buses.length > 0 && `bus ${buses.join(", ")}`,
+  ].filter(Boolean)
+  const rest = data.lineCount - trams.length - buses.length
+  const more =
+    rest > 0
+      ? ` i još ${rest} ${plural(rest, "linija", "linije", "linija")}`
+      : ""
+  return withBrand(
+    `${data.name}: ${groups.join(", ")}${more}, polasci i vozni red (ZET)`
+  )
 }
 
 /** "tramvaj" / "autobus" for one line's row. */

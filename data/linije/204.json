@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Kvaternikov trg",
-    "Kvat. trg"
+    "Kvaternikov trg"
   ],
   "via": [
     "Bijenička"
@@ -12,7 +12,7 @@
   "oneWay": true,
   "directions": [
     {
-      "headsign": "Kvat. trg",
+      "headsign": "Kvaternikov trg",
       "stops": [
         {
           "name": "Kvaternikov trg",

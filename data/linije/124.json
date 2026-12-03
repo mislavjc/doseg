@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Črnomerec",
-    "G.Stenjevec"
+    "Gornji Stenjevec"
   ],
   "via": [
     "Kustošijanska",
@@ -13,7 +13,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "G.Stenjevec",
+      "headsign": "Gornji Stenjevec",
       "stops": [
         {
           "name": "Črnomerec",

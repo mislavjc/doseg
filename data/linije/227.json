@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Svetice",
-    "Grač. dolje"
+    "Gračansko dolje"
   ],
   "via": [
     "Prilesje"
@@ -12,7 +12,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Grač. dolje",
+      "headsign": "Gračansko dolje",
       "stops": [
         {
           "name": "Svetice",
@@ -2645,7 +2645,7 @@
         "broj": "15",
         "mode": "tram",
         "isNight": false,
-        "terminal": "Grač. dolje"
+        "terminal": "Gračansko dolje"
       },
       {
         "broj": "203",

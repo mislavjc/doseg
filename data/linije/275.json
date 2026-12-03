@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Sesvete",
-    "Sopnica-škola"
+    "Sesvetska Sopnica"
   ],
   "via": [
     "Bistrička-Zagrebačka"
@@ -12,7 +12,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Sopnica-škola",
+      "headsign": "Sesvetska Sopnica",
       "stops": [
         {
           "name": "Sesvete-ukrcaj",

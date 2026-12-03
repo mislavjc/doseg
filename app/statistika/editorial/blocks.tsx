@@ -178,6 +178,24 @@ export function PillLink({
   )
 }
 
+// ── Jump links (in-page anchors under a page title) ─────────────────────────
+
+export function JumpLinks({
+  links,
+}: {
+  links: Array<{ href: string; label: string }>
+}) {
+  return (
+    <nav aria-label="na ovoj stranici" className="flex flex-wrap gap-2 pt-6">
+      {links.map((l) => (
+        <PillLink key={l.href} href={l.href}>
+          {l.label}
+        </PillLink>
+      ))}
+    </nav>
+  )
+}
+
 // ── Prev / next pager ───────────────────────────────────────────────────────
 
 /** `value` is the optional trailing/leading text (e.g. a line number); the

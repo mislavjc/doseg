@@ -4,13 +4,13 @@
   "isNight": false,
   "terminals": [
     "Zaprešić",
-    "Hru. Kupljenski"
+    "Hruševec Kupljenski"
   ],
   "via": [],
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Hru. Kupljenski",
+      "headsign": "Hruševec Kupljenski",
       "stops": [
         {
           "name": "Terminal",

@@ -3,7 +3,7 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "Britan. trg",
+    "Britanski trg",
     "Mihaljevac"
   ],
   "via": [],
@@ -945,7 +945,7 @@
       ]
     },
     {
-      "headsign": "Britan. trg",
+      "headsign": "Britanski trg",
       "stops": [
         {
           "name": "Mihaljevac",
@@ -2632,13 +2632,13 @@
         "broj": "101",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "103",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "104",
@@ -2650,13 +2650,13 @@
         "broj": "105",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "138",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "140",

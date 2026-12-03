@@ -4,13 +4,13 @@
   "isNight": false,
   "terminals": [
     "Britanski trg",
-    "Britan. trg"
+    "Britanski trg"
   ],
   "via": [],
   "oneWay": true,
   "directions": [
     {
-      "headsign": "Britan. trg",
+      "headsign": "Britanski trg",
       "stops": [
         {
           "name": "Britanski trg",

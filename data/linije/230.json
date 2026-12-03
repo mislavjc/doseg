@@ -4,13 +4,13 @@
   "isNight": false,
   "terminals": [
     "Dubrava",
-    "Gran. Novaki"
+    "Granešinski Novaki"
   ],
   "via": [],
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Gran. Novaki",
+      "headsign": "Granešinski Novaki",
       "stops": [
         {
           "name": "Dubrava",

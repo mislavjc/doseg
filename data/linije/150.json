@@ -3,14 +3,14 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "G. Tuškanac",
-    "T.b.J.Jelačića"
+    "Garaža Tuškanac",
+    "Trg bana J. Jelačića"
   ],
   "via": [],
   "oneWay": false,
   "directions": [
     {
-      "headsign": "T.b.J.Jelačića",
+      "headsign": "Trg bana J. Jelačića",
       "stops": [
         {
           "name": "Garaža Tuškanac",
@@ -350,7 +350,7 @@
       ]
     },
     {
-      "headsign": "G. Tuškanac",
+      "headsign": "Garaža Tuškanac",
       "stops": [
         {
           "name": "Trg bana J. Jelačića",

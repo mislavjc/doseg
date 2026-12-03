@@ -3,7 +3,7 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "Britan. trg",
+    "Britanski trg",
     "Šestine"
   ],
   "via": [],
@@ -563,7 +563,7 @@
       ]
     },
     {
-      "headsign": "Britan. trg",
+      "headsign": "Britanski trg",
       "stops": [
         {
           "name": "Šestine-centar",
@@ -1922,25 +1922,25 @@
         "broj": "102",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "103",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "105",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "138",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       }
     ],
     "tramCrossings": []

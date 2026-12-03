@@ -3,7 +3,7 @@
   "mode": "bus",
   "isNight": false,
   "terminals": [
-    "Britan. trg",
+    "Britanski trg",
     "Kraljevec"
   ],
   "via": [],
@@ -208,7 +208,7 @@
       ]
     },
     {
-      "headsign": "Britan. trg",
+      "headsign": "Britanski trg",
       "stops": [
         {
           "name": "Kraljevec",
@@ -1155,25 +1155,25 @@
         "broj": "101",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "102",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "105",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "138",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       }
     ],
     "tramCrossings": []

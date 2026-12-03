@@ -4,13 +4,13 @@
   "isNight": false,
   "terminals": [
     "Črnomerec",
-    "Dom Sv.Josipa"
+    "Dom Svetog Josipa"
   ],
   "via": [],
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Dom Sv.Josipa",
+      "headsign": "Dom Svetog Josipa",
       "stops": [
         {
           "name": "Črnomerec",

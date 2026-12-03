@@ -4,13 +4,13 @@
   "isNight": false,
   "terminals": [
     "Čučerje",
-    "Mark.Trnava"
+    "Markuševečka Trnava"
   ],
   "via": [],
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Mark.Trnava",
+      "headsign": "Markuševečka Trnava",
       "stops": [
         {
           "name": "Čučerje-crkva",

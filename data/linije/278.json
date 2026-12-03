@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Sesvete",
-    "K. Novaki"
+    "Kraljevečki Novaki"
   ],
   "via": [
     "Bistrička-Zagrebačka"
@@ -12,7 +12,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "K. Novaki",
+      "headsign": "Kraljevečki Novaki",
       "stops": [
         {
           "name": "Sesvete-ukrcaj",

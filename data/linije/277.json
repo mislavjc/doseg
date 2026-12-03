@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Sesvete",
-    "Ses.Selnica"
+    "Sesvetska Selnica"
   ],
   "via": [
     "Bistrička-Zagrebačka"
@@ -12,7 +12,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Ses.Selnica",
+      "headsign": "Sesvetska Selnica",
       "stops": [
         {
           "name": "Sesvete-ukrcaj",

@@ -4,7 +4,7 @@
   "isNight": false,
   "terminals": [
     "Kaptol",
-    "Britan. trg"
+    "Britanski trg"
   ],
   "via": [
     "Nova ves"
@@ -12,7 +12,7 @@
   "oneWay": false,
   "directions": [
     {
-      "headsign": "Britan. trg",
+      "headsign": "Britanski trg",
       "stops": [
         {
           "name": "Kaptol",
@@ -2414,19 +2414,19 @@
         "broj": "101",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "102",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "103",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "106",
@@ -2438,7 +2438,7 @@
         "broj": "138",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Britan. trg"
+        "terminal": "Britanski trg"
       },
       {
         "broj": "201",

@@ -5,7 +5,7 @@
 export const color = {
   ground: "#ffffff",
   ink: "#0a0a0a",
-  inkMuted: "#697077",
+  inkMuted: "#5d646b",
   zgBlue: "#0e51c9",
   navy: "#0e3fb0",
   rank0: "#f4f8fe",

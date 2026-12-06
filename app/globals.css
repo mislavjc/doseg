@@ -24,7 +24,7 @@
   --gray-927: oklch(0.927 0.005 247.88);
   --gray-847: oklch(0.847 0.009 258.339);
   --gray-568: oklch(0.568 0.011 248);
-  --gray-543: oklch(0.543 0.014 248.082);
+  --gray-500: oklch(0.5 0.014 248.082);
   --gray-303: oklch(0.303 0.013 253.011);
   --gray-145: oklch(0.145 0 0);
   /* Blue ramp, Zagreb blue (H 258-273) */
@@ -42,7 +42,7 @@
   /* Ink: text, darkest to lightest */
   --ink: var(--gray-145); /* headings, emphasis, primary text */
   --ink-2: var(--gray-303); /* body prose */
-  --ink-muted: var(--gray-543); /* secondary text, captions */
+  --ink-muted: var(--gray-500); /* secondary text, captions */
   --ink-faint: var(--gray-568); /* eyebrows, mono labels, units */
   --ink-ghost: var(
     --gray-847

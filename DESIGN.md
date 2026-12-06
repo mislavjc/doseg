@@ -39,7 +39,7 @@ Two sizes, period. Hierarchy comes from weight (400/700), colour and space, neve
 - Labels are mono lowercase, never `uppercase` or tracked caps. **[test]**
 - If you add a `--text-*` size to `@theme` (you shouldn't), register it in `lib/utils.ts` or `cn()` drops it next to a text colour. **[test]**
 - OG cards (`app/api/og/`) are a 600x315 layout shipped @2x, so the pair is 32px Heros Bold / 24px Geist Mono, plus one display numeral (the "30:00" convention).
-- Font: TeX Gyre Heros is current. Allo B (500/400, Geist Mono kept) is under review (DOSE-31); don't switch without Mislav's pick.
+- Font: TeX Gyre Heros, decided. Allo B (ROND 0, 500/400 with Geist Mono) was compared on the real pages and rejected; see Taste › "Heros stays".
 - Two sanctioned exceptions, both legacy: `/statistika/podaci` sections and the tram map still render Inter (`app/fonts/inter.ts`). Never scope Inter to a new route.
 
 ## Colour
@@ -76,6 +76,7 @@ Is it on a zg-blue, navy or ink solid?
       └── Heading, emphasis, a key figure → text-ink
 ```
 
+- The ink ramp has four readable steps with visible gaps: `ink` L 0.145, `ink-2` L 0.303, `ink-muted` L 0.50, `ink-faint` L 0.568. Never add a step between them or merge two; pick the role from the flowchart.
 - Every text pair in use clears WCAG AA 4.5:1 on its real ground except `ink-ghost` (deliberate, see above) and `ink-faint` on the tinted podaci rows (legacy). Check a new pair before shipping it; contrast repairs move OKLCH L only.
 - Values are OKLCH. Primitives are named by lightness x1000 (`--gray-948` is `oklch(0.948 …)`) and live only in `:root`. New colour means a new primitive on its ramp's hue plus a semantic token, then the `@theme` mirror, then `lib/design-tokens.ts` if a renderer needs hex.
 - Renderers that can't read CSS variables (Satori OG cards, MapLibre paint, canvas) import hex from `lib/design-tokens.ts`. Never paste a token's hex.
@@ -163,6 +164,15 @@ Rules learned from Mislav's corrections. Each carries its reason; extend the rea
 - **A replacement asset matches the old one 1:1.** When a source or service is swapped (CARTO tiles → OSM re-render), the new output must look like the old one before anything else changes.
   Why: "I need it 1:1 to old way". The swap is plumbing, not a redesign.
   <!-- DOSE-7 (#54): "I need it 1:1 to old way" -->
+- **Heros stays.** The text face is TeX Gyre Heros 400/700. Don't propose another face for the 16px voice.
+  Why: Mislav compared it against Allo B (500/400) on the real pages and kept Heros: the Helvetica texture is the house voice, and Allo was warmer, wider and re-wrapped paragraphs.
+  <!-- 2026-12-06: "heros, b" (DOSE-31 font picker, renders/DOSE-31/font-picker/) -->
+- **Grey steps must read as steps.** `--ink-faint` stays at WCAG AA (`#72777d`, 4.52:1 on white), and `--ink-muted` sits clearly darker at L 0.50 (`#5d646b`, 6.0:1). When a contrast fix pulls two greys together, darken the upper one; don't merge them.
+  Why: option (b). Labels and secondary prose are different roles, and the hierarchy needs a visible step between them, not two near-identical greys.
+  <!-- 2026-12-06: "heros, b" (b = darken ink-muted to ~L 0.50) -->
+- **Departed times may sit below AA.** `--ink-ghost` (1.6:1) is for departed times and disabled states only.
+  Why: it signals "gone"; raising it would erase the past/next distinction in the timetable. Accepted by Mislav with the ink-ramp pick.
+  <!-- 2026-12-06 -->
 - **Light mode only, white ground, one blue.** No dark mode, no second accent, no tinted page grounds.
   Why (*inferred*, to confirm): the site's identity is the white page with Zagreb blue.
   <!-- AGENTS.md; Captain brief 2026-12-03 -->

@@ -1,10 +1,8 @@
-import {
-  IconArrowRight,
-  IconBus,
-  IconClock,
-  IconMapPin,
-  IconMoon,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
+import { IconBus } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconBus"
+import { IconClock } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconClock"
+import { IconMapPin } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconMapPin"
+import { IconMoon } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconMoon"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"

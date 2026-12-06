@@ -89,6 +89,45 @@ export default defineConfig({
     "typescript/consistent-return": "off",
     // Number() is not parseInt/parseFloat: "31A" and "16px" parse today and would become NaN.
     "unicorn/prefer-number-coercion": "off",
+    // DESIGN.md › Icons: one Central bundle, imported per icon. The package index and
+    // @central-icons-react/all pull every glyph into the bundle; other sets break the sharp style.
+    "no-restricted-imports": [
+      "error",
+      {
+        paths: [
+          {
+            name: "@central-icons-react/square-outlined-radius-0-stroke-2",
+            message:
+              "Import each icon from its own path: @central-icons-react/square-outlined-radius-0-stroke-2/IconName.",
+          },
+        ],
+        patterns: [
+          {
+            group: [
+              "@central-icons-react/*",
+              "@central-icons-react/*/*",
+              "!@central-icons-react/square-outlined-radius-0-stroke-2",
+              "!@central-icons-react/square-outlined-radius-0-stroke-2/*",
+            ],
+            message:
+              "Icons come from @central-icons-react/square-outlined-radius-0-stroke-2 only (DESIGN.md › Icons).",
+          },
+          {
+            group: [
+              "lucide-react",
+              "react-icons",
+              "react-icons/*",
+              "@heroicons/*",
+              "@radix-ui/react-icons",
+              "@tabler/icons-react",
+              "@phosphor-icons/react",
+            ],
+            message:
+              "Icons come from @central-icons-react/square-outlined-radius-0-stroke-2 only (DESIGN.md › Icons).",
+          },
+        ],
+      },
+    ],
   },
   ignorePatterns: [
     ...(cloudflare.ignorePatterns ?? []),

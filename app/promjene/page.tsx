@@ -1,10 +1,8 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Metadata } from "next"
-import {
-  IconFlag1,
-  IconCircleBanSign,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconFlag1 } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconFlag1"
+import { IconCircleBanSign } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCircleBanSign"
 import { Breadcrumb } from "@/app/statistika/editorial/blocks"
 import { Hero } from "@/app/statistika/editorial/hero"
 import { Footer } from "@/app/statistika/editorial/footer"

@@ -1,11 +1,9 @@
 "use client"
 
 import { useCallback, useRef, useState } from "react"
-import {
-  IconArrowBottomTop,
-  IconCrossLarge,
-  IconLocation,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowBottomTop } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowBottomTop"
+import { IconCrossLarge } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCrossLarge"
+import { IconLocation } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconLocation"
 
 import { GEOCODE_KIND_META } from "@/lib/poi"
 import { useAddressSearch } from "@/lib/use-address-search"

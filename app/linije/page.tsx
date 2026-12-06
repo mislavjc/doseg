@@ -1,7 +1,5 @@
-import {
-  IconArrowRight,
-  IconArrowUp,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
+import { IconArrowUp } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowUp"
 import type { Metadata } from "next"
 
 import { Breadcrumb, JumpLinks } from "@/app/statistika/editorial/blocks"

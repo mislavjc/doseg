@@ -1,8 +1,6 @@
 import Link from "next/link"
-import {
-  IconArrowLeft,
-  IconArrowRight,
-} from "@central-icons-react/square-outlined-radius-0-stroke-2"
+import { IconArrowLeft } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowLeft"
+import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
 
 /**
  * Map-redesign component library (docs/map-redesign-spec.md §4).

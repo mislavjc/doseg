@@ -5,73 +5,74 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* shadcn base layer (body + * defaults below). Nothing else reads these. */
   --background: oklch(0.985 0 0);
   --foreground: oklch(0.2 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0 0);
-  --primary: oklch(0.214 0.009 43.1);
-  --primary-foreground: oklch(0.986 0.002 67.8);
-  --secondary: oklch(0.96 0.002 17.2);
-  --secondary-foreground: oklch(0.214 0.009 43.1);
-  --muted: oklch(0.96 0.002 17.2);
-  --muted-foreground: oklch(0.547 0.021 43.1);
-  --accent: oklch(0.96 0.002 17.2);
-  --accent-foreground: oklch(0.214 0.009 43.1);
-  --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.95 0 0);
-  --input: oklch(0.95 0 0);
   --ring: oklch(0.9 0 0);
-  --chart-1: oklch(0.865 0.127 207.078);
-  --chart-2: oklch(0.715 0.143 215.221);
-  --chart-3: oklch(0.609 0.126 221.723);
-  --chart-4: oklch(0.52 0.105 223.128);
-  --chart-5: oklch(0.45 0.085 224.283);
   --radius: 1rem;
-  --sidebar: oklch(0.986 0.002 67.8);
-  --sidebar-foreground: oklch(0.147 0.004 49.3);
-  --sidebar-primary: oklch(0.214 0.009 43.1);
-  --sidebar-primary-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-accent: oklch(0.96 0.002 17.2);
-  --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
-  --sidebar-border: oklch(0.922 0.005 34.3);
-  --sidebar-ring: oklch(0.714 0.014 41.2);
 
-  /* ── Statistika editorial system (docs/design-system.md) ─────────────── */
-  /* Ink ramp */
-  --ink: #0a0a0a; /* text primary */
-  --ink-2: #2a2f35; /* text secondary / body */
-  --ink-muted: #6a7178; /* text tertiary */
-  --ink-faint: #9aa0a6; /* eyebrow / mono caption */
-  /* Ground & hairlines */
-  --ground: #ffffff;
-  --hairline: #eceef0;
-  --hairline-strong: #e4e7ea;
-  /* Accent */
-  --zg-blue: #0e51c9; /* accent / active / links */
-  --navy: #0e3fb0; /* ranking near-end / dest marker */
-  --highlight: #1e63f2; /* hover highlight — shared by 3D map + ranking row */
-  /* Surfaces (subtle fills) */
-  --surface: #f4f6f8; /* chips, subtle cards */
-  --track: #f1f3f5; /* bar tracks, light dividers */
-  --surface-blue: #eaf0fa; /* blue-tinted panel surface (onboarding header) */
-  --chip-blue: #eef1fb; /* blue chip fill (step numbers, selected states) */
-  --scrim: rgba(13, 18, 33, 0.5); /* map dim behind modals */
-  /* POI palette — shared sidebar counts ↔ map markers (map redesign §1) */
-  --poi-hospital: #e05b4f;
-  --poi-school: #3d7bd9;
-  --poi-park: #3fa76b;
-  --row-tint: #f4f7fe; /* hover/active row in dropdowns (spec §7) */
-  --note-bg: #fbf6ee; /* calm data-story note (polazak popover) */
-  --note-ink: #7a5c33;
-  /* Score ramp endpoints (navy → pale by score; full ramp in lib/score-color.ts) */
-  --rank-100: #0e3fb0;
-  --rank-0: #f4f8fe;
-  /* Linija pages (Paper "Linija 109 — pSEO V1") */
-  --blue-wash: #f2f6fd; /* current-hour row tint in vozni red */
-  --blue-pale: #c2d2f2; /* off-peak histogram bars */
-  --ink-ghost: #c9cdd3; /* departed times / past rows */
+  /* Tonal scales (DESIGN.md › Colour). Primitives are named by their OKLCH
+     lightness x1000, so --gray-948 is oklch(0.948 …). Components never read
+     a primitive: they use the semantic tokens below. Mirrored for Satori,
+     MapLibre and canvas in lib/design-tokens.ts (a test keeps them equal). */
+  /* Neutral ramp, cool grey (H 248-258; --gray-145 is pure neutral) */
+  --gray-1000: oklch(1 0 0);
+  --gray-972: oklch(0.972 0.003 247.858);
+  --gray-963: oklch(0.963 0.003 247.859);
+  --gray-948: oklch(0.948 0.003 247.859);
+  --gray-927: oklch(0.927 0.005 247.88);
+  --gray-847: oklch(0.847 0.009 258.339);
+  --gray-568: oklch(0.568 0.011 248);
+  --gray-500: oklch(0.5 0.014 248.082);
+  --gray-303: oklch(0.303 0.013 253.011);
+  --gray-145: oklch(0.145 0 0);
+  /* Blue ramp, Zagreb blue (H 258-273) */
+  --blue-978: oklch(0.978 0.009 258.335);
+  --blue-976: oklch(0.976 0.01 267.36);
+  --blue-972: oklch(0.972 0.01 261.789);
+  --blue-959: oklch(0.959 0.014 272.691);
+  --blue-954: oklch(0.954 0.015 260.73);
+  --blue-862: oklch(0.862 0.048 264.284);
+  --blue-550: oklch(0.55 0.225 262.412);
+  --blue-477: oklch(0.477 0.197 261.44);
+  --blue-419: oklch(0.419 0.186 263.112);
+
+  /* ── Semantic tokens (docs: DESIGN.md) ── */
+  /* Ink: text, darkest to lightest */
+  --ink: var(--gray-145); /* headings, emphasis, primary text */
+  --ink-2: var(--gray-303); /* body prose */
+  --ink-muted: var(--gray-500); /* secondary text, captions */
+  --ink-faint: var(--gray-568); /* eyebrows, mono labels, units */
+  --ink-ghost: var(
+    --gray-847
+  ); /* departed times, disabled; never for content you must read */
+  /* Ground, fills and hairlines */
+  --ground: var(--gray-1000);
+  --surface: var(--gray-972); /* chips, subtle cards */
+  --track: var(--gray-963); /* bar tracks, light dividers */
+  --hairline: var(--gray-948);
+  --hairline-strong: var(--gray-927);
+  /* Blue: one accent, its darker rank end, its hover, and its tints */
+  --zg-blue: var(--blue-477); /* accent, active, links */
+  --navy: var(--blue-419); /* ranking near-end, destination marker */
+  --highlight: var(--blue-550); /* hover highlight: 3D map + ranking row */
+  --blue-pale: var(--blue-862); /* off-peak histogram bars */
+  --surface-blue: var(--blue-954); /* blue-tinted panel (onboarding header) */
+  --chip-blue: var(--blue-959); /* step numbers, selected states */
+  --blue-wash: var(--blue-972); /* current-hour row in vozni red */
+  --row-tint: var(--blue-976); /* hover/active row in dropdowns */
+  /* Score ramp endpoints (full ramp in lib/score-color.ts) */
+  --rank-100: var(--blue-419);
+  --rank-0: var(--blue-978);
+  /* Role colours outside the scales */
+  --note-bg: oklch(
+    0.975 0.012 79.785
+  ); /* calm data-story note (polazak popover) */
+  --note-ink: oklch(0.496 0.069 73.666);
+  --poi-hospital: oklch(0.64 0.169 27.909); /* POI markers ↔ sidebar counts */
+  --poi-school: oklch(0.59 0.158 258.639);
+  --poi-park: oklch(0.652 0.132 154.728);
 }
 
 /* Not inline: `font-sans` and raw var(--font-sans) both read the variable, so
@@ -104,12 +105,10 @@
   --color-hairline-strong: var(--hairline-strong);
   --color-zg-blue: var(--zg-blue);
   --color-navy: var(--navy);
-  --color-highlight: var(--highlight);
   --color-surface: var(--surface);
   --color-track: var(--track);
   --color-surface-blue: var(--surface-blue);
   --color-chip-blue: var(--chip-blue);
-  --color-scrim: var(--scrim);
   --color-poi-hospital: var(--poi-hospital);
   --color-poi-school: var(--poi-school);
   --color-poi-park: var(--poi-park);
@@ -125,40 +124,11 @@
   /* Map redesign (docs/map-redesign-spec.md) — controls over the map / sidebar / modal */
   --shadow-map: 0 2px 12px rgba(15, 23, 42, 0.06);
   --shadow-panel: 2px 0 16px rgba(15, 23, 42, 0.06);
-  --shadow-modal: 0 24px 70px rgba(13, 18, 33, 0.4);
   --shadow-dropdown: 0 14px 40px rgba(15, 23, 42, 0.16);
   /* Strong easing curves (Emil — the built-in CSS easings lack punch) */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-soft: cubic-bezier(0.77, 0, 0.175, 1);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
-  --color-input: var(--input);
   --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -264,43 +234,6 @@
   }
 }
 
-/* Live indicator dot */
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 4px rgba(52, 211, 153, 0.6);
-  animation: live-pulse 2s ease-in-out infinite;
-}
-
-@keyframes live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}
-
-/* Loading bar */
-.loading-bar {
-  height: 2px;
-  background: linear-gradient(90deg, #22c55e, #06b6d4, #3b82f6, #6366f1);
-  background-size: 300% 100%;
-  animation: loading-slide 1.5s linear infinite;
-}
-
-@keyframes loading-slide {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
-}
-
 /* Hide scrollbar in time picker columns */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -344,34 +277,10 @@
   filter: none !important;
 }
 
-/* Route loading spinner */
-.route-spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(0, 0, 0, 0.1);
-  border-top-color: rgba(0, 0, 0, 0.5);
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* Stats page — score bar entrance */
-@keyframes bar-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.score-bar {
-  transform-origin: left;
-  animation: bar-grow 600ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 /* Stats page — staggered row entrance */
@@ -385,75 +294,6 @@
     transform: translateY(0);
   }
 }
-.district-row {
-  opacity: 0;
-  animation: row-in 350ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
-}
-
-/* District map popup */
-.district-popup .maplibregl-popup-content {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  border-radius: 20px;
-  padding: 12px 16px;
-  font-size: 16px;
-  line-height: 24px;
-  color: #1e293b;
-}
-.district-popup .maplibregl-popup-content strong {
-  color: #0f172a;
-  font-weight: 700;
-  display: block;
-}
-.district-popup .maplibregl-popup-content .score {
-  display: block;
-  font-variant-numeric: tabular-nums;
-}
-.district-popup .maplibregl-popup-content .detail,
-.district-popup .maplibregl-popup-content .pop {
-  display: block;
-  color: #64748b;
-  font-family: var(--font-mono), monospace;
-  font-size: 12px;
-  line-height: 16px;
-}
-.district-popup .maplibregl-popup-content .pop {
-  color: #94a3b8;
-}
-.district-popup .maplibregl-popup-tip {
-  border-top-color: rgba(255, 255, 255, 0.95) !important;
-  border-bottom-color: rgba(255, 255, 255, 0.95) !important;
-}
-
-/* BAJS station popup */
-.bajs-popup .maplibregl-popup-content,
-.poi-popup .maplibregl-popup-content {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  border-radius: 20px;
-  padding: 12px 16px;
-  font-size: 12px;
-  color: #1e293b;
-}
-.bajs-popup .maplibregl-popup-close-button,
-.poi-popup .maplibregl-popup-close-button {
-  color: #94a3b8;
-  font-size: 16px;
-  padding: 2px 6px;
-}
-.bajs-popup .maplibregl-popup-close-button:hover,
-.poi-popup .maplibregl-popup-close-button:hover {
-  color: #1e293b;
-  background: transparent;
-}
-.bajs-popup .maplibregl-popup-tip,
-.poi-popup .maplibregl-popup-tip {
-  border-top-color: rgba(255, 255, 255, 0.95) !important;
-  border-bottom-color: rgba(255, 255, 255, 0.95) !important;
-}
-
 /* Reach map dot popup (map redesign) — sharp, token-driven */
 .reach-popup .maplibregl-popup-content {
   background: var(--ground);
@@ -593,30 +433,6 @@
   }
 }
 
-/* Map redesign — origin pin (white circle, zg-blue core; ring pulses while loading) */
-.origin-pin {
-  position: relative;
-  width: 20px;
-  height: 20px;
-}
-.origin-pin-dot {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--ground);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
-}
-.origin-pin-dot::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
-  border-radius: 50%;
-  background: var(--zg-blue);
-}
 /* Destination dot matching the `/` map's dest-dot layer */
 .dest-dot-marker {
   width: 11px;
@@ -624,41 +440,6 @@
   border-radius: 50%;
   background: rgba(30, 41, 59, 0.7);
   border: 1.5px solid rgba(30, 41, 59, 0.3);
-}
-
-/* Destination — navy square in a white tile (spec §4) */
-.dest-pin {
-  position: relative;
-  width: 16px;
-  height: 16px;
-}
-.dest-pin-dot {
-  position: absolute;
-  inset: 0;
-  background: var(--ground);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.4);
-}
-.dest-pin-dot::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  background: var(--navy);
-}
-.origin-pin-ring {
-  position: absolute;
-  inset: -12px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--zg-blue) 45%, transparent);
-  background: color-mix(in srgb, var(--zg-blue) 10%, transparent);
-  display: none;
-}
-.origin-pin.is-loading .origin-pin-ring {
-  display: block;
-  animation: radar-pulse 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* Scroll-edge fade hints (progressive enhancement via scroll-driven
@@ -679,8 +460,7 @@
 .edge-fade {
   mask-image:
     linear-gradient(to bottom, transparent, black),
-    linear-gradient(black, black),
-    linear-gradient(to top, transparent, black),
+    linear-gradient(black, black), linear-gradient(to top, transparent, black),
     linear-gradient(black, black);
   mask-size:
     calc(100% - 10px) var(--fade-top),
@@ -758,24 +538,8 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .origin-marker-ring,
-  .live-dot {
+  .origin-marker-ring {
     animation: none !important;
-  }
-  .loading-bar {
-    animation-duration: 4s;
-  }
-  .route-spinner {
-    animation-duration: 1.5s;
-  }
-  .score-bar {
-    animation: none !important;
-    transform: scaleX(1) !important;
-  }
-  .district-row {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
   .skeleton-shimmer::after {
     animation: none;
@@ -799,10 +563,5 @@
   }
   .radar-ring:nth-child(2) {
     transform: scale(0.5);
-  }
-  .origin-pin.is-loading .origin-pin-ring {
-    animation: none !important;
-    opacity: 0.6;
-    transform: scale(0.6);
   }
 }

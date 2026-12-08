@@ -5,14 +5,16 @@ import {
   HeroSvg,
 } from "@/components/dither-hero"
 import type { HeroSlice } from "@/components/dither-hero"
+import { SiteNav } from "@/app/statistika/editorial/site-nav"
 import { projector } from "@/lib/geo"
 import type { LinePageData } from "@/lib/generated/LinePageData"
 import type { LineHeroCrop, LineHeroMeta } from "@/lib/line-data"
 
 /**
- * Line page hero — full-bleed dithered map of the route corridor with the
- * route, stops and terminal labels as an SVG overlay, cloud fade and the
- * contained site nav on top (Paper "Linija 109 — pSEO V1", node 2UIR-0).
+ * Line page route map — full-bleed dithered map of the route corridor with
+ * the route, stops and terminal labels as an SVG overlay and the cloud fade
+ * (Paper "Linija 109 — pSEO V1", node 2UIR-0). It sits under the title, next
+ * departures and lede (Paper "Linije · sljedeći polasci prvi").
  *
  * Two baked crops: landscape (hero-N.png, 24:11) for sm+ and portrait
  * (hero-N-m.png, 6:7) below. Each band keeps its image's exact aspect ratio,
@@ -379,6 +381,7 @@ function HeroVariant({
           src={`/linije/hero-${data.broj}${suffix}.png`}
           alt={`Karta ${data.mode === "tram" ? "tramvajske" : "autobusne"} linije ${data.broj} u Zagrebu`}
           variant={variant}
+          priority={false}
         />
       }
     >
@@ -402,8 +405,18 @@ export function LineHero({
   meta: LineHeroMeta | null
 }) {
   return (
-    <HeroBand meta={meta} nav="linije" emptyClassName="h-[180px]">
+    <HeroBand meta={meta} withNav={false}>
       {(slice) => <HeroVariant data={data} slice={slice} />}
     </HeroBand>
+  )
+}
+
+/** The line page opens with its departures, so the nav sits on its own above
+ *  the title and the route map moves below the lede. */
+export function LineNav() {
+  return (
+    <header className="flex justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_18px)] sm:px-16">
+      <SiteNav active="linije" />
+    </header>
   )
 }

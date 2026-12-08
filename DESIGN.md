@@ -12,7 +12,7 @@ The character in one line: a white page, one blue, two type sizes, sharp corners
 | Hex mirror for Satori, MapLibre, canvas | `lib/design-tokens.ts` **[test: must equal `:root`]** |
 | Editorial component kit | `app/statistika/editorial/primitives.tsx` |
 | `/karta` panel kit | `components/home/ui/` |
-| Header band | `app/statistika/editorial/hero.tsx` + `site-nav.tsx`; line pages use `app/linije/line-hero.tsx` |
+| Header band | `app/statistika/editorial/hero.tsx` + `site-nav.tsx`; line pages open with `LineNav` and put the route map band (`app/linije/line-hero.tsx`) below the next departures |
 | Fonts | `app/fonts/root.ts` |
 | Plurals | `plural()` in `app/linije/copy.ts` |
 

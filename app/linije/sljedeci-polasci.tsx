@@ -1,0 +1,111 @@
+"use client"
+
+import type { LineTimetable } from "@/lib/generated/LineTimetable"
+import { cn } from "@/lib/utils"
+
+import { currentNow, hhmm, upcomingDepartures, whenLabel } from "./departures"
+import type { Now } from "./departures"
+import { useClock } from "./use-clock"
+
+/**
+ * Next departures from each terminal, the first thing under the line title
+ * (Paper "Linije · sljedeći polasci prvi"). The server cannot know the time,
+ * so it renders the same rows with placeholder chips; after hydration they
+ * fill in without changing height (every row is one fixed-height line).
+ */
+
+const WEEKDAY = new Intl.DateTimeFormat("hr-HR", { weekday: "long" })
+
+function TerminalRow({
+  terminal,
+  dir,
+  timetable,
+  now,
+}: {
+  terminal: string
+  dir: number
+  timetable: LineTimetable
+  now: Now | null
+}) {
+  const up = now ? upcomingDepartures(timetable, dir, now) : null
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5 border-b border-hairline-strong py-3">
+      <p className="font-mono text-label text-ink-faint">
+        s terminala {terminal}
+      </p>
+      <p className="flex h-6 items-center gap-3 whitespace-nowrap">
+        <span
+          className={cn(
+            "px-1.5 font-mono text-body font-bold tabular-nums",
+            up ? "bg-zg-blue text-white" : "bg-surface text-ink-ghost"
+          )}
+        >
+          {up ? hhmm(up.times[0]) : "--:--"}
+        </span>
+        {now && up && (
+          <>
+            <span className="font-heros text-body text-ink-2">
+              {whenLabel(now, up)}
+            </span>
+            <span className="min-w-0 truncate pl-1 font-mono text-label text-ink-muted tabular-nums">
+              {up.times
+                .slice(1)
+                .map((t) => hhmm(t))
+                .join("  ")}
+            </span>
+          </>
+        )}
+        {now && !up && (
+          <span className="font-heros text-body text-ink-muted">
+            nema polazaka
+          </span>
+        )}
+      </p>
+    </div>
+  )
+}
+
+export function SljedeciPolasci({
+  timetable,
+  terminals,
+}: {
+  timetable: LineTimetable
+  /** Departure terminal display name per direction. */
+  terminals: Array<string>
+}) {
+  const clock = useClock()
+  const now = clock ? currentNow(clock) : null
+  return (
+    <div>
+      <div className="flex justify-between border-b border-ink pb-2.5">
+        <h2 className="font-mono text-label text-zg-blue">sljedeći polasci</h2>
+        {clock && (
+          <time
+            dateTime={clock.toISOString()}
+            className="font-mono text-label text-ink-faint tabular-nums"
+          >
+            {WEEKDAY.format(clock)}{" "}
+            {hhmm(clock.getHours() * 60 + clock.getMinutes())}
+          </time>
+        )}
+      </div>
+      <div className="flex flex-col sm:flex-row sm:gap-6">
+        {terminals.map((t, i) => (
+          <TerminalRow
+            key={t}
+            terminal={t}
+            dir={i}
+            timetable={timetable}
+            now={now}
+          />
+        ))}
+      </div>
+      <a
+        href="#vozni-red"
+        className="mt-3 inline-block font-mono text-label text-zg-blue transition-colors hover:text-navy"
+      >
+        cijeli vozni red
+      </a>
+    </div>
+  )
+}

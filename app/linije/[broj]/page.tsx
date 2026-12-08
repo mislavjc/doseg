@@ -27,13 +27,14 @@ import {
   terminalChips,
   vozniRedNote,
 } from "../copy"
-import { LineHero } from "../line-hero"
+import { LineHero, LineNav } from "../line-hero"
 import {
   Cinjenice,
   DosegLinije,
   Frekvencija,
   KvartoviNaTrasi,
   Naslov,
+  Polasci,
   PovezaneLinije,
   PrevNext,
   buildFaq,
@@ -102,6 +103,24 @@ function StopsSection({
   )
 }
 
+function VozniRedSection({ data }: { data: LinePageData }) {
+  return (
+    <Section id="vozni-red" width="article" className="pb-0 sm:pb-0">
+      <SectionHeader
+        eyebrow="vozni red"
+        hook={data.oneWay ? "Svi polasci." : "Svi polasci, oba smjera."}
+      >
+        Plavi čip je sljedeći polazak.
+        {vozniRedNote(data)}
+      </SectionHeader>
+      <VozniRed
+        timetable={data.timetable}
+        terminals={departureTerminals(data)}
+      />
+    </Section>
+  )
+}
+
 export default async function LinijaPage({
   params,
 }: {
@@ -116,7 +135,6 @@ export default async function LinijaPage({
   const status = serviceStatus(data)
   const faq = buildFaq(data)
   const frek = frekvencijaCopy(data)
-  const voznickiNote = vozniRedNote(data)
   // Link each stop to its own page; duplicate names resolve by nearest coords.
   const stopSlugs = resolveStopSlugs(data.directions.flatMap((d) => d.stops))
   const kvartovi = kvartoviOnRoute(data.directions[0].stops, stopSlugs)
@@ -140,11 +158,17 @@ export default async function LinijaPage({
         data={lineStopsJsonLd(data.broj, data.directions[0].stops, stopSlugs)}
       />
 
-      <LineHero data={data} meta={loadHeroMeta(broj)} />
+      <LineNav />
 
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
-        <Naslov data={data} jumps={jumps} />
+        <Naslov data={data} jumps={jumps}>
+          <Polasci data={data} />
+        </Naslov>
       </Section>
+
+      <div className="pt-14 sm:pt-20">
+        <LineHero data={data} meta={loadHeroMeta(broj)} />
+      </div>
 
       <Section width="article" className="pb-0 sm:pb-0">
         <Cinjenice data={data} />
@@ -171,21 +195,7 @@ export default async function LinijaPage({
         </Section>
       )}
 
-      {status !== "none" && (
-        <Section id="vozni-red" width="article" className="pb-0 sm:pb-0">
-          <SectionHeader
-            eyebrow="vozni red"
-            hook={data.oneWay ? "Svi polasci." : "Svi polasci, oba smjera."}
-          >
-            Plavi čip je sljedeći polazak.
-            {voznickiNote}
-          </SectionHeader>
-          <VozniRed
-            timetable={data.timetable}
-            terminals={departureTerminals(data)}
-          />
-        </Section>
-      )}
+      {status !== "none" && <VozniRedSection data={data} />}
 
       <Section width="article" className="pb-0 sm:pb-0">
         <CestaPitanja items={faq} />

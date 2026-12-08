@@ -1,12 +1,15 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { cn } from "@/lib/utils"
 
 import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 
+import { currentNow, nextDeparture } from "./departures"
+import type { Now } from "./departures"
 import { SmjerToggle } from "./smjer-toggle"
+import { useClock } from "./use-clock"
 
 /**
  * Full timetable, all day types and both directions (Paper "Vozni red
@@ -20,28 +23,6 @@ const DAY_GROUPS = [
   { key: "subota", label: "subota", missing: "ne vozi subotom" },
   { key: "nedjelja", label: "nedjelja", missing: "ne vozi nedjeljom" },
 ] as const
-
-type DayKey = (typeof DAY_GROUPS)[number]["key"]
-
-interface Now {
-  dayKey: DayKey
-  /** Minutes into the GTFS service day (04:00 → 240; 01:30 → 1530). */
-  serviceMin: number
-}
-
-function currentNow(): Now {
-  const d = new Date()
-  let day = d.getDay()
-  let serviceMin = d.getHours() * 60 + d.getMinutes()
-  if (d.getHours() < 4) {
-    // Past-midnight departures belong to yesterday's service day.
-    serviceMin += 24 * 60
-    day = (day + 6) % 7
-  }
-  const dayKey: DayKey =
-    day === 0 ? "nedjelja" : day === 6 ? "subota" : "radniDan"
-  return { dayKey, serviceMin }
-}
 
 /** Union of both directions' hours, ascending (GTFS hours, may exceed 23). */
 function mergedHours(dirs: Array<Array<HourRow>>): Array<number> {
@@ -118,20 +99,9 @@ function DayTable({
 }) {
   const hours = mergedHours(rows)
   // Next departure per direction (first time ≥ now across the whole day).
-  const nextDeps = rows.map((dir) => {
-    if (!now) {
-      return null
-    }
-    for (const row of dir) {
-      for (const m of row.minutes) {
-        const t = row.hour * 60 + m
-        if (t >= now.serviceMin) {
-          return t
-        }
-      }
-    }
-    return null
-  })
+  const nextDeps = rows.map((dir) =>
+    now ? nextDeparture(dir, now.serviceMin) : null
+  )
 
   return (
     <div>
@@ -207,18 +177,9 @@ export function VozniRed({
   /** Departure terminal display name per direction. */
   terminals: Array<string>
 }) {
-  const [now, setNow] = useState<Now | null>(null)
+  const clock = useClock()
+  const now = clock ? currentNow(clock) : null
   const [activeDir, setActiveDir] = useState(0)
-
-  useEffect(() => {
-    const update = () => setNow(currentNow())
-    const raf = requestAnimationFrame(update)
-    const t = setInterval(update, 30_000)
-    return () => {
-      cancelAnimationFrame(raf)
-      clearInterval(t)
-    }
-  }, [])
 
   return (
     <div>

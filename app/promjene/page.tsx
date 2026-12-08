@@ -15,10 +15,9 @@ import {
   FAINT,
   OLD,
   BLUE,
+  GROUND,
   HAIR,
   KEPT,
-  HEROS,
-  MONO,
   num,
   hrWord,
   entryId,
@@ -257,10 +256,10 @@ const dotSw = (fill: string, stroke: string) => (
     <circle
       cx={7}
       cy={7}
-      r={fill === "#fff" ? 4 : 4.5}
+      r={fill === GROUND ? 4 : 4.5}
       fill={fill}
       stroke={stroke}
-      strokeWidth={fill === "#fff" ? 2 : 1.5}
+      strokeWidth={fill === GROUND ? 2 : 1.5}
     />
   </svg>
 )
@@ -276,9 +275,9 @@ const PAGE_CSS = `
         .diffmap .maplibregl-ctrl-group{border-radius:0;box-shadow:0 1px 3px rgba(15,23,42,.16)}
         .diffmap .maplibregl-ctrl-group button{border-radius:0;width:30px;height:30px}
         .diffmap .maplibregl-ctrl-group button+button{border-top:1px solid #E5E8EC}
-        .diffmap .maplibregl-ctrl-attrib{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;background:rgba(255,255,255,.66)}
+        .diffmap .maplibregl-ctrl-attrib{font-family:var(--font-mono),monospace;font-size:12px;background:rgba(255,255,255,.66)}
         .diffmap .maplibregl-ctrl-attrib.maplibregl-compact,.diffmap .maplibregl-ctrl-attrib-button{border-radius:0}
-        .diffmap .maplibregl-cooperative-gesture-screen{font-family:'Geist Mono',ui-monospace,monospace}
+        .diffmap .maplibregl-cooperative-gesture-screen{font-family:var(--font-mono),monospace}
         .pr-search:focus-within{border-color:var(--zg-blue);box-shadow:inset 0 0 0 1px var(--zg-blue)}
         @media (max-width:640px){.pr-intro{padding-top:30px !important}}
         @media (max-width:520px){
@@ -294,9 +293,9 @@ function MapLegend() {
   const legendItems: Array<[React.ReactNode, string]> = [
     [lineSw(BLUE), "trasa danas"],
     [lineSw(OLD, "0.1 5.2"), "prijašnja trasa"],
-    [dotSw(BLUE, "#fff"), "novo stajalište"],
-    [dotSw("#fff", OLD), "ukinuto stajalište"],
-    [dotSw("#fff", KEPT), "stajalište na trasi"],
+    [dotSw(BLUE, GROUND), "novo stajalište"],
+    [dotSw(GROUND, OLD), "ukinuto stajalište"],
+    [dotSw(GROUND, KEPT), "stajalište na trasi"],
     [<IconFlag1 key="f" size={19} color={BLUE} />, "novi kraj linije"],
     [
       <IconCircleBanSign key="x" size={19} color={OLD} />,
@@ -318,7 +317,7 @@ function MapLegend() {
         gap: 12,
       }}
     >
-      <span style={{ fontFamily: MONO, fontSize: 12, color: FAINT }}>
+      <span className="font-mono" style={{ fontSize: 12, color: FAINT }}>
         kako čitati kartu
       </span>
       <div
@@ -346,7 +345,7 @@ function MapLegend() {
             >
               {icon}
             </span>
-            <span style={{ fontFamily: MONO, fontSize: 12, color: INK }}>
+            <span className="font-mono" style={{ fontSize: 12, color: INK }}>
               {label}
             </span>
           </span>
@@ -380,13 +379,13 @@ function Intro({
       }}
     >
       <Breadcrumb trail={[{ label: "doseg.hr" }, { label: "promjene" }]} />
-      <span style={{ fontFamily: MONO, fontSize: 12, color: BLUE }}>
+      <span className="font-mono" style={{ fontSize: 12, color: BLUE }}>
         promjene u mreži
       </span>
       <h1
+        className="font-heros"
         style={{
           margin: 0,
-          fontFamily: HEROS,
           fontWeight: 700,
           fontSize: 16,
           lineHeight: "22px",
@@ -396,9 +395,9 @@ function Intro({
         Što se promijenilo u ZET-u.
       </h1>
       <p
+        className="font-heros"
         style={{
           margin: 0,
-          fontFamily: HEROS,
           fontSize: 16,
           lineHeight: "24px",
           color: MUTE,
@@ -420,10 +419,10 @@ function Footnote() {
     <div style={{ width: "100%", maxWidth: 556, paddingTop: 72 }}>
       <div style={{ height: 1, background: HAIR }} />
       <span
+        className="font-mono"
         style={{
           display: "block",
           paddingTop: 16,
-          fontFamily: MONO,
           fontSize: 12,
           lineHeight: "18px",
           color: FAINT,

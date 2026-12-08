@@ -11,11 +11,10 @@ export const INK = color.ink,
   FAINT = "#6E757C",
   OLD = "#565E68",
   BLUE = color.zgBlue,
+  GROUND = color.ground,
   HAIR = "#E5E8EC",
   DOT = "#D8DCE2",
   KEPT = "#A3A9B0"
-export const HEROS = "'TeX Gyre Heros', system-ui, sans-serif"
-export const MONO = "'Geist Mono', ui-monospace, monospace"
 
 type LonLat = [number, number]
 type Pt = { lat: number; lon: number; name: string }

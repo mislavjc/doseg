@@ -14,8 +14,6 @@ import {
   BLUE,
   HAIR,
   DOT,
-  HEROS,
-  MONO,
   num,
   dateLabel,
   monthLabel,
@@ -72,7 +70,9 @@ const NewTab = () => (
 
 /** "·" group separator, dark enough to actually be perceivable (DOT is ~1.4:1). */
 const Sep = () => (
-  <span style={{ fontFamily: MONO, fontSize: 12, color: "#9AA1A9" }}>·</span>
+  <span className="font-mono" style={{ fontSize: 12, color: "#9AA1A9" }}>
+    ·
+  </span>
 )
 
 // Shared scaffolding for the compact NoticeRow / ObituaryRow (StopRow differs).
@@ -99,12 +99,12 @@ function SourceLink({ source }: { source: Source }) {
       href={source.url}
       target="_blank"
       rel="noopener noreferrer"
+      className="font-mono"
       style={{
         display: "inline-flex",
         alignItems: "center",
         gap: 5,
         width: "fit-content",
-        fontFamily: MONO,
         fontSize: 12,
         color: BLUE,
         textDecoration: "none",
@@ -137,8 +137,8 @@ function SuccessorNote({ successor }: { successor: Successor }) {
   } as const
   return (
     <span
+      className="font-heros"
       style={{
-        fontFamily: HEROS,
         fontSize: 16,
         lineHeight: "22px",
         color: MUTE,
@@ -181,8 +181,8 @@ function LineChips({ lines }: { lines: Array<string> }) {
       {shown.map((l) => (
         <span
           key={l}
+          className="font-mono"
           style={{
-            fontFamily: MONO,
             fontSize: 12,
             lineHeight: "18px",
             color: INK,
@@ -195,8 +195,8 @@ function LineChips({ lines }: { lines: Array<string> }) {
       ))}
       {lines.length > shown.length && (
         <span
+          className="font-mono"
           style={{
-            fontFamily: MONO,
             fontSize: 12,
             lineHeight: "18px",
             color: FAINT,
@@ -272,9 +272,9 @@ function StatRow({ label, a, b }: { label: string; a: string; b: string }) {
       }}
     >
       <span
+        className="font-heros"
         style={{
           flexShrink: 0,
-          fontFamily: HEROS,
           fontSize: 16,
           lineHeight: "22px",
           color: MUTE,
@@ -290,12 +290,12 @@ function StatRow({ label, a, b }: { label: string; a: string; b: string }) {
         }}
       />
       <span
+        className="font-mono"
         style={{
           flexShrink: 1,
           minWidth: 0,
           whiteSpace: "normal",
           overflowWrap: "anywhere",
-          fontFamily: MONO,
           fontSize: 16,
           lineHeight: "22px",
           color: INK,
@@ -350,8 +350,8 @@ function LineMap({
       {label && (
         <div style={{ width: "100%", maxWidth: 556, paddingTop: 30 }}>
           <span
+            className="font-mono"
             style={{
-              fontFamily: MONO,
               fontSize: 12,
               color: stat.mode === "removed" ? OLD : BLUE,
             }}
@@ -394,7 +394,7 @@ function LineMap({
       </div>
       {geom.stopConnected && (
         <div style={{ width: "100%", maxWidth: 556, paddingTop: 10 }}>
-          <span style={{ fontFamily: MONO, fontSize: 12, color: FAINT }}>
+          <span className="font-mono" style={{ fontSize: 12, color: FAINT }}>
             trasa spojena kroz stajališta · približan prikaz, ne i stvarna trasa
           </span>
         </div>
@@ -417,8 +417,8 @@ function FeaturedHeader({ f }: { f: FeaturedItem }) {
       }}
     >
       <span
+        className="font-mono"
         style={{
-          fontFamily: MONO,
           fontSize: 12,
           color: removed ? OLD : BLUE,
         }}
@@ -427,12 +427,12 @@ function FeaturedHeader({ f }: { f: FeaturedItem }) {
         {f.lines.join(", ")}
       </span>
       <h3
+        className="font-heros"
         style={{
           margin: 0,
           display: "flex",
           gap: 8,
           alignItems: "baseline",
-          fontFamily: HEROS,
           fontWeight: 700,
           fontSize: 16,
           lineHeight: "22px",
@@ -458,8 +458,8 @@ function FeaturedHeader({ f }: { f: FeaturedItem }) {
       </h3>
       {f.summary && (
         <span
+          className="font-heros"
           style={{
-            fontFamily: HEROS,
             fontSize: 16,
             lineHeight: "24px",
             color: MUTE,
@@ -522,8 +522,8 @@ function RowTitle({ it }: { it: Pick<LineRowItem, "title" | "lines"> }) {
       }}
     >
       <span
+        className="font-heros"
         style={{
-          fontFamily: HEROS,
           fontSize: 16,
           lineHeight: "20px",
           color: INK,
@@ -549,10 +549,10 @@ function NoticeRow({ it }: { it: LineRowItem }) {
     >
       <span className="pr-meta" style={ROW_META}>
         <span
+          className="font-mono"
           style={{
             flexShrink: 0,
             width: 96,
-            fontFamily: MONO,
             fontSize: 12,
             lineHeight: "20px",
             color: FAINT,
@@ -561,10 +561,10 @@ function NoticeRow({ it }: { it: LineRowItem }) {
           {dateLabel(it.date, it.approxDate)}
         </span>
         <span
+          className="font-mono"
           style={{
             flexShrink: 0,
             width: 104,
-            fontFamily: MONO,
             fontSize: 12,
             lineHeight: "20px",
             color,
@@ -586,10 +586,10 @@ function ObituaryRow({ it }: { it: LineRowItem }) {
     <div className="pr-row" style={ROW_BASE}>
       <span className="pr-meta" style={ROW_META}>
         <span
+          className="font-mono"
           style={{
             flexShrink: 0,
             width: 96,
-            fontFamily: MONO,
             fontSize: 12,
             lineHeight: "20px",
             color: OLD,
@@ -598,13 +598,13 @@ function ObituaryRow({ it }: { it: LineRowItem }) {
           {dateLabel(it.date, it.approxDate)}
         </span>
         <span
+          className="font-mono"
           style={{
             flexShrink: 0,
             width: 104,
             display: "inline-flex",
             alignItems: "center",
             gap: 5,
-            fontFamily: MONO,
             fontSize: 12,
             lineHeight: "20px",
             color: OLD,
@@ -635,8 +635,8 @@ function ObituaryRow({ it }: { it: LineRowItem }) {
             href={it.url}
             target="_blank"
             rel="noopener noreferrer"
+            className="font-heros"
             style={{
-              fontFamily: HEROS,
               fontSize: 16,
               lineHeight: "20px",
               color: OLD,
@@ -696,11 +696,10 @@ function StopRow({ it }: { it: StopRowItem }) {
       }}
     >
       <span
-        className="pr-meta"
+        className="pr-meta font-mono"
         style={{
           flexShrink: 0,
           width: 84,
-          fontFamily: MONO,
           fontSize: 12,
           lineHeight: "20px",
           color: FAINT,
@@ -750,7 +749,7 @@ function StopLedger({
     color: MUTE,
   }
   const label = (
-    <span style={{ fontFamily: MONO, fontSize: 12, color: MUTE }}>
+    <span className="font-mono" style={{ fontSize: 12, color: MUTE }}>
       izmještena stajališta ({items.length})
     </span>
   )
@@ -787,8 +786,8 @@ function StopLedger({
           {months.map(([ym, rows]) => (
             <div key={ym} style={{ display: "flex", flexDirection: "column" }}>
               <span
+                className="font-mono"
                 style={{
-                  fontFamily: MONO,
                   fontSize: 12,
                   color: FAINT,
                   paddingTop: 14,
@@ -832,9 +831,9 @@ function YearHeader({
       }}
     >
       <h2
+        className="font-mono"
         style={{
           margin: 0,
-          fontFamily: MONO,
           fontWeight: 400,
           fontSize: 16,
           color: INK,
@@ -858,7 +857,10 @@ function YearHeader({
           return (
             <Fragment key={t.category}>
               {i > 0 && <Sep />}
-              <span style={{ fontFamily: MONO, fontSize: 12, color: m.color }}>
+              <span
+                className="font-mono"
+                style={{ fontSize: 12, color: m.color }}
+              >
                 {t.count === 1 ? m.one : m.label} {t.count}
               </span>
             </Fragment>
@@ -912,13 +914,13 @@ function FinderSearch({ q, setQ }: { q: string; setQ: (v: string) => void }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="traži po liniji ili stajalištu"
+        className="font-heros"
         style={{
           flexGrow: 1,
           minWidth: 0,
           border: "none",
           outline: "none",
           background: "transparent",
-          fontFamily: HEROS,
           fontSize: 16,
           lineHeight: "22px",
           color: INK,
@@ -929,13 +931,13 @@ function FinderSearch({ q, setQ }: { q: string; setQ: (v: string) => void }) {
           type="button"
           onClick={() => setQ("")}
           aria-label="Očisti"
+          className="font-mono"
           style={{
             flexShrink: 0,
             border: "none",
             background: "none",
             cursor: "pointer",
             color: FAINT,
-            fontFamily: MONO,
             fontSize: 12,
             padding: 0,
           }}
@@ -978,7 +980,7 @@ function FinderSegments({
           type="button"
           aria-pressed={seg === s.id}
           onClick={() => setSeg(s.id)}
-          className="pr-seg"
+          className="pr-seg font-mono"
           style={{
             border: "none",
             borderBottom:
@@ -986,7 +988,6 @@ function FinderSegments({
             background: "none",
             padding: "7px 0 5px",
             cursor: "pointer",
-            fontFamily: MONO,
             fontSize: 12,
             fontWeight: seg === s.id ? 500 : 400,
             color: seg === s.id ? INK : FAINT,
@@ -1038,9 +1039,9 @@ function Finder({
         <FinderSegments seg={seg} setSeg={setSeg} counts={counts} />
         <span
           aria-live="polite"
+          className="font-mono"
           style={{
             flexShrink: 0,
-            fontFamily: MONO,
             fontSize: 12,
             color: FAINT,
           }}
@@ -1104,20 +1105,20 @@ function NoResults({
         gap: 8,
       }}
     >
-      <span style={{ fontFamily: HEROS, fontSize: 16, color: MUTE }}>
+      <span className="font-heros" style={{ fontSize: 16, color: MUTE }}>
         Nema promjena koje odgovaraju pretrazi.
       </span>
       {seg === "linije" && qStop > 0 && (
         <button
           type="button"
           onClick={() => setSeg("stajalište")}
+          className="font-mono"
           style={{
             alignSelf: "flex-start",
             border: "none",
             background: "none",
             padding: 0,
             cursor: "pointer",
-            fontFamily: MONO,
             fontSize: 12,
             color: BLUE,
           }}
@@ -1130,13 +1131,13 @@ function NoResults({
         <button
           type="button"
           onClick={() => setSeg("linije")}
+          className="font-mono"
           style={{
             alignSelf: "flex-start",
             border: "none",
             background: "none",
             padding: 0,
             cursor: "pointer",
-            fontFamily: MONO,
             fontSize: 12,
             color: BLUE,
           }}

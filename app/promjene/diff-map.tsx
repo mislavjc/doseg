@@ -15,7 +15,7 @@ import type {
 import "maplibre-gl/dist/maplibre-gl.css"
 import { MAP_STYLE_URL } from "@/lib/map-styles"
 import { MapTile, MapTileButton } from "@/components/home/ui/controls"
-import { expandStop, INK, OLD, BLUE, KEPT } from "./lib"
+import { expandStop, INK, OLD, BLUE, KEPT, GROUND } from "./lib"
 
 /**
  * Interactive diff map on real CARTO Positron vector tiles. The
@@ -113,8 +113,9 @@ function endpointMarker(
     slate = isOld || kind === "old-origin"
   const fg = isNew ? "var(--ground)" : slate ? OLD : INK
   const pill = document.createElement("div")
+  pill.className = "font-heros font-bold"
   pill.style.cssText =
-    `display:inline-flex;align-items:center;gap:6px;padding:5px 10px;white-space:nowrap;pointer-events:none;color:${fg};font-family:'TeX Gyre Heros',system-ui,sans-serif;font-weight:${slate ? 600 : 700};font-size:16px;line-height:17px;` +
+    `display:inline-flex;align-items:center;gap:6px;padding:5px 10px;white-space:nowrap;pointer-events:none;color:${fg};font-size:16px;line-height:17px;` +
     (isNew
       ? `background:${BLUE};box-shadow:0 1px 3px rgba(15,23,42,.2)`
       : `background:var(--ground);box-shadow:inset 0 0 0 1px ${slate ? "#C5CAD1" : "#C2C7CD"},0 1px 3px rgba(15,23,42,.16)`)
@@ -205,7 +206,7 @@ function addRouteLayers(map: MapLibreMap, stopConnected: boolean) {
     type: "line",
     source: "old",
     paint: {
-      "line-color": "#fff",
+      "line-color": GROUND,
       "line-width": Z(5, 8.5, 10.5),
       "line-blur": 0.4,
     },
@@ -233,7 +234,7 @@ function addRouteLayers(map: MapLibreMap, stopConnected: boolean) {
     type: "line",
     source: "new",
     paint: {
-      "line-color": "#fff",
+      "line-color": GROUND,
       "line-width": newCasing,
       "line-blur": 0.4,
     },
@@ -263,7 +264,7 @@ function addStationLayers(map: MapLibreMap) {
       id,
       type: "circle",
       source: src,
-      paint: { "circle-radius": Z(3.6, 5.2, 6.6), "circle-color": "#fff" },
+      paint: { "circle-radius": Z(3.6, 5.2, 6.6), "circle-color": GROUND },
     })
   halo("kept-halo", "kept")
   map.addLayer({
@@ -272,7 +273,7 @@ function addStationLayers(map: MapLibreMap) {
     source: "kept",
     paint: {
       "circle-radius": Z(2.4, 3.6, 4.6),
-      "circle-color": "#fff",
+      "circle-color": GROUND,
       "circle-stroke-color": KEPT,
       "circle-stroke-width": 2,
     },
@@ -284,7 +285,7 @@ function addStationLayers(map: MapLibreMap) {
     source: "removed",
     paint: {
       "circle-radius": Z(2.4, 3.6, 4.6),
-      "circle-color": "#fff",
+      "circle-color": GROUND,
       "circle-stroke-color": OLD,
       "circle-stroke-width": 2,
     },
@@ -297,7 +298,7 @@ function addStationLayers(map: MapLibreMap) {
     paint: {
       "circle-radius": Z(2.8, 4.2, 5.2),
       "circle-color": BLUE,
-      "circle-stroke-color": "#fff",
+      "circle-stroke-color": GROUND,
       "circle-stroke-width": 2,
     },
   })

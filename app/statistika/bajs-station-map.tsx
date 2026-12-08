@@ -6,15 +6,16 @@ import type { MapLibreMap } from "@/lib/maplibre"
 import "maplibre-gl/dist/maplibre-gl.css"
 import useSWR from "swr"
 
+import { color } from "@/lib/design-tokens"
 import { MAP_STYLE_URL } from "@/lib/map-styles"
 import { useGeoJSONSourceData, useMapLibre } from "@/lib/use-maplibre"
 
-// MapLibre paint can't resolve CSS variables; these mirror :root in
-// app/globals.css (--zg-blue, --ink-faint, --ink, --ground). Keep them in sync.
-const STATION_OK = "#0e51c9"
+// MapLibre paint can't resolve CSS variables, so the tokens come from the hex
+// mirror. STATION_LOW is the map-wide "few bikes" grey, shared with /karta.
+const STATION_OK = color.zgBlue
 const STATION_LOW = "#9aa0a6"
-const STATION_EMPTY = "#0a0a0a"
-const GROUND = "#ffffff"
+const STATION_EMPTY = color.ink
+const GROUND = color.ground
 
 const ZAGREB: [number, number] = [15.978, 45.815]
 

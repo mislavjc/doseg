@@ -4,6 +4,8 @@ import type {
   SymbolLayerSpecification,
 } from "maplibre-gl"
 
+import { color } from "@/lib/design-tokens"
+
 /**
  * How a station is drawn on the /bajs map: a needle.
  *
@@ -18,9 +20,9 @@ import type {
 export const STATION_LAYER = "station-icon"
 const HOVER_LAYER = "station-icon-hover"
 
-const BLUE = "#0e51c9"
-const WHITE = "#ffffff"
-const INK = "#101418"
+const BLUE = color.zgBlue
+const WHITE = color.ground
+const INK = color.ink
 
 /** Icons are drawn at 2x and registered with pixelRatio 2, so they stay sharp. */
 const PR = 2

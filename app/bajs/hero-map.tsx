@@ -8,6 +8,7 @@ import useSWR from "swr"
 
 import { plural } from "@/app/linije/copy"
 import meta from "@/data/bajs-tiles.json"
+import { color } from "@/lib/design-tokens"
 import { useGeoJSONSourceData, useMapLibre } from "@/lib/use-maplibre"
 
 import {
@@ -56,7 +57,7 @@ const DITHER_STYLE: StyleSpecification = {
     {
       id: "ground",
       type: "background",
-      paint: { "background-color": "#ffffff" },
+      paint: { "background-color": color.ground },
     },
     { id: "dither", type: "raster", source: "dither" },
   ],

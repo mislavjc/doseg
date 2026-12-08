@@ -15,6 +15,7 @@ import "maplibre-gl/dist/maplibre-gl.css"
 import { IconMinusMedium } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconMinusMedium"
 import { IconPlusMedium } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconPlusMedium"
 
+import { color } from "@/lib/design-tokens"
 import {
   BASEMAP_BACKGROUND,
   KARTA_CENTER,
@@ -261,7 +262,7 @@ const POI_BAJS_LAYERS: Array<LayerSpecification> = [
       ],
       "circle-opacity": IN_REACH_OPACITY,
       "circle-stroke-width": 2,
-      "circle-stroke-color": "#ffffff",
+      "circle-stroke-color": color.ground,
       "circle-stroke-opacity": IN_REACH_OPACITY,
     },
   },
@@ -284,7 +285,7 @@ const POI_BAJS_LAYERS: Array<LayerSpecification> = [
       ],
       "circle-color": "#e8883c",
       "circle-stroke-width": 2,
-      "circle-stroke-color": "#ffffff",
+      "circle-stroke-color": color.ground,
     },
   },
 ]

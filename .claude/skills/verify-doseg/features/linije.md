@@ -10,11 +10,17 @@ hero PNGs in `public/linije/`.
 ## Sub-features
 
 - **Index** - tram and bus sections, links to every line page.
-- **Hero** - dithered corridor map with an SVG overlay
-  (`app/linije/line-hero.tsx`), alt text like
-  `Karta tramvajske linije 1 u Zagrebu`.
 - **Headline** - h1 `Linija 1: Spr. Trešnj. - Borongaj.` plus a one-line
-  summary of mode and notable stops.
+  summary of mode and notable stops, under a plain nav header (`LineNav`).
+- **Next departures** - h2 `sljedeći polasci`, right under the title: per
+  terminal the next departure as a blue chip, a relative label (`za 5 min`,
+  `noćas`, `sutra`, `u ponedjeljak`) and the two after it
+  (`app/linije/sljedeci-polasci.tsx`, clock maths in `departures.ts`). The
+  server renders `--:--` placeholders; the clock fills them after hydration.
+  Drive other times with Playwright's `page.clock.setFixedTime()`.
+- **Route map** - dithered corridor map with an SVG overlay
+  (`app/linije/line-hero.tsx`), below the lede, alt text like
+  `Karta tramvajske linije 1 u Zagrebu`.
 - **Data block** - `status`, `broj stanica`, `duljina trase`,
   `vožnja od kraja do kraja`.
 - **Stop list** - h2 `18 stanica u svakom smjeru.` (line 1) or

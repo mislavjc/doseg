@@ -25,10 +25,13 @@ export function HeroPicture({
   src,
   alt,
   variant,
+  priority = true,
 }: {
   src: string
   alt: string
   variant: HeroVariant
+  /** False when the band sits below the page's opening content. */
+  priority?: boolean
 }) {
   return (
     <picture>
@@ -41,7 +44,7 @@ export function HeroPicture({
       <img
         src={TRANSPARENT_PX}
         alt={alt}
-        fetchPriority="high"
+        fetchPriority={priority ? "high" : "auto"}
         className="absolute inset-0 h-full w-full object-cover"
       />
     </picture>
@@ -112,11 +115,14 @@ export function HeroBand({
   meta,
   nav,
   emptyClassName,
+  withNav = true,
   children,
 }: {
   meta: LineHeroMeta | null
   nav?: string
   emptyClassName?: string
+  /** False for a band further down the page, under its own nav header. */
+  withNav?: boolean
   children: (slice: HeroSlice) => ReactNode
 }) {
   const slice = (crop: LineHeroCrop, variant: HeroVariant, className: string) =>
@@ -127,8 +133,9 @@ export function HeroBand({
       viewW: crop.width / 2,
       viewH: crop.height / 2,
     })
+  const Tag = withNav ? "header" : "div"
   return (
-    <header className="relative bg-white">
+    <Tag className="relative bg-white">
       {/* Crop swap at Tailwind `sm` (640px) — the contract with the bake
           scripts: desktop crop is sized for ≥640px viewports, mobile below. */}
       {meta ? (
@@ -139,10 +146,12 @@ export function HeroBand({
       ) : (
         <div className={emptyClassName} />
       )}
-      <div className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)_+_18px)] z-10 flex w-full justify-center px-4 sm:px-16">
-        <SiteNav active={nav} />
-      </div>
-    </header>
+      {withNav && (
+        <div className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)_+_18px)] z-10 flex w-full justify-center px-4 sm:px-16">
+          <SiteNav active={nav} />
+        </div>
+      )}
+    </Tag>
   )
 }
 

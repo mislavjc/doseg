@@ -1,5 +1,6 @@
 import { IconArrowUpRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowUpRight"
 import Link from "next/link"
+import type { ReactNode } from "react"
 
 import {
   Breadcrumb,
@@ -25,6 +26,7 @@ import {
   MODE_NOUN,
   cap,
   clockTime,
+  departureTerminals,
   introText,
   numberWord,
   peakRange,
@@ -34,6 +36,7 @@ import {
   serviceStatus,
   weekendKind,
 } from "./copy"
+import { SljedeciPolasci } from "./sljedeci-polasci"
 
 /**
  * Server sections of the /linije/[broj] page (Paper "Linija 109 — pSEO V1").
@@ -47,9 +50,12 @@ import {
 export function Naslov({
   data,
   jumps,
+  children,
 }: {
   data: LinePageData
   jumps: Array<{ href: string; label: string }>
+  /** Next departures, between the title and the lede. */
+  children: ReactNode
 }) {
   const modeAdj = MODE_ADJ[data.mode]
   return (
@@ -69,9 +75,33 @@ export function Naslov({
         {data.via.length > 0 && ` preko ${data.via.join(" i ")}`}
         {data.oneWay && " · kružna linija"}
       </Body>
-      <Body className="mt-5 max-w-[520px]">{introText(data)}</Body>
+      <div className="mt-7">{children}</div>
+      <Body className="mt-7 max-w-[520px]">{introText(data)}</Body>
       <JumpLinks links={jumps} />
     </>
+  )
+}
+
+// ── Sljedeći polasci ────────────────────────────────────────────────────────
+
+export function Polasci({ data }: { data: LinePageData }) {
+  if (serviceStatus(data) === "none") {
+    return (
+      <div>
+        <h2 className="border-b border-ink pb-2.5 font-mono text-label text-zg-blue">
+          sljedeći polasci
+        </h2>
+        <Body className="mt-3 text-ink-muted">
+          Linija trenutno ne prometuje, pa u voznom redu nema polazaka.
+        </Body>
+      </div>
+    )
+  }
+  return (
+    <SljedeciPolasci
+      timetable={data.timetable}
+      terminals={departureTerminals(data)}
+    />
   )
 }
 

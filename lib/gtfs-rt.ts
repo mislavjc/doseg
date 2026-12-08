@@ -2,6 +2,8 @@ import GtfsRealtimeBindings from "gtfs-realtime-bindings"
 
 const ZET_RT_URL = "https://www.zet.hr/gtfs-rt-protobuf"
 const CACHE_TTL_MS = 30_000
+/** The live tram map polls every 15 s, so its positions refresh sooner. */
+const LIVE_TTL_MS = 10_000
 
 // ---------------------------------------------------------------------------
 // Trip update types
@@ -16,6 +18,8 @@ interface StopTimeRT {
 export interface TripRT {
   /** Sorted by stopSequence. */
   stopTimes: Array<StopTimeRT>
+  /** The stop the trip's last update names: its terminus, so its direction. */
+  lastStopId: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -24,6 +28,9 @@ export interface TripRT {
 
 interface VehiclePosition {
   tripId: string
+  vehicleId: string | null
+  /** Unix seconds of the position fix. */
+  timestamp: number | null
   routeId: string | null
   lat: number
   lon: number
@@ -66,6 +73,9 @@ const OccupancyStatusName = new Map<number, string>([
 let cachedTrips: Map<string, TripRT> = new Map()
 let cachedVehicles: Array<VehiclePosition> = []
 let cacheTime = 0
+/** Last fetch attempt, ok or not: ZET answers 429 to calls under ~10 s apart. */
+let triedAt = 0
+let feedTime: number | null = null
 let refreshPromise: Promise<void> | null = null
 
 type FeedEntity = GtfsRealtimeBindings.transit_realtime.IFeedEntity
@@ -103,7 +113,10 @@ function parseTripUpdate(entity: FeedEntity, rt: Map<string, TripRT>) {
     return
   }
   stopTimes.sort((a, b) => a.stopSequence - b.stopSequence)
-  rt.set(tu.trip.tripId, { stopTimes })
+  rt.set(tu.trip.tripId, {
+    stopTimes,
+    lastStopId: tu.stopTimeUpdate.at(-1)?.stopId ?? null,
+  })
 }
 
 function parseVehiclePosition(
@@ -120,6 +133,11 @@ function parseVehiclePosition(
 
   vehicles.push({
     tripId: vp.trip.tripId,
+    vehicleId: vp.vehicle?.id ?? null,
+    timestamp:
+      vp.timestamp === null || vp.timestamp === undefined
+        ? null
+        : Number(vp.timestamp),
     routeId: vp.trip.routeId ?? null,
     lat: vp.position.latitude,
     lon: vp.position.longitude,
@@ -156,6 +174,8 @@ async function refresh(): Promise<void> {
     cachedTrips = rt
     cachedVehicles = vehicles
     cacheTime = Date.now()
+    const header = feed.header?.timestamp
+    feedTime = header === null || header === undefined ? null : Number(header)
   } catch {
     // Keep serving stale cache on failure
   } finally {
@@ -164,8 +184,14 @@ async function refresh(): Promise<void> {
 }
 
 /** Trigger a background refresh if the cache is stale. */
-function ensureFresh(): void {
-  if (Date.now() - cacheTime >= CACHE_TTL_MS && !refreshPromise) {
+function ensureFresh(ttl = CACHE_TTL_MS): void {
+  const now = Date.now()
+  if (
+    now - cacheTime >= ttl &&
+    now - triedAt >= LIVE_TTL_MS &&
+    !refreshPromise
+  ) {
+    triedAt = now
     refreshPromise = refresh()
   }
 }
@@ -176,10 +202,34 @@ export function getRealtimeData(): Map<string, TripRT> {
   return cachedTrips
 }
 
-/** Returns cached vehicle positions; triggers background refresh when stale. */
-export function getVehiclePositions(): Array<VehiclePosition> {
-  ensureFresh()
-  return cachedVehicles
+/**
+ * Vehicle positions with what the live tram map needs beside them: the feed's
+ * own timestamp, each trip's current delay and the terminus it heads for.
+ * Waits for the first fetch, so a cold server answers with data.
+ */
+export async function getVehicleFeed() {
+  ensureFresh(LIVE_TTL_MS)
+  if (cacheTime === 0 && refreshPromise) {
+    await refreshPromise
+  }
+  return {
+    feedTime,
+    serverTime: Date.now() / 1000,
+    fetchedAt: cacheTime === 0 ? null : Math.round(cacheTime / 1000),
+    vehicles: cachedVehicles.map((v) => {
+      const trip = cachedTrips.get(v.tripId)
+      return {
+        tripId: v.tripId,
+        vehicleId: v.vehicleId,
+        routeId: v.routeId,
+        lat: v.lat,
+        lon: v.lon,
+        timestamp: v.timestamp,
+        delay: trip?.stopTimes[0]?.arrivalDelay ?? null,
+        lastStopId: trip?.lastStopId ?? null,
+      }
+    }),
+  }
 }
 
 /**

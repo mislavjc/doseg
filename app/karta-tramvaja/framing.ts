@@ -25,6 +25,9 @@ const DESKTOP_TOP = 28
 const DESKTOP_BOTTOM = 88
 const MOBILE_TOP = 118
 const MOBILE_BOTTOM = 150
+/** Px the widest mobile view keeps beside the network and above and below it for names. */
+const MOBILE_EDGE = 30
+const MOBILE_REACH = 28
 
 function frame(width: number, height: number) {
   return width < MOBILE_MAX
@@ -70,6 +73,70 @@ function subject(data: TramMapData, mobile: boolean) {
       x1: Math.max(...boxes.map((l) => l[2])) - box.x1,
       y1: Math.max(...boxes.map((l) => l[3])) - box.y1,
     },
+  }
+}
+
+/** The expanded desktop legend's height, which the opening view keeps clear. */
+const LEGEND_H = 110
+
+/**
+ * The opening view for the drawn map: the whole network above the expanded
+ * legend on desktop, the centre on mobile (openingView fitted to the frame
+ * left over), as a pan/zoom view of the full-height SVG.
+ */
+export function fitView(data: TramMapData) {
+  return (width: number, height: number): View => {
+    const fitH = width < MOBILE_MAX ? height : height - LEGEND_H
+    const [vx, vy, vw, vh] = data.viewBox
+    const k0f = Math.min(width / vw, fitH / vh)
+    const v = openingView(data)(width, fitH)
+    const k = v.s * k0f
+    const ox = v.x + v.s * ((width - vw * k0f) / 2 - vx * k0f)
+    const oy = v.y + v.s * ((fitH - vh * k0f) / 2 - vy * k0f)
+    const k0 = Math.min(width / vw, height / vh)
+    const s = k / k0
+    return {
+      x: ox + k * vx - s * ((width - vw * k0) / 2),
+      y: oy + k * vy - s * ((height - vh * k0) / 2),
+      s,
+    }
+  }
+}
+
+/**
+ * The widest the map goes. Desktop: the opening view, the whole network
+ * above the legend. Mobile: the whole network across the screen, centred
+ * between the header and the collapsed legend; at this zoom the levels only
+ * name termini and the main hubs, placed inside the network's own width.
+ */
+export function widestView(data: TramMapData) {
+  const xs = data.stations.map((s) => s.x)
+  const ys = data.stations.map((s) => s.y)
+  const box = {
+    x0: Math.min(...xs),
+    y0: Math.min(...ys),
+    x1: Math.max(...xs),
+    y1: Math.max(...ys),
+  }
+  return (width: number, height: number): View => {
+    if (width >= MOBILE_MAX) {
+      return fitView(data)(width, height)
+    }
+    const [vx, vy, vw, vh] = data.viewBox
+    const k0 = Math.min(width / vw, height / vh)
+    const f = frame(width, height)
+    const k = Math.min(
+      (f.x1 - f.x0 - 2 * MOBILE_EDGE) / (box.x1 - box.x0),
+      (f.y1 - f.y0 - 2 * MOBILE_REACH) / (box.y1 - box.y0)
+    )
+    const s = k / k0
+    const ox = (f.x0 + f.x1) / 2 - (k * (box.x0 + box.x1)) / 2
+    const oy = (f.y0 + f.y1) / 2 - (k * (box.y0 + box.y1)) / 2
+    return {
+      x: ox - s * ((width - vw * k0) / 2) + k * vx,
+      y: oy - s * ((height - vh * k0) / 2) + k * vy,
+      s,
+    }
   }
 }
 

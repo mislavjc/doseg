@@ -1,5 +1,11 @@
 import { cn } from "@/lib/utils"
-import { tramLineColor } from "@/lib/tram-lines"
+import { tramLineColor, tramLineToken } from "@/lib/tram-lines"
+
+/** Ink on the light line colours, white on the rest. */
+export const badgeInk = (broj: string) =>
+  ["tram-yellow", "tram-green"].includes(tramLineToken(broj))
+    ? "var(--ink)"
+    : "var(--ground)"
 
 /** Square line-number badge in the line's ZET colour. */
 export function LineBadge({
@@ -12,10 +18,10 @@ export function LineBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-5 w-7 shrink-0 items-center justify-center font-mono text-label font-bold text-ground",
+        "inline-flex h-4 w-[22px] shrink-0 items-center justify-center font-mono text-label",
         className
       )}
-      style={{ backgroundColor: tramLineColor(broj) }}
+      style={{ backgroundColor: tramLineColor(broj), color: badgeInk(broj) }}
     >
       {broj}
     </span>

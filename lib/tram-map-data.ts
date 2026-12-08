@@ -29,6 +29,10 @@ export interface TramMapData {
   lines: Array<TramMapLine>
   /** Station id to its /stanice page slug, where one exists. */
   slugs: Record<string, string>
+  /** Station id to [lat, lon], for placing live trams on their lines. */
+  geo: Record<string, [number, number]>
+  /** Station id to its drawn name. */
+  names: Record<string, string>
 }
 
 export function loadTramMap(): TramMapData {
@@ -66,5 +70,9 @@ export function loadTramMap(): TramMapData {
       stations: order.get(broj) ?? [],
     })),
     slugs,
+    geo: Object.fromEntries(
+      network.stations.map((s) => [s.id, [s.lat, s.lon] as [number, number]])
+    ),
+    names: Object.fromEntries(layout.stations.map((s) => [s.id, s.name])),
   }
 }

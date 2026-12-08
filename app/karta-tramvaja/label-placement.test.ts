@@ -21,7 +21,7 @@ import {
   textWidth,
   vertexRuns,
 } from "./label-placement"
-import { StationLabels } from "./labels"
+import { StationLabels } from "./station-labels"
 
 const map = loadTramMap()
 type Station = (typeof map.stations)[number]

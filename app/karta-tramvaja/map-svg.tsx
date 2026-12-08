@@ -4,92 +4,94 @@ import { memo } from "react"
 
 import type { TramMapData } from "@/lib/tram-map-data"
 import { tramLineColor } from "@/lib/tram-lines"
-import { FADE, StationLabels } from "./labels"
+import { cn } from "@/lib/utils"
+import type { Lod } from "./lod"
+import { LodLabels } from "./labels"
+import type { Layers } from "./layers"
+import type { Rect, Screen } from "./screen"
+import { transformOf } from "./use-pan-zoom"
 import type { View } from "./use-pan-zoom"
 
-const DIM = 0.12
+/** Other lines when one is selected, after the live board spec (row D). */
+export const DIM = 0.3
 
-type Station = TramMapData["stations"][number]
-
-function StationMark({ s, lw }: { s: Station; lw: number }) {
-  const { x1, y1, x2, y2, broj } = s.mark
-  if (s.kind === "interchange") {
-    return (
-      <g stroke="var(--ink)">
-        <line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={lw} />
-        {[
-          [x1, y1],
-          [x2, y2],
-        ].map(([cx, cy]) => (
-          <circle
-            key={`${cx},${cy}`}
-            cx={cx}
-            cy={cy}
-            r={lw * 1.4}
-            fill="var(--ground)"
-            strokeWidth={lw * 0.6}
-          />
-        ))}
-      </g>
-    )
-  }
-  return (
-    <line
-      x1={x1}
-      y1={y1}
-      x2={x2}
-      y2={y2}
-      stroke={broj === null ? "var(--ink)" : tramLineColor(broj)}
-      strokeWidth={s.kind === "terminal" ? lw : lw - 1}
-    />
-  )
-}
-
-interface LayerProps {
-  data: TramMapData
+/** The K ground (kvart washes, the octilinear Sava), strands and marks. */
+const Drawing = memo(function Drawing({
+  lod,
+  activeLine,
+  layers,
+}: {
+  lod: Lod
   activeLine: string | null
-  activeStop: string | null
-  onSelect: (id: string) => void
-}
-
-function Lines({ data, activeLine }: Pick<LayerProps, "data" | "activeLine">) {
-  const night = data.lines.find((l) => l.isNight && l.broj === activeLine)
+  layers: Layers
+}) {
+  const night = lod.night.filter((l) => layers.nocne || l.broj === activeLine)
   return (
-    <g fill="none" strokeLinejoin="round">
-      {data.lines
-        .filter((l) => !l.isNight)
-        .map((l) => (
+    <g>
+      <clipPath id="tram-map-frame">
+        <rect width={lod.width} height={lod.height} />
+      </clipPath>
+      <g
+        clipPath="url(#tram-map-frame)"
+        className={cn(
+          !layers.kvartovi && "[&_[data-layer=kvartovi]]:hidden",
+          !layers.sava && "[&_[data-layer=sava]]:hidden"
+        )}
+        dangerouslySetInnerHTML={{ __html: lod.ground }}
+      />
+      <g fill="none" strokeLinejoin="round" strokeLinecap="butt">
+        {lod.strands.map((l) => (
           <path
             key={l.broj}
             d={l.d}
             stroke={tramLineColor(l.broj)}
-            strokeWidth={data.lineWidth - 1}
-            opacity={activeLine === null || activeLine === l.broj ? 1 : DIM}
             className="transition-opacity duration-200"
+            strokeWidth={lod.strand}
+            opacity={activeLine === null || activeLine === l.broj ? 1 : DIM}
           />
         ))}
-      {night && (
-        <path d={night.d} stroke="var(--navy)" strokeWidth={data.lineWidth} />
-      )}
+        <path
+          d={lod.seams}
+          stroke="var(--ground)"
+          strokeWidth={1}
+          opacity={activeLine === null ? 1 : DIM}
+        />
+      </g>
+      <g
+        opacity={activeLine === null ? 1 : DIM}
+        className="transition-opacity duration-200"
+        dangerouslySetInnerHTML={{ __html: lod.marks }}
+      />
+      {night.map((l) => (
+        <path
+          key={l.broj}
+          d={l.d}
+          fill="none"
+          stroke="var(--navy)"
+          strokeWidth={2}
+          strokeDasharray="6 4"
+          strokeLinejoin="round"
+        />
+      ))}
     </g>
   )
-}
+})
 
-function Stations({ data, activeLine, activeStop, onSelect }: LayerProps) {
-  const onLine = (s: Station) =>
-    activeLine === null || s.lines.includes(activeLine)
+type Station = TramMapData["stations"][number]
+
+/** Invisible tap targets over the stations, in map units. */
+const StationTargets = memo(function StationTargets({
+  stations,
+  activeStop,
+  onSelect,
+}: {
+  stations: Array<Station>
+  activeStop: string | null
+  onSelect: (id: string) => void
+}) {
   return (
     <g>
-      {data.stations.map((s) => (
-        <g
-          key={s.id}
-          opacity={onLine(s) ? 1 : FADE}
-          className="transition-opacity duration-200"
-        >
-          <StationMark s={s} lw={data.lineWidth} />
-        </g>
-      ))}
-      {data.stations.map((s) => (
+      {stations.map((s) => (
         <circle
           key={s.id}
           data-ui
@@ -109,76 +111,37 @@ function Stations({ data, activeLine, activeStop, onSelect }: LayerProps) {
       ))}
     </g>
   )
-}
-
-/** A stroke width that stays px screen pixels at every zoom. */
-const screenWidth = (px: number) => ({
-  strokeWidth: `calc(var(--hairline-width) * ${px})`,
-})
-
-/**
- * The schematised city (scripts/build-tram-map-basemap.ts): landmarks and
- * water as flat blue shapes, a few arterials as light hairlines and the HŽ
- * rail as a grey line, all quiet under the tram lines. Strokes keep their
- * screen width: the non-scaling stroke undoes the view box,
- * --hairline-width the CSS zoom.
- */
-function Background({ bg }: { bg: TramMapData["background"] }) {
-  return (
-    <g data-background aria-hidden>
-      <path d={bg.oldTown} fill="var(--blue-wash)" />
-      <path
-        d={bg.parks}
-        style={{
-          fill: "color-mix(in srgb, var(--blue-pale) 45%, transparent)",
-        }}
-      />
-      <path d={bg.water} fill="var(--sava)" />
-      <g fill="none" strokeLinejoin="round" strokeLinecap="round">
-        <path
-          d={bg.roads}
-          stroke="var(--hairline-strong)"
-          style={screenWidth(2)}
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          d={bg.rail}
-          stroke="var(--ink-ghost)"
-          style={screenWidth(2)}
-          vectorEffect="non-scaling-stroke"
-        />
-      </g>
-    </g>
-  )
-}
-
-const Layers = memo(function Layers(props: LayerProps) {
-  const { data } = props
-  return (
-    <>
-      <Background bg={data.background} />
-      <path
-        d={data.river.d}
-        fill="none"
-        stroke="var(--sava)"
-        strokeWidth={data.river.width}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Lines data={data} activeLine={props.activeLine} />
-      <Stations {...props} />
-    </>
-  )
 })
 
 export function MapSvg({
+  mapRef,
+  data,
   view,
-  k,
-  ...props
-}: LayerProps & { view: View; k: number }) {
-  const [x, y, w, h] = props.data.viewBox
+  lod,
+  screen,
+  chrome,
+  activeLine,
+  activeStop,
+  layers,
+  onSelect,
+  children,
+}: {
+  mapRef: React.RefObject<SVGSVGElement | null>
+  data: TramMapData
+  view: View
+  lod: Lod | null
+  screen: Screen
+  chrome: Array<Rect>
+  activeLine: string | null
+  activeStop: string | null
+  layers: Layers
+  onSelect: (id: string) => void
+  children?: React.ReactNode
+}) {
+  const [x, y, w, h] = data.viewBox
   return (
     <svg
+      ref={mapRef}
       viewBox={`${x} ${y} ${w} ${h}`}
       preserveAspectRatio="xMidYMid meet"
       overflow="visible"
@@ -186,14 +149,30 @@ export function MapSvg({
       role="img"
       aria-label="Shematska karta tramvajskih linija"
       style={{
-        ["--hairline-width" as string]: 1 / view.s,
-        transform: `translate(${view.x}px,${view.y}px) scale(${view.s})`,
+        transform: transformOf(view),
         transformOrigin: "0 0",
         willChange: "transform",
       }}
     >
-      <Layers {...props} />
-      <StationLabels data={props.data} k={k} activeLine={props.activeLine} />
+      {lod && (
+        <g transform={`scale(${1 / lod.k}) translate(${-lod.ox} ${-lod.oy})`}>
+          <Drawing lod={lod} activeLine={activeLine} layers={layers} />
+          <LodLabels
+            lod={lod}
+            screen={screen}
+            chrome={chrome}
+            activeLine={activeLine}
+            data={data}
+            layers={layers}
+          />
+          {children}
+        </g>
+      )}
+      <StationTargets
+        stations={data.stations}
+        activeStop={activeStop}
+        onSelect={onSelect}
+      />
     </svg>
   )
 }

@@ -1,6 +1,6 @@
 # DESIGN.md: doseg's design system
 
-Read this before building or changing UI. Every token, utility and component named here exists in the code; anything not listed does not exist, and inventing it is a bug. Rules marked **[test]** or **[lint]** fail CI (`lib/design-rules.test.ts`, `oxlint.config.ts`).
+Read this before building or changing UI. Every token, utility and component named here exists in the code; anything not listed does not exist, and inventing it is a bug. Rules marked **[test]** or **[lint]** fail CI (`lib/design-rules.test.ts`, `oxlint.config.ts`). The test scans `app/`, `components/`, `lib/` and `hooks/`, OG cards included; only `lib/generated/` (ts-rs types, no UI) is skipped.
 
 The character in one line: a white page, one blue, two type sizes, sharp corners, mono lowercase labels. Calm wins over busy.
 
@@ -38,7 +38,9 @@ Two sizes, period. Hierarchy comes from weight (400/700), colour and space, neve
 - Measure: `Section width="article"` is 620px (~78 characters of Heros), `width="wide"` is 840px for side-by-side map sections. A standalone copy block inside a wider layout caps at 520-560px.
 - Labels are mono lowercase, never `uppercase` or tracked caps. **[test]**
 - If you add a `--text-*` size to `@theme` (you shouldn't), register it in `lib/utils.ts` or `cn()` drops it next to a text colour. **[test]**
-- OG cards (`app/api/og/`) are a 600x315 layout shipped @2x, so the pair is 32px Heros Bold / 24px Geist Mono, plus one display numeral (the "30:00" convention).
+- OG cards (`app/api/og/`) are a 600x315 layout shipped @2x, so the pair is 32px Heros Bold / 24px Geist Mono, plus one display numeral (the "30:00" convention). **[test]**
+- Name a face through `font-heros` / `font-mono`, or `var(--font-heros)` / `var(--font-mono)` where only a string fits (SVG `fontFamily`, MapLibre DOM markers, `cssText`). Never write the family name: `next/font` registers Heros under a generated name, so `'TeX Gyre Heros'` silently falls back to system-ui. OG cards are the exception, since Satori registers its TTFs by family name. **[test]**
+- SVG text never sits under a computed `viewBox`, which would scale it off the two sizes. **[test]** The one exception is the dither hero label (`components/dither-hero.tsx`): its `viewBox` is the band's 1x CSS size and the label marks a spot on the map, so it has to scale with the `slice`-cropped image to stay on that spot.
 - Font: TeX Gyre Heros, decided. Allo B (ROND 0, 500/400 with Geist Mono) was compared on the real pages and rejected; see Taste › "Heros stays".
 - Two sanctioned exceptions, both legacy: `/statistika/podaci` sections and the tram map still render Inter (`app/fonts/inter.ts`). Never scope Inter to a new route.
 
@@ -83,9 +85,23 @@ Is it on a zg-blue, navy or ink solid?
 - Data colours stay data, outside the token system: ZET line colours (`lib/zagreb-tram-network.ts`, line JSON), map mode colours (`lib/transit.ts`, `lib/mode-colors.ts`), the reach ramp (`lib/reach-ramp.ts`).
 - CSS colour literals go in `app/globals.css` only. **[test]**
 
+### Where literals are allowed
+
+Each file below keeps a capped number of colour literals in TS/TSX; the cap can only go down, and no other file may hold one. **[test]**
+
+| File | Why it keeps literals |
+| --- | --- |
+| `lib/design-tokens.ts` | the hex mirror of `:root` itself |
+| `lib/mode-colors.ts`, `lib/transit.ts`, `lib/reach-ramp.ts` | data palettes: map mode colours and the reach ramp |
+| `lib/map-styles.ts`, `components/home/map-canvas.tsx` | MapLibre paint on `/karta`: basemap tint, route casing, the fallback leg colour, the out-of-reach and bike-share dot colours |
+| `app/statistika/bajs-station-map.tsx` | the same out-of-reach grey as `/karta`, in MapLibre paint |
+| `app/kvartovi/sections.tsx` | the two comparison-series blues in the kvart bars |
+| `app/api/og/home-card.tsx` | the counter-row separator dot from the Paper OG frame |
+| `app/promjene/*` | legacy: the diff map's own greys and shadows predate the tokens. Frozen; moving them onto `ink-faint`/`hairline` is a visible restyle of `/promjene`, so it ships with its own baselines |
+
 ## Surfaces, corners, borders
 
-- **Sharp corners everywhere.** No `rounded-*` on boxes, chips, buttons, rows, popovers, images. `rounded-full` is for circles only (route dots, rail dots, rings, spinners). **[test: four legacy radii on the /karta chips and one legend swatch are frozen; nothing may join them]**
+- **Sharp corners everywhere.** No `rounded-*` on boxes, chips, buttons, rows, popovers, images. `rounded-full` is for circles only (route dots, rail dots, rings, spinners). **[test]**
 - Borders: 1px `hairline`/`hairline-strong` for structure, 2px `zg-blue` or `ink` for emphasis (timelines, the search box, the active segment). Nothing in between.
 - Shadows only on things that float over a map or the page: `shadow-map` (map controls), `shadow-panel`, `shadow-dropdown` (menus, map popups), `shadow-soft` (nav menu), `shadow-ticket`. Cards on the page get a hairline, not a shadow.
 - Separating areas: a 2px `ground` (white) cut between fills, with tints at 80%, instead of a stroke.

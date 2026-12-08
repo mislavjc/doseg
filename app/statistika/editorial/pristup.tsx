@@ -20,7 +20,7 @@ export function Lollipop({
   const bar = accent === "blue" ? "bg-zg-blue" : "bg-ink-faint"
   return (
     <>
-      <span className={cn("size-[7px] shrink-0 rounded-[2px]", bar)} />
+      <span className={cn("size-[7px] shrink-0", bar)} />
       <span
         className={cn("h-0.5 shrink-0", bar)}
         style={{ width: `${pct}%` }}

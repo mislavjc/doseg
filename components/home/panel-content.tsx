@@ -282,13 +282,13 @@ export function JourneyStrip({
 }: {
   legs: Array<Leg>
   colors: Array<string>
-  /** Mini variant for the collapsed answer bar — shorter, tighter corners. */
+  /** Mini variant for the collapsed answer bar, shorter. */
   compact?: boolean
 }) {
   return (
     <div
       className={`flex shrink-0 gap-0.5 overflow-clip ${
-        compact ? "h-5 rounded-[3px]" : "h-8 rounded-[5px]"
+        compact ? "h-5" : "h-8"
       }`}
     >
       {legs.map((leg, i) => {
@@ -416,7 +416,7 @@ export function RouteSkeleton() {
         <Skeleton className="h-[22px] w-28" />
         <Skeleton className="h-[18px] w-56" />
       </div>
-      <Skeleton className="h-8 w-full rounded-[5px]" />
+      <Skeleton className="h-8 w-full" />
       <div className="flex flex-col gap-2.5">
         <Skeleton className="h-11 w-full" />
         <Skeleton className="h-11 w-full" />

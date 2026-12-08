@@ -25,14 +25,14 @@ export function ModeChip({
 }) {
   if (isWalkMode(mode)) {
     return (
-      <span className="flex h-6 w-[30px] shrink-0 items-center justify-center rounded-[5px] bg-hairline">
+      <span className="flex h-6 w-[30px] shrink-0 items-center justify-center bg-hairline">
         <span className="size-1.5 rounded-full bg-ink-faint" />
       </span>
     )
   }
   return (
     <span
-      className="flex h-6 w-[30px] shrink-0 items-center justify-center rounded-[5px]"
+      className="flex h-6 w-[30px] shrink-0 items-center justify-center"
       style={{ background: color ?? modeColorFor(mode) }}
     >
       {isBikeMode(mode) ? (

@@ -1,0 +1,40 @@
+{
+  "name": "trip",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "turbo run lint typecheck test && bun run knip && bun run dup",
+    "knip": "knip",
+    "dup": "jscpd",
+    "format": "oxfmt \"**/*.{ts,tsx}\"",
+    "format:check": "oxfmt --check \"**/*.{ts,tsx}\"",
+    "build:map": "bun scripts/map/build.ts"
+  },
+  "devDependencies": {
+    "@trip/core": "workspace:*",
+    "@types/bun": "^1.4.5",
+    "@types/d3-geo": "^3.1.1",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-server": "^3.0.4",
+    "@types/topojson-simplify": "^3.0.3",
+    "d3-geo": "^3.1.2",
+    "jscpd": "^5.4.3",
+    "knip": "^6.53.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "sharp": "^0.35.6",
+    "topojson-client": "^3.1.0",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3",
+    "turbo": "^2.11.14",
+    "typescript": "^7.0.2"
+  }
+}

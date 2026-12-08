@@ -1,0 +1,19 @@
+{
+  "threshold": 2,
+  "minTokens": 60,
+  "reporters": [
+    "console"
+  ],
+  "ignore": [
+    "**/node_modules/**",
+    "**/*.json",
+    "**/ios/**",
+    "**/.expo/**",
+    "**/data/**"
+  ],
+  "path": [
+    "apps",
+    "packages"
+  ],
+  "gitignore": true
+}

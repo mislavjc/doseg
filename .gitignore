@@ -1,0 +1,11 @@
+node_modules/
+.turbo/
+.expo/
+dist/
+web-build/
+ios/
+android/
+*.tsbuildinfo
+.DS_Store
+expo-env.d.ts
+.cache/

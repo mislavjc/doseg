@@ -40,24 +40,16 @@ function getAssets(): OgAssets {
   return cachedAssets
 }
 
-function MonoCaption({
-  children,
-  paddingTop = "0px",
-}: {
-  children: string
-  paddingTop?: string
-}) {
+function MonoCaption({ children }: { children: string }) {
   return (
     <div
       style={{
         fontFamily: "Geist Mono",
-        fontSize: "16px",
-        lineHeight: "20px",
-        letterSpacing: "0.64px",
+        fontSize: "24px",
+        lineHeight: "32px",
+        letterSpacing: "0.96px",
         color: ZG_BLUE,
         display: "flex",
-        // undefined style values crash satori's renderer, always pass a value
-        paddingTop,
       }}
     >
       {children}
@@ -112,7 +104,7 @@ function OgCard({
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          paddingTop: "54px",
+          paddingTop: "30px",
           gap: "6px",
         }}
       >
@@ -133,9 +125,9 @@ function OgCard({
         <div
           style={{
             fontFamily: "TeX Gyre Heros",
-            fontSize: "34px",
+            fontSize: "32px",
             fontWeight: 700,
-            lineHeight: "40px",
+            lineHeight: "44px",
             color: INK,
             display: "flex",
             paddingTop: "6px",
@@ -143,7 +135,7 @@ function OgCard({
         >
           {headline}
         </div>
-        {sub && <MonoCaption paddingTop="4px">{sub}</MonoCaption>}
+        {sub && <MonoCaption>{sub}</MonoCaption>}
       </div>
     </div>
   )
@@ -277,12 +269,10 @@ export function HeroMapWindow({
 export function HeroInfoBand({
   crumb,
   headline,
-  headlineSize,
   facts,
 }: {
   crumb: string
   headline: string
-  headlineSize: number
   facts: string
 }) {
   return (
@@ -322,7 +312,7 @@ export function HeroInfoBand({
         <div
           style={{
             fontFamily: "TeX Gyre Heros",
-            fontSize: `${headlineSize}px`,
+            fontSize: "32px",
             fontWeight: 700,
             lineHeight: "44px",
             color: INK,

@@ -39,7 +39,7 @@ function boundarySvg(hero: HomeHeroData): string {
   const d = `M ${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L ")} Z`
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewW} ${viewH}">` +
-    `<path d="${d}" fill="${ZG_BLUE}" fill-opacity="0.08" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>` +
+    `<path d="${d}" fill="${ZG_BLUE}" fill-opacity="0.08" stroke="${GROUND}" stroke-width="7" stroke-linejoin="round"/>` +
     `<path d="${d}" fill="none" stroke="${ZG_BLUE}" stroke-width="3.5" stroke-linejoin="round"/>` +
     `</svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
@@ -64,10 +64,10 @@ function MapWindow({
         style={{
           display: "flex",
           backgroundColor: ZG_BLUE,
-          color: "#fff",
+          color: GROUND,
           fontFamily: "Geist Mono",
-          fontSize: "28px",
-          lineHeight: "34px",
+          fontSize: "24px",
+          lineHeight: "32px",
           padding: "10px 22px",
         }}
       >
@@ -99,8 +99,8 @@ function Counter({
         style={{
           fontFamily: "TeX Gyre Heros",
           fontWeight: 700,
-          fontSize: "28px",
-          lineHeight: "34px",
+          fontSize: "32px",
+          lineHeight: "44px",
           color: blue ? ZG_BLUE : INK,
           display: "flex",
         }}
@@ -140,9 +140,9 @@ function InfoBand({ counts }: { counts: HomeOgCounts }) {
       <div
         style={{
           fontFamily: "TeX Gyre Heros",
-          fontSize: "44px",
+          fontSize: "32px",
           fontWeight: 700,
-          lineHeight: "50px",
+          lineHeight: "44px",
           color: INK,
           display: "flex",
         }}

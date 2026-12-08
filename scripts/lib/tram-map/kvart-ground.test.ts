@@ -40,16 +40,24 @@ function toSeg([x, y]: XY, [ax, ay]: XY, [bx, by]: XY) {
 const toEdge = (p: XY, r: Array<XY>) =>
   Math.min(...r.map((a, i) => toSeg(p, a, r[(i + 1) % r.length])))
 
-/** Which bank of a west-to-east line a point is on: 1 north, -1 south. */
+/**
+ * Which bank of a west-to-east line a point is on: 1 north, -1 south. The
+ * side of the nearest segment; when the nearest point is a vertex two
+ * segments share, the side of their summed unit normals there, since either
+ * segment alone can point the wrong way at a sharp bend.
+ */
 function bank(line: Array<XY>, p: XY) {
-  const i = line
-    .slice(1)
-    .map((b, k) => toSeg(p, line[k], b))
-    .reduce((best, d, k, all) => (d < all[best] ? k : best), 0)
-  const [[ax, ay], [bx, by]] = [line[i], line[i + 1]]
-  return Math.sign((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) < 0
-    ? 1
-    : -1
+  const d = line.slice(1).map((b, k) => toSeg(p, line[k], b))
+  const least = Math.min(...d)
+  const side = line.slice(1).reduce((sum, [bx, by], k) => {
+    if (d[k] > least + 1e-9) {
+      return sum
+    }
+    const [ax, ay] = line[k]
+    const len = Math.hypot(bx - ax, by - ay) || 1
+    return sum + ((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) / len
+  }, 0)
+  return side < 0 ? 1 : -1
 }
 
 const xy = (p: Pt): XY => [p.x, p.y]
@@ -90,15 +98,18 @@ const names = g.kvarts.map((k) => k.name)
  * reads about four times its true share and Trešnjevka sjever, holding the
  * centre's west side, a little over; the kvarts ringing the centre give way.
  * The snapped outlines add nothing to this: they stay within 25% of the
- * warped city.
+ * warped city. Pass 15's label-fit layout (--label-fit) widens the centre's
+ * west side further for its names, so Trešnjevka sjever reads about half as
+ * large again and Trešnjevka jug gives way to about 0.6, slack accepted for
+ * the names it buys.
  */
 const SPREAD = new Map<string, [number, number]>([
   ["Donji grad", [1, 4.25]],
-  ["Trešnjevka - sjever", [0.75, 1.4]],
+  ["Trešnjevka - sjever", [0.75, 1.55]],
   ["Maksimir", [0.55, 1]],
   ["Donja Dubrava", [0.65, 1]],
   ["Peščenica - Žitnjak", [0.65, 1]],
-  ["Trešnjevka - jug", [0.65, 1]],
+  ["Trešnjevka - jug", [0.55, 1]],
 ])
 const TRUE: [number, number] = [0.75, 1.25]
 const boundsOf = (name: string) => SPREAD.get(name) ?? TRUE

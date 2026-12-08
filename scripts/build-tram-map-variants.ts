@@ -115,6 +115,39 @@ function chromeOf(vp: string, width: number, height: number): Array<Rect> {
 const SCALE = Number(process.env.SCALE ?? "1")
 /** Px of ground the poster keeps around the stations: names, then a margin. */
 const POSTER_PAD = 160
+/**
+ * Px of ground each page level keeps around the stations, so the kvart
+ * washes still reach the screen edges at the widest zoom.
+ */
+const LOD_PAD = 640
+/**
+ * Below this zoom (a phone fitted to the whole network) a level names only
+ * the termini and the main hubs.
+ */
+const LOW_K = 0.09
+/** Px beside the network's own width that low-zoom names may reach. */
+const LOW_EDGE = 28
+/**
+ * The main hubs, and the way each one's leader runs first when its name
+ * needs one: Jelačić's up into Gornji grad, the station's down into Trnje.
+ */
+const HUBS = new Map([
+  ["Trg bana Josipa Jelačića", -1],
+  ["Glavni kolodvor", 1],
+])
+/** Termini at the network's far ends that may take a leader too. */
+const LEADERED = new Map([
+  ["Dubec", -1],
+  ["Savišće", 1],
+  ["Sopot", 1],
+  ["Prečko", 1],
+  ["Savski most", 1],
+  ["Žitnjak", 1],
+  ["Mihaljevac", -1],
+])
+/** Px a leader grows by while looking for clear ground, and its longest. */
+const LEADER_STEP = 4
+const LEADER_MAX = 160
 /** The core interchanges that keep the Heros voice in recipe C. */
 const CORE = new Set([
   "Frankopanska",
@@ -619,21 +652,26 @@ interface Screen {
  * The frame and screen of a view: the opening view, the whole map at SCALE
  * (poster), or a viewport at SCALE centred on Jelačić.
  */
-function viewOf(data: TramMapData, vp: Viewport) {
+function viewOf(
+  data: TramMapData,
+  vp: Viewport,
+  scale = SCALE,
+  pad = POSTER_PAD
+) {
   const [width, height, zoom] = VIEWPORTS[vp]
   if (zoom > 0) {
     return { width, height, s: screenOf(data, vp) }
   }
-  const k = SCALE
+  const k = scale
   if (vp === "poster") {
     const xs = data.stations.map((st) => st.x)
     const ys = data.stations.map((st) => st.y)
     const [vx, vy] = [Math.min(...xs), Math.min(...ys)]
     const [vw, vh] = [Math.max(...xs) - vx, Math.max(...ys) - vy]
     return {
-      width: Math.ceil(vw * k + 2 * POSTER_PAD),
-      height: Math.ceil(vh * k + 2 * POSTER_PAD),
-      s: { k, ox: POSTER_PAD - vx * k, oy: POSTER_PAD - vy * k },
+      width: Math.ceil(vw * k + 2 * pad),
+      height: Math.ceil(vh * k + 2 * pad),
+      s: { k, ox: pad - vx * k, oy: pad - vy * k },
     }
   }
   const c = data.stations.find((st) => st.name === "Trg bana Josipa Jelačića")
@@ -980,6 +1018,11 @@ interface Label {
   weight?: number
   fill?: string
   lh?: number
+  /**
+   * Low-zoom names away from their mark: the leader's start at the mark,
+   * px, and its end as an offset from the name's baseline start.
+   */
+  leader?: [number, number, number, number]
 }
 
 /** A stop name's box in px, from its first baseline. */
@@ -1078,6 +1121,62 @@ function withChrome(chrome: Array<Rect>, s: Screen, obs: Obstacles) {
   }, obs)
 }
 
+/**
+ * Walls just outside the stations' own width, so low-zoom names stay over
+ * the network and a phone fitted to it keeps them whole.
+ */
+function withSides(
+  obs: Obstacles,
+  stations: Array<TramMapStationLayout>,
+  k: number
+) {
+  const xs = stations.map((st) => st.x)
+  const ys = stations.map((st) => st.y)
+  const half = 400 / k
+  const [top, bottom] = [Math.min(...ys) - half, Math.max(...ys) + half]
+  const edge = LOW_EDGE / k + half
+  return [Math.min(...xs) - edge, Math.max(...xs) + edge].reduce(
+    (o, x) =>
+      withBand(
+        o,
+        linePath([
+          [x, top],
+          [x, bottom],
+        ]),
+        half
+      ),
+    obs
+  )
+}
+
+/** Placed names as page labels: baseline-left px at the screen's zoom. */
+function toLabels(
+  stations: TramMapData["stations"],
+  placed: Map<string, number>,
+  s: Screen,
+  lw: number,
+  lightHubs: boolean
+): Array<Label> {
+  return stations.flatMap((st) => {
+    const c = placed.get(st.id)
+    if (c === undefined) {
+      return []
+    }
+    const at = labelAt(st, c, s.k, lw)
+    return [
+      {
+        lines: labelLines(st, c),
+        x: r1(s.ox + at.x * s.k),
+        y: r1(s.oy + at.y * s.k),
+        size: labelFont(st, c).size,
+        font: st.kind === "tick" ? "mono" : "heros",
+        id: st.id,
+        weight: lightHubs && st.kind === "interchange" ? 400 : undefined,
+      },
+    ]
+  })
+}
+
 function labels(
   r: Recipe,
   layout: TramMapLayout,
@@ -1120,6 +1219,31 @@ function labels(
           linePath(geo.savaLine),
           (SAVA_W / 2 + SAVA_GAP) / s.k
         )
+  if (s.k < LOW_K) {
+    const ends = new Set(
+      layout.lines.filter((l) => !l.isNight).flatMap((l) => l.terminals)
+    )
+    return lowPlacement(data, ends, clear, s.k).map(({ st, c, leader }) => {
+      const at = labelAt(st, c, s.k, data.lineWidth)
+      const [x, y] = [s.ox + at.x * s.k, s.oy + at.y * s.k]
+      return {
+        lines: labelLines(st, c),
+        x: r1(x),
+        y: r1(y),
+        size: labelFont(st, c).size,
+        font: "heros" as const,
+        id: st.id,
+        leader:
+          leader &&
+          ([
+            r1(s.ox + leader[0] * s.k),
+            r1(s.oy + leader[1] * s.k),
+            r1(s.ox + leader[2] * s.k - x),
+            r1(s.oy + leader[3] * s.k - y),
+          ] as [number, number, number, number]),
+      }
+    })
+  }
   const first = placeLabels(all, clear(data), s.k)
   const stations = all.map((st) =>
     st.kind === "tick" || first.has(st.id) || r.stop !== "tick"
@@ -1141,25 +1265,157 @@ function labels(
       placed.set(id, c)
     }
   }
-  return stations.flatMap((st) => {
-    const c = placed.get(st.id)
-    if (c === undefined) {
-      return []
+  return toLabels(stations, placed, s, data.lineWidth, r.lightHubs === true)
+}
+
+/**
+ * A phone fitted to the whole network names only the termini and the main
+ * hubs, within the network's own width and clear of every strand. The termini
+ * take the spots beside their marks first, kept off the drop below each hub
+ * whose leader runs south. Then the northern hubs, the LEADERED termini left
+ * unnamed and last the southern hubs, whose names go deepest, take the
+ * nearest clear ground above or below their marks on a hairline leader that
+ * crosses no name.
+ */
+function lowPlacement(
+  data: TramMapData,
+  ends: Set<string>,
+  clear: (d: TramMapData) => Obstacles,
+  k: number
+) {
+  const hubs = data.stations.filter((st) => HUBS.has(st.name))
+  const south = hubs.filter((st) => HUBS.get(st.name) === 1)
+  const termini = data.stations.filter(
+    (st) => ends.has(st.name) && !HUBS.has(st.name)
+  )
+  const lined = withSides(
+    clear({ ...data, stations: [...hubs, ...termini] }),
+    data.stations,
+    k
+  )
+  const drops = south.reduce((o, st) => {
+    const from = Math.max(st.mark.y1, st.mark.y2)
+    return withBand(
+      o,
+      linePath([
+        [st.x, from],
+        [st.x, from + LEADER_MAX / k],
+      ]),
+      SAVA_GAP / k
+    )
+  }, lined)
+  const out: Array<Named> = []
+  for (const [id, c] of placeLabels(termini, drops, k)) {
+    const st = termini.find((t) => t.id === id)
+    if (st) {
+      out.push({ st, c })
     }
-    const at = labelAt(st, c, s.k, data.lineWidth)
-    return [
-      {
-        lines: labelLines(st, c),
-        x: r1(s.ox + at.x * s.k),
-        y: r1(s.oy + at.y * s.k),
-        size: labelFont(st, c).size,
-        font: st.kind === "tick" ? "mono" : "heros",
-        id: st.id,
-        weight:
-          r.lightHubs === true && st.kind === "interchange" ? 400 : undefined,
-      },
-    ]
-  })
+  }
+  const away = [
+    ...hubs.filter((st) => !south.includes(st)),
+    ...termini.filter(
+      (st) => LEADERED.has(st.name) && !out.some((n) => n.st.id === st.id)
+    ),
+    ...south,
+  ]
+  for (const st of away) {
+    const names = out.map(
+      ({ st: o, c }) => labelAt(o, c, k, lined.lineWidth).box
+    )
+    const n = onLeader(st, walled(lined, out, k), k, names)
+    if (n) {
+      out.push(n)
+    }
+  }
+  return out
+}
+
+type Named = {
+  st: TramMapStationLayout
+  c: number
+  /** Map units: where the leader leaves the mark and meets the name. */
+  leader?: [number, number, number, number]
+}
+
+/**
+ * The nearest clear spot for a station's name along a leader straight up or
+ * down from its mark, growing the leader LEADER_STEP px at a time: the mark
+ * is stretched to the leader's end and the name placed beside that end.
+ */
+function onLeader(
+  st: TramMapStationLayout,
+  obs: Obstacles,
+  k: number,
+  names: Array<[number, number, number, number]>
+): Named | undefined {
+  const { x1, y1, x2, y2 } = st.mark
+  const [top, bottom] = [Math.min(y1, y2), Math.max(y1, y2)]
+  const first = HUBS.get(st.name) ?? LEADERED.get(st.name) ?? -1
+  for (const dir of [first, -first]) {
+    for (let px = 0; px <= LEADER_MAX; px += LEADER_STEP) {
+      const from = dir < 0 ? top : bottom
+      const to = from + (dir * px) / k
+      const reach = {
+        ...st,
+        kind: "terminal" as const,
+        mark: { x1: st.x, y1: from, x2: st.x, y2: to, broj: null },
+        label: { ...st.label, x: st.x - st.label.w / 2, y: to + dir * 40 },
+      }
+      const c = placeLabels([reach], obs, k).get(st.id)
+      if (c === undefined) {
+        continue
+      }
+      if (px === 0) {
+        return { st, c: placeLabels([st], obs, k).get(st.id) ?? c }
+      }
+      const box = labelAt(reach, c, k, obs.lineWidth).box
+      const ex = Math.max(box[0], Math.min(box[2], st.x))
+      const ey = Math.max(box[1], Math.min(box[3], to))
+      const mx = (x1 + x2) / 2
+      const pad = SAVA_GAP / k
+      const crosses = names.some(([a, b, c2, d]) =>
+        Array.from({ length: 33 }, (_, i) => i / 32).some((t) => {
+          const [px2, py2] = [mx + (ex - mx) * t, from + (ey - from) * t]
+          return (
+            px2 > a - pad && px2 < c2 + pad && py2 > b - pad && py2 < d + pad
+          )
+        })
+      )
+      if (crosses) {
+        continue
+      }
+      return { st: reach, c, leader: [(x1 + x2) / 2, from, ex, ey] }
+    }
+  }
+  return undefined
+}
+
+/** The obstacles with every placed name's box and leader as a wall. */
+function walled(obs: Obstacles, placed: Array<Named>, k: number) {
+  return placed.reduce((o, { st, c, leader }) => {
+    const [a, b, x, y] = labelAt(st, c, k, obs.lineWidth).box
+    const led = leader
+      ? withBand(
+          o,
+          linePath([
+            [leader[0], leader[1]],
+            [leader[2], leader[3]],
+          ]),
+          SAVA_GAP / k
+        )
+      : o
+    return withBand(
+      led,
+      linePath([
+        [a, b],
+        [x, b],
+        [x, y],
+        [a, y],
+        [a, b],
+      ]),
+      SAVA_GAP / k
+    )
+  }, obs)
 }
 
 /**
@@ -1329,10 +1585,48 @@ function onScreen(layout: TramMapLayout, s: Screen, tx: (d: string) => string) {
   }
 }
 
-function render(env: Env, key: string, r: Recipe, vp: Viewport) {
-  const { width, height, s } = viewOf(env.base, vp)
-  const chrome = chromeOf(vp, width, height)
-  const tx = (p: string) => transform(p, s)
+/** One zoom level for the page (LODS=): K's layers in px at that zoom. */
+function writeLod(
+  file: string,
+  [width, height]: [number, number],
+  s: Screen,
+  strand: number,
+  layout: ReturnType<typeof assemble>,
+  tx: (d: string) => string,
+  parts: { ground: string; seams: string; marks: string; labels: Array<Label> }
+) {
+  const paths = (night: boolean) =>
+    layout.lines
+      .filter((l) => l.isNight === night)
+      .map((l) => ({ broj: l.broj, d: tx(l.d) }))
+  writeFileSync(
+    file,
+    JSON.stringify({
+      k: s.k,
+      ox: s.ox,
+      oy: s.oy,
+      width,
+      height,
+      strand,
+      ground: parts.ground,
+      strands: paths(false),
+      night: paths(true),
+      seams: parts.seams,
+      marks: parts.marks,
+      labels: parts.labels.map((l) => Object.assign({ box: labelBox(l) }, l)),
+    })
+  )
+  console.log(`${file}: k ${s.k.toFixed(3)}, ${parts.labels.length} labels`)
+}
+
+/** The layout redrawn at a screen's strand pitch, its keylines and its ground. */
+function drawn(
+  env: Env,
+  r: Recipe,
+  s: Screen,
+  frame: [number, number],
+  tx: (d: string) => string
+) {
   const strands = { pitch: r.w / s.k, radius: r.radius / s.k }
   const river = riverFor(env.ctx, env.sava)
   const layout = assemble(
@@ -1347,18 +1641,37 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
       : env.geo.savaLine.map(([x, y]) => ({ x, y }))
   )
   const seams = keylines(env, strands.pitch, strands.radius)
-  const { paint, token } = env
   const g: Ground = {
-    width,
-    height,
+    width: frame[0],
+    height: frame[1],
     tx,
     river: tx(layout.river.d),
     geo: env.geo,
-    fabric: fabricAt(env.fabric, s, tx, [width, height]),
-    token,
+    fabric: fabricAt(env.fabric, s, tx, frame),
+    token: env.token,
     trams: daySegments(layout, tx),
     strand: r.w,
   }
+  return { layout, seams, g, pitch: strands.pitch }
+}
+
+function render(
+  env: Env,
+  key: string,
+  r: Recipe,
+  vp: Viewport,
+  lod?: { scale: number; file: string }
+) {
+  const { width, height, s } = viewOf(
+    env.base,
+    vp,
+    lod?.scale,
+    lod ? LOD_PAD : POSTER_PAD
+  )
+  const chrome = chromeOf(vp, width, height)
+  const tx = (p: string) => transform(p, s)
+  const { layout, seams, g, pitch } = drawn(env, r, s, [width, height], tx)
+  const { paint, token } = env
   const strokes = [
     ...layout.lines
       .filter((l) => !l.isNight)
@@ -1377,13 +1690,21 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
       inFrame(l, width, height)
     )
   )
+  const ground = r.background(g) + railLayer(r, g, stops)
+  const stationMarks = marks(
+    r,
+    layout,
+    s,
+    pitch,
+    paint,
+    new Set(stops.map((l) => l.id))
+  )
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     `<rect width="${width}" height="${height}" fill="${paint.ground}"/>`,
-    r.background(g),
-    railLayer(r, g, stops),
+    ground,
     `<g fill="none" stroke-linejoin="${r.radius === 0 ? "miter" : "round"}" stroke-linecap="butt">${strokes.join("")}</g>`,
-    marks(r, layout, s, strands.pitch, paint, new Set(stops.map((l) => l.id))),
+    stationMarks,
     process.env.NIGHT_LINES === "1" ? nightLines(layout, tx, token) : "",
     "</svg>",
   ].join("")
@@ -1398,6 +1719,15 @@ function render(env: Env, key: string, r: Recipe, vp: Viewport) {
       [width, height]
     ),
   ]
+  if (lod) {
+    writeLod(lod.file, [width, height], s, r.w, layout, tx, {
+      ground,
+      seams: seams.map((p) => tx(p)).join(""),
+      marks: stationMarks,
+      labels: placed,
+    })
+    return
+  }
   const file = join(OUT, `${key}-${vp}.json`)
   const out = {
     name: r.name,
@@ -1459,6 +1789,16 @@ async function main() {
       `app/fonts/TeXGyreHeros-${font}.woff2`,
       join(OUT, `TeXGyreHeros-${font}.woff2`)
     )
+  }
+  const lods = process.env.LODS?.split(",").map(Number)
+  if (lods) {
+    lods.forEach((scale, i) =>
+      render(env, "K", RECIPES.K, "poster", {
+        scale,
+        file: join(OUT, `lod-${i}.json`),
+      })
+    )
+    return
   }
   const only = process.env.RECIPES?.split(",")
   const views = process.env.VIEWS?.split(",") ?? ["desktop", "mobile"]

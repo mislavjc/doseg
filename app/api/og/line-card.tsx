@@ -8,6 +8,7 @@ import type { LinePageData } from "@/lib/generated/LinePageData"
 import { loadHeroMeta } from "@/lib/line-data"
 
 import {
+  GROUND,
   HeroInfoBand,
   HeroMapWindow,
   ZG_BLUE,
@@ -39,19 +40,19 @@ function overlaySvg(data: LinePageData): string | null {
   const dots = overlay.innerDots
     .map(
       ([x, y]) =>
-        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="#fff" stroke="${ZG_BLUE}" stroke-width="3"/>`
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${GROUND}" stroke="${ZG_BLUE}" stroke-width="3"/>`
     )
     .join("")
   const [fx, fy] = overlay.first
   const [lx, ly] = overlay.last
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_W} ${VIEW_H}">` +
-    `<path d="${overlay.path}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${overlay.path}" fill="none" stroke="${GROUND}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>` +
     `<path d="${overlay.path}" fill="none" stroke="${ZG_BLUE}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` +
     dots +
-    `<circle cx="${fx}" cy="${fy}" r="8.5" fill="#fff" stroke="${ZG_BLUE}" stroke-width="3.5"/>` +
+    `<circle cx="${fx}" cy="${fy}" r="8.5" fill="${GROUND}" stroke="${ZG_BLUE}" stroke-width="3.5"/>` +
     `<circle cx="${lx}" cy="${ly}" r="12.5" fill="none" stroke="${ZG_BLUE}" stroke-width="2.5"/>` +
-    `<circle cx="${lx}" cy="${ly}" r="8.5" fill="${ZG_BLUE}" stroke="#fff" stroke-width="3.5"/>` +
+    `<circle cx="${lx}" cy="${ly}" r="8.5" fill="${ZG_BLUE}" stroke="${GROUND}" stroke-width="3.5"/>` +
     `</svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
@@ -89,7 +90,6 @@ export function renderLineOgCard(data: LinePageData): ImageResponse | null {
     <HeroInfoBand
       crumb={`doseg.hr / sve linije / linija ${data.broj} · vozni red`}
       headline={`Linija ${data.broj}: ${data.terminals[0]} - ${data.terminals[1]}`}
-      headlineSize={32}
       facts={facts}
     />
   )

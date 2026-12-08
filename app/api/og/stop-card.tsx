@@ -7,6 +7,7 @@ import type { LineHeroMeta } from "@/lib/line-data"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 
 import {
+  GROUND,
   HeroInfoBand,
   HeroMapWindow,
   ZG_BLUE,
@@ -70,10 +71,10 @@ export function renderStopOgCard(
           style={{
             display: "flex",
             backgroundColor: ZG_BLUE,
-            color: "#fff",
+            color: GROUND,
             fontFamily: "Geist Mono",
-            fontSize: "30px",
-            lineHeight: "38px",
+            fontSize: "24px",
+            lineHeight: "32px",
             padding: "6px 16px",
           }}
         >
@@ -85,7 +86,7 @@ export function renderStopOgCard(
             height: "30px",
             borderRadius: "50%",
             backgroundColor: ZG_BLUE,
-            border: "4px solid #fff",
+            border: `4px solid ${GROUND}`,
             boxShadow: `0 0 0 3px ${ZG_BLUE}`,
           }}
         />
@@ -98,7 +99,6 @@ export function renderStopOgCard(
           : "doseg.hr / sve stanice"
       }
       headline={`Stanica ${data.name}`}
-      headlineSize={34}
       facts={factsText(data)}
     />
   )

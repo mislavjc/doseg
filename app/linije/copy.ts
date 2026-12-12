@@ -239,10 +239,26 @@ export function vozniRedNote(data: LinePageData): string {
     : " Polasci za radni dan, subotu i nedjelju."
 }
 
-/** Departure-terminal display name per direction (column headers, toggles). */
+export function downstreamTerminal(data: LinePageData, i: number) {
+  const { stops } = data.directions[i]
+  const terminal = data.terminals[i]
+  return stops[0].name === terminal
+    ? undefined
+    : stops.find((stop) => stop.name === terminal && stop.offsetMin > 0)
+}
+
 export function departureTerminals(data: LinePageData): Array<string> {
-  return data.directions.map((_, i) =>
-    i === 0 ? data.terminals[0] : data.terminals[1]
+  return data.directions.map(({ stops }, i) =>
+    downstreamTerminal(data, i) ? stops[0].name : data.terminals[i]
+  )
+}
+
+export function routeHeading(data: LinePageData): string {
+  const origins = departureTerminals(data)
+  return routeName(
+    data.terminals.map((name, i) =>
+      origins[i] && origins[i] !== name ? `${name} (${origins[i]})` : name
+    )
   )
 }
 
@@ -288,7 +304,7 @@ export function introText(data: LinePageData): string {
   const range = peakRange(data)
   const first = clockTime(data.stats.firstDeparture)
   const last = clockTime(data.stats.lastDeparture)
-  const tail = `Prvi ${noun} s terminala ${data.terminals[0]} kreće u ${first}, zadnji u ${last}, a od kraja do kraja vozi ${trajanje} ${krozStanica}.`
+  const tail = `Prvi ${noun} s terminala ${departureTerminals(data)[0]} kreće u ${first}, zadnji u ${last}, a od kraja do kraja vozi ${trajanje} ${krozStanica}.`
   if (range) {
     const [lo, hi] = range
     const spica =
@@ -319,7 +335,7 @@ export function withBrand(title: string): string {
 export function lineTitle(data: LinePageData): string {
   const lead =
     data.mode === "tram" ? `Tramvaj ${data.broj}` : `ZET ${data.broj}`
-  return withBrand(`${lead} ${routeName(data.terminals)}: vozni red i stanice`)
+  return withBrand(`${lead} ${routeHeading(data)}: vozni red i stanice`)
 }
 
 const MODE_GEN: Record<LineMode, string> = {
@@ -348,7 +364,7 @@ export function lineMetaDescription(
   data: LinePageData,
   validFrom: string
 ): string {
-  const route = routeName(data.terminals)
+  const route = routeHeading(data)
   const stops = data.directions[0].stops.length
   const stanice = `${stops} ${plural(stops, "stanica", "stanice", "stanica")}`
   const via = data.via.length > 0 ? `, među njima ${data.via.join(" i ")}` : ""

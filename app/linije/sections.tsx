@@ -27,11 +27,12 @@ import {
   cap,
   clockTime,
   departureTerminals,
+  downstreamTerminal,
   introText,
   numberWord,
   peakRange,
   plural,
-  routeName,
+  routeHeading,
   serviceHistogram,
   serviceStatus,
   weekendKind,
@@ -68,7 +69,7 @@ export function Naslov({
         ]}
       />
       <PageTitle className="mt-4">
-        Linija {data.broj}: {routeName(data.terminals)}.
+        Linija {data.broj}: {routeHeading(data)}.
       </PageTitle>
       <Body className="mt-1 text-ink-muted">
         {MODE_NOUN[data.mode]}
@@ -322,6 +323,15 @@ export function buildFaq(data: LinePageData): Array<FaqItem> {
   }
 
   const items: Array<FaqItem> = []
+  for (const [i, direction] of data.directions.entries()) {
+    const stop = downstreamTerminal(data, i)
+    if (stop) {
+      items.push({
+        q: `Odakle kreće linija ${data.broj} u smjeru ${direction.headsign}?`,
+        a: `Polasci u voznom redu su s terminala ${direction.stops[0].name}. Do stanice ${stop.name} vožnja traje oko ${stop.offsetMin} ${plural(stop.offsetMin, "minutu", "minute", "minuta")}.`,
+      })
+    }
+  }
   const noun = MODE_NOUN[data.mode]
   const range = peakRange(data)
 

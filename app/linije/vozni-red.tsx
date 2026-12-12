@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 
-import { currentNow, nextDeparture } from "./departures"
+import { currentNow, tableMinute, upcomingDepartures } from "./departures"
 import type { Now } from "./departures"
 import { SmjerToggle } from "./smjer-toggle"
 import { useClock } from "./use-clock"
@@ -15,7 +15,7 @@ import { useClock } from "./use-clock"
  * Full timetable, all day types and both directions (Paper "Vozni red
  * tablice"). Server renders the plain table; after hydration the component
  * grays out departed times and marks the next departure with a blue chip.
- * GTFS hours ≥ 24 are night service and display as 00–03.
+ * GTFS hours ≥ 24 are night service and display modulo 24.
  */
 
 const DAY_GROUPS = [
@@ -44,7 +44,7 @@ function MinuteCell({
 }: {
   minutes: Array<number>
   hour: number
-  now: Now | null
+  now: number | null
   nextDep: number | null
   isCurrentRow: boolean
 }) {
@@ -53,7 +53,7 @@ function MinuteCell({
       {minutes.map((m, i) => {
         const t = hour * 60 + m
         const label = String(m).padStart(2, "0")
-        if (now && t === nextDep) {
+        if (t === nextDep) {
           return (
             <span
               // oxlint-disable-next-line react/no-array-index-key -- a minute can repeat within an hour; position is the identity
@@ -64,7 +64,7 @@ function MinuteCell({
             </span>
           )
         }
-        const past = now !== null && t < now.serviceMin
+        const past = now !== null && t < now
         return (
           <span
             // oxlint-disable-next-line react/no-array-index-key -- a minute can repeat within an hour; position is the identity
@@ -90,18 +90,18 @@ function DayTable({
   rows,
   terminals,
   now,
+  dayKey,
+  nextDeps,
   activeDir,
 }: {
   rows: Array<Array<HourRow>>
   terminals: Array<string>
   now: Now | null
+  dayKey: keyof LineTimetable
+  nextDeps: Array<number | null>
   activeDir: number
 }) {
   const hours = mergedHours(rows)
-  // Next departure per direction (first time ≥ now across the whole day).
-  const nextDeps = rows.map((dir) =>
-    now ? nextDeparture(dir, now.serviceMin) : null
-  )
 
   return (
     <div>
@@ -122,12 +122,11 @@ function DayTable({
         ))}
       </div>
       {hours.map((hour) => {
-        const isCurrentRow =
-          now !== null &&
-          now.serviceMin >= hour * 60 &&
-          now.serviceMin < (hour + 1) * 60
-        const rowPast =
-          now !== null && !isCurrentRow && (hour + 1) * 60 <= now.serviceMin
+        const minute = now
+          ? tableMinute(now, dayKey, hour, hours[hours.length - 1])
+          : null
+        const isCurrentRow = minute !== null && Math.floor(minute / 60) === hour
+        const rowPast = minute !== null && (hour + 1) * 60 <= minute
         return (
           <div
             key={hour}
@@ -156,7 +155,7 @@ function DayTable({
                 <MinuteCell
                   minutes={dir.find((r) => r.hour === hour)?.minutes ?? []}
                   hour={hour}
-                  now={now}
+                  now={minute}
                   nextDep={nextDeps[di]}
                   isCurrentRow={isCurrentRow}
                 />
@@ -180,6 +179,9 @@ export function VozniRed({
   const clock = useClock()
   const now = clock ? currentNow(clock) : null
   const [activeDir, setActiveDir] = useState(0)
+  const upcoming = terminals.map(
+    (_, i) => now && upcomingDepartures(timetable, i, now, 1)
+  )
 
   return (
     <div>
@@ -197,7 +199,6 @@ export function VozniRed({
       {DAY_GROUPS.map((group, gi) => {
         const rows = timetable[group.key]
         const hasService = rows.some((dir) => dir.length > 0)
-        const isToday = now?.dayKey === group.key
         return (
           <div key={group.key} className={cn(gi > 0 && "pt-10")}>
             <p className="pb-3 font-mono text-label text-zg-blue">
@@ -207,7 +208,11 @@ export function VozniRed({
               <DayTable
                 rows={rows}
                 terminals={terminals}
-                now={isToday ? now : null}
+                now={now}
+                dayKey={group.key}
+                nextDeps={upcoming.map((up) =>
+                  up?.serviceDay === group.key ? up.serviceMinute : null
+                )}
                 activeDir={activeDir}
               />
             ) : (

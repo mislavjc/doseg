@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
+import { loadLineData } from "@/lib/line-data"
 
 import {
   clockTime,
+  departureTerminals,
+  downstreamTerminal,
   lineMetaDescription,
   lineTitle,
   numberWord,
@@ -12,6 +15,17 @@ import {
   serviceHistogram,
   serviceSpan,
 } from "./copy"
+
+it("distinguishes the Iver origin from the 269 route name", () => {
+  const data = loadLineData("269")!
+  expect(departureTerminals(data)).toEqual(["Borongaj", "Iver"])
+  expect(downstreamTerminal(data, 1)).toMatchObject({
+    name: "Sesvetski Kraljevec",
+    offsetMin: 6,
+  })
+  expect(lineTitle(data)).toContain("Borongaj - Sesvetski Kraljevec (Iver)")
+  expect(routeName(data.terminals)).toBe("Borongaj - Sesvetski Kraljevec")
+})
 
 // ---------------------------------------------------------------------------
 // plural() — Croatian paukal / genitive rules

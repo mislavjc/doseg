@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest"
 
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
+import { loadLineData } from "@/lib/line-data"
 
 import {
   currentNow,
   hhmm,
   nextDeparture,
+  tableMinute,
   upcomingDepartures,
   whenLabel,
 } from "./departures"
@@ -31,7 +33,7 @@ const night: LineTimetable = {
 }
 
 // 2026-12-08 is a Tuesday.
-const at = (iso: string) => currentNow(new Date(iso))
+const at = (iso: string) => currentNow(new Date(`${iso}+01:00`))
 
 /** Next departure from one terminal at a local wall-clock time, as shown. */
 function next(tt: LineTimetable, dir: number, iso: string) {
@@ -48,13 +50,93 @@ function next(tt: LineTimetable, dir: number, iso: string) {
 }
 
 describe("currentNow()", () => {
-  it("keeps the small hours on the previous service day", () => {
-    expect(at("2026-12-08T01:30:00")).toEqual({
+  it("uses Zagreb calendar days, including after midnight", () => {
+    expect(at("2026-12-08T01:30:00")).toMatchObject({
       dayKey: "radniDan",
-      serviceMin: 25 * 60 + 30,
-      weekday: 1,
+      minute: 90,
+      weekday: 2,
     })
-    expect(at("2026-12-07T01:30:00").dayKey).toBe("nedjelja")
+    expect(currentNow(new Date("2026-12-06T23:00:00Z"))).toMatchObject({
+      dayKey: "radniDan",
+      weekday: 1,
+      minute: 0,
+    })
+  })
+  it.each([
+    ["2026-03-29T00:59:00Z", 119],
+    ["2026-03-29T01:00:00Z", 180],
+    ["2026-10-25T00:59:00Z", 179],
+    ["2026-10-25T01:00:00Z", 120],
+    ["2026-07-04T22:00:00Z", 0],
+  ] as const)("tracks Zagreb DST at %s", (iso, minute) => {
+    expect(currentNow(new Date(iso))).toMatchObject({
+      dayKey: "nedjelja",
+      minute,
+    })
+  })
+})
+
+describe("ZET overnight service", () => {
+  it("skips the spring gap and counts elapsed minutes across both DST transitions", () => {
+    const spring = currentNow(new Date("2026-03-29T00:59:00Z"))
+    const autumn = currentNow(new Date("2026-10-25T00:59:00Z"))
+    const timetable = { ...night, subota: [day([26, [20]], [27, [5]])] }
+    expect(upcomingDepartures(timetable, 0, spring)).toMatchObject({
+      times: [185],
+      ahead: 6,
+    })
+    expect(upcomingDepartures(timetable, 0, autumn)).toMatchObject({
+      times: [185],
+      ahead: 66,
+    })
+  })
+  it.each(["31", "32", "33", "34", "172", "233"])(
+    "keeps line %s running after 04:00",
+    (broj) => {
+      const { timetable } = loadLineData(broj)!
+      const now = at("2026-12-13T04:00:00")
+      for (const [i, rows] of timetable.subota.entries()) {
+        const first = nextDeparture(rows, 28 * 60)
+        expect(first).not.toBeNull()
+        expect(upcomingDepartures(timetable, i, now)).toMatchObject({
+          dayOffset: 0,
+          serviceDay: "subota",
+          serviceMinute: first,
+        })
+      }
+    }
+  )
+  it.each(["03:59", "04:00", "04:14", "04:15"])(
+    "shows 04:15 at %s followed by Sunday runs",
+    (time) => {
+      const { timetable } = loadLineData("172")!
+      const now = at(`2026-12-13T${time}:00`)
+      expect(upcomingDepartures(timetable, 1, now)?.times.map(hhmm)).toEqual([
+        "04:15",
+        "05:20",
+        "05:55",
+      ])
+      expect(tableMinute(now, "subota", 28, 28)).toBe(now.minute + 1440)
+      expect(next(timetable, 1, "2026-12-13T04:16:00").times[0]).toBe("05:20")
+    }
+  )
+  it("interleaves service days instead of exhausting yesterday first", () => {
+    const timetable = {
+      ...night,
+      subota: [day([28, [15, 45]])],
+      nedjelja: [day([4, [5, 30]])],
+    }
+    expect(next(timetable, 0, "2026-12-13T04:00:00").times).toEqual([
+      "04:05",
+      "04:15",
+      "04:30",
+    ])
+  })
+  it("shows Zagreb departures from Borongaj at 12:02 UTC", () => {
+    const now = currentNow(new Date("2026-12-12T12:02:00Z"))
+    expect(
+      upcomingDepartures(loadLineData("269")!.timetable, 0, now)?.times[0]
+    ).toBe(13 * 60 + 15)
   })
 })
 

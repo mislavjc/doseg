@@ -3,7 +3,13 @@
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import { cn } from "@/lib/utils"
 
-import { currentNow, hhmm, upcomingDepartures, whenLabel } from "./departures"
+import {
+  currentNow,
+  hhmm,
+  TIME_ZONE,
+  upcomingDepartures,
+  whenLabel,
+} from "./departures"
 import type { Now } from "./departures"
 import { useClock } from "./use-clock"
 
@@ -14,7 +20,10 @@ import { useClock } from "./use-clock"
  * fill in without changing height (every row is one fixed-height line).
  */
 
-const WEEKDAY = new Intl.DateTimeFormat("hr-HR", { weekday: "long" })
+const WEEKDAY = new Intl.DateTimeFormat("hr-HR", {
+  weekday: "long",
+  timeZone: TIME_ZONE,
+})
 
 function TerminalRow({
   terminal,
@@ -78,14 +87,15 @@ export function SljedeciPolasci({
   return (
     <div>
       <div className="flex justify-between border-b border-ink pb-2.5">
-        <h2 className="font-mono text-label text-zg-blue">sljedeći polasci</h2>
-        {clock && (
+        <h2 className="font-mono text-label text-zg-blue">
+          sljedeći polasci po voznom redu
+        </h2>
+        {clock && now && (
           <time
             dateTime={clock.toISOString()}
             className="font-mono text-label text-ink-faint tabular-nums"
           >
-            {WEEKDAY.format(clock)}{" "}
-            {hhmm(clock.getHours() * 60 + clock.getMinutes())}
+            {WEEKDAY.format(clock)} {hhmm(now.minute)}
           </time>
         )}
       </div>

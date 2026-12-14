@@ -28,7 +28,7 @@
       "peakHeadwayMin": 12.4,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
       "allDayHeadwayMin": 12.7
     },
@@ -951,7 +951,7 @@
   "reach": {
     "stations15": 32,
     "stations30": 208,
-    "stations45": 461
+    "stations45": 464
   },
   "prevSlug": "vrbani",
   "nextSlug": "vrhovec"

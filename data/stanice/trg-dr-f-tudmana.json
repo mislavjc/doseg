@@ -123,6 +123,10 @@
         "shape": [
           [
             15.95579,
+            45.80933
+          ],
+          [
+            15.95577,
             45.80935
           ],
           [
@@ -1888,7 +1892,7 @@
   "reach": {
     "stations15": 69,
     "stations30": 253,
-    "stations45": 537
+    "stations45": 541
   },
   "prevSlug": "trg-bana-j-jelacica",
   "nextSlug": "trg-dr-tudmana"

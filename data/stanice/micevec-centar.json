@@ -460,9 +460,9 @@
     ]
   },
   "reach": {
-    "stations15": 20,
-    "stations30": 43,
-    "stations45": 153
+    "stations15": 22,
+    "stations30": 45,
+    "stations45": 159
   },
   "prevSlug": "micani",
   "nextSlug": "micevec-nadvoznjak"

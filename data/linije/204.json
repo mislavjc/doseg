@@ -918,6 +918,12 @@
         "terminal": "Kvaternikov trg"
       },
       {
+        "broj": "35",
+        "mode": "bus",
+        "isNight": true,
+        "terminal": "Kvaternikov trg"
+      },
+      {
         "broj": "201",
         "mode": "bus",
         "isNight": false,
@@ -977,7 +983,7 @@
   "prevBroj": "203",
   "nextBroj": "205",
   "reach": {
-    "areaKm2": 30.9,
+    "areaKm2": 30.8,
     "stopName": "Bijenička",
     "lat": 45.82461,
     "lon": 15.98491

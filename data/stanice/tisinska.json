@@ -77,9 +77,9 @@
     ]
   },
   "reach": {
-    "stations15": 8,
-    "stations30": 29,
-    "stations45": 150
+    "stations15": 10,
+    "stations30": 33,
+    "stations45": 160
   },
   "prevSlug": "terminal",
   "nextSlug": "tisinska-ul-iii-odv"

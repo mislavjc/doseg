@@ -33,7 +33,7 @@
       "peakHeadwayMin": 12.4,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
       "allDayHeadwayMin": 12.7
     },
@@ -1140,7 +1140,7 @@
   "reach": {
     "stations15": 37,
     "stations30": 186,
-    "stations45": 462
+    "stations45": 465
   },
   "prevSlug": "ljubijska-hrv-prolj",
   "nextSlug": "ljudevita-posavskog"

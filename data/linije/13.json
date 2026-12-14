@@ -8,7 +8,7 @@
   ],
   "via": [
     "Lisinski",
-    "Trg bana J. Jelačića"
+    "Tržnica Kvatrić"
   ],
   "oneWay": false,
   "directions": [
@@ -3086,6 +3086,12 @@
   },
   "related": {
     "sharedTerminal": [
+      {
+        "broj": "35",
+        "mode": "bus",
+        "isNight": true,
+        "terminal": "Kvaternikov trg"
+      },
       {
         "broj": "201",
         "mode": "bus",

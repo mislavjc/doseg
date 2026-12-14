@@ -44,7 +44,7 @@
       "peakHeadwayMin": 12.5,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
       "allDayHeadwayMin": 12.7
     },
@@ -2951,8 +2951,8 @@
   },
   "reach": {
     "stations15": 76,
-    "stations30": 252,
-    "stations45": 542
+    "stations30": 254,
+    "stations45": 543
   },
   "prevSlug": "lipovac-i",
   "nextSlug": "livadarski-put"

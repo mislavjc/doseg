@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-20T00:00:00.000Z",
+  "generatedAt": "2026-12-14T00:00:00.000Z",
   "serviceDates": {
-    "radniDan": "2026-11-24",
-    "subota": "2026-11-21",
-    "nedjelja": "2026-11-22"
+    "radniDan": "2026-12-15",
+    "subota": "2026-12-19",
+    "nedjelja": "2026-12-20"
   },
   "stops": [
     {
@@ -181,8 +181,8 @@
       "slug": "autobusni-kol",
       "name": "Autobusni kol.",
       "kvart": "Trnje",
-      "mode": "tram",
-      "lineCount": 6,
+      "mode": "both",
+      "lineCount": 7,
       "lat": 45.80406,
       "lon": 15.99378
     },
@@ -685,8 +685,8 @@
       "slug": "borovje-trnje",
       "name": "Borovje",
       "kvart": "Trnje",
-      "mode": "tram",
-      "lineCount": 4,
+      "mode": "both",
+      "lineCount": 5,
       "lat": 45.78869,
       "lon": 16.00424
     },
@@ -1882,17 +1882,17 @@
       "slug": "drziceva",
       "name": "Držićeva",
       "kvart": "Trnje",
-      "mode": "tram",
-      "lineCount": 9,
+      "mode": "both",
+      "lineCount": 10,
       "lat": 45.80122,
-      "lon": 15.99537
+      "lon": 15.99538
     },
     {
       "slug": "drziceva-petlja",
       "name": "Držićeva-petlja",
       "kvart": "Trnje",
-      "mode": "tram",
-      "lineCount": 4,
+      "mode": "both",
+      "lineCount": 5,
       "lat": 45.79675,
       "lon": 15.99877
     },
@@ -2144,9 +2144,9 @@
       "name": "Folnegovićevo",
       "kvart": "Trnje",
       "mode": "both",
-      "lineCount": 5,
-      "lat": 45.79199,
-      "lon": 16.00243
+      "lineCount": 6,
+      "lat": 45.79201,
+      "lon": 16.00241
     },
     {
       "slug": "franje-malnara",
@@ -3976,6 +3976,15 @@
       "lon": 15.79647
     },
     {
+      "slug": "kamenarka",
+      "name": "Kamenarka",
+      "kvart": "Novi Zagreb - istok",
+      "mode": "both",
+      "lineCount": 2,
+      "lat": 45.76481,
+      "lon": 16.00694
+    },
+    {
       "slug": "kamenarski-breg",
       "name": "Kamenarski breg",
       "kvart": "Podsljeme",
@@ -4871,9 +4880,9 @@
       "name": "Kvaternikov trg",
       "kvart": "Maksimir",
       "mode": "both",
-      "lineCount": 17,
-      "lat": 45.81409,
-      "lon": 15.99806
+      "lineCount": 18,
+      "lat": 45.81414,
+      "lon": 15.99801
     },
     {
       "slug": "labudovac",
@@ -6004,8 +6013,8 @@
       "slug": "most-mladosti",
       "name": "Most mladosti",
       "kvart": "Novi Zagreb - istok",
-      "mode": "tram",
-      "lineCount": 4,
+      "mode": "both",
+      "lineCount": 5,
       "lat": 45.78211,
       "lon": 16.00137
     },
@@ -6080,6 +6089,15 @@
       "lineCount": 12,
       "lat": 45.81234,
       "lon": 15.92107
+    },
+    {
+      "slug": "murati",
+      "name": "Murati",
+      "kvart": "Novi Zagreb - istok",
+      "mode": "both",
+      "lineCount": 2,
+      "lat": 45.76862,
+      "lon": 16.00567
     },
     {
       "slug": "muzej-grada-zagreba",
@@ -7675,6 +7693,15 @@
       "lon": 15.95506
     },
     {
+      "slug": "remete",
+      "name": "Remete",
+      "kvart": "Maksimir",
+      "mode": "bus",
+      "lineCount": 2,
+      "lat": 45.84895,
+      "lon": 15.99035
+    },
+    {
       "slug": "remete-128",
       "name": "Remete 128",
       "kvart": "Maksimir",
@@ -7700,24 +7727,6 @@
       "lineCount": 1,
       "lat": 45.83893,
       "lon": 15.9977
-    },
-    {
-      "slug": "remete-maksimir",
-      "name": "Remete",
-      "kvart": "Maksimir",
-      "mode": "bus",
-      "lineCount": 2,
-      "lat": 45.84905,
-      "lon": 15.99041
-    },
-    {
-      "slug": "remete-maksimir-2",
-      "name": "Remete",
-      "kvart": "Maksimir",
-      "mode": "bus",
-      "lineCount": 2,
-      "lat": 45.85025,
-      "lon": 15.99334
     },
     {
       "slug": "remetinec",
@@ -9136,10 +9145,10 @@
       "slug": "subiceva",
       "name": "Šubićeva",
       "kvart": "Donji grad",
-      "mode": "tram",
-      "lineCount": 7,
-      "lat": 45.81044,
-      "lon": 15.99329
+      "mode": "both",
+      "lineCount": 8,
+      "lat": 45.81045,
+      "lon": 15.9933
     },
     {
       "slug": "sulekova",
@@ -9514,8 +9523,8 @@
       "slug": "trg-p-kresimira",
       "name": "Trg P. Krešimira",
       "kvart": "Donji grad",
-      "mode": "tram",
-      "lineCount": 2,
+      "mode": "both",
+      "lineCount": 3,
       "lat": 45.80785,
       "lon": 15.9917
     },
@@ -9640,8 +9649,8 @@
       "slug": "trznica-kvatric-donji-grad",
       "name": "Tržnica Kvatrić",
       "kvart": "Donji grad",
-      "mode": "tram",
-      "lineCount": 3,
+      "mode": "both",
+      "lineCount": 4,
       "lat": 45.81406,
       "lon": 15.99653
     },
@@ -9649,8 +9658,8 @@
       "slug": "trznica-kvatric-donji-grad-2",
       "name": "Tržnica Kvatrić",
       "kvart": "Donji grad",
-      "mode": "tram",
-      "lineCount": 3,
+      "mode": "both",
+      "lineCount": 4,
       "lat": 45.81227,
       "lon": 15.99479
     },
@@ -9727,7 +9736,16 @@
       "lon": 15.94931
     },
     {
-      "slug": "ukrajinska",
+      "slug": "ukrajinska-novi-zagreb-istok",
+      "name": "Ukrajinska",
+      "kvart": "Novi Zagreb - istok",
+      "mode": "both",
+      "lineCount": 2,
+      "lat": 45.77326,
+      "lon": 16.00384
+    },
+    {
+      "slug": "ukrajinska-novi-zagreb-istok-2",
       "name": "Ukrajinska",
       "kvart": "Novi Zagreb - istok",
       "mode": "bus",
@@ -10613,9 +10631,9 @@
       "name": "Zapruđe",
       "kvart": "Novi Zagreb - istok",
       "mode": "both",
-      "lineCount": 8,
-      "lat": 45.77831,
-      "lon": 16.00135
+      "lineCount": 9,
+      "lat": 45.77839,
+      "lon": 16.00139
     },
     {
       "slug": "zaprude-novi-zagreb-istok-2",

@@ -28,7 +28,7 @@
       "peakHeadwayMin": 12.4,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
       "allDayHeadwayMin": 12.7
     },
@@ -1219,7 +1219,7 @@
   "reach": {
     "stations15": 33,
     "stations30": 215,
-    "stations45": 484
+    "stations45": 486
   },
   "prevSlug": "svetosimunska-trgov",
   "nextSlug": "svilkovici-stenjevec"

@@ -37,7 +37,7 @@
     },
     {
       "name": "Remete",
-      "slug": "remete-maksimir-2"
+      "slug": "remete"
     }
   ],
   "hero": {
@@ -285,6 +285,10 @@
             45.84888
           ],
           [
+            15.99031,
+            45.84886
+          ],
+          [
             15.99051,
             45.8488
           ],
@@ -323,10 +327,6 @@
           [
             15.99314,
             45.85064
-          ],
-          [
-            15.99333,
-            45.85025
           ],
           [
             15.99333,
@@ -441,9 +441,9 @@
     ]
   },
   "reach": {
-    "stations15": 29,
-    "stations30": 99,
-    "stations45": 251
+    "stations15": 25,
+    "stations30": 91,
+    "stations45": 246
   },
   "prevSlug": "vile-velebita",
   "nextSlug": "vinogorska-49"

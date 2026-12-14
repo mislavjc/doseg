@@ -14,7 +14,7 @@
     "31"
   ],
   "busLines": [],
-  "firstDeparture": "5:04",
+  "firstDeparture": "5:02",
   "lastDeparture": "0:42",
   "directionGroups": 2,
   "lines": [
@@ -50,15 +50,15 @@
       "broj": "8",
       "mode": "tram",
       "isNight": false,
-      "headsign": "Zapruđe",
+      "headsign": "Hrelić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.2,
+      "peakHeadwayMin": 10.6,
       "peakRangeMin": [
-        9,
-        9
+        11,
+        11
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.2
     },
     {
       "broj": "31",
@@ -1246,8 +1246,8 @@
   },
   "reach": {
     "stations15": 48,
-    "stations30": 207,
-    "stations45": 514
+    "stations30": 213,
+    "stations45": 516
   },
   "prevSlug": "branim-skrnjugova",
   "nextSlug": "branim-zagrebacka"

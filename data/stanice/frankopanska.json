@@ -184,6 +184,10 @@
         "shape": [
           [
             15.95579,
+            45.80933
+          ],
+          [
+            15.95577,
             45.80935
           ],
           [
@@ -3743,7 +3747,7 @@
   "reach": {
     "stations15": 70,
     "stations30": 251,
-    "stations45": 561
+    "stations45": 565
   },
   "prevSlug": "franje-malnara",
   "nextSlug": "fraterscica"

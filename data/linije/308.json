@@ -6,7 +6,9 @@
     "Zapruđe",
     "Sasi"
   ],
-  "via": [],
+  "via": [
+    "Sarajevska - Hrelić"
+  ],
   "oneWay": false,
   "directions": [
     {
@@ -24,21 +26,27 @@
           "lat": 45.77253,
           "lon": 16.00383,
           "offsetMin": 1,
-          "tramInterchange": []
+          "tramInterchange": [
+            "8"
+          ]
         },
         {
           "name": "Sarajev.-Vatikanska",
           "lat": 45.7676,
           "lon": 16.00575,
           "offsetMin": 1,
-          "tramInterchange": []
+          "tramInterchange": [
+            "8"
+          ]
         },
         {
           "name": "Sarajevska - Hrelić",
           "lat": 45.76536,
           "lon": 16.00663,
           "offsetMin": 2,
-          "tramInterchange": []
+          "tramInterchange": [
+            "8"
+          ]
         },
         {
           "name": "Sarajev.-Jakuševečka",
@@ -1082,21 +1090,27 @@
           "lat": 45.76549,
           "lon": 16.00697,
           "offsetMin": 24,
-          "tramInterchange": []
+          "tramInterchange": [
+            "8"
+          ]
         },
         {
           "name": "Sarajev.-Vatikanska",
           "lat": 45.76933,
           "lon": 16.00538,
           "offsetMin": 25,
-          "tramInterchange": []
+          "tramInterchange": [
+            "8"
+          ]
         },
         {
           "name": "Sarajev.-Ukrajinska",
           "lat": 45.77327,
           "lon": 16.00261,
           "offsetMin": 26,
-          "tramInterchange": []
+          "tramInterchange": [
+            "8"
+          ]
         },
         {
           "name": "Zapruđe",
@@ -2131,7 +2145,12 @@
         "terminal": "Zapruđe"
       }
     ],
-    "tramCrossings": []
+    "tramCrossings": [
+      {
+        "broj": "8",
+        "stopName": "Sarajev.-Ukrajinska"
+      }
+    ]
   },
   "prevBroj": "307",
   "nextBroj": "310",

@@ -406,9 +406,9 @@
     ]
   },
   "reach": {
-    "stations15": 20,
-    "stations30": 94,
-    "stations45": 266
+    "stations15": 22,
+    "stations30": 99,
+    "stations45": 279
   },
   "prevSlug": "hrastovicka",
   "nextSlug": "hrgovici"

@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-20T00:00:00.000Z",
+  "generatedAt": "2026-12-14T00:00:00.000Z",
   "serviceDates": {
-    "radniDan": "2026-11-24",
-    "subota": "2026-11-21",
-    "nedjelja": "2026-11-22"
+    "radniDan": "2026-12-15",
+    "subota": "2026-12-19",
+    "nedjelja": "2026-12-20"
   },
   "lines": [
     {
@@ -96,11 +96,11 @@
       "isNight": false,
       "terminals": [
         "Mihaljevac",
-        "Zapruđe"
+        "Hrelić"
       ],
-      "dailyDepartures": 229,
-      "peakHeadwayMin": 9.2,
-      "avgHeadwayMin": 10.1
+      "dailyDepartures": 210,
+      "peakHeadwayMin": 10.6,
+      "avgHeadwayMin": 11.2
     },
     {
       "broj": "9",
@@ -233,6 +233,18 @@
       "dailyDepartures": 12,
       "peakHeadwayMin": null,
       "avgHeadwayMin": 51.4
+    },
+    {
+      "broj": "35",
+      "mode": "bus",
+      "isNight": true,
+      "terminals": [
+        "Kvaternikov trg",
+        "Hrelić"
+      ],
+      "dailyDepartures": 12,
+      "peakHeadwayMin": null,
+      "avgHeadwayMin": 55.1
     },
     {
       "broj": "101",

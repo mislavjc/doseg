@@ -1,5 +1,5 @@
 {
-  "slug": "ukrajinska",
+  "slug": "ukrajinska-novi-zagreb-istok-2",
   "name": "Ukrajinska",
   "kvart": "Novi Zagreb - istok",
   "lat": 45.77301,
@@ -289,10 +289,10 @@
     ]
   },
   "reach": {
-    "stations15": 31,
-    "stations30": 132,
-    "stations45": 349
+    "stations15": 33,
+    "stations30": 137,
+    "stations45": 355
   },
-  "prevSlug": "ujeviceva",
+  "prevSlug": "ukrajinska-novi-zagreb-istok",
   "nextSlug": "ul-kaktusa-34"
 }

@@ -36,15 +36,15 @@
       "broj": "8",
       "mode": "tram",
       "isNight": false,
-      "headsign": "Zapruđe",
+      "headsign": "Hrelić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.2,
+      "peakHeadwayMin": 10.6,
       "peakRangeMin": [
-        9,
-        9
+        11,
+        11
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.2
     },
     {
       "broj": "33",
@@ -1462,8 +1462,8 @@
             45.81383
           ],
           [
-            15.99205,
-            45.81383
+            15.99204,
+            45.81384
           ],
           [
             15.99225,
@@ -1530,7 +1530,7 @@
             45.81452
           ],
           [
-            15.9959,
+            15.99591,
             45.81457
           ],
           [
@@ -1539,19 +1539,27 @@
           ],
           [
             15.99707,
-            45.81494
+            45.81493
           ],
           [
-            15.99716,
-            45.815
-          ],
-          [
-            15.99767,
-            45.81519
+            15.99723,
+            45.81503
           ],
           [
             15.99788,
             45.81527
+          ],
+          [
+            15.99853,
+            45.81543
+          ],
+          [
+            15.99938,
+            45.81561
+          ],
+          [
+            16.00023,
+            45.81581
           ]
         ]
       }
@@ -1559,8 +1567,8 @@
   },
   "reach": {
     "stations15": 53,
-    "stations30": 229,
-    "stations45": 567
+    "stations30": 233,
+    "stations45": 571
   },
   "prevSlug": "trakoscanska-selcina",
   "nextSlug": "trdice-52"

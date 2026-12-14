@@ -184,6 +184,10 @@
         "shape": [
           [
             15.95579,
+            45.80933
+          ],
+          [
+            15.95577,
             45.80935
           ],
           [
@@ -2569,7 +2573,7 @@
   "reach": {
     "stations15": 67,
     "stations30": 223,
-    "stations45": 525
+    "stations45": 529
   },
   "prevSlug": "brezovicka-ekonomija",
   "nextSlug": "brod-kunticeva"

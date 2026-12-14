@@ -28,7 +28,7 @@
       "peakHeadwayMin": 12.5,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
       "allDayHeadwayMin": 12.7
     },
@@ -746,8 +746,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 214,
-    "stations45": 466
+    "stations30": 217,
+    "stations45": 464
   },
   "prevSlug": "krematorij",
   "nextSlug": "kruge-trnje-2"

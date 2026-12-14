@@ -33,7 +33,7 @@
   "neighbors": [
     {
       "name": "Ukrajinska",
-      "slug": "ukrajinska"
+      "slug": "ukrajinska-novi-zagreb-istok-2"
     },
     {
       "name": "Islandska",
@@ -361,9 +361,9 @@
     ]
   },
   "reach": {
-    "stations15": 35,
-    "stations30": 164,
-    "stations45": 379
+    "stations15": 37,
+    "stations30": 166,
+    "stations45": 381
   },
   "prevSlug": "fallerovo-tresnjevka-jug-2",
   "nextSlug": "farkasicka"

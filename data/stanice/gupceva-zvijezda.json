@@ -21,15 +21,15 @@
       "broj": "8",
       "mode": "tram",
       "isNight": false,
-      "headsign": "Zapruđe",
+      "headsign": "Hrelić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.2,
+      "peakHeadwayMin": 10.6,
       "peakRangeMin": [
-        9,
-        9
+        11,
+        11
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.2
     },
     {
       "broj": "14",
@@ -80,6 +80,10 @@
         "mode": "tram",
         "shape": [
           [
+            15.97471,
+            45.84168
+          ],
+          [
             15.97472,
             45.84167
           ],
@@ -88,7 +92,7 @@
             45.84135
           ],
           [
-            15.97533,
+            15.97534,
             45.84085
           ],
           [
@@ -116,8 +120,8 @@
             45.83781
           ],
           [
-            15.97718,
-            45.83748
+            15.97715,
+            45.83749
           ],
           [
             15.97736,
@@ -1057,8 +1061,8 @@
   },
   "reach": {
     "stations15": 46,
-    "stations30": 203,
-    "stations45": 400
+    "stations30": 204,
+    "stations45": 405
   },
   "prevSlug": "gumerec",
   "nextSlug": "gustava-krkleca"

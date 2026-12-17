@@ -5,14 +5,14 @@
   "lat": 45.66681,
   "lon": 15.85706,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
     "161"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "0:39",
+  "lastDeparture": "0:05",
   "directionGroups": 1,
   "lines": [
     {
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Savski most",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 52.5,
       "peakRangeMin": [
         46,

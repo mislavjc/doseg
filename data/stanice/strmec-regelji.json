@@ -5,7 +5,7 @@
   "lat": 45.69939,
   "lon": 15.90173,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Savski most",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 30.0,
       "peakRangeMin": [
         30,

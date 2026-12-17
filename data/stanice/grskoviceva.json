@@ -21,15 +21,15 @@
       "broj": "8",
       "mode": "tram",
       "isNight": false,
-      "headsign": "Zapruđe",
+      "headsign": "Hrelić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.2,
+      "peakHeadwayMin": 10.6,
       "peakRangeMin": [
-        9,
-        9
+        11,
+        11
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.2
     },
     {
       "broj": "14",
@@ -1117,8 +1117,8 @@
   },
   "reach": {
     "stations15": 67,
-    "stations30": 218,
-    "stations45": 490
+    "stations30": 223,
+    "stations45": 496
   },
   "prevSlug": "grizanska",
   "nextSlug": "gumerec"

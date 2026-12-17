@@ -21,15 +21,15 @@
       "broj": "8",
       "mode": "tram",
       "isNight": false,
-      "headsign": "Zapruđe",
+      "headsign": "Hrelić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.2,
+      "peakHeadwayMin": 10.6,
       "peakRangeMin": [
-        9,
-        9
+        11,
+        11
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.2
     },
     {
       "broj": "14",
@@ -1112,9 +1112,9 @@
     ]
   },
   "reach": {
-    "stations15": 52,
-    "stations30": 206,
-    "stations45": 457
+    "stations15": 53,
+    "stations30": 217,
+    "stations45": 474
   },
   "prevSlug": "bedekoviceva",
   "nextSlug": "belovar"

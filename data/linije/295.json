@@ -6,7 +6,9 @@
     "Zapruđe",
     "Sarajevska-rotor"
   ],
-  "via": [],
+  "via": [
+    "Sarajevska - Hrelić"
+  ],
   "oneWay": false,
   "directions": [
     {
@@ -56,7 +58,9 @@
           "lat": 45.76549,
           "lon": 16.00697,
           "offsetMin": 11,
-          "tramInterchange": []
+          "tramInterchange": [
+            "8"
+          ]
         },
         {
           "name": "Sarajevska-rotor",
@@ -499,12 +503,17 @@
         "terminal": "Sarajevska-rotor"
       }
     ],
-    "tramCrossings": []
+    "tramCrossings": [
+      {
+        "broj": "8",
+        "stopName": "Sarajevska - Hrelić"
+      }
+    ]
   },
   "prevBroj": "290",
   "nextBroj": "307",
   "reach": {
-    "areaKm2": 18.7,
+    "areaKm2": 19.1,
     "stopName": "Tišinska ul. III odv",
     "lat": 45.76358,
     "lon": 16.01782

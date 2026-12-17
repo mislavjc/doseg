@@ -2716,7 +2716,7 @@
             2,
             17,
             34,
-            50
+            49
           ]
         },
         {
@@ -3256,7 +3256,7 @@
   "prevBroj": "8",
   "nextBroj": "11",
   "reach": {
-    "areaKm2": 34.2,
+    "areaKm2": 34.3,
     "stopName": "Branimir centar",
     "lat": 45.80544,
     "lon": 15.98377

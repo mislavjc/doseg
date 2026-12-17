@@ -5,7 +5,7 @@
   "lat": 45.91753,
   "lon": 16.14572,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Dubec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 30.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 70.3

@@ -5,7 +5,7 @@
   "lat": 45.76726,
   "lon": 15.97346,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Gl.kolodvor",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 55.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 45.4
@@ -136,7 +136,7 @@
   "reach": {
     "stations15": 9,
     "stations30": 96,
-    "stations45": 273
+    "stations45": 272
   },
   "prevSlug": "podbrezje",
   "nextSlug": "podbreznica"

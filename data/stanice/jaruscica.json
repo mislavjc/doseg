@@ -33,7 +33,7 @@
       "isNight": false,
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 33.3,
       "peakRangeMin": [
         30,
@@ -652,8 +652,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 175,
-    "stations45": 416
+    "stations30": 178,
+    "stations45": 418
   },
   "prevSlug": "jarun-zapad",
   "nextSlug": "jazbina-120"

@@ -5,7 +5,7 @@
   "lat": 45.79268,
   "lon": 16.04712,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Kvat. trg",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 52.5,
       "peakRangeMin": [
         51,
@@ -271,7 +271,7 @@
   "reach": {
     "stations15": 13,
     "stations30": 98,
-    "stations45": 297
+    "stations45": 301
   },
   "prevSlug": "kozari-put-1-odv-5",
   "nextSlug": "kozincev-put"

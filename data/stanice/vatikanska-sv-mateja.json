@@ -330,9 +330,9 @@
     ]
   },
   "reach": {
-    "stations15": 25,
-    "stations30": 98,
-    "stations45": 269
+    "stations15": 28,
+    "stations30": 107,
+    "stations45": 287
   },
   "prevSlug": "vatikanska",
   "nextSlug": "vatrogasni-dom"

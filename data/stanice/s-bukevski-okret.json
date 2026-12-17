@@ -5,14 +5,14 @@
   "lat": 45.74514,
   "lon": 16.16296,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
     "307"
   ],
   "firstDeparture": "4:20",
-  "lastDeparture": "23:51",
+  "lastDeparture": "23:50",
   "directionGroups": 1,
   "lines": [
     {
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Zapruđe",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 100.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 106.4
@@ -83,8 +83,8 @@
   },
   "reach": {
     "stations15": 10,
-    "stations30": 28,
-    "stations45": 48
+    "stations30": 30,
+    "stations45": 50
   },
   "prevSlug": "rusiscak",
   "nextSlug": "safrani"

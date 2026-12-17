@@ -28,7 +28,7 @@
       "peakHeadwayMin": 12.5,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
       "allDayHeadwayMin": 12.7
     },
@@ -1274,8 +1274,8 @@
   },
   "reach": {
     "stations15": 58,
-    "stations30": 242,
-    "stations45": 536
+    "stations30": 243,
+    "stations45": 537
   },
   "prevSlug": "millerova",
   "nextSlug": "mirogoj"

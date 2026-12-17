@@ -7,8 +7,8 @@
     "Borongaj"
   ],
   "via": [
-    "Trg dr. F. Tuđmana",
-    "Trg bana J. Jelačića"
+    "Trg bana J. Jelačića",
+    "Šubićeva"
   ],
   "oneWay": false,
   "directions": [
@@ -172,6 +172,10 @@
       "shape": [
         [
           15.95579,
+          45.80933
+        ],
+        [
+          15.95577,
           45.80935
         ],
         [
@@ -1968,7 +1972,7 @@
   "prevBroj": null,
   "nextBroj": "2",
   "reach": {
-    "areaKm2": 50.3,
+    "areaKm2": 50.7,
     "stopName": "Šubićeva",
     "lat": 45.81053,
     "lon": 15.99429

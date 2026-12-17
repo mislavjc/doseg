@@ -22,7 +22,7 @@
       "isNight": false,
       "headsign": "Ljubljanica",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 31.7,
       "peakRangeMin": [
         30,

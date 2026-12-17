@@ -5,7 +5,7 @@
   "lat": 45.81238,
   "lon": 15.95506,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 4,
   "tramLines": [],
   "busLines": [
@@ -14,7 +14,7 @@
     "146",
     "148"
   ],
-  "firstDeparture": "5:08",
+  "firstDeparture": "5:15",
   "lastDeparture": "23:45",
   "directionGroups": 2,
   "lines": [
@@ -52,7 +52,7 @@
       "isNight": false,
       "headsign": "Jankomir",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 23.4,
       "peakRangeMin": [
         23,
@@ -1510,8 +1510,8 @@
   "reach": {
     "stations15": 72,
     "stations30": 248,
-    "stations45": 528
+    "stations45": 532
   },
   "prevSlug": "rebro-5",
-  "nextSlug": "remete-128"
+  "nextSlug": "remete"
 }

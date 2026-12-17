@@ -1190,6 +1190,12 @@
         "terminal": "Kvaternikov trg"
       },
       {
+        "broj": "35",
+        "mode": "tram",
+        "isNight": true,
+        "terminal": "Kvaternikov trg"
+      },
+      {
         "broj": "201",
         "mode": "bus",
         "isNight": false,
@@ -1249,7 +1255,7 @@
   "prevBroj": "206",
   "nextBroj": "208",
   "reach": {
-    "areaKm2": 15.3,
+    "areaKm2": 15.5,
     "stopName": "Gorice 69",
     "lat": 45.8405,
     "lon": 15.99024

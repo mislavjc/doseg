@@ -45,7 +45,7 @@
       "isNight": false,
       "headsign": "Gl.kolodvor",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
       "allDayHeadwayMin": 126.7

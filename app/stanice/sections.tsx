@@ -26,6 +26,7 @@ import {
   lineListProse,
   lineModeNoun,
   mostFrequentLine,
+  serviceScope,
   subtitle,
 } from "./copy"
 import { cap, numberWordF, plural } from "../linije/copy"
@@ -80,7 +81,7 @@ export function Cinjenice({ data }: { data: StopPageData }) {
       )}
       {window && (
         <FactRow
-          label="prvi i zadnji polazak"
+          label={`${serviceScope(data).toLowerCase()} · radni dan`}
           value={`${window.first} · ${window.last}`}
         />
       )}
@@ -110,6 +111,7 @@ function LinijaRow({ line }: { line: StopPageData["lines"][number] }) {
             smjer {line.headsign}
           </span>
           <span className="shrink-0 font-mono text-label text-ink-faint">
+            {line.isNight && "noćni "}
             {lineModeNoun(line)}
             {line.isLoop && " · kružna"}
           </span>
@@ -309,8 +311,8 @@ export function buildFaq(data: StopPageData): Array<FaqItem> {
   const window = serviceWindow(data)
   if (window) {
     items.push({
-      q: `Kada vozi prvi i zadnji polazak sa stanice ${data.name}?`,
-      a: `Prvi polazak sa stanice je u ${window.first}, a zadnji u ${window.last}.${freq}`,
+      q: `Kada radnim danom voze linije sa stanice ${data.name}?`,
+      a: `${serviceScope(data)}: prvi polazak je u ${window.first}, a zadnji u ${window.last}.${freq}`,
     })
   }
 

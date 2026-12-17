@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20T00:00:00.000Z",
+  "generatedAt": "2026-12-17T00:00:00.000Z",
   "departureWindow": "07:30-08:30",
   "eveningWindow": "20:30-21:30",
   "departureCount": 5,
@@ -8,7 +8,7 @@
   "totalSamplePoints": 10727,
   "totalGridCells": 18535,
   "bajsTotalStations": 191,
-  "bajsCoveredStops": 719,
+  "bajsCoveredStops": 721,
   "bajsStopCoveragePct": 26,
   "cityDesertPct": 43,
   "districts": [
@@ -17,19 +17,19 @@
       "osmId": 3173898,
       "population": 31209,
       "sampleCount": 76,
-      "avgReachableCells": 1013,
+      "avgReachableCells": 1027,
       "minReachableCells": 752,
-      "maxReachableCells": 1309,
-      "stddevReachableCells": 119,
-      "medianReachableCells": 1005,
-      "p25ReachableCells": 941,
-      "p75ReachableCells": 1091,
-      "eveningAvgReachableCells": 895,
-      "peakOffpeakDrop": 12,
-      "trainAvgReachableCells": 1013,
+      "maxReachableCells": 1324,
+      "stddevReachableCells": 121,
+      "medianReachableCells": 1025,
+      "p25ReachableCells": 955,
+      "p75ReachableCells": 1110,
+      "eveningAvgReachableCells": 898,
+      "peakOffpeakDrop": 13,
+      "trainAvgReachableCells": 1027,
       "trainBoostPct": 0,
-      "bajsAvgReachableCells": 1866,
-      "bajsBoostPct": 84,
+      "bajsAvgReachableCells": 1869,
+      "bajsBoostPct": 82,
       "bajsStations": 21,
       "areaKm2": 3.0,
       "bajsDensityPerKm2": 7.0,
@@ -59,7 +59,8 @@
         "31",
         "32",
         "33",
-        "34"
+        "34",
+        "35"
       ],
       "busLines": [
         "118"
@@ -81,11 +82,11 @@
         "Tovarnik - Zagreb Glavni kolodvor",
         "Vinkovci - Zaprešić",
         "Volinja - Zagreb Glavni kolodvor",
-        "Vukovar - Split",
         "Vukovar - Zagreb Glavni kolodvor",
         "Zagreb Glavni kolodvor - Bjelovar",
         "Zagreb Glavni kolodvor - Duga Resa",
         "Zagreb Glavni kolodvor - Hromec",
+        "Zagreb Glavni kolodvor - Jastrebarsko",
         "Zagreb Glavni kolodvor - Karlovac",
         "Zagreb Glavni kolodvor - Kloštar",
         "Zagreb Glavni kolodvor - Koprivnica",
@@ -106,7 +107,6 @@
         "Zagreb Glavni kolodvor - Volinja",
         "Zagreb Glavni kolodvor - Vukovar",
         "Zagreb Glavni kolodvor - Zabok",
-        "Zagreb Glavni kolodvor - Čakovec",
         "Zagreb Glavni kolodvor - Đurmanec",
         "Zaprešić - Vinkovci",
         "Čakovec - Zagreb Glavni kolodvor"
@@ -121,19 +121,19 @@
       "osmId": 2630157,
       "population": 40539,
       "sampleCount": 186,
-      "avgReachableCells": 848,
-      "minReachableCells": 464,
-      "maxReachableCells": 1284,
-      "stddevReachableCells": 174,
-      "medianReachableCells": 844,
-      "p25ReachableCells": 720,
-      "p75ReachableCells": 975,
-      "eveningAvgReachableCells": 764,
-      "peakOffpeakDrop": 10,
-      "trainAvgReachableCells": 848,
+      "avgReachableCells": 876,
+      "minReachableCells": 503,
+      "maxReachableCells": 1307,
+      "stddevReachableCells": 172,
+      "medianReachableCells": 866,
+      "p25ReachableCells": 739,
+      "p75ReachableCells": 998,
+      "eveningAvgReachableCells": 782,
+      "peakOffpeakDrop": 11,
+      "trainAvgReachableCells": 876,
       "trainBoostPct": 0,
-      "bajsAvgReachableCells": 1759,
-      "bajsBoostPct": 107,
+      "bajsAvgReachableCells": 1760,
+      "bajsBoostPct": 101,
       "bajsStations": 26,
       "areaKm2": 7.4,
       "bajsDensityPerKm2": 3.51,
@@ -142,8 +142,8 @@
       "desertPct": 7,
       "avgNearestStopM": 201,
       "bestPoint": {
-        "lat": 45.8026,
-        "lon": 15.9768
+        "lat": 45.8008,
+        "lon": 15.9794
       },
       "tramLines": [
         "2",
@@ -158,7 +158,8 @@
         "17",
         "31",
         "32",
-        "33"
+        "33",
+        "35"
       ],
       "busLines": [
         "107",
@@ -186,9 +187,9 @@
       ],
       "trainLines": [],
       "stops": 74,
-      "medianHeadwayMin": 13,
+      "medianHeadwayMin": 12,
       "rank": 2,
-      "score": 84
+      "score": 85
     },
     {
       "name": "Trešnjevka - sjever",
@@ -258,33 +259,32 @@
         "Zagreb Glavni kolodvor - Krapina",
         "Zagreb Glavni kolodvor - Varaždin",
         "Zagreb Glavni kolodvor - Zabok",
-        "Zagreb Glavni kolodvor - Čakovec",
         "Zagreb Glavni kolodvor - Đurmanec",
         "Čakovec - Zagreb Glavni kolodvor"
       ],
       "stops": 58,
       "medianHeadwayMin": 11,
       "rank": 3,
-      "score": 68
+      "score": 67
     },
     {
       "name": "Gornji grad - Medveščak",
       "osmId": 2639024,
       "population": 26423,
       "sampleCount": 254,
-      "avgReachableCells": 554,
+      "avgReachableCells": 560,
       "minReachableCells": 364,
       "maxReachableCells": 1061,
-      "stddevReachableCells": 138,
-      "medianReachableCells": 525,
+      "stddevReachableCells": 142,
+      "medianReachableCells": 527,
       "p25ReachableCells": 455,
-      "p75ReachableCells": 609,
+      "p75ReachableCells": 616,
       "eveningAvgReachableCells": 531,
-      "peakOffpeakDrop": 4,
-      "trainAvgReachableCells": 554,
+      "peakOffpeakDrop": 5,
+      "trainAvgReachableCells": 560,
       "trainBoostPct": 0,
       "bajsAvgReachableCells": 1022,
-      "bajsBoostPct": 84,
+      "bajsBoostPct": 82,
       "bajsStations": 4,
       "areaKm2": 10.2,
       "bajsDensityPerKm2": 0.39,
@@ -337,13 +337,84 @@
       "score": 55
     },
     {
+      "name": "Novi Zagreb - istok",
+      "osmId": 3173894,
+      "population": 55898,
+      "sampleCount": 396,
+      "avgReachableCells": 557,
+      "minReachableCells": 87,
+      "maxReachableCells": 1136,
+      "stddevReachableCells": 226,
+      "medianReachableCells": 601,
+      "p25ReachableCells": 373,
+      "p75ReachableCells": 731,
+      "eveningAvgReachableCells": 518,
+      "peakOffpeakDrop": 7,
+      "trainAvgReachableCells": 557,
+      "trainBoostPct": 0,
+      "bajsAvgReachableCells": 985,
+      "bajsBoostPct": 77,
+      "bajsStations": 17,
+      "areaKm2": 16.5,
+      "bajsDensityPerKm2": 1.03,
+      "bajsPer10k": 3.0,
+      "bajsStopCoveragePct": 63,
+      "desertPct": 36,
+      "avgNearestStopM": 341,
+      "bestPoint": {
+        "lat": 45.7775,
+        "lon": 15.9819
+      },
+      "tramLines": [
+        "6",
+        "7",
+        "8",
+        "14",
+        "31",
+        "35"
+      ],
+      "busLines": [
+        "109",
+        "166",
+        "219",
+        "220",
+        "221",
+        "222",
+        "229",
+        "241",
+        "242",
+        "268",
+        "295",
+        "307",
+        "308",
+        "310",
+        "311",
+        "313",
+        "315",
+        "330"
+      ],
+      "trainLines": [
+        "Savski Marof - Novska",
+        "Tovarnik - Zagreb Glavni kolodvor",
+        "Volinja - Zagreb Glavni kolodvor",
+        "Zagreb Glavni kolodvor - Sisak Caprag",
+        "Zagreb Glavni kolodvor - Sunja",
+        "Zagreb Glavni kolodvor - Velika Gorica",
+        "Zagreb Glavni kolodvor - Volinja"
+      ],
+      "stops": 110,
+      "medianHeadwayMin": 13,
+      "rank": 5,
+      "score": 54
+    },
+    {
       "name": "Trešnjevka - jug",
       "osmId": 2629785,
       "population": 66674,
       "sampleCount": 245,
       "avgReachableCells": 552,
       "minReachableCells": 210,
-      "maxReachableCells": 1235,
+      "maxReachableCells": 1236,
       "stddevReachableCells": 211,
       "medianReachableCells": 539,
       "p25ReachableCells": 378,
@@ -402,78 +473,8 @@
       "trainLines": [],
       "stops": 85,
       "medianHeadwayMin": 13,
-      "rank": 5,
-      "score": 54
-    },
-    {
-      "name": "Novi Zagreb - istok",
-      "osmId": 3173894,
-      "population": 55898,
-      "sampleCount": 396,
-      "avgReachableCells": 539,
-      "minReachableCells": 87,
-      "maxReachableCells": 1136,
-      "stddevReachableCells": 229,
-      "medianReachableCells": 552,
-      "p25ReachableCells": 332,
-      "p75ReachableCells": 725,
-      "eveningAvgReachableCells": 506,
-      "peakOffpeakDrop": 6,
-      "trainAvgReachableCells": 539,
-      "trainBoostPct": 0,
-      "bajsAvgReachableCells": 984,
-      "bajsBoostPct": 82,
-      "bajsStations": 17,
-      "areaKm2": 16.5,
-      "bajsDensityPerKm2": 1.03,
-      "bajsPer10k": 3.0,
-      "bajsStopCoveragePct": 64,
-      "desertPct": 36,
-      "avgNearestStopM": 342,
-      "bestPoint": {
-        "lat": 45.7775,
-        "lon": 15.9819
-      },
-      "tramLines": [
-        "6",
-        "7",
-        "8",
-        "14",
-        "31"
-      ],
-      "busLines": [
-        "109",
-        "166",
-        "219",
-        "220",
-        "221",
-        "222",
-        "229",
-        "241",
-        "242",
-        "268",
-        "295",
-        "307",
-        "308",
-        "310",
-        "311",
-        "313",
-        "315",
-        "330"
-      ],
-      "trainLines": [
-        "Savski Marof - Novska",
-        "Tovarnik - Zagreb Glavni kolodvor",
-        "Volinja - Zagreb Glavni kolodvor",
-        "Zagreb Glavni kolodvor - Sisak Caprag",
-        "Zagreb Glavni kolodvor - Sunja",
-        "Zagreb Glavni kolodvor - Velika Gorica",
-        "Zagreb Glavni kolodvor - Volinja"
-      ],
-      "stops": 104,
-      "medianHeadwayMin": 13,
       "rank": 6,
-      "score": 53
+      "score": 54
     },
     {
       "name": "Stenjevec",
@@ -535,13 +536,12 @@
         "Zagreb Glavni kolodvor - Hromec",
         "Zagreb Glavni kolodvor - Varaždin",
         "Zagreb Glavni kolodvor - Zabok",
-        "Zagreb Glavni kolodvor - Čakovec",
         "Čakovec - Zagreb Glavni kolodvor"
       ],
       "stops": 67,
       "medianHeadwayMin": 25,
       "rank": 7,
-      "score": 53
+      "score": 52
     },
     {
       "name": "Maksimir",
@@ -555,7 +555,7 @@
       "medianReachableCells": 453,
       "p25ReachableCells": 423,
       "p75ReachableCells": 588,
-      "eveningAvgReachableCells": 500,
+      "eveningAvgReachableCells": 497,
       "peakOffpeakDrop": 3,
       "trainAvgReachableCells": 515,
       "trainBoostPct": 0,
@@ -565,7 +565,7 @@
       "areaKm2": 15.0,
       "bajsDensityPerKm2": 0.73,
       "bajsPer10k": 2.3,
-      "bajsStopCoveragePct": 33,
+      "bajsStopCoveragePct": 32,
       "desertPct": 15,
       "avgNearestStopM": 232,
       "bestPoint": {
@@ -589,7 +589,8 @@
         "31",
         "32",
         "33",
-        "34"
+        "34",
+        "35"
       ],
       "busLines": [
         "201",
@@ -612,10 +613,10 @@
         "290"
       ],
       "trainLines": [],
-      "stops": 144,
+      "stops": 145,
       "medianHeadwayMin": 25,
       "rank": 8,
-      "score": 51
+      "score": 50
     },
     {
       "name": "Donja Dubrava",
@@ -629,8 +630,8 @@
       "medianReachableCells": 469,
       "p25ReachableCells": 356,
       "p75ReachableCells": 520,
-      "eveningAvgReachableCells": 427,
-      "peakOffpeakDrop": 5,
+      "eveningAvgReachableCells": 420,
+      "peakOffpeakDrop": 6,
       "trainAvgReachableCells": 448,
       "trainBoostPct": 0,
       "bajsAvgReachableCells": 686,
@@ -668,6 +669,7 @@
         "Novoselec - Harmica",
         "Osijek - Zagreb Glavni kolodvor",
         "Savski Marof - Novska",
+        "Split - Osijek",
         "Tovarnik - Zagreb Glavni kolodvor",
         "Zagreb Glavni kolodvor - Bjelovar",
         "Zagreb Glavni kolodvor - Koprivnica",
@@ -817,7 +819,6 @@
         "Zagreb Glavni kolodvor - Hromec",
         "Zagreb Glavni kolodvor - Varaždin",
         "Zagreb Glavni kolodvor - Zabok",
-        "Zagreb Glavni kolodvor - Čakovec",
         "Čakovec - Zagreb Glavni kolodvor"
       ],
       "stops": 128,
@@ -830,19 +831,19 @@
       "osmId": 3173936,
       "population": 53023,
       "sampleCount": 823,
-      "avgReachableCells": 382,
+      "avgReachableCells": 385,
       "minReachableCells": 69,
-      "maxReachableCells": 823,
-      "stddevReachableCells": 165,
+      "maxReachableCells": 833,
+      "stddevReachableCells": 169,
       "medianReachableCells": 333,
       "p25ReachableCells": 259,
-      "p75ReachableCells": 509,
-      "eveningAvgReachableCells": 363,
+      "p75ReachableCells": 512,
+      "eveningAvgReachableCells": 365,
       "peakOffpeakDrop": 5,
-      "trainAvgReachableCells": 382,
+      "trainAvgReachableCells": 385,
       "trainBoostPct": 0,
       "bajsAvgReachableCells": 616,
-      "bajsBoostPct": 61,
+      "bajsBoostPct": 60,
       "bajsStations": 11,
       "areaKm2": 35.2,
       "bajsDensityPerKm2": 0.31,
@@ -851,8 +852,8 @@
       "desertPct": 42,
       "avgNearestStopM": 426,
       "bestPoint": {
-        "lat": 45.8152,
-        "lon": 16.0129
+        "lat": 45.7937,
+        "lon": 16.0026
       },
       "tramLines": [
         "2",
@@ -899,7 +900,7 @@
       "stops": 143,
       "medianHeadwayMin": 17,
       "rank": 12,
-      "score": 38
+      "score": 37
     },
     {
       "name": "Novi Zagreb - zapad",
@@ -972,6 +973,7 @@
         "Tovarnik - Zagreb Glavni kolodvor",
         "Volinja - Zagreb Glavni kolodvor",
         "Zagreb Glavni kolodvor - Duga Resa",
+        "Zagreb Glavni kolodvor - Jastrebarsko",
         "Zagreb Glavni kolodvor - Karlovac",
         "Zagreb Glavni kolodvor - Ogulin",
         "Zagreb Glavni kolodvor - Rijeka",
@@ -997,7 +999,7 @@
       "medianReachableCells": 359,
       "p25ReachableCells": 282,
       "p75ReachableCells": 450,
-      "eveningAvgReachableCells": 345,
+      "eveningAvgReachableCells": 343,
       "peakOffpeakDrop": 8,
       "trainAvgReachableCells": 373,
       "trainBoostPct": 0,
@@ -1026,7 +1028,8 @@
         "15",
         "31",
         "33",
-        "34"
+        "34",
+        "35"
       ],
       "busLines": [
         "205",
@@ -1065,7 +1068,7 @@
       "stops": 208,
       "medianHeadwayMin": 23,
       "rank": 14,
-      "score": 37
+      "score": 36
     },
     {
       "name": "Podsljeme",
@@ -1112,7 +1115,7 @@
       "stops": 103,
       "medianHeadwayMin": 30,
       "rank": 15,
-      "score": 30
+      "score": 29
     },
     {
       "name": "Sesvete",
@@ -1126,7 +1129,7 @@
       "medianReachableCells": 234,
       "p25ReachableCells": 177,
       "p75ReachableCells": 298,
-      "eveningAvgReachableCells": 241,
+      "eveningAvgReachableCells": 240,
       "peakOffpeakDrop": 0,
       "trainAvgReachableCells": 242,
       "trainBoostPct": 0,
@@ -1177,6 +1180,7 @@
         "Novoselec - Harmica",
         "Osijek - Zagreb Glavni kolodvor",
         "Savski Marof - Novska",
+        "Split - Osijek",
         "Tovarnik - Zagreb Glavni kolodvor",
         "Zagreb Glavni kolodvor - Bjelovar",
         "Zagreb Glavni kolodvor - Kloštar",
@@ -1236,6 +1240,7 @@
       "trainLines": [
         "Rijeka - Zagreb Glavni kolodvor",
         "Zagreb Glavni kolodvor - Duga Resa",
+        "Zagreb Glavni kolodvor - Jastrebarsko",
         "Zagreb Glavni kolodvor - Karlovac",
         "Zagreb Glavni kolodvor - Ogulin",
         "Zagreb Glavni kolodvor - Rijeka"
@@ -1243,9 +1248,9 @@
       "stops": 170,
       "medianHeadwayMin": 45,
       "rank": 17,
-      "score": 21
+      "score": 20
     }
   ],
   "day": "saturday",
-  "serviceDate": "2026-11-21"
+  "serviceDate": "2026-12-19"
 }

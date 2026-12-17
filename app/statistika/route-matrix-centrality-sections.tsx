@@ -42,9 +42,10 @@ export function RouteStatsSection({
         <div>
           <StatModuleTitle>Analiza linija</StatModuleTitle>
           <p className="mt-4 max-w-xl text-body text-ink-2">
-            Detaljna analiza performansi svih tramvajskih i autobusnih linija u
-            zagrebačkom prometu. Podaci iz statičkog GTFS izračuna, generirano{" "}
-            {generatedLabel}.
+            Broj stanica, udaljenost i trajanje vožnje najveće su vrijednosti
+            među varijantama trase, uključujući vožnje do spremišta. Polasci i
+            intervali odnose se na najčešću varijantu. Podaci iz GTFS-a,
+            ažurirano {generatedLabel}.
           </p>
         </div>
       </div>

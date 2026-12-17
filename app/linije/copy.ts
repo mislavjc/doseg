@@ -378,10 +378,14 @@ export function lineMetaDescription(
 ): string {
   const route = routeHeading(data)
   const stops = data.directions[0].stops.length
-  const stanice = `${stops} ${plural(stops, "stanica", "stanice", "stanica")}`
+  const counts = stopCounts(data)
+  const status = serviceStatus(data)
+  const stanice =
+    counts === String(stops) || status === "none"
+      ? `${stops} ${plural(stops, "stanica", "stanice", "stanica")}`
+      : `broj stanica po smjeru: ${counts}`
   const via = data.via.length > 0 ? `, među njima ${data.via.join(" i ")}` : ""
   const date = formatHrDate(generatedAt)
-  const status = serviceStatus(data)
   if (status === "none") {
     return `Linija ${data.broj} (${MODE_NOUN[data.mode]}) ${route} trenutno ne prometuje. Podaci ažurirani ${date} Trasa ima ${stanice}${via}.`
   }

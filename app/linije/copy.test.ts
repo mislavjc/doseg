@@ -322,6 +322,26 @@ describe("routeName()", () => {
 })
 
 describe("lineTitle()", () => {
+  it.each(["136", "134", "146"])(
+    "puts the timetable first on bus %s",
+    (broj) => {
+      const data = loadLineData(broj)!
+      expect(lineTitle(data)).toContain(
+        `ZET ${broj} vozni red i stanice: ${routeName(data.terminals)}`
+      )
+    }
+  )
+
+  it.each(["234", "172", "116", "118"])(
+    "keeps endpoints first on bus %s",
+    (broj) => {
+      const data = loadLineData(broj)!
+      expect(lineTitle(data)).toContain(
+        `ZET ${broj} ${routeName(data.terminals)}: vozni red i stanice`
+      )
+    }
+  )
+
   it("leads buses with ZET and drops the brand past 60 characters", () => {
     // @ts-expect-error partial type for testing
     expect(lineTitle(makeLine())).toBe(

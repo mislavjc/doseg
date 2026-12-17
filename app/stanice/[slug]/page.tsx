@@ -117,7 +117,7 @@ export default async function StanicaPage({
       <Section width="article" className="pb-6 sm:pb-8">
         <PrevNext data={data} />
         <div className="pt-12">
-          <Provenijencija date={index.serviceDates.radniDan} />
+          <Provenijencija date={index.generatedAt} />
         </div>
       </Section>
 

@@ -20,10 +20,12 @@ import { kvartoviOnRoute, resolveStopSlugs } from "@/lib/stop-data"
 
 import {
   departureTerminals,
+  depotNote,
   lineMetaDescription,
   lineTitle,
   plural,
   serviceStatus,
+  stopCounts,
   terminalChips,
   vozniRedNote,
 } from "../copy"
@@ -81,12 +83,17 @@ function StopsSection({
   stopSlugs: Record<string, string>
 }) {
   const stops = data.directions[0].stops.length
+  const counts = stopCounts(data)
   return (
     <>
       <Section id="stanice" width="article" className="pb-0 sm:pb-0">
         <SectionHeader
           eyebrow="stanice"
-          hook={`${stops} ${plural(stops, "stanica", "stanice", "stanica")} ${data.oneWay ? "na trasi" : "u svakom smjeru"}.`}
+          hook={
+            counts === String(stops)
+              ? `${stops} ${plural(stops, "stanica", "stanice", "stanica")} ${data.oneWay ? "na trasi" : "u svakom smjeru"}.`
+              : `Broj stanica po smjeru: ${counts}.`
+          }
         >
           Vremena su tipična radnim danom, mjerena od polazne stanice. Veze na
           tramvaj označene su uz stanicu.
@@ -112,6 +119,7 @@ function VozniRedSection({ data }: { data: LinePageData }) {
       >
         Plavi čip je sljedeći polazak.
         {vozniRedNote(data)}
+        {depotNote(data)}
       </SectionHeader>
       <VozniRed
         timetable={data.timetable}
@@ -208,7 +216,7 @@ export default async function LinijaPage({
       <Section width="article" className="pb-6 sm:pb-8">
         <PrevNext data={data} />
         <div className="pt-12">
-          <Provenijencija date={index.serviceDates.radniDan} />
+          <Provenijencija date={index.generatedAt} />
         </div>
       </Section>
 

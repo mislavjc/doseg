@@ -125,6 +125,9 @@ pub struct LineStop {
 pub struct HourRow {
     pub hour: u32,
     pub minutes: Vec<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub dubrava_depot: Option<Vec<u32>>,
 }
 
 /// Departures grouped per day type, then per direction (parallel to `directions`).
@@ -366,7 +369,7 @@ pub(crate) fn merge_patterns(
                 trips_for_date,
             } = p;
 
-            let mode = route
+            let mut mode = route
                 .mode
                 .as_ref()
                 .map_or_else(|| "BUS".into(), |m| format!("{m:?}"));
@@ -374,6 +377,9 @@ pub(crate) fn merge_patterns(
                 continue;
             }
             let broj = route.short_name.unwrap_or_default();
+            if crate::otp::is_hrelic_tram(&broj, route.long_name.as_deref().unwrap_or_default()) {
+                mode = "TRAM".into();
+            }
             if broj.is_empty() {
                 continue;
             }
@@ -726,7 +732,7 @@ pub(crate) fn direction_departures(
     deps
 }
 
-fn hour_rows(departures: &[i64]) -> Vec<HourRow> {
+fn hour_rows(departures: &[i64], depot: &[i64]) -> Vec<HourRow> {
     let mut by_hour: indexmap::IndexMap<u32, Vec<u32>> = indexmap::IndexMap::new();
     for &dep in departures {
         let hour = (dep / 3600) as u32;
@@ -735,7 +741,18 @@ fn hour_rows(departures: &[i64]) -> Vec<HourRow> {
     }
     let mut rows: Vec<HourRow> = by_hour
         .into_iter()
-        .map(|(hour, minutes)| HourRow { hour, minutes })
+        .map(|(hour, minutes)| {
+            let marked: Vec<_> = depot
+                .iter()
+                .filter(|&&t| (t / 3600) as u32 == hour)
+                .map(|&t| ((t % 3600) / 60) as u32)
+                .collect();
+            HourRow {
+                hour,
+                minutes,
+                dubrava_depot: (!marked.is_empty()).then_some(marked),
+            }
+        })
         .collect();
     rows.sort_by_key(|r| r.hour);
     rows
@@ -1045,6 +1062,11 @@ pub fn generate(
 
             let direction = p.direction;
             let dominant_first = (p.stops[0].lat, p.stops[0].lon);
+            let depot_patterns: Vec<_> = line_patterns
+                .iter()
+                .copied()
+                .filter(|p| p.headsign.as_deref() == Some("Spr.Dubrava"))
+                .collect();
             for (day, day_rows) in timetable_days.iter_mut().enumerate() {
                 let deps = direction_departures(&line_patterns, dominant_first, direction, day);
                 if day == DAY_RADNI {
@@ -1052,7 +1074,8 @@ pub fn generate(
                         histogram[((dep / 3600) % 24) as usize] += 1;
                     }
                 }
-                day_rows.push(hour_rows(&deps));
+                let depot = direction_departures(&depot_patterns, dominant_first, direction, day);
+                day_rows.push(hour_rows(&deps, &depot));
             }
 
             let end_stop = &p.stops.last().unwrap().name;

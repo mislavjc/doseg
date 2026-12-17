@@ -35,6 +35,40 @@ const night: LineTimetable = {
 // 2026-12-08 is a Tuesday.
 const at = (iso: string) => currentNow(new Date(`${iso}+01:00`))
 
+describe("Sarajevska tram service", () => {
+  it.each([
+    ["8", "Mihaljevac", false, [20, 21]],
+    ["35", "Kvaternikov trg", true, [14, 14]],
+  ] as const)(
+    "follows line %s to Hrelić and back",
+    (broj, origin, isNight, counts) => {
+      const line = loadLineData(broj)!
+      expect(line).toMatchObject({
+        mode: "tram",
+        terminals: [origin, "Hrelić"],
+        isNight,
+      })
+      const [out, back] = line.directions.map((d) => d.stops.map((s) => s.name))
+      expect([out.length, back.length]).toEqual(counts)
+      const extension = ["Zapruđe", "Ukrajinska", "Murati", "Kamenarka"]
+      expect(out.slice(-4)).toEqual(extension)
+      expect(back.slice(0, 4)).toEqual(extension.toReversed())
+      expect(back.at(-1)).toBe(origin)
+    }
+  )
+
+  it("marks the 35 depot run after midnight on Saturday night", () => {
+    const { timetable } = loadLineData("35")!
+    expect(
+      upcomingDepartures(timetable, 1, at("2026-12-20T04:29:00"))
+    ).toMatchObject({
+      times: [270, 323, 1434],
+      depotTimes: [323],
+      serviceDay: "subota",
+    })
+  })
+})
+
 /** Next departure from one terminal at a local wall-clock time, as shown. */
 function next(tt: LineTimetable, dir: number, iso: string) {
   const now = at(iso)

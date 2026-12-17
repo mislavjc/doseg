@@ -25,6 +25,16 @@ const nextConfig = {
     // Unlisted query params pass through to the destination automatically.
     return [
       {
+        source: "/stanice/ukrajinska",
+        destination: "/stanice/ukrajinska-novi-zagreb-istok-2",
+        permanent: true,
+      },
+      ...["remete-maksimir", "remete-maksimir-2"].map((slug) => ({
+        source: `/stanice/${slug}`,
+        destination: "/stanice/remete",
+        permanent: true,
+      })),
+      {
         source: "/",
         has: [{ type: "query", key: "lat" }],
         destination: "/karta",

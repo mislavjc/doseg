@@ -66,6 +66,7 @@ export function nextDeparture(
 
 export interface Upcoming {
   times: Array<number>
+  depotTimes?: Array<number>
   dayOffset: number
   serviceDay: DayKey
   serviceMinute: number
@@ -119,8 +120,16 @@ export function upcomingDepartures(
     }
     if (times.length > 0) {
       const spilled = overnight.includes(times[0])
+      const depotTimes = times.filter((t) => {
+        const spill = overnight.includes(t)
+        const hour = Math.floor(t / 60) + (spill ? 24 : 0)
+        return timetable[spill ? previous : today][dir]?.some(
+          (r) => r.hour === hour && r.dubravaDepot?.includes(t % 60)
+        )
+      })
       return {
         times,
+        ...(depotTimes.length > 0 && { depotTimes }),
         ahead,
         dayOffset,
         serviceDay: spilled ? previous : today,

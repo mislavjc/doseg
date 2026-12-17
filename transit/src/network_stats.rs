@@ -573,6 +573,7 @@ fn parse_gtfs_zip(zip_path: &Path) -> Option<GtfsParsed> {
         let headers = rdr.headers().ok()?.clone();
         let id_col = headers.iter().position(|h| h == "route_id")?;
         let name_col = headers.iter().position(|h| h == "route_short_name");
+        let long_col = headers.iter().position(|h| h == "route_long_name");
         let type_col = headers.iter().position(|h| h == "route_type");
 
         for result in rdr.records() {
@@ -582,10 +583,14 @@ fn parse_gtfs_zip(zip_path: &Path) -> Option<GtfsParsed> {
                 .and_then(|c| record.get(c))
                 .unwrap_or("")
                 .to_string();
-            let route_type: u16 = type_col
+            let mut route_type: u16 = type_col
                 .and_then(|c| record.get(c))
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(3);
+            let long_name = long_col.and_then(|c| record.get(c)).unwrap_or_default();
+            if crate::otp::is_hrelic_tram(&short_name, long_name) {
+                route_type = 0;
+            }
             routes.insert(
                 route_id,
                 GtfsRoute {

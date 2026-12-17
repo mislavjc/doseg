@@ -769,6 +769,13 @@ impl Ctx<'_> {
 
             // Per boarding direction: weekday passing times + a useful headsign.
             let mut per_dir: Vec<DirInfo> = Vec::new();
+            let can_board = |oi: usize| {
+                let o = &self.occs[oi];
+                o.pos + 1 < self.patterns[o.pi].stops.len()
+            };
+            if by_dir.values().copied().any(can_board) {
+                by_dir.retain(|_, oi| can_board(*oi));
+            }
             for &oi in by_dir.values() {
                 let o = &self.occs[oi];
                 let dom = self.patterns[o.pi];

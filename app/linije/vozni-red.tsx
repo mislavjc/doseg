@@ -36,13 +36,13 @@ function mergedHours(dirs: Array<Array<HourRow>>): Array<number> {
 }
 
 function MinuteCell({
-  minutes,
+  row,
   hour,
   now,
   nextDep,
   isCurrentRow,
 }: {
-  minutes: Array<number>
+  row?: HourRow
   hour: number
   now: number | null
   nextDep: number | null
@@ -50,9 +50,11 @@ function MinuteCell({
 }) {
   return (
     <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-      {minutes.map((m, i) => {
+      {row?.minutes.map((m, i) => {
         const t = hour * 60 + m
-        const label = String(m).padStart(2, "0")
+        const label =
+          String(m).padStart(2, "0") +
+          (row.dubravaDepot?.includes(m) ? "S" : "")
         if (t === nextDep) {
           return (
             <span
@@ -153,7 +155,7 @@ function DayTable({
                 )}
               >
                 <MinuteCell
-                  minutes={dir.find((r) => r.hour === hour)?.minutes ?? []}
+                  row={dir.find((r) => r.hour === hour)}
                   hour={hour}
                   now={minute}
                   nextDep={nextDeps[di]}

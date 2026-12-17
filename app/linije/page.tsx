@@ -27,7 +27,7 @@ export function generateMetadata(): Metadata {
   const buses = index.lines.length - trams
   return {
     title: "ZET vozni red: sve tramvajske i autobusne linije u Zagrebu | Doseg",
-    description: `ZET vozni red za ${trams} ${plural(trams, "tramvajsku", "tramvajske", "tramvajskih")} i ${buses} ${plural(buses, "autobusnu", "autobusne", "autobusnih")} ${plural(buses, "liniju", "linije", "linija")}, s noćnim linijama: polasci po satu, stanice i trasa svake linije. Vozni red vrijedi od ${formatHrDate(index.generatedAt)}`,
+    description: `ZET vozni red za ${trams} ${plural(trams, "tramvajsku", "tramvajske", "tramvajskih")} i ${buses} ${plural(buses, "autobusnu", "autobusne", "autobusnih")} ${plural(buses, "liniju", "linije", "linija")}, s noćnim linijama: polasci po satu, stanice i trasa svake linije. Podaci ažurirani ${formatHrDate(index.generatedAt)}`,
     alternates: { canonical: "/linije" },
     openGraph: {
       type: "website",
@@ -96,8 +96,7 @@ function HubIntro() {
       <Body className="mt-5 max-w-[520px]">
         Svaka linija ima svoju stranicu: polasci po satu za radni dan, subotu i
         nedjelju, popis stanica s presjedanjima i doseg s karte. Tu su i noćne
-        linije. Podaci dolaze iz službenog GTFS feeda i osvježavaju se
-        automatski.
+        linije. Podaci dolaze iz službenog GTFS feeda ZET-a.
       </Body>
       <JumpLinks links={HUB_JUMPS} />
     </Section>
@@ -114,7 +113,7 @@ function NightLines({ lines }: { lines: Array<LineIndexEntry> }) {
       </Eyebrow>
       <Hook className="mt-4">Grad ne spava skroz.</Hook>
       <Body className="mt-3 max-w-[520px] text-ink-muted">
-        Noćni tramvaji 31 do 34 preuzimaju mrežu dok dnevne linije spavaju
+        Noćni tramvaji preuzimaju mrežu dok dnevne linije spavaju
         {headway !== null && headway !== undefined && headway !== 0
           ? `, s polascima otprilike svakih ${Math.round(headway)} minuta`
           : ""}
@@ -140,7 +139,7 @@ export default function LinijeIndexPage() {
   const nightLines = index.lines.filter((l) => l.isNight)
   const buses = index.lines.filter((l) => l.mode === "bus" && !l.isNight)
 
-  // Declares /linije as the machine-readable hub for the 154 line pages, so
+  // Declares /linije as the machine-readable hub for all line pages, so
   // Googlebot treats them as one curated set rather than orphaned spokes.
   const lineListJsonLd = {
     "@context": "https://schema.org",

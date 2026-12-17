@@ -27,6 +27,7 @@ import {
   cap,
   clockTime,
   departureTerminals,
+  depotNote,
   downstreamTerminal,
   introText,
   numberWord,
@@ -35,6 +36,7 @@ import {
   routeHeading,
   serviceHistogram,
   serviceStatus,
+  stopCounts,
   weekendKind,
 } from "./copy"
 import { SljedeciPolasci } from "./sljedeci-polasci"
@@ -72,12 +74,19 @@ export function Naslov({
         Linija {data.broj}: {routeHeading(data)}.
       </PageTitle>
       <Body className="mt-1 text-ink-muted">
+        {data.isNight && "noćni "}
         {MODE_NOUN[data.mode]}
         {data.via.length > 0 && ` preko ${data.via.join(" i ")}`}
         {data.oneWay && " · kružna linija"}
       </Body>
       <div className="mt-7">{children}</div>
-      <Body className="mt-7 max-w-[520px]">{introText(data)}</Body>
+      <Body className="mt-7 max-w-[520px]">
+        {introText(data)}
+        {data.terminals.includes("Hrelić") &&
+          data.directions[1]?.stops[0].name === "Kamenarka" &&
+          " Na terminalu Hrelić tramvaj polazi sa stanice Kamenarka."}
+        {depotNote(data)}
+      </Body>
       <JumpLinks links={jumps} />
     </>
   )
@@ -187,10 +196,7 @@ export function Cinjenice({ data }: { data: LinePageData }) {
         />
       )}
       <FactGroup label="trasa" />
-      <FactRow
-        label="broj stanica"
-        value={String(data.directions[0].stops.length)}
-      />
+      <FactRow label="broj stanica" value={stopCounts(data)} />
       <FactRow label="duljina trase" value={`${km} km`} />
       <FactRow
         label="vožnja od kraja do kraja"

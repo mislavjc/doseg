@@ -8,7 +8,7 @@
   ],
   "via": [
     "Lisinski",
-    "Trg bana J. Jelačića"
+    "Tržnica Kvatrić"
   ],
   "oneWay": false,
   "directions": [
@@ -2023,6 +2023,9 @@
             27,
             40,
             53
+          ],
+          "dubravaDepot": [
+            1
           ]
         },
         {
@@ -2116,6 +2119,10 @@
             28,
             42,
             56
+          ],
+          "dubravaDepot": [
+            1,
+            42
           ]
         },
         {
@@ -2125,6 +2132,9 @@
             22,
             31,
             51
+          ],
+          "dubravaDepot": [
+            22
           ]
         },
         {
@@ -2150,6 +2160,10 @@
             21,
             40,
             58
+          ],
+          "dubravaDepot": [
+            40,
+            58
           ]
         },
         {
@@ -2158,11 +2172,19 @@
             17,
             35,
             53
+          ],
+          "dubravaDepot": [
+            17,
+            35,
+            53
           ]
         },
         {
           "hour": 24,
           "minutes": [
+            12
+          ],
+          "dubravaDepot": [
             12
           ]
         }
@@ -2497,6 +2519,10 @@
             34,
             45,
             56
+          ],
+          "dubravaDepot": [
+            0,
+            34
           ]
         },
         {
@@ -2506,6 +2532,9 @@
             20,
             34,
             49
+          ],
+          "dubravaDepot": [
+            20
           ]
         },
         {
@@ -2515,6 +2544,9 @@
             21,
             37,
             53
+          ],
+          "dubravaDepot": [
+            37
           ]
         },
         {
@@ -2522,6 +2554,9 @@
           "minutes": [
             10,
             29,
+            47
+          ],
+          "dubravaDepot": [
             47
           ]
         },
@@ -2531,11 +2566,20 @@
             6,
             24,
             43
+          ],
+          "dubravaDepot": [
+            6,
+            24,
+            43
           ]
         },
         {
           "hour": 24,
           "minutes": [
+            1,
+            19
+          ],
+          "dubravaDepot": [
             1,
             19
           ]
@@ -2857,6 +2901,9 @@
             25,
             37,
             51
+          ],
+          "dubravaDepot": [
+            25
           ]
         },
         {
@@ -2876,6 +2923,10 @@
             27,
             41,
             55
+          ],
+          "dubravaDepot": [
+            0,
+            41
           ]
         },
         {
@@ -2892,6 +2943,9 @@
             8,
             26,
             45
+          ],
+          "dubravaDepot": [
+            45
           ]
         },
         {
@@ -2901,11 +2955,20 @@
             21,
             39,
             58
+          ],
+          "dubravaDepot": [
+            3,
+            21,
+            39,
+            58
           ]
         },
         {
           "hour": 24,
           "minutes": [
+            16
+          ],
+          "dubravaDepot": [
             16
           ]
         }
@@ -3086,6 +3149,12 @@
   },
   "related": {
     "sharedTerminal": [
+      {
+        "broj": "35",
+        "mode": "tram",
+        "isNight": true,
+        "terminal": "Kvaternikov trg"
+      },
       {
         "broj": "201",
         "mode": "bus",

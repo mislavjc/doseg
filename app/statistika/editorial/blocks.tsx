@@ -3,6 +3,7 @@ import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-st
 import Link from "next/link"
 import type { ReactNode } from "react"
 
+import { formatHrDate } from "@/lib/hr-date"
 import { cn } from "@/lib/utils"
 
 import { Body, Eyebrow, Hook, MonoLabel } from "./primitives"
@@ -244,8 +245,8 @@ export function PrevNext({
 export function Provenijencija({ date }: { date: string }) {
   return (
     <p className="font-mono text-label text-ink-faint">
-      vozni red iz službenog zet gtfs feeda · osvježava se automatski · vrijedi
-      za {date}
+      vozni red iz službenog zet gtfs feeda · podaci ažurirani{" "}
+      {formatHrDate(date)}
     </p>
   )
 }

@@ -239,6 +239,18 @@ export function vozniRedNote(data: LinePageData): string {
     : " Polasci za radni dan, subotu i nedjelju."
 }
 
+export function depotNote(data: LinePageData): string {
+  return Object.values(data.timetable).some((day) =>
+    day.some((rows) => rows.some((row) => row.dubravaDepot !== undefined))
+  )
+    ? " S označava polazak za spremište Dubrava, ne za krajnju stanicu."
+    : ""
+}
+
+export function stopCounts(data: LinePageData): string {
+  return [...new Set(data.directions.map((d) => d.stops.length))].join(" / ")
+}
+
 export function downstreamTerminal(data: LinePageData, i: number) {
   const { stops } = data.directions[i]
   const terminal = data.terminals[i]
@@ -358,23 +370,27 @@ const WEEKEND_DAYS: Record<WeekendKind, string> = {
 }
 
 /** Meta description written for the search snippet: line number and type,
- *  end stops, the hubs on the way and the date the timetable is valid from.
+ *  end stops, the hubs on the way and the data update date.
  *  The on-page intro (introText) stays the reading copy. */
 export function lineMetaDescription(
   data: LinePageData,
-  validFrom: string
+  generatedAt: string
 ): string {
   const route = routeHeading(data)
   const stops = data.directions[0].stops.length
-  const stanice = `${stops} ${plural(stops, "stanica", "stanice", "stanica")}`
-  const via = data.via.length > 0 ? `, među njima ${data.via.join(" i ")}` : ""
-  const date = formatHrDate(validFrom)
+  const counts = stopCounts(data)
   const status = serviceStatus(data)
+  const stanice =
+    counts === String(stops) || status === "none"
+      ? `${stops} ${plural(stops, "stanica", "stanice", "stanica")}`
+      : `broj stanica po smjeru: ${counts}`
+  const via = data.via.length > 0 ? `, među njima ${data.via.join(" i ")}` : ""
+  const date = formatHrDate(generatedAt)
   if (status === "none") {
-    return `Linija ${data.broj} (${MODE_NOUN[data.mode]}) ${route} trenutno ne prometuje prema voznom redu od ${date} Trasa ima ${stanice}${via}.`
+    return `Linija ${data.broj} (${MODE_NOUN[data.mode]}) ${route} trenutno ne prometuje. Podaci ažurirani ${date} Trasa ima ${stanice}${via}.`
   }
   const days = (status === "weekday" ? SERVICE_DAYS : WEEKEND_DAYS)[
     weekendKind(data)
   ]
-  return `Vozni red ${MODE_GEN[data.mode]} ${data.broj} ${route}: svi polasci ${days}. ${cap(stanice)}${via}. Vrijedi od ${date}`
+  return `Vozni red ${MODE_GEN[data.mode]} ${data.broj} ${route}: svi polasci ${days}. ${cap(stanice)}${via}. Podaci ažurirani ${date}`
 }

@@ -5,7 +5,7 @@
   "lat": 45.83683,
   "lon": 15.88866,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Črnomerec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 53.3

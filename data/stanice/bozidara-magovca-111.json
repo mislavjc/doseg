@@ -37,7 +37,7 @@
     },
     {
       "name": "Ukrajinska",
-      "slug": "ukrajinska"
+      "slug": "ukrajinska-novi-zagreb-istok-2"
     }
   ],
   "hero": {
@@ -289,9 +289,9 @@
     ]
   },
   "reach": {
-    "stations15": 26,
-    "stations30": 98,
-    "stations45": 283
+    "stations15": 30,
+    "stations30": 105,
+    "stations45": 298
   },
   "prevSlug": "bozidara-magovca",
   "nextSlug": "branim-culinecka"

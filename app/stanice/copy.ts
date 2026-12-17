@@ -126,7 +126,9 @@ export function directionNote(data: StopPageData): string {
 export function introText(data: StopPageData): string {
   const n = data.lineCount
   const linije = `${numberWordF(n)} ${plural(n, "linija", "linije", "linija")}`
-  const parts = [`Ovdje staje ${linije}: ${lineListProse(data)}.`]
+  const parts = [
+    `Ovdje ${plural(n, "staje", "staju", "staje")} ${linije}: ${lineListProse(data)}.`,
+  ]
   const mf = mostFrequentLine(data)
   if (mf) {
     parts.push(
@@ -137,9 +139,18 @@ export function introText(data: StopPageData): string {
   }
   const window = serviceWindow(data)
   if (window) {
-    parts.push(`Prvi polazak je u ${window.first}, zadnji u ${window.last}.`)
+    parts.push(
+      `${serviceScope(data)}: radnim danom od ${window.first} do ${window.last}.`
+    )
   }
   return parts.join(" ")
+}
+
+export function serviceScope(data: StopPageData): string {
+  return data.lines.some((line) => line.isNight) &&
+    data.lines.some((line) => !line.isNight)
+    ? "Dnevni promet"
+    : "Promet"
 }
 
 /** Subtitle under the h1: "Tramvajska i autobusna stanica u kvartu Trešnjevka · oba smjera". */

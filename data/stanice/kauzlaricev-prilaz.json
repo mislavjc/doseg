@@ -5,7 +5,7 @@
   "lat": 45.76472,
   "lon": 16.00231,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 2,
   "tramLines": [],
   "busLines": [
@@ -13,7 +13,7 @@
     "220"
   ],
   "firstDeparture": "4:25",
-  "lastDeparture": "1:48",
+  "lastDeparture": "1:45",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,7 +22,7 @@
       "isNight": false,
       "headsign": "Črnomerec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 8.4,
       "peakRangeMin": [
         8,
@@ -36,7 +36,7 @@
       "isNight": false,
       "headsign": "Gl.kolodvor",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 13.3,
       "peakRangeMin": [
         12,
@@ -298,9 +298,9 @@
     ]
   },
   "reach": {
-    "stations15": 30,
-    "stations30": 97,
-    "stations45": 285
+    "stations15": 32,
+    "stations30": 101,
+    "stations45": 294
   },
   "prevSlug": "katarinin-trg",
   "nextSlug": "kazaliste-tresnja"

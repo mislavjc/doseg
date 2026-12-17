@@ -5,7 +5,7 @@
   "lat": 45.83193,
   "lon": 16.06145,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 2,
   "tramLines": [],
   "busLines": [
@@ -13,7 +13,7 @@
     "235"
   ],
   "firstDeparture": "4:10",
-  "lastDeparture": "22:48",
+  "lastDeparture": "22:35",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,7 +22,7 @@
       "isNight": false,
       "headsign": "Kozari Bok",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 62.9

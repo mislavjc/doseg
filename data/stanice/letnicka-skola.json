@@ -5,13 +5,13 @@
   "lat": 45.8306,
   "lon": 16.13598,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
     "278"
   ],
-  "firstDeparture": "5:25",
+  "firstDeparture": "5:30",
   "lastDeparture": "20:50",
   "directionGroups": 1,
   "lines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Sesvete",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 25.0,
       "peakRangeMin": [
         15,

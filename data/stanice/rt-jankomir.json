@@ -5,7 +5,7 @@
   "lat": 45.79883,
   "lon": 15.875,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 15.7,
       "peakRangeMin": [
         15,

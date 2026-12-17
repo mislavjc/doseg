@@ -159,10 +159,10 @@ function computeInsights(
 ) {
   const trams = data.routes.filter((r) => r.mode === "TRAM")
   const dayTrams = trams.filter(
-    (r) => !["31", "32", "33", "34"].includes(r.name)
+    (r) => !["31", "32", "33", "34", "35"].includes(r.name)
   )
   const nightTrams = trams.filter((r) =>
-    ["31", "32", "33", "34"].includes(r.name)
+    ["31", "32", "33", "34", "35"].includes(r.name)
   )
   return {
     ...computeHeatmapInsights(trams, dayTrams, nightTrams),
@@ -397,7 +397,7 @@ function HeatmapInsight({
             <strong>{fmtHR(insights.busiestInterval, 1)} minuta</strong>.
           </>
         )}{" "}
-        Noćna mreža (linije 31-34) pruža samo {insights.nightTotal}{" "}
+        Noćna mreža (linije 31-35) pruža samo {insights.nightTotal}{" "}
         {plural(insights.nightTotal, "polazak", "polaska", "polazaka")} - tek{" "}
         {fmtHR((insights.nightTotal / Math.max(insights.dayTotal, 1)) * 100, 1)}
         % dnevnog kapaciteta.
@@ -929,7 +929,7 @@ function WeekendAsymmetrySection({
   const weekdayTrams =
     weekendService?.weekdayOnlyRoutes.filter(
       (r) =>
-        Number.parseInt(r, 10) <= 34 && !Number.isNaN(Number.parseInt(r, 10))
+        Number.parseInt(r, 10) <= 35 && !Number.isNaN(Number.parseInt(r, 10))
     ) ?? []
 
   return (

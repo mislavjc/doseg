@@ -27,7 +27,7 @@
     "235"
   ],
   "firstDeparture": "3:57",
-  "lastDeparture": "1:04",
+  "lastDeparture": "0:58",
   "directionGroups": 3,
   "lines": [
     {
@@ -48,13 +48,13 @@
       "broj": "7",
       "mode": "tram",
       "isNight": false,
-      "headsign": "Savski gaj-rotor",
+      "headsign": "Savski most",
       "isLoop": false,
-      "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "bothDirections": false,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
-        7
+        8
       ],
       "allDayHeadwayMin": 7.7
     },
@@ -78,8 +78,8 @@
       "isNight": false,
       "headsign": "Ljubljanica",
       "isLoop": false,
-      "bothDirections": true,
-      "peakHeadwayMin": 6.8,
+      "bothDirections": false,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
@@ -103,7 +103,7 @@
       "isNight": false,
       "headsign": "Bidrovec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 28.3,
       "peakRangeMin": [
         28,
@@ -117,7 +117,7 @@
       "isNight": false,
       "headsign": "Miroševec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 17.5,
       "peakRangeMin": [
         15,
@@ -131,7 +131,7 @@
       "isNight": false,
       "headsign": "Vidovec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 21.3,
       "peakRangeMin": [
         20,
@@ -145,7 +145,7 @@
       "isNight": false,
       "headsign": "Čučerje",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 16.4,
       "peakRangeMin": [
         15,
@@ -159,7 +159,7 @@
       "isNight": false,
       "headsign": "Novi Retkovec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 20.0,
       "peakRangeMin": [
         20,
@@ -173,7 +173,7 @@
       "isNight": false,
       "headsign": "Jalševec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 30.0,
       "peakRangeMin": [
         30,
@@ -187,7 +187,7 @@
       "isNight": false,
       "headsign": "Dubec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 22.6,
       "peakRangeMin": [
         22,
@@ -201,7 +201,7 @@
       "isNight": false,
       "headsign": "Gran. Novaki",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 20.0,
       "peakRangeMin": [
         15,
@@ -215,7 +215,7 @@
       "isNight": false,
       "headsign": "Čret-Melinišće",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 22.5,
       "peakRangeMin": [
         20,
@@ -229,7 +229,7 @@
       "isNight": false,
       "headsign": "Kozari Bok",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 63.2
@@ -942,124 +942,52 @@
         "mode": "tram",
         "shape": [
           [
-            16.01785,
-            45.81992
+            16.03709,
+            45.82445
           ],
           [
-            16.02095,
-            45.82063
+            16.03712,
+            45.82445
           ],
           [
-            16.02227,
-            45.82092
+            16.03689,
+            45.82435
           ],
           [
-            16.02272,
-            45.82104
+            16.03668,
+            45.82421
           ],
           [
-            16.02272,
-            45.82104
+            16.03652,
+            45.82414
           ],
           [
-            16.02272,
-            45.82102
+            16.03598,
+            45.82399
           ],
           [
-            16.02273,
-            45.82102
+            16.02829,
+            45.82235
           ],
           [
-            16.02287,
-            45.82108
+            16.02829,
+            45.82235
           ],
           [
-            16.02363,
-            45.82126
+            16.02819,
+            45.82232
           ],
           [
-            16.02749,
-            45.82207
+            16.02374,
+            45.82136
           ],
           [
-            16.02749,
-            45.82207
+            16.02208,
+            45.82097
           ],
           [
-            16.02966,
-            45.82255
-          ],
-          [
-            16.03237,
-            45.82312
-          ],
-          [
-            16.03473,
-            45.82361
-          ],
-          [
-            16.03617,
-            45.82393
-          ],
-          [
-            16.03714,
-            45.82413
-          ],
-          [
-            16.03768,
-            45.82426
-          ],
-          [
-            16.03786,
-            45.82426
-          ],
-          [
-            16.03799,
-            45.82423
-          ],
-          [
-            16.03815,
-            45.82419
-          ],
-          [
-            16.03829,
-            45.82418
-          ],
-          [
-            16.0384,
-            45.82422
-          ],
-          [
-            16.03849,
-            45.82429
-          ],
-          [
-            16.0385,
-            45.82437
-          ],
-          [
-            16.03842,
-            45.82448
-          ],
-          [
-            16.03829,
-            45.82455
-          ],
-          [
-            16.03822,
-            45.82459
-          ],
-          [
-            16.03814,
-            45.82461
-          ],
-          [
-            16.03799,
-            45.82461
-          ],
-          [
-            16.03734,
-            45.82449
+            16.02207,
+            45.82097
           ]
         ]
       },
@@ -1068,124 +996,60 @@
         "mode": "tram",
         "shape": [
           [
-            16.01785,
-            45.81992
+            16.03712,
+            45.82445
           ],
           [
-            16.02095,
-            45.82063
+            16.03712,
+            45.82445
           ],
           [
-            16.02227,
-            45.82092
+            16.0369,
+            45.82436
           ],
           [
-            16.02272,
-            45.82104
+            16.03685,
+            45.82432
           ],
           [
-            16.02272,
-            45.82104
-          ],
-          [
-            16.02272,
-            45.82102
-          ],
-          [
-            16.02273,
-            45.82102
-          ],
-          [
-            16.02287,
-            45.82108
-          ],
-          [
-            16.02363,
-            45.82126
-          ],
-          [
-            16.02749,
-            45.82207
-          ],
-          [
-            16.02749,
-            45.82207
-          ],
-          [
-            16.02853,
-            45.8223
-          ],
-          [
-            16.03315,
-            45.8233
-          ],
-          [
-            16.03467,
-            45.82364
-          ],
-          [
-            16.03517,
-            45.8237
-          ],
-          [
-            16.03775,
-            45.82427
-          ],
-          [
-            16.03784,
-            45.82427
-          ],
-          [
-            16.03794,
-            45.82425
-          ],
-          [
-            16.03809,
+            16.0367,
             45.82422
           ],
           [
-            16.03818,
-            45.82419
+            16.03654,
+            45.82414
           ],
           [
-            16.03832,
-            45.82419
+            16.03584,
+            45.82398
           ],
           [
-            16.03839,
-            45.82422
+            16.03309,
+            45.82338
           ],
           [
-            16.03847,
-            45.82429
+            16.02829,
+            45.82235
           ],
           [
-            16.03849,
-            45.82438
+            16.02829,
+            45.82235
           ],
           [
-            16.03842,
-            45.82447
+            16.02819,
+            45.82232
           ],
           [
-            16.03836,
-            45.82452
+            16.02374,
+            45.82136
           ],
           [
-            16.03824,
-            45.82459
+            16.02208,
+            45.82097
           ],
           [
-            16.03807,
-            45.82463
-          ],
-          [
-            16.03777,
-            45.82457
-          ],
-          [
-            16.03737,
-            45.82447
+            16.02207,
+            45.82097
           ]
         ]
       },
@@ -2296,7 +2160,7 @@
   "reach": {
     "stations15": 39,
     "stations30": 183,
-    "stations45": 417
+    "stations45": 421
   },
   "prevSlug": "dubranec-vikend-nas",
   "nextSlug": "dubravica"

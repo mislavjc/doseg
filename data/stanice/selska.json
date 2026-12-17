@@ -30,7 +30,7 @@
       "peakHeadwayMin": 12.4,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
       "allDayHeadwayMin": 12.7
     },
@@ -929,7 +929,7 @@
   "reach": {
     "stations15": 24,
     "stations30": 205,
-    "stations45": 532
+    "stations45": 536
   },
   "prevSlug": "selnica-put-za-bapce",
   "nextSlug": "senscak-i-odvojak"

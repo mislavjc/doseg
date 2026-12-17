@@ -4,4 +4,4 @@
  * One timetable row: GTFS hour (kept verbatim, may be ≥24 for night service)
  * and the departure minutes within it.
  */
-export type HourRow = { hour: number, minutes: Array<number>, };
+export type HourRow = { hour: number, minutes: Array<number>, dubravaDepot?: Array<number>, };

@@ -343,12 +343,12 @@ describe("lineTitle()", () => {
 })
 
 describe("lineMetaDescription()", () => {
-  const validFrom = "2026-11-20T00:00:00.000Z"
+  const generatedAt = "2026-11-20T00:00:00.000Z"
 
   it("names type, end stops, hubs, service days and the valid-from date", () => {
     // @ts-expect-error partial type for testing
-    expect(lineMetaDescription(makeLine(), validFrom)).toBe(
-      "Vozni red autobusa 269 Borongaj - Sesvetski Kraljevec: svi polasci radnim danom, subotom i nedjeljom. 18 stanica, među njima Dubec. Vrijedi od 20. studenoga 2026."
+    expect(lineMetaDescription(makeLine(), generatedAt)).toBe(
+      "Vozni red autobusa 269 Borongaj - Sesvetski Kraljevec: svi polasci radnim danom, subotom i nedjeljom. 18 stanica, među njima Dubec. Podaci ažurirani 20. studenoga 2026."
     )
   })
 
@@ -356,8 +356,8 @@ describe("lineMetaDescription()", () => {
     const none = { radniDan: [], subota: [], nedjelja: [] }
     const line = makeLine({ via: [], timetable: none })
     // @ts-expect-error partial type for testing
-    expect(lineMetaDescription(line, validFrom)).toBe(
-      "Linija 269 (autobus) Borongaj - Sesvetski Kraljevec trenutno ne prometuje prema voznom redu od 20. studenoga 2026. Trasa ima 18 stanica."
+    expect(lineMetaDescription(line, generatedAt)).toBe(
+      "Linija 269 (autobus) Borongaj - Sesvetski Kraljevec trenutno ne prometuje. Podaci ažurirani 20. studenoga 2026. Trasa ima 18 stanica."
     )
   })
 })

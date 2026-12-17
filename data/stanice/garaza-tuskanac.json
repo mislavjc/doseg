@@ -5,14 +5,14 @@
   "lat": 45.81591,
   "lon": 15.96977,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
     "150"
   ],
   "firstDeparture": "7:00",
-  "lastDeparture": "22:22",
+  "lastDeparture": "22:00",
   "directionGroups": 1,
   "lines": [
     {
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "T.b.J.Jelačića",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 15.0,
       "peakRangeMin": [
         15,
@@ -335,7 +335,7 @@
   "reach": {
     "stations15": 58,
     "stations30": 219,
-    "stations45": 508
+    "stations45": 512
   },
   "prevSlug": "galzenica",
   "nextSlug": "gata"

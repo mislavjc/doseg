@@ -1551,6 +1551,12 @@
         "terminal": "Kvaternikov trg"
       },
       {
+        "broj": "35",
+        "mode": "tram",
+        "isNight": true,
+        "terminal": "Kvaternikov trg"
+      },
+      {
         "broj": "201",
         "mode": "bus",
         "isNight": false,

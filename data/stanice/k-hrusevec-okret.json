@@ -5,7 +5,7 @@
   "lat": 45.94609,
   "lon": 15.7884,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Zaprešić",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 67.2

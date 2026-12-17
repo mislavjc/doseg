@@ -5,7 +5,7 @@
   "lat": 45.81571,
   "lon": 15.94516,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 2,
   "tramLines": [],
   "busLines": [
@@ -13,7 +13,7 @@
     "149"
   ],
   "firstDeparture": "4:25",
-  "lastDeparture": "0:43",
+  "lastDeparture": "0:25",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,7 +22,7 @@
       "isNight": false,
       "headsign": "Šestinski dol",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 30.0,
       "peakRangeMin": [
         30,
@@ -36,7 +36,7 @@
       "isNight": false,
       "headsign": "Vrhovec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 36.7,
       "peakRangeMin": [
         30,

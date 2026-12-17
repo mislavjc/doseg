@@ -5,7 +5,7 @@
   "lat": 45.78178,
   "lon": 16.00292,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Sarajevska-rotor",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 26.7,
       "peakRangeMin": [
         23,
@@ -61,9 +61,9 @@
     ]
   },
   "reach": {
-    "stations15": 24,
-    "stations30": 137,
-    "stations45": 349
+    "stations15": 29,
+    "stations30": 138,
+    "stations45": 351
   },
   "prevSlug": "zaprude-novi-zagreb-istok",
   "nextSlug": "zarka-dolinara"

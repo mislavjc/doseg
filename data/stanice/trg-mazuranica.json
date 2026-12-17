@@ -5,7 +5,7 @@
   "lat": 45.80799,
   "lon": 15.96935,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Voltino",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 9.0,
       "peakRangeMin": [
         9,
@@ -159,7 +159,7 @@
   "reach": {
     "stations15": 48,
     "stations30": 218,
-    "stations45": 544
+    "stations45": 548
   },
   "prevSlug": "trg-lovre-matacica",
   "nextSlug": "trg-p-kresimira"

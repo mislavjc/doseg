@@ -85,9 +85,9 @@
     ]
   },
   "reach": {
-    "stations15": 8,
-    "stations30": 26,
-    "stations45": 142
+    "stations15": 10,
+    "stations30": 29,
+    "stations45": 150
   },
   "prevSlug": "safrani",
   "nextSlug": "samoborska"

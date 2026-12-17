@@ -661,7 +661,7 @@ function FrequencyInterpretation({ freq }: { freq: FreqInsights }) {
       </div>
       <div className="mt-4 border-l-2 border-hairline-strong py-2 pl-6">
         <p className="text-body text-ink-muted">
-          Noćne tramvajske linije (31-34) održavaju promet do ~05:30, dajući
+          Noćne tramvajske linije (31-35) održavaju promet do ~05:30, dajući
           kvartovima s tramvajem praktično 24-satnu pokrivenost.
         </p>
       </div>

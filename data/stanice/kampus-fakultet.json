@@ -5,13 +5,13 @@
   "lat": 45.81122,
   "lon": 16.04206,
   "mode": "bus",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 1,
   "tramLines": [],
   "busLines": [
     "236"
   ],
-  "firstDeparture": "6:52",
+  "firstDeparture": "7:00",
   "lastDeparture": "20:00",
   "directionGroups": 1,
   "lines": [
@@ -21,7 +21,7 @@
       "isNight": false,
       "headsign": "Čavićeva",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 17.5,
       "peakRangeMin": [
         15,

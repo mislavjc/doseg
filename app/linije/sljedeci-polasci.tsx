@@ -37,6 +37,8 @@ function TerminalRow({
   now: Now | null
 }) {
   const up = now ? upcomingDepartures(timetable, dir, now) : null
+  const showTime = (t: number) =>
+    `${hhmm(t)}${up?.depotTimes?.includes(t) ? "S" : ""}`
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5 border-b border-hairline-strong py-3">
       <p className="font-mono text-label text-ink-faint">
@@ -49,7 +51,7 @@ function TerminalRow({
             up ? "bg-zg-blue text-white" : "bg-surface text-ink-ghost"
           )}
         >
-          {up ? hhmm(up.times[0]) : "--:--"}
+          {up ? showTime(up.times[0]) : "--:--"}
         </span>
         {now && up && (
           <>
@@ -59,7 +61,7 @@ function TerminalRow({
             <span className="min-w-0 truncate pl-1 font-mono text-label text-ink-muted tabular-nums">
               {up.times
                 .slice(1)
-                .map((t) => hhmm(t))
+                .map((t) => showTime(t))
                 .join("  ")}
             </span>
           </>

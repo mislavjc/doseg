@@ -5,7 +5,7 @@
   "lat": 45.84188,
   "lon": 15.97492,
   "mode": "both",
-  "bothDirections": true,
+  "bothDirections": false,
   "lineCount": 8,
   "tramLines": [
     "8",
@@ -27,15 +27,15 @@
       "broj": "8",
       "mode": "tram",
       "isNight": false,
-      "headsign": "Zapruđe",
+      "headsign": "Hrelić",
       "isLoop": false,
-      "bothDirections": true,
-      "peakHeadwayMin": 9.2,
+      "bothDirections": false,
+      "peakHeadwayMin": 10.6,
       "peakRangeMin": [
-        9,
-        9
+        11,
+        11
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.2
     },
     {
       "broj": "14",
@@ -43,7 +43,7 @@
       "isNight": false,
       "headsign": "Zapruđe",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 7.5,
       "peakRangeMin": [
         7,
@@ -57,7 +57,7 @@
       "isNight": false,
       "headsign": "Grač. dolje",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 11.5,
       "peakRangeMin": [
         11,
@@ -71,7 +71,7 @@
       "isNight": true,
       "headsign": "Savišće",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
       "allDayHeadwayMin": 48.5
@@ -82,7 +82,7 @@
       "isNight": false,
       "headsign": "Britan. trg",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 30.0,
       "peakRangeMin": [
         30,
@@ -96,7 +96,7 @@
       "isNight": false,
       "headsign": "Dom Ksaver",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 30.0,
       "peakRangeMin": [
         30,
@@ -110,7 +110,7 @@
       "isNight": false,
       "headsign": "Tomislavov dom",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
       "allDayHeadwayMin": 132.9
@@ -121,7 +121,7 @@
       "isNight": false,
       "headsign": "Markuševec",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 20.0,
       "peakRangeMin": [
         20,
@@ -169,6 +169,10 @@
         "mode": "tram",
         "shape": [
           [
+            15.97471,
+            45.84168
+          ],
+          [
             15.97472,
             45.84167
           ],
@@ -177,7 +181,7 @@
             45.84135
           ],
           [
-            15.97533,
+            15.97534,
             45.84085
           ],
           [
@@ -205,8 +209,8 @@
             45.83781
           ],
           [
-            15.97718,
-            45.83748
+            15.97715,
+            45.83749
           ],
           [
             15.97736,
@@ -1297,7 +1301,7 @@
   "reach": {
     "stations15": 44,
     "stations30": 161,
-    "stations45": 325
+    "stations45": 332
   },
   "prevSlug": "micevec-nadvoznjak",
   "nextSlug": "mihovci"

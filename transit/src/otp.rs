@@ -73,6 +73,10 @@ pub fn fetch_and_build_graph(otp_url: &str, service_date: Option<&str>) -> Trans
     build_graph(&raw_patterns)
 }
 
+pub fn is_hrelic_tram(number: &str, name: &str) -> bool {
+    number == "35" && name.contains("Hrelić")
+}
+
 /// Build a `RawPattern` from extracted common fields.
 fn build_raw_pattern(
     route_mode: Option<String>,
@@ -82,10 +86,16 @@ fn build_raw_pattern(
     stops: Vec<RawStop>,
     trips: Vec<RawTrip>,
 ) -> RawPattern {
+    let route_short_name = route_short_name.unwrap_or_default();
+    let route_long_name = route_long_name.unwrap_or_default();
+    let mut route_mode = route_mode.unwrap_or_else(|| "BUS".into());
+    if is_hrelic_tram(&route_short_name, &route_long_name) {
+        route_mode = "TRAM".into();
+    }
     RawPattern {
-        route_mode: route_mode.unwrap_or_else(|| "BUS".into()),
-        route_short_name: route_short_name.unwrap_or_default(),
-        route_long_name: route_long_name.unwrap_or_default(),
+        route_mode,
+        route_short_name,
+        route_long_name,
         geometry_points,
         stops,
         trips,

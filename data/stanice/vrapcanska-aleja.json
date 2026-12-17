@@ -153,7 +153,7 @@
       "isNight": false,
       "headsign": "Orešje",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 26.3,
       "peakRangeMin": [
         24,

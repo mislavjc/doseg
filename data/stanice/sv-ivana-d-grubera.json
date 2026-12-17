@@ -22,7 +22,7 @@
       "isNight": false,
       "headsign": "Kvat. trg",
       "isLoop": false,
-      "bothDirections": true,
+      "bothDirections": false,
       "peakHeadwayMin": 105.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 78.4

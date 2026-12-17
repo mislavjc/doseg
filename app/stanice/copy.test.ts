@@ -7,6 +7,7 @@ import { loadStopData } from "@/lib/stop-data"
 import {
   directionLabel,
   dosegCopy,
+  introText,
   lineHeadway,
   lineModeNoun,
   stopTitle,
@@ -189,6 +190,20 @@ function makeStopLines(
     lineCount: tramLines.length + busLines.length,
   }
 }
+
+describe("introText()", () => {
+  it.each([
+    [1, "staje jedna linija"],
+    [2, "staju dvije linije"],
+    [3, "staju tri linije"],
+    [4, "staju četiri linije"],
+    [5, "staje pet linija"],
+    [12, "staje dvanaest linija"],
+  ] as const)("agrees with a count of %i", (lineCount, phrase) => {
+    const stop = loadStopData("arena-centar-novi-zagreb-zapad")!
+    expect(introText({ ...stop, lineCount })).toContain(`Ovdje ${phrase}:`)
+  })
+})
 
 describe("stopTitle()", () => {
   it.each([

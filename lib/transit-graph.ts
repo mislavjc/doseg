@@ -359,7 +359,11 @@ async function buildGraph(serviceDate?: string): Promise<TransitGraph> {
     const patternIdx = patterns.length
     const stopKeys = extractPatternStopKeys(p, patternIdx, stops)
     const { departures, tripIds } = extractTripDepartures(p)
-    const mode = p.route?.mode ?? "BUS"
+    const mode =
+      p.route?.shortName === "35" &&
+      p.route.longName?.includes("Hrelić") === true
+        ? "TRAM"
+        : (p.route?.mode ?? "BUS")
     const stopOffsets = computeStopOffsets(p, mode)
 
     patterns.push({

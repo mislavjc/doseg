@@ -77,7 +77,7 @@ for (const submit of ["Enter", "Traži"]) {
     if (submit === "Enter") {
       await input.press("Enter")
     } else {
-      await page.getByRole("button", { name: "Traži", exact: true }).click()
+      await page.locator('button[aria-label="Traži"]').click()
     }
     await expect(old).toHaveCount(0)
     ilica.resolve()

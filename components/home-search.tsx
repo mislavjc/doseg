@@ -351,9 +351,9 @@ export function HomeSearch() {
             ) {
               return
             }
-            if (goTop()) {
-              e.preventDefault()
-            }
+            e.preventBaseUIHandler()
+            e.preventDefault()
+            goTop()
           }}
           placeholder="Upiši adresu, liniju ili stanicu, npr. Savska cesta 25 ili 107"
           aria-label="Pretraži adrese, linije i stanice"
@@ -365,6 +365,7 @@ export function HomeSearch() {
         <button
           type="button"
           aria-label="Traži"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             if (goTop()) {
               return

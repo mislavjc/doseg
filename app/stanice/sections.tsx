@@ -106,21 +106,22 @@ function LinijaRow({ line }: { line: StopPageData["lines"][number] }) {
         className="group flex items-center gap-3.5 border-b border-hairline py-2.5"
       >
         <LineBadge broj={line.broj} />
-        <span className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate font-heros text-body leading-6 text-ink transition-colors group-hover:text-zg-blue">
+        <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-2">
+          <span className="block font-heros text-body leading-6 wrap-anywhere text-ink transition-colors group-hover:text-zg-blue">
             smjer {line.headsign}
           </span>
           <span className="shrink-0 font-mono text-label text-ink-faint">
             {line.isNight && "noćni "}
             {lineModeNoun(line)}
             {line.isLoop && " · kružna"}
+            <span className="sm:hidden"> · </span>
           </span>
-        </span>
-        <span className="h-3 min-w-3 flex-1 border-b border-dotted border-hairline-strong" />
-        <span
-          className={`shrink-0 font-mono text-label ${hw ? "text-ink-muted" : "text-ink-faint"}`}
-        >
-          {hw ?? "bez podataka o intervalu"}
+          <span className="hidden h-3 min-w-3 flex-1 border-b border-dotted border-hairline-strong sm:block" />
+          <span
+            className={`shrink-0 font-mono text-label ${hw ? "text-ink-muted" : "text-ink-faint"}`}
+          >
+            {hw ?? "bez podataka o intervalu"}
+          </span>
         </span>
       </Link>
     </li>

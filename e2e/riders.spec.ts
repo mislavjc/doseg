@@ -1,5 +1,30 @@
 import { expect, test } from "./test"
 
+for (const width of [320, 390]) {
+  test(`Črnomerec: every line shows its full direction at ${width}px`, async ({
+    page,
+  }) => {
+    await page.goto("/stanice/crnomerec")
+    const directions = page.locator('a[href^="/linije/"]').getByText(/^smjer /u)
+    await expect(
+      directions.filter({ hasText: "smjer Susedgrad" })
+    ).toBeVisible()
+    await page.setViewportSize({ width, height: 660 })
+    expect(
+      await directions.evaluateAll((items) =>
+        items
+          .filter(
+            (el) =>
+              el.clientWidth === 0 ||
+              el.scrollWidth > el.clientWidth ||
+              el.scrollHeight > el.clientHeight
+          )
+          .map((el) => el.textContent)
+      )
+    ).toEqual([])
+  })
+}
+
 for (const submit of ["Enter", "Traži"]) {
   test(`home: ${submit} never selects the previous address`, async ({
     page,

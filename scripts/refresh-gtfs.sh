@@ -4,15 +4,8 @@
 # THE SERVER (in /opt/doseg) after a GTFS feed update, or with --download to
 # pull the latest ZET feed first for an emergency out-of-band refresh.
 #
-# Why this exists: OTP only knows the static feed it loaded. When that feed's
-# rolling window runs out, every isochrone silently degrades to a walk-only
-# blob. The normal refresh path is the `update-data` workflow opening (and
-# auto-merging) a PR, after which `deploy` force-recreates OTP. This script is
-# the manual lever for the same thing.
-#
-# NOTE (GitOps): deploy.yml does `git reset --hard origin/main`, which reverts
-# any `--download` swap that isn't committed to main. Use --download only to
-# bridge an emergency, then merge the `update-gtfs-data` PR so the change sticks.
+# --sync compares both gitignored graph inputs with the runner's validated feeds.
+# A page-data merge alone does not update OTP.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -59,6 +52,56 @@ if runway < min_runway:
 sys.exit(0)
 PY
 }
+
+if [ "${1:-}" = "--sync" ]; then
+  exec 9>"${REGEN_LOCK:-/opt/doseg.lock}"
+  flock -w 1800 9
+  test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+  RAIL=data/gtfs/hzpp-zagreb.zip
+  changes=()
+  if ! echo "$ZET_SHA  $GTFS" | sha256sum -c --status; then
+    curl -fsSL --retry 3 -o "$GTFS.new" https://zet.hr/gtfs-scheduled/latest
+    echo "$ZET_SHA  $GTFS.new" | sha256sum -c -
+    validate "$GTFS.new"
+    changes+=("$GTFS")
+  fi
+  if [ ! -f "$RAIL" ] || [ "$(python3 scripts/gtfs-content.py "$RAIL")" != "$RAIL_SHA" ]; then
+    raw="$(mktemp)"
+    trap 'rm -f "$raw"' EXIT
+    curl -fsSL --retry 3 -o "$raw" https://www.hzpp.hr/GTFS_files.zip
+    python3 scripts/filter-hzpp-gtfs.py "$raw" "$RAIL.new"
+    test "$(python3 scripts/gtfs-content.py "$RAIL.new")" = "$RAIL_SHA"
+    changes+=("$RAIL")
+  fi
+  if [ "${#changes[@]}" = 0 ]; then
+    echo "Graph inputs already current."
+    exit 0
+  fi
+  for path in "${changes[@]}"; do
+    rm -f "$path.bak"
+    if [ -f "$path" ]; then cp -p "$path" "$path.bak"; fi
+  done
+  rollback() {
+    for path in "${changes[@]}"; do
+      if [ -f "$path.bak" ]; then
+        mv -f "$path.bak" "$path"
+      else
+        rm -f "$path"
+      fi
+    done
+    docker compose up -d --force-recreate --wait --wait-timeout 600 otp isochrone || true
+  }
+  trap rollback ERR
+  for path in "${changes[@]}"; do
+    mv -f "$path.new" "$path"
+  done
+  docker compose up -d --force-recreate --wait --wait-timeout 600 otp isochrone
+  trap - ERR
+  for path in "${changes[@]}"; do
+    rm -f "$path.bak"
+  done
+  exit 0
+fi
 
 if [ "$DOWNLOAD" = "1" ]; then
   echo "==> Downloading latest ZET GTFS..."

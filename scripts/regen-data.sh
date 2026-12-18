@@ -26,16 +26,16 @@ cd "$(dirname "$0")/.."
 # reach for "today". On a weekend that's reduced service, which would paste
 # weekend reach onto pages that show WEEKDAY headways — an inconsistent dataset
 # (2026-06-28 Sunday roll: line 6 reach 38.9->16.3 km2 with a byte-identical
-# schedule). The weekly cron runs Monday; refuse any ad-hoc weekend run so a
+# schedule). The daily workflow defers regeneration on weekends; refuse a
 # stray dispatch can't bake weekend reach. Override with ALLOW_WEEKEND_REGEN=1.
-DOW="$(date -u +%u)" # 1=Mon .. 7=Sun
+DOW="$(TZ=Europe/Zagreb date +%u)" # 1=Mon .. 7=Sun
 if [ "$DOW" -ge 6 ] && [ "${ALLOW_WEEKEND_REGEN:-0}" != "1" ]; then
-  echo "regen: refusing to run on a weekend (UTC day $DOW) — baked reach would reflect weekend service on weekday pages. Set ALLOW_WEEKEND_REGEN=1 to override." >&2
+  echo "regen: refusing to run on a weekend (Zagreb day $DOW) — baked reach would reflect weekend service on weekday pages. Set ALLOW_WEEKEND_REGEN=1 to override." >&2
   exit 1
 fi
 
 LOCK="${REGEN_LOCK:-/opt/doseg.lock}"
-BRANCH="${REGEN_BRANCH:-update-gtfs-data}"
+BRANCH="${REGEN_BRANCH:?set a unique branch for this schedule}"
 ISOCHRONE_HEALTH_URL="${ISOCHRONE_HEALTH_URL:-http://localhost:3001/health}"
 
 exec 9>"$LOCK"
@@ -46,13 +46,23 @@ fi
 
 echo "==> Resetting working tree to origin/main (gitignored feed/graph survive)"
 git fetch origin main
+test "$(git rev-parse origin/main)" = "${GITHUB_SHA:-$(git rev-parse origin/main)}"
 git reset --hard origin/main
+trap 'git reset --hard origin/main' EXIT
+if [ -n "${RAIL_SHA:-}" ]; then
+  echo "$ZET_SHA  data/gtfs/zet.zip" | sha256sum -c -
+  test "$(python3 scripts/gtfs-content.py data/gtfs/hzpp-zagreb.zip)" = "$RAIL_SHA"
+  archive=$(echo "$CHECKSUMS" | grep '  hzpp-zagreb.zip$' | cut -d' ' -f1)
+  if ! grep -q "^$archive  $RAIL_SHA$" data/gtfs/hzpp-content.sha256; then
+    printf '%s  %s\n' "$archive" "$RAIL_SHA" >> data/gtfs/hzpp-content.sha256
+  fi
+fi
 
 echo "==> Checking isochrone is healthy and transit-backed (not walk-only fallback)"
-HEALTH="$(docker compose exec -T isochrone curl -sf "$ISOCHRONE_HEALTH_URL" 2>/dev/null || true)"
+HEALTH="$(docker compose exec -T isochrone curl -sf "$ISOCHRONE_HEALTH_URL")"
 echo "    $HEALTH"
-if echo "$HEALTH" | grep -q '"fallback":true'; then
-  echo "regen: isochrone is on the stale-feed fallback — refusing to regen from a degraded graph" >&2
+if ! python3 -c 'import json,sys; h=json.load(sys.stdin); sys.exit(not (h["status"] == "ok" and h["feed"]["fallback"] is False))' <<< "$HEALTH"; then
+  echo "regen: unhealthy or degraded graph" >&2
   exit 1
 fi
 
@@ -106,7 +116,7 @@ echo "==> Staging regenerated artifacts"
 # `-A` per path still stages deletions (pruned orphan pages).
 for p in data/linije data/stanice data/kvart \
   public/linije public/stanice public/kvart \
-  data/gtfs/checksums.sha256 \
+  data/gtfs/checksums.sha256 data/gtfs/hzpp-content.sha256 \
   data/district-scores*.json data/route-stats.json data/network-stats.json \
   data/centrality-stats.json data/accessibility-profile.json; do
   [ -e "$p" ] && git add -A -- "$p"
@@ -114,7 +124,6 @@ done
 
 if git diff --cached --quiet; then
   echo "==> No material change — nothing to commit (feed schedule unchanged)."
-  git reset --hard origin/main
   exit 0
 fi
 
@@ -127,11 +136,9 @@ if [ -n "${GH_TOKEN:-}" ]; then
   # fall back to deriving it from origin (handles https or git@ remotes) for
   # manual server runs.
   slug="${GITHUB_REPOSITORY:-$(git remote get-url origin | sed -E 's#^git@github.com:#https://github.com/#; s#^https://[^/]*@#https://#; s#\.git$##; s#^https://github.com/##')}"
-  git push --force "https://x-access-token:${GH_TOKEN}@github.com/${slug}.git" "HEAD:${BRANCH}"
+  git push "https://x-access-token:${GH_TOKEN}@github.com/${slug}.git" "HEAD:${BRANCH}"
 else
-  git push --force origin "HEAD:${BRANCH}"
+  git push origin "HEAD:${BRANCH}"
 fi
 
-# Restore the live tree to the deployed state; the regen is safe on the branch.
-git reset --hard origin/main
 echo "==> Done. Open/merge the '$BRANCH' PR to deploy the refreshed pages."

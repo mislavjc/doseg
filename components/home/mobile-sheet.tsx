@@ -173,7 +173,9 @@ function SheetBody({
       <div key={mode} className="panel-swap flex min-h-0 flex-col gap-[14px]">
         {mode === "empty" && <EmptyPeek onUseMyLocation={onUseMyLocation} />}
         {mode === "loading" && <LoadingContent />}
-        {mode === "error" && <ErrorContent onRetry={onRetry} />}
+        {(mode === "error" || mode === "route-error") && (
+          <ErrorContent route={mode === "route-error"} onRetry={onRetry} />
+        )}
         {mode === "reach" && (
           <>
             <ReachReadout minutes={minutes} stats={stats} hideHeadline />
@@ -209,6 +211,7 @@ const BAR_LINE: Record<Exclude<PanelState["mode"], "reach">, string> = {
   loading: "računam doseg…",
   error: "Greška pri izračunu",
   "route-loading": "tražim rutu…",
+  "route-error": "Greška pri izračunu rute",
   route: "Predaleko za javni prijevoz",
 }
 
@@ -346,19 +349,24 @@ export function MobileSheet(props: PanelContentProps) {
   const { panel, minutes, stats, onUseMyLocation } = props
   const [peekPx] = useState(peekSnap)
   const [snaps] = useState<Array<number | string>>(() => [peekPx, SNAP_OPEN])
-  const [snap, setSnap] = useState<number | string | null>(peekPx)
   const mode = panel.mode
-  const isRoute = mode === "route" || mode === "route-loading"
   // A route (journey strip) or an error (retry button) opens the sheet so its
   // key action clears the bar; a plain reach answer rides the bar at peek.
-  const wantsOpen = isRoute || mode === "error"
+  const state =
+    mode === "error" || mode === "route-error"
+      ? "error"
+      : "dest" in panel
+        ? "route"
+        : "reach"
+  const initialSnap = state === "reach" ? peekPx : SNAP_OPEN
+  const [snap, setSnap] = useState<number | string | null>(initialSnap)
 
   // Derived-state-during-render (not an effect): fires only on the transition,
   // so a user who drags the sheet back down afterwards is not overridden.
-  const [prevWantsOpen, setPrevWantsOpen] = useState(wantsOpen)
-  if (prevWantsOpen !== wantsOpen) {
-    setPrevWantsOpen(wantsOpen)
-    setSnap(wantsOpen ? SNAP_OPEN : peekPx)
+  const [prevState, setPrevState] = useState(state)
+  if (prevState !== state) {
+    setPrevState(state)
+    setSnap(initialSnap)
   }
 
   const open = snap === SNAP_OPEN

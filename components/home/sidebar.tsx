@@ -61,7 +61,7 @@ export function Sidebar({
   onUseMyLocation,
 }: PanelContentProps & { search: SearchFieldsProps }) {
   const mode = panel.mode
-  const isRoute = mode === "route" || mode === "route-loading"
+  const isRoute = "dest" in panel
 
   return (
     <aside className="absolute inset-y-0 left-0 z-20 hidden w-[380px] flex-col gap-[18px] overflow-hidden border-r border-hairline-strong bg-ground px-[22px] py-[26px] shadow-panel md:flex">
@@ -74,7 +74,7 @@ export function Sidebar({
         key={mode}
         className="panel-swap flex min-h-0 grow flex-col gap-[18px]"
       >
-        {isRoute ? (
+        {mode === "route" || mode === "route-loading" ? (
           <RouteContent
             itinerary={mode === "route" ? panel.itinerary : null}
             departedAt={departedAt}
@@ -87,7 +87,9 @@ export function Sidebar({
               <EmptyContent onUseMyLocation={onUseMyLocation} />
             )}
             {mode === "loading" && <LoadingContent />}
-            {mode === "error" && <ErrorContent onRetry={onRetry} />}
+            {(mode === "error" || mode === "route-error") && (
+              <ErrorContent route={mode === "route-error"} onRetry={onRetry} />
+            )}
             {mode === "reach" && (
               <ReachContent
                 minutes={minutes}

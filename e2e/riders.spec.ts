@@ -1,5 +1,72 @@
 import { expect, test } from "./test"
 
+const from = { name: "Trg bana Josipa Jelačića", lat: 45.8131, lon: 15.9775 }
+const to = { name: "Savska cesta", lat: 45.7997, lon: 15.9493 }
+const itinerary = {
+  duration: 1080,
+  walkDistance: 0,
+  bikeDistance: 0,
+  transfers: 0,
+  legs: [
+    {
+      mode: "TRAM",
+      route: "17",
+      from,
+      to,
+      duration: 1080,
+      distance: 3000,
+      legGeometry: {
+        points: "",
+        coords: [
+          [from.lon, from.lat],
+          [to.lon, to.lat],
+        ],
+      },
+    },
+  ],
+}
+
+for (const width of [320, 1280]) {
+  test(`route 503 preserves endpoints and retries at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 660 })
+    await page.route("**/api/reverse?*", (route) => {
+      const lat = new URL(route.request().url()).searchParams.get("lat")
+      return route.fulfill({
+        json: { display_name: Number(lat) === from.lat ? from.name : to.name },
+      })
+    })
+    const requests: Array<string> = []
+    await page.route("**/api/route?*", (route) => {
+      requests.push(route.request().url())
+      return requests.length === 1
+        ? route.fulfill({ status: 503 })
+        : route.fulfill({ json: itinerary })
+    })
+    const url = `/karta?lat=${from.lat}&lon=${from.lon}&t=08:00&dlat=${to.lat}&dlon=${to.lon}`
+    await page.goto(url)
+    const retry = page.getByRole("button", { name: "pokušaj ponovno" })
+    await expect(retry).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole("textbox", { name: "Polazište" })).toHaveValue(
+      from.name
+    )
+    await expect(page.getByRole("textbox", { name: "Odredište" })).toHaveValue(
+      to.name
+    )
+    await expect(page).toHaveURL(url)
+    await retry.focus()
+    await page.keyboard.press("Enter")
+    await expect(
+      page.getByText("Tramvaj 17", { exact: true }).filter({ visible: true })
+    ).toBeVisible()
+    await expect(retry).toHaveCount(0)
+    await expect(page).toHaveURL(url)
+    expect(requests).toHaveLength(2)
+    expect(requests[1]).toBe(requests[0])
+  })
+}
+
 test("Tržnica Kvatrić: directory and keyboard search identify both directions of tram 5", async ({
   page,
 }) => {

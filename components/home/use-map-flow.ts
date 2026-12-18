@@ -497,9 +497,8 @@ function useRouteActions(deps: FlowDeps) {
           if (error instanceof Error && error.name === "AbortError") {
             return
           }
-          console.error("route failed", error)
           if (seqRef.current === seq) {
-            setPanel({ mode: "reach", origin: from })
+            setPanel({ mode: "route-error", origin: from, dest: to })
           }
         })
     },
@@ -555,14 +554,13 @@ function useRefetchForSettings(
     knownName?: string
   ) => void
 ) {
-  const { panel, origin, dest, destName, seqRef, setPanel } = deps
+  const { origin, dest, destName, seqRef, setPanel } = deps
   return useCallback(() => {
     if (!origin) {
       return
     }
     const seq = ++seqRef.current
-    const isRoute = panel.mode === "route" || panel.mode === "route-loading"
-    if (isRoute && dest) {
+    if (dest) {
       setPanel({ mode: "route-loading", origin, dest })
       void loadIsochrone(origin, seq)
       startRoute(origin, dest, seq, destName ?? undefined)
@@ -576,16 +574,7 @@ function useRefetchForSettings(
         }
       })
     }
-  }, [
-    panel.mode,
-    origin,
-    dest,
-    destName,
-    seqRef,
-    setPanel,
-    loadIsochrone,
-    startRoute,
-  ])
+  }, [origin, dest, destName, seqRef, setPanel, loadIsochrone, startRoute])
 }
 
 /** Fetch-affecting settings (departure time, BAJS) — change + refetch. */
@@ -741,7 +730,7 @@ function useHistoryRestore(
       if (!d) {
         if (!sameOrigin) {
           startOrigin(o)
-        } else if (panel.mode === "route" || panel.mode === "route-loading") {
+        } else if (dest) {
           handleBackToReach()
         }
         return

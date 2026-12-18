@@ -1,5 +1,39 @@
 import { expect, test } from "./test"
 
+test("Tržnica Kvatrić: directory and keyboard search identify both directions of tram 5", async ({
+  page,
+}) => {
+  const primary = "/stanice/trznica-kvatric-donji-grad"
+  await page.goto("/stanice")
+  const links = page.getByRole("link", { name: /Tržnica Kvatrić/u })
+  await expect(links).toHaveCount(2)
+  await expect(
+    links.filter({ hasText: "5 · smjer Park Maksimir" })
+  ).toHaveAttribute("href", primary)
+  await expect(links.filter({ hasText: "5 · smjer Prečko" })).toHaveAttribute(
+    "href",
+    `${primary}-2`
+  )
+  await links.first().click()
+  await expect(
+    page
+      .locator('a[href="/linije/5"]')
+      .filter({ hasText: "smjer Park Maksimir" })
+  ).toBeVisible()
+  await page.goto("/")
+  const input = page.getByLabel("Pretraži adrese, linije i stanice")
+  await input.fill("trznica kvatric")
+  const options = page.getByRole("option")
+  await expect(options.nth(0)).toContainText("5 · smjer Park Maksimir")
+  await expect(options.nth(1)).toContainText("5 · smjer Prečko")
+  await input.press("ArrowDown")
+  await input.press("Enter")
+  await expect(page).toHaveURL(`${primary}-2`)
+  await expect(
+    page.locator('a[href="/linije/5"]').filter({ hasText: "smjer Prečko" })
+  ).toBeVisible()
+})
+
 for (const width of [320, 390]) {
   test(`Črnomerec: every line shows its full direction at ${width}px`, async ({
     page,

@@ -10,6 +10,7 @@ import { useRef, useState } from "react"
 import type { AdresaHit } from "@/app/api/adrese/route"
 import type { SearchIndexPayload } from "@/app/api/search-index/route"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
+import { PlatformLabel } from "@/components/platform-label"
 import { responseJson } from "@/lib/json"
 import { norm } from "@/lib/normalize"
 
@@ -35,12 +36,10 @@ type Result = {
   meta: string | null
   /** Outline-chip text; defaults to "stanica" for stop rows. */
   chip?: string
+  direction?: string
 }
 
-type IndexedStop = {
-  slug: string
-  name: string
-  kvart: string | null
+type IndexedStop = SearchIndexPayload["stops"][number] & {
   nameNorm: string
 }
 
@@ -92,6 +91,7 @@ const stopResult = (s: IndexedStop): Result => ({
   broj: null,
   label: s.name,
   meta: s.kvart,
+  direction: s.direction,
 })
 
 function search(index: SearchIndex, rawQuery: string): Array<Result> {
@@ -285,10 +285,14 @@ function renderResult(r: Result) {
           {r.chip ?? "stanica"}
         </span>
       )}
-      <span className="min-w-0 truncate font-heros text-body text-ink">
-        {r.label}
-      </span>
-      {r.meta && (
+      {r.direction ? (
+        <PlatformLabel name={r.label} direction={r.direction} kvart={r.meta} />
+      ) : (
+        <span className="min-w-0 truncate font-heros text-body text-ink">
+          {r.label}
+        </span>
+      )}
+      {!r.direction && r.meta && (
         <span className="ml-auto shrink-0 font-mono text-label text-ink-faint">
           {r.meta}
         </span>

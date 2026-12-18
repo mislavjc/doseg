@@ -1,6 +1,6 @@
 import { jsonResponse } from "@/lib/api-response"
 import { loadLineIndex } from "@/lib/line-data"
-import { loadStopIndex } from "@/lib/stop-data"
+import { loadStopIndex, platformDirections } from "@/lib/stop-data"
 
 /**
  * Compact line + stop index for the homepage search box. Lazy-fetched by
@@ -11,22 +11,27 @@ import { loadStopIndex } from "@/lib/stop-data"
 
 export interface SearchIndexPayload {
   lines: Array<{ broj: string; terminals: Array<string> }>
-  stops: Array<{ slug: string; name: string; kvart: string | null }>
+  stops: Array<{
+    slug: string
+    name: string
+    kvart: string | null
+    direction?: string
+  }>
 }
 
 export function GET() {
-  // ~105 stops share a name (opposite platforms, "-2" slugs); in a search
-  // list they read as duplicates, so keep one per name+kvart — the first,
-  // whose slug is the primary (unsuffixed) page.
+  const index = loadStopIndex()
+  const directions = platformDirections(index.stops)
   const seen = new Set<string>()
   const stops: SearchIndexPayload["stops"] = []
-  for (const s of loadStopIndex().stops) {
+  for (const s of index.stops) {
+    const direction = directions.get(s.slug)
     const key = `${s.name}|${s.kvart}`
-    if (seen.has(key)) {
+    if (!direction && seen.has(key)) {
       continue
     }
     seen.add(key)
-    stops.push({ slug: s.slug, name: s.name, kvart: s.kvart })
+    stops.push({ slug: s.slug, name: s.name, kvart: s.kvart, direction })
   }
 
   const payload: SearchIndexPayload = {

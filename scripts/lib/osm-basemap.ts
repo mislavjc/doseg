@@ -15,7 +15,7 @@
  *
  * Geometry comes from data/osm/croatia.osm.pbf (the extract setup-data.sh
  * downloads) and is cached under .cache/osm-basemap/, keyed by the extract's
- * size and mtime, so only the first run pays for the parse.
+ * SHA-256, so only the first run pays for the parse.
  */
 
 import {
@@ -23,7 +23,6 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  statSync,
   writeFileSync,
 } from "node:fs"
 import { join } from "node:path"
@@ -32,6 +31,7 @@ import createParser from "osm-pbf-parser"
 import through2 from "through2"
 
 import { mercatorX, mercatorY } from "../../lib/geo"
+import { fileDigest } from "./hero-cache"
 
 const OSM_PBF = join(process.cwd(), "data", "osm", "croatia.osm.pbf")
 const CACHE_DIR = join(process.cwd(), ".cache", "osm-basemap")
@@ -98,8 +98,6 @@ interface Shapes {
 }
 
 export interface Basemap {
-  /** Identifies the extract; part of every crop signature. */
-  source: string
   /** Building rings; polygon p spans rings polyStart[p] .. polyStart[p + 1]. */
   rings: Shapes
   polyStart: Uint32Array
@@ -305,7 +303,7 @@ function shapeBounds(
 
 const identity = (n: number) => Uint32Array.from({ length: n + 1 }, (_, i) => i)
 
-function assemble(parsed: Parsed, source: string): Basemap {
+function assemble(parsed: Parsed): Basemap {
   const rings = shapeBuilder(parsed.nodes)
   const polyStart = [0]
   for (const refs of parsed.buildingWays) {
@@ -341,7 +339,6 @@ function assemble(parsed: Parsed, source: string): Basemap {
   const lineXy = Float64Array.from(lines.xy)
   const lineStart = Uint32Array.from(lines.start)
   return {
-    source,
     rings: {
       xy: ringXy,
       start: ringStart,
@@ -407,19 +404,24 @@ function readCache(path: string) {
   }
 }
 
-/** Load (or parse and cache) the basemap geometry inside BOX. */
-export async function loadBasemap(): Promise<Basemap> {
+let sourcePromise: Promise<string> | undefined
+
+export function basemapSource(): Promise<string> {
   if (!existsSync(OSM_PBF)) {
     throw new Error(
       `${OSM_PBF} is missing - run scripts/setup-data.sh to download the OSM extract`
     )
   }
-  const st = statSync(OSM_PBF)
-  const source = `osm${st.size}v${CACHE_VERSION}`
-  const cachePath = join(
-    CACHE_DIR,
-    `v${CACHE_VERSION}-${st.size}-${Math.round(st.mtimeMs)}.bin`
+  sourcePromise ??= fileDigest(OSM_PBF).then(
+    (hash) => `osm${hash}v${CACHE_VERSION}`
   )
+  return sourcePromise
+}
+
+/** Load (or parse and cache) the basemap geometry inside BOX. */
+export async function loadBasemap(): Promise<Basemap> {
+  const source = await basemapSource()
+  const cachePath = join(CACHE_DIR, `${source}.bin`)
   if (existsSync(cachePath)) {
     const cache = readCache(cachePath)
     const ringXy = cache.f64()
@@ -430,7 +432,6 @@ export async function loadBasemap(): Promise<Basemap> {
     const lineClass = cache.u8()
     const lineFlags = cache.u8()
     return {
-      source,
       rings: {
         xy: ringXy,
         start: ringStart,
@@ -450,7 +451,10 @@ export async function loadBasemap(): Promise<Basemap> {
   console.error(
     `Parsing basemap geometry from ${OSM_PBF} (cached after the first run)...`
   )
-  const bm = assemble(await parsePbf(), source)
+  const bm = assemble(await parsePbf())
+  if (`osm${await fileDigest(OSM_PBF)}v${CACHE_VERSION}` !== source) {
+    throw new Error("OSM extract changed while parsing the basemap")
+  }
   console.error(
     `  ${bm.polyStart.length - 1} buildings, ${bm.lineClass.length} road and rail ways`
   )

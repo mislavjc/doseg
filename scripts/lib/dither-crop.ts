@@ -15,7 +15,13 @@ import sharp from "sharp"
 
 import { mercatorX, mercatorY } from "../../lib/geo"
 import { mapConcurrent } from "./concurrency"
-import { FIT_VERSION, loadBasemap, renderBasemap } from "./osm-basemap"
+import { writeHero } from "./hero-cache"
+import {
+  basemapSource,
+  FIT_VERSION,
+  loadBasemap,
+  renderBasemap,
+} from "./osm-basemap"
 import type { Basemap } from "./osm-basemap"
 
 const TILE_SIZE = 256
@@ -72,26 +78,6 @@ async function buildingMask(
   return renderBasemap(await basemap, zoom, x0, y0, natW, natH)
 }
 
-async function cropSig(
-  cfg: Cfg,
-  bbox: Array<number>,
-  outW: number,
-  outH: number,
-  pad: number
-): Promise<string> {
-  basemap ??= loadBasemap()
-  return [
-    (await basemap).source,
-    FIT_VERSION,
-    bbox.map((v) => v.toFixed(5)).join(","),
-    `${outW}x${outH}`,
-    pad,
-    cfg.cutoff,
-    cfg.zoomOverride ?? "",
-    `zmax${cfg.zoomMax}`,
-  ].join(":")
-}
-
 /** Threshold the box-averaged building coverage into a 2-colour blue/white raster. */
 function thresholdToBlue(
   cfg: Cfg,
@@ -133,11 +119,6 @@ async function buildCrop(
   pad: number,
   prev?: HeroCrop
 ): Promise<HeroCrop> {
-  const sig = await cropSig(cfg, bbox, outW, outH, pad)
-  if (prev?.sig === sig && existsSync(outPng)) {
-    return prev
-  }
-
   const [w, s, e, n] = bbox
   const padLon = (e - w) * pad
   const padLat = (n - s) * pad
@@ -169,13 +150,17 @@ async function buildCrop(
   const x0 = Math.round(cx - natW / 2)
   const y0 = Math.round(cy - natH / 2)
 
-  const mask = await buildingMask(zoom, x0, y0, natW, natH)
-  const out = thresholdToBlue(cfg, mask, outW, outH, scale)
-
-  mkdirSync(join(outPng, ".."), { recursive: true })
-  await sharp(out, { raw: { width: outW, height: outH, channels: 3 } })
-    .png({ palette: true, colors: 2, dither: 0 })
-    .toFile(outPng)
+  const inputs = {
+    source: await basemapSource(),
+    params: [FIT_VERSION, cfg, bbox, outW, outH, pad],
+  }
+  const sig = await writeHero(outPng, prev?.sig, inputs, async () => {
+    const mask = await buildingMask(zoom, x0, y0, natW, natH)
+    const out = thresholdToBlue(cfg, mask, outW, outH, scale)
+    return sharp(out, { raw: { width: outW, height: outH, channels: 3 } })
+      .png({ palette: true, colors: 2, dither: 0 })
+      .toBuffer()
+  })
 
   return {
     west: invMercX(x0, worldPx),

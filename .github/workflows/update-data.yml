@@ -2,27 +2,23 @@ name: Update GTFS data
 
 on:
   schedule:
-    - cron: "0 3 * * 1" # every Monday at 03:00 UTC
+    - cron: "23 3 * * *"
   workflow_dispatch:
 
+concurrency: gtfs-refresh
+
 permissions:
+  actions: read
   contents: write
   pull-requests: write
   issues: write
 
 jobs:
   update-gtfs:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Save old checksums
-        run: |
-          if [ -f data/gtfs/checksums.sha256 ]; then
-            cp data/gtfs/checksums.sha256 /tmp/old-checksums.txt
-          else
-            touch /tmp/old-checksums.txt
-          fi
 
       - name: Download ZET GTFS
         run: |
@@ -39,47 +35,7 @@ jobs:
       # walk-only.
       - name: Validate ZET feed
         id: validate
-        run: |
-          python3 - <<'PY'
-          import zipfile, csv, io, datetime, os, sys
-          z = zipfile.ZipFile("data/gtfs/zet.zip")
-          def rows(name):
-              with z.open(name) as f:
-                  yield from csv.DictReader(io.TextIOWrapper(f, "utf-8-sig"))
-          DAYS = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"]
-          last = 0
-          try:
-              for r in rows("calendar_dates.txt"):
-                  if (r.get("exception_type") or "").strip() == "1":
-                      last = max(last, int(r["date"]))
-          except KeyError:
-              pass
-          try:
-              for r in rows("calendar.txt"):
-                  if any((r.get(d) or "0").strip() == "1" for d in DAYS):
-                      last = max(last, int(r["end_date"]))
-          except KeyError:
-              pass
-          trips = sum(1 for _ in rows("trips.txt"))
-          today = datetime.date.today()
-          ok = "true"
-          if last == 0:
-              print("::error::could not determine feed service window")
-              ok = "false"; runway = -999; ld = "unknown"
-          else:
-              ld = datetime.datetime.strptime(str(last), "%Y%m%d").date()
-              runway = (ld - today).days
-              print(f"last service date: {ld}  runway: {runway} days  trips: {trips}")
-              if trips == 0:
-                  print("::error::feed has zero trips"); ok = "false"
-              if runway < 0:
-                  print(f"::error::feed already expired ({runway}d) — refusing to ship"); ok = "false"
-              elif runway < 14:
-                  print(f"::warning::feed has only {runway} days of runway")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as g:
-              g.write(f"ok={ok}\nrunway={runway}\nlast_date={ld}\ntrips={trips}\n")
-          sys.exit(0 if ok == "true" else 1)
-          PY
+        run: python3 scripts/zet_service.py data/gtfs/zet.zip
 
       - name: Download HZPP GTFS
         run: |
@@ -91,91 +47,79 @@ jobs:
       - name: Filter HZPP to Zagreb area
         run: python3 scripts/filter-hzpp-gtfs.py data/gtfs/hzpp.zip data/gtfs/hzpp-zagreb.zip
 
-      - name: Check for changes
+      - name: Compare schedule content and inspect pending reviews
         id: diff
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd data/gtfs
-          sha256sum zet.zip hzpp.zip hzpp-zagreb.zip > checksums.sha256
-          cat checksums.sha256
-
-          if diff -q /tmp/old-checksums.txt checksums.sha256 >/dev/null 2>&1; then
-            echo "No changes detected."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "GTFS feeds have changed."
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
+          ZET_SHA=$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)
+          RAIL_SHA=$(python3 scripts/gtfs-content.py data/gtfs/hzpp-zagreb.zip)
+          python3 scripts/gtfs_roll.py plan "$ZET_SHA" "$RAIL_SHA"
           echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-
-          # Forward the new checksum content to the server regen so it can record
-          # the audit trail (data/gtfs/checksums.sha256) in the same commit as the
-          # regenerated page data.
+          echo "weekday=$([ "$(TZ=Europe/Zagreb date +%u)" -lt 6 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           {
+            echo "ZET_SHA=$ZET_SHA"
+            echo "RAIL_SHA=$RAIL_SHA"
             echo "CHECKSUMS<<__CHK__"
-            cat checksums.sha256
+            (cd data/gtfs && sha256sum zet.zip hzpp.zip hzpp-zagreb.zip)
             echo "__CHK__"
           } >> "$GITHUB_ENV"
 
-      # 1. Live graph. The zips are gitignored, so merging a PR can't ship them —
-      # the server must re-download and rebuild OTP. refresh-gtfs.sh validates,
-      # rebuilds, health-checks, and rolls back on failure. Fixes the live
-      # map/isochrone immediately. This is the step whose absence let the feed rot.
-      - name: Refresh feed on server
-        if: steps.diff.outputs.changed == 'true' && steps.validate.outputs.ok == 'true'
+      - name: Sync graph inputs even when main already has the new pages
+        if: steps.diff.outputs.regenerate == 'false' || steps.diff.outputs.weekday == 'true'
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          command_timeout: 15m
-          script: bash /opt/doseg/scripts/refresh-gtfs.sh --download
+          command_timeout: 60m
+          envs: ZET_SHA,RAIL_SHA,GITHUB_SHA
+          script: |
+            set -eu
+            cd /opt/doseg
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            bash scripts/refresh-gtfs.sh --sync
 
-      # 2. Committed page data. The SSG line/stop pages are baked from committed
-      # JSON, so refreshing the graph alone leaves them stale. regen-data.sh
-      # regenerates data/linije + data/stanice from the freshly-rebuilt graph
-      # (schedule-only reach for determinism), runs a fail-closed validation gate,
-      # and — only on a material change — commits + pushes the update-gtfs-data
-      # branch (carrying the checksum audit trail too). GH_TOKEN is the run-scoped
-      # GITHUB_TOKEN, used purely to push the branch.
+      - name: Defer weekday reach regeneration until Monday
+        if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'false'
+        run: echo "::notice::New schedule detected on weekend. Page generation deferred to Monday."
+
       - name: Regenerate page data on server
-        if: steps.diff.outputs.changed == 'true' && steps.validate.outputs.ok == 'true'
+        if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'true'
         uses: appleboy/ssh-action@v1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGEN_BRANCH: ${{ steps.diff.outputs.branch }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          command_timeout: 45m
-          envs: GH_TOKEN,CHECKSUMS,GITHUB_REPOSITORY
-          script: bash /opt/doseg/scripts/regen-data.sh
+          command_timeout: 75m
+          envs: GH_TOKEN,CHECKSUMS,GITHUB_REPOSITORY,GITHUB_SHA,REGEN_BRANCH,ZET_SHA,RAIL_SHA
+          script: |
+            set -eu
+            cd /opt/doseg
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            bash scripts/regen-data.sh
 
-      # 3. Open the data PR for review. Merging it triggers deploy.yml, which
-      # rebuilds the SSG app with the fresh data. Left for a human click for now;
-      # flip to auto-merge once the gate thresholds are proven against a couple of
-      # real feed rolls. No-op (skips) when the server pushed nothing.
-      - name: Open page-data PR
-        if: steps.diff.outputs.changed == 'true' && steps.validate.outputs.ok == 'true'
+      - name: Open dated review and verify CI started on its head
+        if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh pr create --base main --head update-gtfs-data \
-            --title "Refresh transit data (${{ steps.diff.outputs.date }})" \
-            --body "Regenerated pSEO page data from the refreshed GTFS feed (last service ${{ steps.validate.outputs.last_date }}, ${{ steps.validate.outputs.trips }} trips). Validated by \`scripts/regen-data-gate.py\` (count floors + reach coverage). Review the diff, then merge to deploy." \
-            || echo "No new commits to PR (schedule unchanged), or a PR is already open — skipping."
+          python3 scripts/gtfs_roll.py publish "${{ steps.diff.outputs.branch }}" \
+            "${{ steps.diff.outputs.date }}" "${{ steps.validate.outputs.last_date }}" "${{ steps.validate.outputs.trips }}"
 
-      # Failed rolls have gone unnoticed for weeks (Jul 2026: two silent OTP
-      # OOMs). An issue generates a notification even when Actions failure
-      # emails are missed; the health watchdog catches the downstream symptom
-      # (shrinking runway), this catches the cause on the day it happens.
-      - name: Open issue on failed roll
+      - name: Open or refresh failed roll issue
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TITLE="Weekly data roll failed (${{ steps.diff.outputs.date || 'date unknown' }})"
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" \
-            --body "update-data run failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-          The live site keeps serving the previous feed (refresh-gtfs.sh rolls back), but committed page data stops refreshing until this is fixed. Note: the rollback's stderr does not surface in the ssh-action log - 'containers Healthy then exit 1' means the FIRST compose up failed and what you see is the rollback succeeding."
+          TITLE="GTFS refresh needs attention"
+          BODY="Refresh failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check feed validation, graph sync, generation and PR CI (including Actions approval). Graph and pages may differ."
+          issue=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi

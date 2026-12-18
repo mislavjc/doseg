@@ -22,6 +22,7 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run typecheck
       - run: bun run test
+      - run: python3 -m unittest discover -s scripts -p 'test_gtfs_roll.py'
 
   lint:
     runs-on: ubuntu-latest

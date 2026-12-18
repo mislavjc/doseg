@@ -25,7 +25,10 @@ if [ "${1:-}" = "--sync" ]; then
   test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
   RAIL=data/gtfs/hzpp-zagreb.zip
   changes=()
-  if ! echo "$ZET_SHA  $GTFS" | sha256sum -c --status; then
+  if [ -n "${DEFER_UNTIL:-}" ]; then
+    echo "$ZET_SHA  $GTFS" | sha256sum -c -
+    python3 scripts/zet_service.py "$GTFS" --until "$DEFER_UNTIL"
+  elif ! echo "$ZET_SHA  $GTFS" | sha256sum -c --status; then
     curl -fsSL --retry 3 -o "$GTFS.new" https://zet.hr/gtfs-scheduled/latest
     echo "$ZET_SHA  $GTFS.new" | sha256sum -c -
     validate "$GTFS.new"

@@ -35,7 +35,16 @@ jobs:
       # walk-only.
       - name: Validate ZET feed
         id: validate
-        run: python3 scripts/zet_service.py data/gtfs/zet.zip
+        run: python3 scripts/zet_service.py data/gtfs/zet.zip --candidate
+
+      - name: Stage future ZET for inspection, not deployment
+        if: steps.validate.outputs.defer_until != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: zet-from-${{ steps.validate.outputs.defer_until }}-${{ github.run_attempt }}
+          path: data/gtfs/zet.zip
+          retention-days: 7
+          compression-level: 0
 
       - name: Download HZPP GTFS
         run: |
@@ -51,6 +60,7 @@ jobs:
         id: diff
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
         run: |
           ZET_SHA=$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)
           RAIL_SHA=$(python3 scripts/gtfs-content.py data/gtfs/hzpp-zagreb.zip)
@@ -58,22 +68,26 @@ jobs:
           echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
           echo "weekday=$([ "$(TZ=Europe/Zagreb date +%u)" -lt 6 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           {
-            echo "ZET_SHA=$ZET_SHA"
             echo "RAIL_SHA=$RAIL_SHA"
-            echo "CHECKSUMS<<__CHK__"
-            (cd data/gtfs && sha256sum zet.zip hzpp.zip hzpp-zagreb.zip)
-            echo "__CHK__"
+            if [ -z "$DEFER_UNTIL" ]; then
+              echo "CHECKSUMS<<__CHK__"
+              (cd data/gtfs && sha256sum zet.zip hzpp.zip hzpp-zagreb.zip)
+              echo "__CHK__"
+            fi
           } >> "$GITHUB_ENV"
 
       - name: Sync graph inputs even when main already has the new pages
         if: steps.diff.outputs.regenerate == 'false' || steps.diff.outputs.weekday == 'true'
         uses: appleboy/ssh-action@v1
+        env:
+          ZET_SHA: ${{ steps.diff.outputs.zet_sha }}
+          DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           command_timeout: 60m
-          envs: ZET_SHA,RAIL_SHA,GITHUB_SHA
+          envs: ZET_SHA,RAIL_SHA,GITHUB_SHA,DEFER_UNTIL
           script: |
             set -eu
             cd /opt/doseg
@@ -90,6 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REGEN_BRANCH: ${{ steps.diff.outputs.branch }}
+          ZET_SHA: ${{ steps.diff.outputs.zet_sha }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}

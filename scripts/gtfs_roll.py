@@ -64,7 +64,13 @@ def check_ci(pr, attempts=1):
              "Check Actions approvals and trigger normal PR checks before merging.")
 
 
-def plan(feeds):
+def plan(feeds, defer_until=None):
+    if defer_until:
+        zet, rail = main_feeds()
+        if feeds[1] != rail:
+            sys.exit("::error::Future ZET: graph-only repair requires HŽPP content matching main")
+        print(f"Deferring {feeds[0]} until {defer_until}; retaining verified ZET {zet}")
+        feeds = (zet, rail)
     head = branch(*feeds)
     changed = feeds != main_feeds()
     pr = reviews(head) if changed else None
@@ -78,6 +84,7 @@ def plan(feeds):
                      "Inspect the branch and any closed PR before retrying.")
     print(f"Schedule changed: {changed}; regenerate: {regenerate}; branch: {head}")
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        print(f"zet_sha={feeds[0]}", file=out)
         print(f"branch={head}\nregenerate={str(regenerate).lower()}", file=out)
 
 
@@ -116,7 +123,7 @@ def watch(live, deployed, mtimes):
 if __name__ == "__main__":
     command, *args = sys.argv[1:]
     if command == "plan":
-        plan(tuple(args))
+        plan(tuple(args), os.environ.get("DEFER_UNTIL"))
     elif command == "publish":
         publish(*args)
     elif command == "watch":

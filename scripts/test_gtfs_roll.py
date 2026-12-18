@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, datetime, timedelta
 import os
 from pathlib import Path
 import shutil
@@ -9,12 +9,51 @@ import time
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile, ZipInfo
+from zoneinfo import ZoneInfo
 
 import gtfs_roll as roll
-from zet_service import coverage
+from zet_service import coverage, handoff
+
+
+def zet_fixture(path, start, end, declared=None):
+    with ZipFile(path, "w") as z:
+        z.writestr("routes.txt", "route_id,route_type\n8,0\n")
+        z.writestr("trips.txt", "route_id,service_id\n8,tram\n")
+        z.writestr("calendar.txt", "service_id,start_date,end_date,monday,tuesday,"
+                   "wednesday,thursday,friday,saturday,sunday\n"
+                   f"tram,{start:%Y%m%d},{end:%Y%m%d},1,1,1,1,1,1,1\n")
+        if declared:
+            z.writestr("feed_info.txt", f"feed_start_date\n{declared:%Y%m%d}\n")
 
 
 class RunwayTests(unittest.TestCase):
+    def test_handoff_uses_zagreb_service_date_not_publication_date(self):
+        start, end = date(2026, 12, 21), date(2027, 3, 31)
+        with tempfile.NamedTemporaryFile() as feed:
+            zet_fixture(feed.name, start, end, start)
+            for day in (18, 19, 20):
+                today = date(2026, 12, day)
+                self.assertEqual(handoff(feed.name, today, True), (start, end, 1))
+                with self.assertRaisesRegex(SystemExit, "not valid"):
+                    coverage(feed.name, today)
+            self.assertEqual(coverage(feed.name, start), (end, 1))
+            self.assertEqual(handoff(feed.name, start, True), (start, end, 1))
+
+    def test_missing_or_conflicting_start_and_service_gap_fail_closed(self):
+        today, start = date(2026, 12, 18), date(2026, 12, 21)
+        with tempfile.NamedTemporaryFile() as feed:
+            for declared in (None, today, date(2026, 12, 20)):
+                zet_fixture(feed.name, start, start, declared)
+                with self.assertRaises(SystemExit):
+                    handoff(feed.name, today, True)
+            zet_fixture(feed.name, today, date(2026, 12, 19))
+            with self.assertRaisesRegex(SystemExit, "Cannot bridge"):
+                coverage(feed.name, today, start)
+            zet_fixture(feed.name, today, date(2026, 12, 20))
+            self.assertEqual(coverage(feed.name, today, start)[0], date(2026, 12, 20))
+            with self.assertRaisesRegex(SystemExit, "Cannot bridge"):
+                coverage(feed.name, today, today)
+
     def test_rail_and_unused_services_cannot_extend_zet(self):
         with tempfile.NamedTemporaryFile() as feed:
             with ZipFile(feed, "w") as z:
@@ -38,10 +77,19 @@ class ReviewTests(unittest.TestCase):
         self.pr = dict(headRefName=roll.branch(*self.next), headRefOid="abc",
                        url="review", mergeable="MERGEABLE", isCrossRepository=False)
 
-    def plan(self, feeds):
+    def plan(self, feeds, defer_until=None):
         with tempfile.NamedTemporaryFile() as output, patch.dict(os.environ, GITHUB_OUTPUT=output.name):
-            roll.plan(feeds)
+            roll.plan(feeds, defer_until)
             return output.read().decode()
+
+    @patch("gtfs_roll.gh")
+    def test_future_restricts_sync_to_committed_inputs(self, gh):
+        result = self.plan(self.next, "20261221")
+        self.assertIn(f"zet_sha={self.feeds[0]}", result)
+        self.assertIn("regenerate=false", result)
+        with self.assertRaisesRegex(SystemExit, "requires HŽPP"):
+            self.plan(("future", "unpublished"), "20261221")
+        gh.assert_not_called()
 
     @patch("gtfs_roll.gh")
     def test_unchanged(self, gh):
@@ -102,7 +150,7 @@ class GraphTests(unittest.TestCase):
             root = Path(tmp)
             (root / "scripts").mkdir()
             (root / "data/gtfs").mkdir(parents=True)
-            for name in ("refresh-gtfs.sh", "gtfs-content.py"):
+            for name in ("refresh-gtfs.sh", "gtfs-content.py", "zet_service.py"):
                 shutil.copy(Path(__file__).with_name(name), root / "scripts")
             (root / "scripts/filter-hzpp-gtfs.py").write_text(
                 "import sys, shutil; shutil.copy('correct.zip', sys.argv[2])")
@@ -111,16 +159,24 @@ class GraphTests(unittest.TestCase):
                 (root / command).write_text("#!/bin/sh\n" + script + "\n")
                 (root / command).chmod(0o755)
             rail = root / "data/gtfs/hzpp-zagreb.zip"
-            (root / "data/gtfs/zet.zip").write_bytes(b"zet")
+            zet = root / "data/gtfs/zet.zip"
+            today = datetime.now(ZoneInfo("Europe/Zagreb")).date()
+            zet_fixture(zet, today, today + timedelta(days=20))
             with ZipFile(rail, "w") as z:
                 z.writestr("calendar.txt", "old")
             with ZipFile(root / "correct.zip", "w") as z:
                 z.writestr("calendar.txt", "new")
             env = dict(os.environ, GITHUB_SHA="main", REGEN_LOCK=str(root / "lock"),
-                       PATH=f"{root}:{os.environ['PATH']}", ZET_SHA=roll.hashlib.sha256(b"zet").hexdigest(),
+                       PATH=f"{root}:{os.environ['PATH']}", ZET_SHA=roll.hashlib.sha256(zet.read_bytes()).hexdigest(),
                        RAIL_SHA=subprocess.check_output(
                            ["python3", "scripts/gtfs-content.py", "correct.zip"], cwd=root, text=True).strip())
             cmd = ["bash", "scripts/refresh-gtfs.sh", "--sync"]
+            env["DEFER_UNTIL"] = (today + timedelta(days=3)).strftime("%Y%m%d")
+            for override in (dict(ZET_SHA="0" * 64),
+                             dict(DEFER_UNTIL=(today + timedelta(days=30)).strftime("%Y%m%d"))):
+                self.assertNotEqual(subprocess.run(cmd, cwd=root, env=dict(env, **override)).returncode, 0)
+                self.assertFalse((root / "log").exists())
+                self.assertEqual(ZipFile(rail).read("calendar.txt"), b"old")
             self.assertNotEqual(subprocess.run(cmd, cwd=root, env=dict(env, FAIL="1")).returncode, 0)
             self.assertEqual(ZipFile(rail).read("calendar.txt"), b"old")
             subprocess.run(cmd, cwd=root, env=env, check=True)
@@ -128,4 +184,7 @@ class GraphTests(unittest.TestCase):
             with ZipFile(rail, "w") as z:
                 z.writestr(ZipInfo("calendar.txt", (2026, 12, 18, 0, 0, 0)), "new")
             subprocess.run(cmd, cwd=root, env=env, check=True)
+            del env["DEFER_UNTIL"]
+            subprocess.run(cmd, cwd=root, env=env, check=True)
             self.assertEqual((root / "log").read_text().splitlines(), ["rebuild"] * 3)
+            self.assertEqual(roll.hashlib.sha256(zet.read_bytes()).hexdigest(), env["ZET_SHA"])

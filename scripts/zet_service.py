@@ -1,5 +1,6 @@
 """Validate tram and bus coverage independently of OTP's combined rail calendar."""
 
+import argparse
 import csv
 from datetime import datetime, timedelta
 import io
@@ -17,7 +18,7 @@ def date(value):
     return datetime.strptime(value, "%Y%m%d").date()
 
 
-def coverage(path, today):
+def schedule(path):
     with ZipFile(path) as archive:
         def rows(name):
             with archive.open(name) as source:
@@ -52,24 +53,60 @@ def coverage(path, today):
                     elif row["exception_type"] == "2":
                         dates.discard(date(row["date"]))
 
-    days = set().union(*active.values())
-    if today not in days:
+        start = None
+        if "feed_info.txt" in archive.namelist():
+            value = next(rows("feed_info.txt")).get("feed_start_date")
+            if value:
+                start = date(value)
+    return set().union(*active.values()), trips, start
+
+
+def handoff(path, today, allow_future=False):
+    days, trips, declared = schedule(path)
+    first = today
+    if allow_future and declared and declared > today and days and min(days) == declared:
+        first = declared
+    elif declared and declared > today:
+        sys.exit(f"::error::ZET feed not valid until {declared}")
+    if first not in days:
         sys.exit(f"::error::No ZET tram or bus service on {today}")
-    last = today
+    last = first
     while last + DAY in days:
         last += DAY
+    return first, last, trips
+
+
+def coverage(path, today, until=None):
+    first, last, trips = handoff(path, today)
+    if until and (until <= first or last + DAY < until):
+        sys.exit(f"::error::Cannot bridge ZET service from {today} through handoff on {until}")
     return last, trips
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--until", type=date)
+    mode.add_argument("--candidate", action="store_true")
+    mode.add_argument("--watch", action="store_true")
+    args = parser.parse_args()
     today = datetime.now(ZoneInfo("Europe/Zagreb")).date()
-    last, trips = coverage(sys.argv[1], today)
-    runway = (last - today).days
+    if args.until:
+        last, trips = coverage(args.path, today, args.until)
+        first = today
+    else:
+        first, last, trips = handoff(args.path, today, args.candidate)
+    runway = (last - first).days
+    if first > today:
+        print(f"::notice::Staging future ZET feed until {first}; only verified graph repair is allowed.")
     print(f"ZET service through {last}, runway {runway}d, {trips} trips")
     if runway < int(os.environ.get("MIN_RUNWAY_DAYS", "14")):
-        if "--watch" in sys.argv:
+        if args.watch:
             sys.exit(f"::error::Only {runway} days of ZET service left")
         print(f"::warning::Only {runway} days of ZET service left")
     if "GITHUB_OUTPUT" in os.environ:
         with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            if first > today:
+                print(f"defer_until={first:%Y%m%d}", file=output)
             print(f"last_date={last}\ntrips={trips}", file=output)

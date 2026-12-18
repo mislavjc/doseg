@@ -229,6 +229,10 @@ function useHomeSearch() {
   }
 
   const runSearch = (value: string) => {
+    const q = value.trim()
+    if (queryRef.current.trim() !== q) {
+      addrRef.current = []
+    }
     queryRef.current = value
     const applyLocal = (idx: SearchIndex) => {
       if (queryRef.current !== value) {
@@ -244,15 +248,13 @@ function useHomeSearch() {
     // Index still loading: callbacks on the shared promise run in registration
     // order, so the latest keystroke's results land last.
     else {
+      applyResults()
       void loadIndex().then((idx) => idx && applyLocal(idx))
     }
 
     // Addresses: text-ish queries only (digits are line lookups).
-    const q = value.trim()
     if (/^\d+$/u.test(q) || q.length < ADDR_MIN_CHARS) {
       addrQueued.current = null
-      addrRef.current = []
-      applyResults()
       return
     }
     if (addrInFlight.current) {
@@ -338,7 +340,11 @@ export function HomeSearch() {
           type="search"
           onFocus={() => void loadIndex()}
           onKeyDown={(e) => {
-            if (e.key !== "Enter" || highlightedRef.current) {
+            if (
+              e.key !== "Enter" ||
+              (highlightedRef.current &&
+                results.includes(highlightedRef.current))
+            ) {
               return
             }
             if (goTop()) {

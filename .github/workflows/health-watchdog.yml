@@ -36,6 +36,7 @@ jobs:
           script: |
             set -euo pipefail
             cd /opt/doseg
+            python3 scripts/zet_service.py data/gtfs/zet.zip --watch
             H="$(docker compose exec -T isochrone curl -sf --max-time 10 http://localhost:3001/health)"
             echo "health: $H"
             python3 - "$H" <<'PY'

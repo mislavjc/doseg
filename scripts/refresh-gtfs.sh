@@ -14,43 +14,9 @@ DOWNLOAD=0
 
 GTFS="data/gtfs/zet.zip"
 BAK="${GTFS}.bak"
-MIN_RUNWAY="${MIN_RUNWAY_DAYS:-14}"
 
-# Validate a GTFS zip: prints its service window, exits 1 (broken) / 2 (expired).
 validate() {
-  python3 - "$1" "$MIN_RUNWAY" <<'PY'
-import zipfile, csv, io, datetime, sys
-path, min_runway = sys.argv[1], int(sys.argv[2])
-z = zipfile.ZipFile(path)
-def rows(n):
-    with z.open(n) as f:
-        yield from csv.DictReader(io.TextIOWrapper(f, "utf-8-sig"))
-DAYS = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"]
-last = 0
-try:
-    for r in rows("calendar_dates.txt"):
-        if (r.get("exception_type") or "").strip() == "1":
-            last = max(last, int(r["date"]))
-except KeyError:
-    pass
-try:
-    for r in rows("calendar.txt"):
-        if any((r.get(d) or "0").strip() == "1" for d in DAYS):
-            last = max(last, int(r["end_date"]))
-except KeyError:
-    pass
-trips = sum(1 for _ in rows("trips.txt"))
-if last == 0 or trips == 0:
-    print("invalid feed (no service window or zero trips)"); sys.exit(1)
-ld = datetime.datetime.strptime(str(last), "%Y%m%d").date()
-runway = (ld - datetime.date.today()).days
-print(f"feed last service {ld}, runway {runway}d, {trips} trips")
-if runway < 0:
-    sys.exit(2)
-if runway < min_runway:
-    print(f"warning: only {runway} days of runway")
-sys.exit(0)
-PY
+  python3 scripts/zet_service.py "$1"
 }
 
 if [ "${1:-}" = "--sync" ]; then

@@ -35,47 +35,7 @@ jobs:
       # walk-only.
       - name: Validate ZET feed
         id: validate
-        run: |
-          python3 - <<'PY'
-          import zipfile, csv, io, datetime, os, sys
-          z = zipfile.ZipFile("data/gtfs/zet.zip")
-          def rows(name):
-              with z.open(name) as f:
-                  yield from csv.DictReader(io.TextIOWrapper(f, "utf-8-sig"))
-          DAYS = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"]
-          last = 0
-          try:
-              for r in rows("calendar_dates.txt"):
-                  if (r.get("exception_type") or "").strip() == "1":
-                      last = max(last, int(r["date"]))
-          except KeyError:
-              pass
-          try:
-              for r in rows("calendar.txt"):
-                  if any((r.get(d) or "0").strip() == "1" for d in DAYS):
-                      last = max(last, int(r["end_date"]))
-          except KeyError:
-              pass
-          trips = sum(1 for _ in rows("trips.txt"))
-          today = datetime.date.today()
-          ok = "true"
-          if last == 0:
-              print("::error::could not determine feed service window")
-              ok = "false"; runway = -999; ld = "unknown"
-          else:
-              ld = datetime.datetime.strptime(str(last), "%Y%m%d").date()
-              runway = (ld - today).days
-              print(f"last service date: {ld}  runway: {runway} days  trips: {trips}")
-              if trips == 0:
-                  print("::error::feed has zero trips"); ok = "false"
-              if runway < 0:
-                  print(f"::error::feed already expired ({runway}d) — refusing to ship"); ok = "false"
-              elif runway < 14:
-                  print(f"::warning::feed has only {runway} days of runway")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as g:
-              g.write(f"ok={ok}\nrunway={runway}\nlast_date={ld}\ntrips={trips}\n")
-          sys.exit(0 if ok == "true" else 1)
-          PY
+        run: python3 scripts/zet_service.py data/gtfs/zet.zip
 
       - name: Download HZPP GTFS
         run: |

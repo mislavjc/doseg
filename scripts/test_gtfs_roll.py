@@ -1,4 +1,5 @@
 import json
+from datetime import date
 import os
 from pathlib import Path
 import shutil
@@ -10,6 +11,24 @@ from unittest.mock import patch
 from zipfile import ZipFile, ZipInfo
 
 import gtfs_roll as roll
+from zet_service import coverage
+
+
+class RunwayTests(unittest.TestCase):
+    def test_rail_and_unused_services_cannot_extend_zet(self):
+        with tempfile.NamedTemporaryFile() as feed:
+            with ZipFile(feed, "w") as z:
+                z.writestr("routes.txt", "route_id,route_type\n8,0\n269,3\ntrain,2\n")
+                z.writestr("trips.txt", "route_id,service_id\n8,tram\n269,bus\ntrain,rail\n")
+                z.writestr("calendar.txt", "service_id,start_date,end_date,monday,tuesday,"
+                           "wednesday,thursday,friday,saturday,sunday\n"
+                           "rail,20270301,20271211,1,1,1,1,1,1,1\n"
+                           "bus,20270301,20270401,1,1,1,1,1,1,1\n")
+                z.writestr("calendar_dates.txt", "service_id,date,exception_type\n"
+                           "tram,20270331,1\nbus,20270401,2\nunused,20271211,1\n")
+            self.assertEqual(coverage(feed.name, date(2027, 3, 30))[0], date(2027, 3, 31))
+            with self.assertRaisesRegex(SystemExit, "No ZET"):
+                coverage(feed.name, date(2027, 4, 1))
 
 
 class ReviewTests(unittest.TestCase):

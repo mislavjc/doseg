@@ -40,7 +40,7 @@ def main():
         routes = read_csv(zf, "routes.txt")
         trips = read_csv(zf, "trips.txt")
         stop_times = read_csv(zf, "stop_times.txt")
-        calendar = read_csv(zf, "calendar.txt")
+        calendar = read_csv(zf, "calendar.txt") if "calendar.txt" in zf.namelist() else None
         agency = read_csv(zf, "agency.txt")
         calendar_dates = read_csv(zf, "calendar_dates.txt") if "calendar_dates.txt" in zf.namelist() else None
 
@@ -60,45 +60,25 @@ def main():
     zg_route_ids = {t["route_id"] for t in trips if t["trip_id"] in zg_trip_ids}
     print(f"Routes through Zagreb area: {len(zg_route_ids)}/{len(routes)}")
 
-    # 4. Filter to matching routes, then deduplicate trips.
-    # HZ GTFS creates one trip per calendar day with identical stop_times,
-    # causing ~48x bloat. Keep one trip per unique stop-time pattern per route.
-    route_trips = defaultdict(list)
-    for t in trips:
-        if t["route_id"] in zg_route_ids:
-            route_trips[t["route_id"]].append(t)
-
-    # Build stop_times index for Zagreb-route trips only, pre-sorted
-    route_trip_ids = {t["trip_id"] for rtrips in route_trips.values() for t in rtrips}
+    # 4. Identical timetables can have different service weeks. Share only shapes.
+    f_routes = [r for r in routes if r["route_id"] in zg_route_ids]
+    f_trips = [t for t in trips if t["route_id"] in zg_route_ids]
+    keep_trips = {t["trip_id"] for t in f_trips}
+    keep_services = {t["service_id"] for t in f_trips}
+    f_stop_times = [st for st in stop_times if st["trip_id"] in keep_trips]
     st_by_trip = defaultdict(list)
-    for st in stop_times:
-        if st["trip_id"] in route_trip_ids:
-            st_by_trip[st["trip_id"]].append(st)
+    for st in f_stop_times:
+        st_by_trip[st["trip_id"]].append(st)
     for sts in st_by_trip.values():
         sts.sort(key=lambda x: int(x["stop_sequence"]))
 
-    keep_trips = set()
-    for _, rtrips in route_trips.items():
-        seen_patterns = set()
-        for t in rtrips:
-            sts = st_by_trip.get(t["trip_id"], [])
-            pattern_key = tuple(
-                (s["stop_id"], s["departure_time"]) for s in sts
-            )
-            if pattern_key not in seen_patterns:
-                seen_patterns.add(pattern_key)
-                keep_trips.add(t["trip_id"])
-
-    keep_services = {t["service_id"] for t in trips if t["trip_id"] in keep_trips}
-
-    f_routes = [r for r in routes if r["route_id"] in zg_route_ids]
-    f_trips = [{**t} for t in trips if t["trip_id"] in keep_trips]
-    f_stop_times = [st for st in stop_times if st["trip_id"] in keep_trips]
     keep_stops = {st["stop_id"] for st in f_stop_times}
     f_stops = [s for s in stops if s["stop_id"] in keep_stops]
-    f_calendar = [c for c in calendar if c["service_id"] in keep_services]
+    f_calendar = [c for c in calendar or [] if c["service_id"] in keep_services]
+    f_cal_dates = [c for c in calendar_dates or [] if c["service_id"] in keep_services]
+    if keep_services - {c["service_id"] for c in f_calendar + f_cal_dates}:
+        raise ValueError("Missing calendar for a Zagreb route service")
 
-    print(f"Deduplicated: {sum(len(v) for v in route_trips.values())} -> {len(keep_trips)} trips")
     print(f"Filtered: {len(f_routes)} routes, {len(f_trips)} trips, "
           f"{len(f_stops)} stops, {len(f_stop_times)} stop_times")
 
@@ -145,11 +125,10 @@ def main():
         write_csv(zf_out, "trips.txt", f_trips, trip_fields)
         write_csv(zf_out, "stops.txt", f_stops, stops[0].keys())
         write_csv(zf_out, "stop_times.txt", f_stop_times, stop_times[0].keys())
-        write_csv(zf_out, "calendar.txt", f_calendar, calendar[0].keys())
-        if calendar_dates:
-            f_cal_dates = [c for c in calendar_dates if c["service_id"] in keep_services]
-            if f_cal_dates:
-                write_csv(zf_out, "calendar_dates.txt", f_cal_dates, calendar_dates[0].keys())
+        if f_calendar:
+            write_csv(zf_out, "calendar.txt", f_calendar, f_calendar[0].keys())
+        if f_cal_dates:
+            write_csv(zf_out, "calendar_dates.txt", f_cal_dates, f_cal_dates[0].keys())
         write_csv(zf_out, "shapes.txt", shapes,
                   ["shape_id", "shape_pt_lat", "shape_pt_lon", "shape_pt_sequence"])
 

@@ -1037,8 +1037,8 @@
   },
   "reach": {
     "stations15": 31,
-    "stations30": 95,
-    "stations45": 249
+    "stations30": 97,
+    "stations45": 255
   },
   "prevSlug": "brestovecka-128",
   "nextSlug": "brez-pod-kestenima"

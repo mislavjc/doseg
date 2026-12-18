@@ -1153,9 +1153,9 @@
     ]
   },
   "reach": {
-    "stations15": 57,
-    "stations30": 129,
-    "stations45": 290
+    "stations15": 63,
+    "stations30": 180,
+    "stations45": 448
   },
   "prevSlug": "dubrava",
   "nextSlug": "dudovec"

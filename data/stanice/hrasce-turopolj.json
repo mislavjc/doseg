@@ -343,9 +343,9 @@
     ]
   },
   "reach": {
-    "stations15": 24,
-    "stations30": 99,
-    "stations45": 269
+    "stations15": 26,
+    "stations30": 105,
+    "stations45": 294
   },
   "prevSlug": "hrasce-mljekara",
   "nextSlug": "hrastovicka"

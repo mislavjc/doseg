@@ -258,9 +258,9 @@
     ]
   },
   "reach": {
-    "stations15": 17,
-    "stations30": 29,
-    "stations45": 55
+    "stations15": 19,
+    "stations30": 51,
+    "stations45": 144
   },
   "prevSlug": "pri-skoli",
   "nextSlug": "prigornica"

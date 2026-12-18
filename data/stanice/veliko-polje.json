@@ -331,9 +331,9 @@
     ]
   },
   "reach": {
-    "stations15": 20,
-    "stations30": 79,
-    "stations45": 249
+    "stations15": 22,
+    "stations30": 85,
+    "stations45": 277
   },
   "prevSlug": "veliki-vrh",
   "nextSlug": "veslacka"

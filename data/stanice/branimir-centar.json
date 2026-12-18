@@ -3668,9 +3668,9 @@
     ]
   },
   "reach": {
-    "stations15": 18,
-    "stations30": 170,
-    "stations45": 450
+    "stations15": 23,
+    "stations30": 240,
+    "stations45": 671
   },
   "prevSlug": "branim-zagrebacka",
   "nextSlug": "branimirova-a-javora"

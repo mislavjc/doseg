@@ -6,7 +6,11 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ZAGREB = ZoneInfo("Europe/Zagreb")
 
 
 def gh(*args):
@@ -106,12 +110,22 @@ def publish(head, date, last, trips, defer_until=None, active_trains=None):
     check_ci(pr, attempts=7)
 
 
+def publication_start(mtime):
+    day = datetime.fromtimestamp(mtime, ZAGREB).date()
+    if day.weekday() < 5:
+        return mtime
+    monday = day + timedelta(days=7 - day.weekday())
+    return datetime(monday.year, monday.month, monday.day, 3, 23, tzinfo=timezone.utc).timestamp()
+
+
 def watch(live, deployed, mtimes):
     main = main_feeds()
     if live == main == deployed:
         print("GTFS: live graph inputs match main and deployed pages")
         return
-    ages = [time.time() - mtimes[i] for i in range(2)
+    now = time.time()
+    ages = [now - (publication_start(mtimes[i]) if main[i] == deployed[i] else mtimes[i])
+            for i in range(2)
             if live[i] != main[i] or live[i] != deployed[i]]
     print(f"GTFS mismatch: live={live} main={main} deployed={deployed}")
     if max(ages) >= 24 * 3600:
@@ -119,6 +133,8 @@ def watch(live, deployed, mtimes):
     pr = reviews(branch(*live))
     if pr:
         check_ci(pr)
+    elif max(ages) < 0:
+        print("::warning::Live weekend schedule pending weekday page generation at Monday's refresh")
     elif live != main and max(ages) >= 2 * 3600:
         sys.exit("::error::Live GTFS has no open refresh PR after 2h. Inspect update-data logs.")
 
@@ -129,6 +145,12 @@ if __name__ == "__main__":
         plan(tuple(args), os.environ.get("DEFER_UNTIL"), int(os.environ.get("ACTIVE_TRAINS", "0")))
     elif command == "publish":
         publish(*args, defer_until=os.environ.get("DEFER_UNTIL"), active_trains=os.environ.get("ACTIVE_TRAINS"))
+    elif command == "service":
+        health = json.load(sys.stdin)
+        feed = health["feed"]
+        if (health["status"] != "ok" or feed["fallback"] is not False
+                or feed["serviceDate"] != datetime.now(ZAGREB).date().isoformat()):
+            sys.exit("Unhealthy, degraded or stale isochrone service day")
     elif command == "watch":
         line = next(row for row in os.environ["PROBE"].splitlines() if row.startswith("GTFS "))
         _, zet, rail, page_zet, page_rail, ztime, rtime = line.split()

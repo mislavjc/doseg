@@ -64,13 +64,13 @@ def check_ci(pr, attempts=1):
              "Check Actions approvals and trigger normal PR checks before merging.")
 
 
-def plan(feeds, defer_until=None):
+def plan(feeds, defer_until=None, active_trains=0):
     if defer_until:
         zet, rail = main_feeds()
-        if feeds[1] != rail:
-            sys.exit("::error::Future ZET: graph-only repair requires HŽPP content matching main")
-        print(f"Deferring {feeds[0]} until {defer_until}; retaining verified ZET {zet}")
-        feeds = (zet, rail)
+        if feeds[1] != rail and active_trains <= 0:
+            sys.exit("::error::Future ZET: changed rail requires HŽPP service in Zagreb today")
+        print(f"Deferring {feeds[0]} until {defer_until}; retaining ZET {zet} subject to server validation")
+        feeds = (zet, feeds[1])
     head = branch(*feeds)
     changed = feeds != main_feeds()
     pr = reviews(head) if changed else None
@@ -88,12 +88,15 @@ def plan(feeds, defer_until=None):
         print(f"branch={head}\nregenerate={str(regenerate).lower()}", file=out)
 
 
-def publish(head, date, last, trips):
+def publish(head, date, last, trips, defer_until=None, active_trains=None):
     pr = reviews(head)
     if not pr:
+        summary = (f"HŽPP refresh: {active_trains} active trains in the Zagreb area. "
+                   f"Kept the verified ZET feed from main; next ZET schedule starts {defer_until}."
+                   if defer_until else f"ZET through {last}, {trips} trips.")
         url = gh("pr", "create", "--base", "main", "--head", head,
                  "--title", f"Refresh transit data ({date})",
-                 "--body", f"ZET through {last}, {trips} trips. Validated with regen-data-gate.py. "
+                 "--body", f"{summary} Validated with regen-data-gate.py. "
                  f"Review {head} and confirm CI passes before merging to deploy. "
                  "Older schedule PRs are not substitutes.")
         print(url)
@@ -123,9 +126,9 @@ def watch(live, deployed, mtimes):
 if __name__ == "__main__":
     command, *args = sys.argv[1:]
     if command == "plan":
-        plan(tuple(args), os.environ.get("DEFER_UNTIL"))
+        plan(tuple(args), os.environ.get("DEFER_UNTIL"), int(os.environ.get("ACTIVE_TRAINS", "0")))
     elif command == "publish":
-        publish(*args)
+        publish(*args, defer_until=os.environ.get("DEFER_UNTIL"), active_trains=os.environ.get("ACTIVE_TRAINS"))
     elif command == "watch":
         line = next(row for row in os.environ["PROBE"].splitlines() if row.startswith("GTFS "))
         _, zet, rail, page_zet, page_rail, ztime, rtime = line.split()

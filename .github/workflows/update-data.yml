@@ -54,26 +54,33 @@ jobs:
           echo "HZPP: $(du -h data/gtfs/hzpp.zip | cut -f1)"
 
       - name: Filter HZPP to Zagreb area
-        run: python3 scripts/filter-hzpp-gtfs.py data/gtfs/hzpp.zip data/gtfs/hzpp-zagreb.zip
+        id: rail
+        run: python3 scripts/filter-hzpp-gtfs.py data/gtfs/hzpp.zip data/gtfs/hzpp-zagreb.zip --require-active
 
       - name: Compare schedule content and inspect pending reviews
         id: diff
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
+          ACTIVE_TRAINS: ${{ steps.rail.outputs.active_trains }}
         run: |
           ZET_SHA=$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)
           RAIL_SHA=$(python3 scripts/gtfs-content.py data/gtfs/hzpp-zagreb.zip)
           python3 scripts/gtfs_roll.py plan "$ZET_SHA" "$RAIL_SHA"
-          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          echo "date=$(TZ=Europe/Zagreb date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
           echo "weekday=$([ "$(TZ=Europe/Zagreb date +%u)" -lt 6 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "RAIL_SHA=$RAIL_SHA" >> "$GITHUB_ENV"
+
+      - name: Record only the feeds selected for generation
+        if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'true'
+        env:
+          ZET_SHA: ${{ steps.diff.outputs.zet_sha }}
+        run: |
           {
-            echo "RAIL_SHA=$RAIL_SHA"
-            if [ -z "$DEFER_UNTIL" ]; then
-              echo "CHECKSUMS<<__CHK__"
-              (cd data/gtfs && sha256sum zet.zip hzpp.zip hzpp-zagreb.zip)
-              echo "__CHK__"
-            fi
+            echo "CHECKSUMS<<__CHK__"
+            echo "$ZET_SHA  zet.zip"
+            (cd data/gtfs && sha256sum hzpp.zip hzpp-zagreb.zip)
+            echo "__CHK__"
           } >> "$GITHUB_ENV"
 
       - name: Sync graph inputs even when main already has the new pages
@@ -121,6 +128,8 @@ jobs:
         if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
+          ACTIVE_TRAINS: ${{ steps.rail.outputs.active_trains }}
         run: |
           python3 scripts/gtfs_roll.py publish "${{ steps.diff.outputs.branch }}" \
             "${{ steps.diff.outputs.date }}" "${{ steps.validate.outputs.last_date }}" "${{ steps.validate.outputs.trips }}"

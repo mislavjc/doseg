@@ -61,10 +61,7 @@ fi
 echo "==> Checking isochrone is healthy and transit-backed (not walk-only fallback)"
 HEALTH="$(docker compose exec -T isochrone curl -sf "$ISOCHRONE_HEALTH_URL")"
 echo "    $HEALTH"
-if ! python3 -c 'import json,sys; h=json.load(sys.stdin); sys.exit(not (h["status"] == "ok" and h["feed"]["fallback"] is False))' <<< "$HEALTH"; then
-  echo "regen: unhealthy or degraded graph" >&2
-  exit 1
-fi
+python3 scripts/gtfs_roll.py service <<< "$HEALTH"
 
 echo "==> Building the scorer image (cached)"
 docker compose --profile tools build scorer

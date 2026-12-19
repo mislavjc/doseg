@@ -83,8 +83,7 @@ jobs:
             echo "__CHK__"
           } >> "$GITHUB_ENV"
 
-      - name: Sync graph inputs even when main already has the new pages
-        if: steps.diff.outputs.regenerate == 'false' || steps.diff.outputs.weekday == 'true'
+      - name: Sync live routing every day regardless of page generation
         uses: appleboy/ssh-action@v1
         env:
           ZET_SHA: ${{ steps.diff.outputs.zet_sha }}
@@ -103,7 +102,7 @@ jobs:
 
       - name: Defer weekday reach regeneration until Monday
         if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'false'
-        run: echo "::notice::New schedule detected on weekend. Page generation deferred to Monday."
+        run: echo "::warning::Live routing synced. Pages still pending; Monday will compare eligible feeds with main and generate a review."
 
       - name: Regenerate page data on server
         if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'true'

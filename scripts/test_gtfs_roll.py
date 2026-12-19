@@ -6,7 +6,6 @@ import runpy
 import shutil
 import subprocess
 import tempfile
-import time
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile, ZipInfo
@@ -167,8 +166,9 @@ class ReviewTests(unittest.TestCase):
                 roll.check_ci(self.pr)
 
     @patch("gtfs_roll.gh", return_value="[]")
-    def test_watch_main_and_deployed_independently(self, gh):
-        now = int(time.time())
+    @patch("gtfs_roll.time.time", return_value=datetime(2026, 12, 23, 12, tzinfo=roll.ZAGREB).timestamp())
+    def test_watch_main_and_deployed_independently(self, clock, gh):
+        now = clock()
         roll.watch(self.feeds, self.feeds, (0, 0))
         roll.watch(self.next, self.feeds, (now, 0))
         with self.assertRaisesRegex(SystemExit, "no open"):
@@ -177,6 +177,31 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "24h"):
                 roll.watch(live, deployed, (now - 86401, now))
 
+    @patch("gtfs_roll.subprocess.check_output", return_value=b"")
+    @patch("gtfs_roll.gh", return_value="[]")
+    def test_weekend_rail_then_monday_review(self, gh, git):
+        saturday = datetime(2026, 12, 19, 5, tzinfo=roll.ZAGREB).timestamp()
+        monday = datetime(2026, 12, 21, 4, 23, tzinfo=roll.ZAGREB).timestamp()
+        live = (self.feeds[0], "rail")
+        with tempfile.NamedTemporaryFile() as output, patch.dict(os.environ, GITHUB_OUTPUT=output.name):
+            roll.plan(("future", "rail"), "20261221", 250)
+            weekend = output.read().decode()
+        self.assertIn(f"branch={roll.branch(*live)}", weekend)
+        with patch("gtfs_roll.time.time") as clock:
+            clock.return_value = monday - 3600
+            roll.watch(live, self.feeds, (0, saturday))
+            with self.assertRaisesRegex(SystemExit, "24h"):
+                roll.watch(live, (live[0], "older"), (0, saturday))
+            clock.return_value = monday + 7200
+            with self.assertRaisesRegex(SystemExit, "no open"):
+                roll.watch(live, self.feeds, (0, saturday))
+            clock.return_value = monday + 86400
+            with self.assertRaisesRegex(SystemExit, "24h"):
+                roll.watch(live, self.feeds, (0, saturday))
+        self.assertEqual(self.plan(live), weekend)
+        self.assertIn("regenerate=true", weekend)
+        self.assertIn(f"branch={roll.branch('future', 'rail')}", self.plan(("future", "rail")))
+
 
 class GraphTests(unittest.TestCase):
     def test_filtered_change_noop_and_rollback(self):
@@ -184,17 +209,29 @@ class GraphTests(unittest.TestCase):
             root = Path(tmp)
             (root / "scripts").mkdir()
             (root / "data/gtfs").mkdir(parents=True)
-            for name in ("refresh-gtfs.sh", "gtfs-content.py", "zet_service.py"):
+            for name in ("refresh-gtfs.sh", "gtfs-content.py", "zet_service.py", "gtfs_roll.py"):
                 shutil.copy(Path(__file__).with_name(name), root / "scripts")
             (root / "scripts/filter-hzpp-gtfs.py").write_text(
                 "import sys, shutil; shutil.copy('correct.zip', sys.argv[2])")
-            for command, script in {"git": "echo main", "curl": "exit 0",
-                                    "docker": 'echo rebuild >> log; test "$FAIL" != 1'}.items():
+            docker = """
+if [ "$2" = exec ]; then
+  cat health
+elif [ "$4" = --no-deps ]; then
+  echo "$@" >> rollover
+  cp today health
+else
+  echo rebuild >> log
+  test "$FAIL" != 1
+fi"""
+            for command, script in {"git": "echo main", "curl": "exit 0", "docker": docker}.items():
                 (root / command).write_text("#!/bin/sh\n" + script + "\n")
                 (root / command).chmod(0o755)
             rail = root / "data/gtfs/hzpp-zagreb.zip"
             zet = root / "data/gtfs/zet.zip"
             today = datetime.now(ZoneInfo("Europe/Zagreb")).date()
+            health = dict(status="ok", feed=dict(serviceDate=str(today), fallback=False))
+            (root / "today").write_text(json.dumps(health))
+            (root / "health").write_text(json.dumps(health))
             zet_fixture(zet, today, today + timedelta(days=20))
             with ZipFile(rail, "w") as z:
                 z.writestr("calendar.txt", "old")
@@ -222,3 +259,16 @@ class GraphTests(unittest.TestCase):
             subprocess.run(cmd, cwd=root, env=env, check=True)
             self.assertEqual((root / "log").read_text().splitlines(), ["rebuild"] * 3)
             self.assertEqual(roll.hashlib.sha256(zet.read_bytes()).hexdigest(), env["ZET_SHA"])
+            self.assertFalse((root / "rollover").exists())
+            health["feed"]["serviceDate"] = str(today - timedelta(days=2))
+            (root / "health").write_text(json.dumps(health))
+            subprocess.run(cmd, cwd=root, env=env, check=True)
+            self.assertTrue((root / "rollover").read_text().strip().endswith(" isochrone"))
+            self.assertEqual((root / "log").read_text().splitlines(), ["rebuild"] * 3)
+            with ZipFile(rail, "w") as z:
+                z.writestr("calendar.txt", "previous")
+            health["feed"].update(serviceDate=str(today), fallback=True)
+            (root / "health").write_text(json.dumps(health))
+            self.assertNotEqual(subprocess.run(cmd, cwd=root, env=env).returncode, 0)
+            self.assertEqual(ZipFile(rail).read("calendar.txt"), b"previous")
+            self.assertEqual((root / "log").read_text().splitlines(), ["rebuild"] * 5)

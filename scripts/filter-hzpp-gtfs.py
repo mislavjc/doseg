@@ -4,9 +4,12 @@
 import csv
 import io
 import math
+import os
 import sys
 import zipfile
 from collections import defaultdict
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 ZAGREB_LAT, ZAGREB_LON = 45.815, 15.977
 MAX_DIST_KM = 40
@@ -30,6 +33,23 @@ def write_csv(zf_out, name, rows, fieldnames):
     w.writeheader()
     w.writerows(rows)
     zf_out.writestr(name, buf.getvalue())
+
+def active_trains(today, calendar, exceptions, routes, trips, local_trips):
+    day = today.strftime("%Y%m%d")
+    weekday = "monday tuesday wednesday thursday friday saturday sunday".split()[today.weekday()]
+    active = {r["service_id"] for r in calendar
+              if r["start_date"] <= day <= r["end_date"] and r[weekday] == "1"}
+    for row in exceptions:
+        if row["date"] == day:
+            if row["exception_type"] == "1":
+                active.add(row["service_id"])
+            elif row["exception_type"] == "2":
+                active.discard(row["service_id"])
+            else:
+                raise ValueError("Unknown HŽPP calendar exception")
+    rail = {r["route_id"] for r in routes if r["route_type"] == "2"}
+    return sum(t["service_id"] in active and t["route_id"] in rail and t["trip_id"] in local_trips
+               for t in trips)
 
 def main():
     src = sys.argv[1]
@@ -132,6 +152,15 @@ def main():
         write_csv(zf_out, "shapes.txt", shapes,
                   ["shape_id", "shape_pt_lat", "shape_pt_lon", "shape_pt_sequence"])
 
+    if "--require-active" in sys.argv:
+        today = datetime.now(ZoneInfo("Europe/Zagreb")).date()
+        count = active_trains(today, f_calendar, f_cal_dates, f_routes, f_trips, zg_trip_ids)
+        if not count:
+            sys.exit(f"::error::No active HŽPP trains calling in the Zagreb area on {today}")
+        print(f"{count} active HŽPP trains calling in the Zagreb area on {today}")
+        if "GITHUB_OUTPUT" in os.environ:
+            with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                print(f"active_trains={count}", file=output)
     print(f"Written to {dst}")
 
 if __name__ == "__main__":

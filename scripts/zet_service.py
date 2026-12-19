@@ -99,7 +99,7 @@ if __name__ == "__main__":
         first, last, trips = handoff(args.path, today, args.candidate)
     runway = (last - first).days
     if first > today:
-        print(f"::notice::Staging future ZET feed until {first}; only verified graph repair is allowed.")
+        print(f"::notice::Staging future ZET feed until {first}; retain verified active ZET for rail updates.")
     print(f"ZET service through {last}, runway {runway}d, {trips} trips")
     if runway < int(os.environ.get("MIN_RUNWAY_DAYS", "14")):
         if args.watch:

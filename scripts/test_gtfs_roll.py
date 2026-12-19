@@ -2,6 +2,7 @@ import json
 from datetime import date, datetime, timedelta
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -27,6 +28,21 @@ def zet_fixture(path, start, end, declared=None):
 
 
 class RunwayTests(unittest.TestCase):
+    def test_active_rail_requires_a_local_call_and_applies_exceptions(self):
+        count = runpy.run_path(str(Path(__file__).with_name("filter-hzpp-gtfs.py")))["active_trains"]
+        today = date(2026, 12, 19)
+        calendar = [dict(service_id="weekend", start_date="20261219", end_date="20261220", saturday="1")]
+        routes = [dict(route_id="r", route_type="2"), dict(route_id="b", route_type="3")]
+        trips = [dict(trip_id="local", route_id="r", service_id="weekend"),
+                 dict(trip_id="remote", route_id="r", service_id="extra"),
+                 dict(trip_id="bus", route_id="b", service_id="extra")]
+        exceptions = [dict(service_id="extra", exception_type="1", date="20261219")]
+        local = {"local", "bus"}
+        self.assertEqual(count(today, calendar, exceptions, routes, trips, local), 1)
+        exceptions.append(dict(service_id="weekend", exception_type="2", date="20261219"))
+        self.assertEqual(count(today, calendar, exceptions, routes, trips, local), 0)
+        self.assertEqual(count(today, [], exceptions, routes, trips, {"remote"}), 1)
+
     def test_handoff_uses_zagreb_service_date_not_publication_date(self):
         start, end = date(2026, 12, 21), date(2027, 3, 31)
         with tempfile.NamedTemporaryFile() as feed:
@@ -90,6 +106,24 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "requires HŽPP"):
             self.plan(("future", "unpublished"), "20261221")
         gh.assert_not_called()
+
+    @patch("gtfs_roll.subprocess.check_output", return_value=b"")
+    @patch("gtfs_roll.gh")
+    def test_validated_rail_roll_uses_active_zet_and_its_own_review(self, gh, git):
+        head = roll.branch(self.feeds[0], "rail")
+        pr = dict(self.pr, headRefName=head)
+        gh.side_effect = ["[]", "[]", "review", json.dumps([pr]), '[{"status":"queued"}]']
+        with tempfile.NamedTemporaryFile() as output, patch.dict(os.environ, GITHUB_OUTPUT=output.name):
+            roll.plan(("future", "rail"), "20261221", 250)
+            result = output.read().decode()
+        self.assertIn(f"zet_sha={self.feeds[0]}", result)
+        self.assertIn(f"branch={head}", result)
+        self.assertIn("regenerate=true", result)
+        roll.publish(head, "2026-12-18", "2027-03-31", "108575", "20261221", "250")
+        body = gh.call_args_list[2].args[-1]
+        self.assertIn("250 active trains", body)
+        self.assertIn("20261221", body)
+        self.assertNotIn("108575", body)
 
     @patch("gtfs_roll.gh")
     def test_unchanged(self, gh):

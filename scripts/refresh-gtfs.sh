@@ -38,7 +38,7 @@ if [ "${1:-}" = "--sync" ]; then
     raw="$(mktemp)"
     trap 'rm -f "$raw"' EXIT
     curl -fsSL --retry 3 -o "$raw" https://www.hzpp.hr/GTFS_files.zip
-    python3 scripts/filter-hzpp-gtfs.py "$raw" "$RAIL.new"
+    python3 scripts/filter-hzpp-gtfs.py "$raw" "$RAIL.new" --require-active
     test "$(python3 scripts/gtfs-content.py "$RAIL.new")" = "$RAIL_SHA"
     changes+=("$RAIL")
   fi

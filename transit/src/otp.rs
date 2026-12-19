@@ -230,8 +230,6 @@ fn build_graph(raw_patterns: &[RawPattern]) -> TransitGraphJson {
     let mut patterns: Vec<PatternData> = Vec::new();
     // Ordered map preserving insertion order (like JS Map)
     let mut stops_map: indexmap::IndexMap<String, StopNode> = indexmap::IndexMap::new();
-    // Store stop keys per pattern for later index assignment
-    let mut pattern_stop_keys: Vec<Vec<String>> = Vec::new();
 
     for p in raw_patterns {
         if p.stops.len() < 2 {
@@ -239,22 +237,23 @@ fn build_graph(raw_patterns: &[RawPattern]) -> TransitGraphJson {
         }
 
         let pattern_idx = patterns.len();
-        let mut stop_keys: Vec<String> = Vec::new();
+        let mut stop_indices = Vec::with_capacity(p.stops.len());
 
         for (stop_idx, s) in p.stops.iter().enumerate() {
             let key = format!("{:.5},{:.5}", s.lat, s.lon);
-            stop_keys.push(key.clone());
-
-            let entry = stops_map.entry(key.clone()).or_insert_with(|| StopNode {
+            let entry = stops_map.entry(key);
+            let idx = entry.index();
+            stop_indices.push(idx);
+            let stop = entry.or_insert_with_key(|key| StopNode {
                 lat: s.lat,
                 lon: s.lon,
-                key,
+                key: key.clone(),
                 name: s.name.clone(),
-                idx: 0,
+                idx,
                 patterns: Vec::new(),
                 nearby_stop_indices: Vec::new(),
             });
-            entry.patterns.push(StopPattern {
+            stop.patterns.push(StopPattern {
                 pattern_idx,
                 stop_idx,
             });
@@ -273,8 +272,7 @@ fn build_graph(raw_patterns: &[RawPattern]) -> TransitGraphJson {
             }
         }
         trip_deps.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-        let departures: Vec<f64> = trip_deps.iter().map(|(d, _)| *d).collect();
-        let trip_ids: Vec<String> = trip_deps.iter().map(|(_, id)| id.clone()).collect();
+        let (departures, trip_ids) = trip_deps.into_iter().unzip();
 
         // Compute cumulative stop offsets (median of sampled trip stoptimes)
         let n_stops = p.stops.len();
@@ -338,7 +336,7 @@ fn build_graph(raw_patterns: &[RawPattern]) -> TransitGraphJson {
         };
 
         patterns.push(PatternData {
-            stop_indices: Vec::new(),
+            stop_indices,
             mode: mode_str.clone(),
             mode_enum: Mode::from_str(mode_str),
             route,
@@ -347,25 +345,22 @@ fn build_graph(raw_patterns: &[RawPattern]) -> TransitGraphJson {
             geometry_encoded: p.geometry_points.clone(),
             trip_ids,
         });
-        pattern_stop_keys.push(stop_keys);
     }
 
     // Pre-compute nearby stops using spatial grid
     let cell_size = TRANSFER_MAX_KM / crate::geo::KM_PER_DEG_LAT;
-    let stop_keys: Vec<String> = stops_map.keys().cloned().collect();
+    let mut stops: Vec<StopNode> = stops_map.into_values().collect();
     let mut grid: HashMap<(i32, i32), Vec<usize>> = HashMap::new();
 
-    for (si, key) in stop_keys.iter().enumerate() {
-        let stop = &stops_map[key];
+    for stop in &stops {
         let cx = (stop.lon / cell_size).floor() as i32;
         let cy = (stop.lat / cell_size).floor() as i32;
-        grid.entry((cx, cy)).or_default().push(si);
+        grid.entry((cx, cy)).or_default().push(stop.idx);
     }
 
-    let mut nearby_by_key: Vec<Vec<(String, f64)>> = vec![Vec::new(); stop_keys.len()];
-
-    for (si, key) in stop_keys.iter().enumerate() {
-        let stop = &stops_map[key];
+    for si in 0..stops.len() {
+        let stop = &stops[si];
+        let mut nearby = Vec::new();
         let cx = (stop.lon / cell_size).floor() as i32;
         let cy = (stop.lat / cell_size).floor() as i32;
 
@@ -376,47 +371,22 @@ fn build_graph(raw_patterns: &[RawPattern]) -> TransitGraphJson {
                         if other_si == si {
                             continue;
                         }
-                        let other = &stops_map[&stop_keys[other_si]];
+                        let other = &stops[other_si];
                         let d = fast_dist_km(stop.lat, stop.lon, other.lat, other.lon);
                         if d <= TRANSFER_MAX_KM {
-                            nearby_by_key[si].push((stop_keys[other_si].clone(), d));
+                            nearby.push(NearbyStopIndex {
+                                idx: other_si,
+                                dist_km: d,
+                            });
                         }
                     }
                 }
             }
         }
+        stops[si].nearby_stop_indices = nearby;
     }
 
-    // Build integer index for stops
-    let stop_index: HashMap<String, usize> = stop_keys
-        .iter()
-        .enumerate()
-        .map(|(i, k)| (k.clone(), i))
-        .collect();
-
-    for (i, key) in stop_keys.iter().enumerate() {
-        stops_map.get_mut(key).unwrap().idx = i;
-    }
-
-    // Add numeric stop indices to patterns
-    for (pi, keys) in pattern_stop_keys.iter().enumerate() {
-        patterns[pi].stop_indices = keys.iter().map(|k| *stop_index.get(k).unwrap()).collect();
-    }
-
-    // Build index-based nearby stop links
-    for (si, key) in stop_keys.iter().enumerate() {
-        let nearby: Vec<NearbyStopIndex> = nearby_by_key[si]
-            .iter()
-            .map(|(k, d)| NearbyStopIndex {
-                idx: *stop_index.get(k).unwrap(),
-                dist_km: *d,
-            })
-            .collect();
-        stops_map.get_mut(key).unwrap().nearby_stop_indices = nearby;
-    }
-
-    let stop_count = stops_map.len();
-    let stops: Vec<StopNode> = stops_map.into_values().collect();
+    let stop_count = stops.len();
 
     let mut graph = TransitGraphJson {
         stops,
@@ -612,4 +582,75 @@ pub fn fetch_free_bike_status() -> Option<FreeBikeSnapshot> {
             available_count,
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn stop(name: &str, lat: f64) -> RawStop {
+        RawStop {
+            name: name.into(),
+            lat,
+            lon: 16.0,
+        }
+    }
+
+    #[test]
+    fn graph_keeps_first_seen_indices_across_loops_and_transfers() {
+        let pattern = |stops| build_raw_pattern(None, None, None, None, stops, vec![]);
+        let graph = build_graph(&[
+            pattern(vec![stop("Skipped", 45.9)]),
+            pattern(vec![stop("A", 45.8), stop("B", 45.81), stop("A", 45.8)]),
+            pattern(vec![stop("C", 45.801), stop("Alias", 45.800_001)]),
+        ]);
+        assert_eq!(graph.stop_count, 3);
+        assert_eq!(graph.patterns[0].stop_indices, [0, 1, 0]);
+        assert_eq!(graph.patterns[1].stop_indices, [2, 0]);
+        let a = &graph.stops[0];
+        assert_eq!(a.name, "A");
+        assert_eq!(
+            a.patterns
+                .iter()
+                .map(|p| (p.pattern_idx, p.stop_idx))
+                .collect::<Vec<_>>(),
+            [(0, 0), (0, 2), (1, 1)]
+        );
+        for (i, s) in graph.stops.iter().enumerate() {
+            assert_eq!(s.idx, i);
+            if i == 1 {
+                assert!(s.nearby_stop_indices.is_empty());
+            } else {
+                assert_eq!(s.nearby_stop_indices.len(), 1);
+                let link = &s.nearby_stop_indices[0];
+                assert_eq!(link.idx, 2 - i);
+                assert!((link.dist_km - 0.11132).abs() < 1e-9);
+            }
+        }
+    }
+
+    #[test]
+    fn graph_keeps_trip_ids_aligned_across_midnight_and_ties() {
+        let trip = |id: &str, departure| RawTrip {
+            gtfs_id: id.into(),
+            stoptimes: vec![departure, None],
+        };
+        let graph = build_graph(&[build_raw_pattern(
+            Some("BUS".into()),
+            Some("35".into()),
+            Some("Kvatern.trg - Hrelić".into()),
+            None,
+            vec![stop("A", 45.8), stop("B", 45.81)],
+            vec![
+                trip("zet:late", Some(90_000)),
+                trip("zet:first", Some(85_200)),
+                trip("missing", None),
+                trip("second", Some(85_200)),
+            ],
+        )]);
+        let pattern = &graph.patterns[0];
+        assert_eq!(pattern.mode, "TRAM");
+        assert_eq!(pattern.departures, [85_200.0, 85_200.0, 90_000.0]);
+        assert_eq!(pattern.trip_ids, ["first", "second", "late"]);
+    }
 }

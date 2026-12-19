@@ -14,10 +14,11 @@ import { Body, Hook, PageTitle } from "@/app/statistika/editorial/primitives"
 import { fmtHR } from "@/lib/format"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
-import { serviceWindow } from "@/lib/stop-data"
+import { loadStopData, serviceWindow } from "@/lib/stop-data"
 import type { SiblingStop } from "@/lib/stop-data"
 
 import {
+  arenaDirections,
   directionLabel,
   directionNote,
   dosegCopy,
@@ -41,6 +42,7 @@ import { cap, numberWordF, plural } from "../linije/copy"
 // ── Naslov (breadcrumb + title + subtitle + lede) ───────────────────────────
 
 export function Naslov({ data }: { data: StopPageData }) {
+  const directions = arenaDirections(data)
   return (
     <>
       <Breadcrumb
@@ -57,7 +59,10 @@ export function Naslov({ data }: { data: StopPageData }) {
           { label: data.name.toLowerCase() },
         ]}
       />
-      <PageTitle className="mt-4">Stanica {data.name}.</PageTitle>
+      <PageTitle className="mt-4">
+        Stanica {data.name}
+        {directions && `: ${directions}`}.
+      </PageTitle>
       <Body className="mt-1 text-ink-muted">{subtitle(data)}</Body>
       <Body className="mt-5 max-w-[520px]">{introText(data)}</Body>
     </>
@@ -248,7 +253,12 @@ export function IstoimeneStanice({
       <div className="flex flex-wrap gap-2.5">
         {siblings.map((s) => (
           <PillLink key={s.slug} href={`/stanice/${s.slug}`}>
-            {s.kvart ?? "Zagreb"} · {fmtDist(s.distM)}
+            {(name === "Arena centar"
+              ? arenaDirections(loadStopData(s.slug))
+              : null) ??
+              s.kvart ??
+              "Zagreb"}{" "}
+            · {fmtDist(s.distM)}
           </PillLink>
         ))}
       </div>

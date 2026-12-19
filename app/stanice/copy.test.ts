@@ -2,8 +2,16 @@ import { describe, expect, it } from "vitest"
 
 import type { StopLine } from "@/lib/generated/StopLine"
 import type { StopPageData } from "@/lib/generated/StopPageData"
+import { loadStopData } from "@/lib/stop-data"
 
-import { dosegCopy, lineHeadway, lineModeNoun, stopTitle } from "./copy"
+import {
+  directionLabel,
+  dosegCopy,
+  introText,
+  lineHeadway,
+  lineModeNoun,
+  stopTitle,
+} from "./copy"
 
 // ---------------------------------------------------------------------------
 // lineHeadway()
@@ -183,7 +191,30 @@ function makeStopLines(
   }
 }
 
+describe("introText()", () => {
+  it.each([
+    [1, "staje jedna linija"],
+    [2, "staju dvije linije"],
+    [3, "staju tri linije"],
+    [4, "staju četiri linije"],
+    [5, "staje pet linija"],
+    [12, "staje dvanaest linija"],
+  ] as const)("agrees with a count of %i", (lineCount, phrase) => {
+    const stop = loadStopData("arena-centar-novi-zagreb-zapad")!
+    expect(introText({ ...stop, lineCount })).toContain(`Ovdje ${phrase}:`)
+  })
+})
+
 describe("stopTitle()", () => {
+  it.each([
+    ["arena-centar-novi-zagreb-zapad", "112 Lučko, 222 Jaruščica"],
+    ["arena-centar-novi-zagreb-zapad-2", "112 Savski most, 222 Žitnjak"],
+  ])("names the outbound buses at %s", (slug, directions) => {
+    const stop = loadStopData(slug)!
+    expect(stopTitle(stop)).toContain(`Arena centar: ZET ${directions}`)
+    expect(directionLabel(stop)).toBeNull()
+  })
+
   it("names the lines serving a small stop", () => {
     // @ts-expect-error partial type for testing
     expect(stopTitle(makeStopLines("Voltino", [], ["118"]))).toBe(

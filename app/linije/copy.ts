@@ -347,6 +347,9 @@ export function withBrand(title: string): string {
 export function lineTitle(data: LinePageData): string {
   const lead =
     data.mode === "tram" ? `Tramvaj ${data.broj}` : `ZET ${data.broj}`
+  if (data.mode === "bus" && ["136", "134", "146"].includes(data.broj)) {
+    return withBrand(`${lead} vozni red i stanice: ${routeHeading(data)}`)
+  }
   return withBrand(`${lead} ${routeHeading(data)}: vozni red i stanice`)
 }
 

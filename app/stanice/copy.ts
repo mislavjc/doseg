@@ -87,7 +87,23 @@ export function mostFrequentLine(
  *  lines leave on. Classify the count once so the chip and the FAQ phrase can't
  *  drift apart. */
 type DirectionKind = "one" | "two" | "multi"
+function isArenaPlatform(data: StopPageData): boolean {
+  return data.name === "Arena centar" && !data.bothDirections
+}
+
+export function arenaDirections(data: StopPageData | null): string | null {
+  if (!data || !isArenaPlatform(data) || data.lines.length === 0) {
+    return null
+  }
+  return data.lines
+    .map(({ broj, headsign }) => `${broj} ${headsign.replace(/-okr\.$/u, "")}`)
+    .join(", ")
+}
+
 function directionKind(data: StopPageData): DirectionKind {
+  if (isArenaPlatform(data)) {
+    return "one"
+  }
   const g = data.directionGroups
   return g >= 3 ? "multi" : g === 2 ? "two" : "one"
 }
@@ -173,6 +189,10 @@ const TITLE_LINES = 4
 /** <title> that answers "voltino bus" / "kvaternikov trg tramvaj": the stop
  *  name, then the lines serving it, trams first. */
 export function stopTitle(data: StopPageData): string {
+  const directions = arenaDirections(data)
+  if (directions) {
+    return withBrand(`${data.name}: ZET ${directions}`)
+  }
   const trams = data.tramLines.slice(0, TITLE_LINES)
   const buses = data.busLines.slice(0, TITLE_LINES - trams.length)
   const groups = [

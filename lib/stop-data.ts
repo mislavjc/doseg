@@ -51,6 +51,34 @@ export function loadStopData(slug: string): StopPageData | null {
   return readJsonCached<StopPageData>(join(staniceDir(), `${slug}.json`))
 }
 
+export function platformDirections(stops: Array<StopIndexEntry>) {
+  const labels = new Map<string, string>()
+  const groups = Map.groupBy(stops, (s) => `${s.name}|${s.kvart}`)
+  for (const pair of groups.values()) {
+    if (pair.length !== 2) {
+      continue
+    }
+    const [a, b] = pair
+    const left = loadStopData(a.slug)?.lines ?? []
+    const right = loadStopData(b.slug)?.lines ?? []
+    for (const { broj, headsign } of left) {
+      const other = right.filter((line) => line.broj === broj)
+      if (
+        headsign &&
+        other.length === 1 &&
+        other[0].headsign &&
+        other[0].headsign !== headsign &&
+        left.filter((line) => line.broj === broj).length === 1
+      ) {
+        labels.set(a.slug, `${broj} · smjer ${headsign}`)
+        labels.set(b.slug, `${broj} · smjer ${other[0].headsign}`)
+        break
+      }
+    }
+  }
+  return labels
+}
+
 /** Baked dither-crop bounds per stop (scripts/build-stop-heroes.ts); same shape
  *  as the line heroes. Null until/unless this stop's map is baked. */
 export function loadStopHeroMeta(slug: string): LineHeroMeta | null {

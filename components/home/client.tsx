@@ -201,13 +201,15 @@ function useUrlFlowSync(
 function searchPropsFor(
   flow: ReturnType<typeof useMapFlow>
 ): SearchFieldsProps {
-  const isRoute =
-    flow.panel.mode === "route" || flow.panel.mode === "route-loading"
+  const failed = flow.panel.mode === "route-error" ? flow.panel : null
   return {
     hasOrigin: flow.panel.mode !== "empty",
-    hasDest: isRoute,
-    originName: flow.originName,
-    destName: flow.destName,
+    hasDest: flow.dest !== null,
+    originName:
+      flow.originName ??
+      (failed && `${failed.origin.lat}, ${failed.origin.lon}`),
+    destName:
+      flow.destName ?? (failed && `${failed.dest.lat}, ${failed.dest.lon}`),
     showSwap: flow.panel.mode === "route",
     onSelectOrigin: flow.startOrigin,
     onSelectDest: flow.startDest,

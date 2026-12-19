@@ -10,6 +10,7 @@ import { useRef, useState } from "react"
 import type { AdresaHit } from "@/app/api/adrese/route"
 import type { SearchIndexPayload } from "@/app/api/search-index/route"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
+import { PlatformLabel } from "@/components/platform-label"
 import { responseJson } from "@/lib/json"
 import { norm } from "@/lib/normalize"
 
@@ -35,12 +36,10 @@ type Result = {
   meta: string | null
   /** Outline-chip text; defaults to "stanica" for stop rows. */
   chip?: string
+  direction?: string
 }
 
-type IndexedStop = {
-  slug: string
-  name: string
-  kvart: string | null
+type IndexedStop = SearchIndexPayload["stops"][number] & {
   nameNorm: string
 }
 
@@ -92,6 +91,7 @@ const stopResult = (s: IndexedStop): Result => ({
   broj: null,
   label: s.name,
   meta: s.kvart,
+  direction: s.direction,
 })
 
 function search(index: SearchIndex, rawQuery: string): Array<Result> {
@@ -229,6 +229,10 @@ function useHomeSearch() {
   }
 
   const runSearch = (value: string) => {
+    const q = value.trim()
+    if (queryRef.current.trim() !== q) {
+      addrRef.current = []
+    }
     queryRef.current = value
     const applyLocal = (idx: SearchIndex) => {
       if (queryRef.current !== value) {
@@ -244,15 +248,13 @@ function useHomeSearch() {
     // Index still loading: callbacks on the shared promise run in registration
     // order, so the latest keystroke's results land last.
     else {
+      applyResults()
       void loadIndex().then((idx) => idx && applyLocal(idx))
     }
 
     // Addresses: text-ish queries only (digits are line lookups).
-    const q = value.trim()
     if (/^\d+$/u.test(q) || q.length < ADDR_MIN_CHARS) {
       addrQueued.current = null
-      addrRef.current = []
-      applyResults()
       return
     }
     if (addrInFlight.current) {
@@ -283,10 +285,14 @@ function renderResult(r: Result) {
           {r.chip ?? "stanica"}
         </span>
       )}
-      <span className="min-w-0 truncate font-heros text-body text-ink">
-        {r.label}
-      </span>
-      {r.meta && (
+      {r.direction ? (
+        <PlatformLabel name={r.label} direction={r.direction} kvart={r.meta} />
+      ) : (
+        <span className="min-w-0 truncate font-heros text-body text-ink">
+          {r.label}
+        </span>
+      )}
+      {!r.direction && r.meta && (
         <span className="ml-auto shrink-0 font-mono text-label text-ink-faint">
           {r.meta}
         </span>
@@ -338,12 +344,16 @@ export function HomeSearch() {
           type="search"
           onFocus={() => void loadIndex()}
           onKeyDown={(e) => {
-            if (e.key !== "Enter" || highlightedRef.current) {
+            if (
+              e.key !== "Enter" ||
+              (highlightedRef.current &&
+                results.includes(highlightedRef.current))
+            ) {
               return
             }
-            if (goTop()) {
-              e.preventDefault()
-            }
+            e.preventBaseUIHandler()
+            e.preventDefault()
+            goTop()
           }}
           placeholder="Upiši adresu, liniju ili stanicu, npr. Savska cesta 25 ili 107"
           aria-label="Pretraži adrese, linije i stanice"
@@ -355,6 +365,7 @@ export function HomeSearch() {
         <button
           type="button"
           aria-label="Traži"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             if (goTop()) {
               return

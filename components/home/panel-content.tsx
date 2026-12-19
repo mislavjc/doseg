@@ -98,19 +98,28 @@ export function LoadingContent() {
 
 /* ── error (Paper "Tok · Desktop — 6 greška") ────────────────────────── */
 
-export function ErrorContent({ onRetry }: { onRetry: () => void }) {
+export function ErrorContent({
+  onRetry,
+  route,
+}: {
+  onRetry: () => void
+  route: boolean
+}) {
   return (
-    <div className="flex flex-col gap-[10px]">
+    <div role="alert" className="flex flex-col gap-[10px]">
       <MonoLabel>greška pri izračunu</MonoLabel>
-      <Hook>Ne mogu izračunati doseg.</Hook>
+      <Hook>
+        {route ? "Ne mogu izračunati rutu." : "Ne mogu izračunati doseg."}
+      </Hook>
       <p className="font-heros text-body leading-6 text-ink-muted">
-        Podaci o mreži trenutno nisu dostupni. Provjeri vezu pa pokušaj ponovno,
-        adresa ostaje upisana.
+        {route
+          ? "Polazište i odredište ostaju upisani."
+          : "Podaci o mreži trenutno nisu dostupni. Provjeri vezu pa pokušaj ponovno, adresa ostaje upisana."}
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex w-fit items-center gap-1 pt-1 font-mono text-body leading-6 text-zg-blue transition-[color,transform] duration-150 ease-[var(--ease-out-strong)] hover:text-navy active:scale-[0.97]"
+        className="inline-flex min-h-11 w-fit items-center gap-1 font-mono text-body leading-6 text-zg-blue transition-[color,transform] duration-150 ease-[var(--ease-out-strong)] hover:text-navy active:scale-[0.97]"
       >
         pokušaj ponovno
         <IconArrowRight size={14} className="shrink-0" />

@@ -14,7 +14,8 @@ import {
   Section,
 } from "@/app/statistika/editorial/primitives"
 import type { StopIndexEntry } from "@/lib/generated/StopIndexEntry"
-import { loadStopIndex } from "@/lib/stop-data"
+import { loadStopIndex, platformDirections } from "@/lib/stop-data"
+import { PlatformLabel } from "@/components/platform-label"
 
 import { plural } from "../linije/copy"
 import { LetterStrip } from "./letter-strip"
@@ -39,23 +40,37 @@ export const metadata: Metadata = {
   },
 }
 
-function StopRow({ stop }: { stop: StopIndexEntry }) {
+function StopRow({
+  stop,
+  direction,
+}: {
+  stop: StopIndexEntry
+  direction?: string
+}) {
   return (
     <li>
       <Link
         href={`/stanice/${stop.slug}`}
         className="group flex items-baseline justify-between gap-3 border-b border-hairline py-2"
       >
-        <span className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate font-heros text-body leading-5 text-ink transition-colors group-hover:text-zg-blue">
-            {stop.name}
-          </span>
-          {stop.kvart && (
-            <span className="shrink-0 font-mono text-label text-ink-faint">
-              {stop.kvart}
+        {direction ? (
+          <PlatformLabel
+            name={stop.name}
+            direction={direction}
+            kvart={stop.kvart}
+          />
+        ) : (
+          <span className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate font-heros text-body leading-5 text-ink transition-colors group-hover:text-zg-blue">
+              {stop.name}
             </span>
-          )}
-        </span>
+            {stop.kvart && (
+              <span className="shrink-0 font-mono text-label text-ink-faint">
+                {stop.kvart}
+              </span>
+            )}
+          </span>
+        )}
         <span className="shrink-0 font-mono text-label text-ink-muted">
           {stop.lineCount}{" "}
           {plural(stop.lineCount, "linija", "linije", "linija")}
@@ -68,9 +83,11 @@ function StopRow({ stop }: { stop: StopIndexEntry }) {
 function LetterBlock({
   letter,
   stops,
+  directions,
 }: {
   letter: string
   stops: Array<StopIndexEntry>
+  directions: Map<string, string>
 }) {
   return (
     <div id={letterId(letter)} className="scroll-mt-24 pt-8 first:pt-0">
@@ -82,7 +99,7 @@ function LetterBlock({
       </div>
       <ul className="pt-2">
         {stops.map((s) => (
-          <StopRow key={s.slug} stop={s} />
+          <StopRow key={s.slug} stop={s} direction={directions.get(s.slug)} />
         ))}
       </ul>
     </div>
@@ -94,6 +111,7 @@ export const ensureStatic = "navigation"
 export default function StaniceIndexPage() {
   const index = loadStopIndex()
   const promoted = index.stops.filter((s) => s.lineCount >= MIN_LINES)
+  const directions = platformDirections(promoted)
 
   // Bucket by first letter, sort within each bucket (Croatian collation).
   const groups = new Map<string, Array<StopIndexEntry>>()
@@ -158,7 +176,12 @@ export default function StaniceIndexPage() {
 
       <Section width="article" className="pt-4">
         {letters.map((L) => (
-          <LetterBlock key={L} letter={L} stops={groups.get(L) ?? []} />
+          <LetterBlock
+            key={L}
+            letter={L}
+            stops={groups.get(L) ?? []}
+            directions={directions}
+          />
         ))}
       </Section>
 

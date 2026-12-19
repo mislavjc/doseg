@@ -1,0 +1,189 @@
+import { expect, test } from "./test"
+
+const from = { name: "Trg bana Josipa Jelačića", lat: 45.8131, lon: 15.9775 }
+const to = { name: "Savska cesta", lat: 45.7997, lon: 15.9493 }
+const itinerary = {
+  duration: 1080,
+  walkDistance: 0,
+  bikeDistance: 0,
+  transfers: 0,
+  legs: [
+    {
+      mode: "TRAM",
+      route: "17",
+      from,
+      to,
+      duration: 1080,
+      distance: 3000,
+      legGeometry: {
+        points: "",
+        coords: [
+          [from.lon, from.lat],
+          [to.lon, to.lat],
+        ],
+      },
+    },
+  ],
+}
+
+for (const width of [320, 1280]) {
+  test(`route 503 preserves endpoints and retries at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 660 })
+    await page.route("**/api/reverse?*", (route) => {
+      const lat = new URL(route.request().url()).searchParams.get("lat")
+      return route.fulfill({
+        json: { display_name: Number(lat) === from.lat ? from.name : to.name },
+      })
+    })
+    const requests: Array<string> = []
+    await page.route("**/api/route?*", (route) => {
+      requests.push(route.request().url())
+      return requests.length === 1
+        ? route.fulfill({ status: 503 })
+        : route.fulfill({ json: itinerary })
+    })
+    const url = `/karta?lat=${from.lat}&lon=${from.lon}&t=08:00&dlat=${to.lat}&dlon=${to.lon}`
+    await page.goto(url)
+    const retry = page.getByRole("button", { name: "pokušaj ponovno" })
+    await expect(retry).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole("textbox", { name: "Polazište" })).toHaveValue(
+      from.name
+    )
+    await expect(page.getByRole("textbox", { name: "Odredište" })).toHaveValue(
+      to.name
+    )
+    await expect(page).toHaveURL(url)
+    await retry.focus()
+    await page.keyboard.press("Enter")
+    await expect(
+      page.getByText("Tramvaj 17", { exact: true }).filter({ visible: true })
+    ).toBeVisible()
+    await expect(retry).toHaveCount(0)
+    await expect(page).toHaveURL(url)
+    expect(requests).toHaveLength(2)
+    expect(requests[1]).toBe(requests[0])
+  })
+}
+
+test("Tržnica Kvatrić: directory and keyboard search identify both directions of tram 5", async ({
+  page,
+}) => {
+  const primary = "/stanice/trznica-kvatric-donji-grad"
+  await page.goto("/stanice")
+  const links = page.getByRole("link", { name: /Tržnica Kvatrić/u })
+  await expect(links).toHaveCount(2)
+  await expect(
+    links.filter({ hasText: "5 · smjer Park Maksimir" })
+  ).toHaveAttribute("href", primary)
+  await expect(links.filter({ hasText: "5 · smjer Prečko" })).toHaveAttribute(
+    "href",
+    `${primary}-2`
+  )
+  await links.first().click()
+  await expect(
+    page
+      .locator('a[href="/linije/5"]')
+      .filter({ hasText: "smjer Park Maksimir" })
+  ).toBeVisible()
+  await page.goto("/")
+  const input = page.getByLabel("Pretraži adrese, linije i stanice")
+  await input.fill("trznica kvatric")
+  const options = page.getByRole("option")
+  await expect(options.nth(0)).toContainText("5 · smjer Park Maksimir")
+  await expect(options.nth(1)).toContainText("5 · smjer Prečko")
+  await input.press("ArrowDown")
+  await input.press("Enter")
+  await expect(page).toHaveURL(`${primary}-2`)
+  await expect(
+    page.locator('a[href="/linije/5"]').filter({ hasText: "smjer Prečko" })
+  ).toBeVisible()
+})
+
+for (const width of [320, 390]) {
+  test(`Črnomerec: every line shows its full direction at ${width}px`, async ({
+    page,
+  }) => {
+    await page.goto("/stanice/crnomerec")
+    const directions = page.locator('a[href^="/linije/"]').getByText(/^smjer /u)
+    await expect(
+      directions.filter({ hasText: "smjer Susedgrad" })
+    ).toBeVisible()
+    await page.setViewportSize({ width, height: 660 })
+    expect(
+      await directions.evaluateAll((items) =>
+        items
+          .filter(
+            (el) =>
+              el.clientWidth === 0 ||
+              el.scrollWidth > el.clientWidth ||
+              el.scrollHeight > el.clientHeight
+          )
+          .map((el) => el.textContent)
+      )
+    ).toEqual([])
+  })
+}
+
+for (const submit of ["Enter", "Traži"]) {
+  test(`home: ${submit} never selects the previous address`, async ({
+    page,
+  }) => {
+    const ilica = Promise.withResolvers<void>()
+    await page.route("**/api/adrese?*Ilica*", async (route) => {
+      await ilica.promise
+      await route.continue()
+    })
+    await page.goto("/")
+    const input = page.getByLabel("Pretraži adrese, linije i stanice")
+    const old = page.getByRole("option", { name: /Savska cesta 25/u }).first()
+    await input.fill("Savska cesta 25")
+    await expect(old).toBeVisible()
+    await input.fill("Ilica 5")
+    if (submit === "Enter") {
+      await input.press("Enter")
+    } else {
+      await page.locator('button[aria-label="Traži"]').click()
+    }
+    await expect(old).toHaveCount(0)
+    ilica.resolve()
+    await expect(
+      page.getByRole("option", { name: /Ilica 5/u }).first()
+    ).toBeVisible()
+    await expect(page).toHaveURL("/")
+    await input.press("Enter")
+    await expect(page).toHaveURL("/adresa/ilica-5")
+  })
+}
+
+test("home: fast typing supersedes a pending geocode and a late index", async ({
+  page,
+}) => {
+  const index = Promise.withResolvers<void>()
+  const first = Promise.withResolvers<void>()
+  await page.route("**/api/search-index", async (route) => {
+    await index.promise
+    await route.continue()
+  })
+  await page.route("**/api/adrese?*Savska*", async (route) => {
+    await first.promise
+    await route.continue()
+  })
+  await page.goto("/")
+  const input = page.getByLabel("Pretraži adrese, linije i stanice")
+  const started = page.waitForRequest("**/api/adrese?*Savska*")
+  await input.fill("Savska cesta 25")
+  await started
+  await input.clear()
+  await input.pressSequentially("Ilica 5")
+  first.resolve()
+  const options = page.getByRole("option")
+  await expect(options.first()).toContainText("Ilica 5")
+  const loaded = page.waitForResponse("**/api/search-index")
+  index.resolve()
+  await loaded
+  await expect(options.filter({ hasText: "Savska" })).toHaveCount(0)
+  await options.first().click()
+  await expect(page).toHaveURL("/adresa/ilica-5")
+})

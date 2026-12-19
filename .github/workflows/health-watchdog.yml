@@ -96,7 +96,7 @@ jobs:
           TITLE="Health watchdog: doseg.hr degraded"
           BODY="Watchdog run failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-          Check RT staleness, runway, fallback, public health and GTFS publication (missing review after 2h, blocked CI, or pages out of sync after 24h). Inspect update-data.yml and deploy.yml runs before approving the current refresh."
+          Check RT staleness, runway, fallback, public health and GTFS publication (missing review after 2h, blocked CI, or pages out of sync after 24h). For new weekend feeds awaiting generation, deadlines start at Monday's scheduled refresh. Inspect update-data.yml and deploy.yml runs before approving the current refresh."
           EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number')
           if [ -n "$EXISTING" ]; then
             gh issue comment "$EXISTING" --repo "$GITHUB_REPOSITORY" --body "$BODY"

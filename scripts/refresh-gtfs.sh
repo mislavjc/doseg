@@ -19,6 +19,10 @@ validate() {
   python3 scripts/zet_service.py "$1"
 }
 
+health() {
+  docker compose exec -T isochrone curl -sf --max-time 10 http://localhost:3001/health
+}
+
 if [ "${1:-}" = "--sync" ]; then
   exec 9>"${REGEN_LOCK:-/opt/doseg.lock}"
   flock -w 1800 9
@@ -43,7 +47,12 @@ if [ "${1:-}" = "--sync" ]; then
     changes+=("$RAIL")
   fi
   if [ "${#changes[@]}" = 0 ]; then
-    echo "Graph inputs already current."
+    status=$(health)
+    if ! python3 scripts/gtfs_roll.py service <<< "$status"; then
+      echo "Refreshing isochrone for today's Zagreb service without rebuilding OTP."
+      docker compose up -d --no-deps --force-recreate --wait --wait-timeout 600 isochrone
+      health | python3 scripts/gtfs_roll.py service
+    fi
     exit 0
   fi
   for path in "${changes[@]}"; do
@@ -65,6 +74,7 @@ if [ "${1:-}" = "--sync" ]; then
     mv -f "$path.new" "$path"
   done
   docker compose up -d --force-recreate --wait --wait-timeout 600 otp isochrone
+  health | python3 scripts/gtfs_roll.py service
   trap - ERR
   for path in "${changes[@]}"; do
     rm -f "$path.bak"

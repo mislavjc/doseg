@@ -70,6 +70,15 @@ class ReviewTests(unittest.TestCase):
 
 
 class ObservationTests(unittest.TestCase):
+    def test_independent_audit_detects_missing_observation(self):
+        green = [{"id": 1, "run_attempt": 1, "conclusion": "success"}]
+        for shadow in ([], green):
+            with patch.object(trial, "scheduled", side_effect=[green, green, shadow]), \
+                    patch.object(trial, "run", return_value="on main"), \
+                    patch.object(trial, "api", return_value={"artifacts": []}), \
+                    self.assertRaisesRegex(SystemExit, trial.SHADOW):
+                trial.audit(NOW)
+
     def test_missed_or_stale_job(self):
         job = dict(created_at="2026-12-20T13:37:00Z", head_sha=SHA, conclusion="success")
         for rows in ([], [job], [dict(job, created_at=NOW.isoformat(), head_sha="old")]):

@@ -178,6 +178,36 @@ def history(folder, today):
     return previous
 
 
+def audit(now):
+    failed = []
+    for name in ("update-data.yml", "health-watchdog.yml", SHADOW):
+        try:
+            if name == SHADOW:
+                if now.date() == START:
+                    print(name, "local baseline; first schedule Dec 20")
+                    continue
+                if not run("git", "ls-tree", "--name-only", "origin/main", ".github/workflows/" + name):
+                    print(name, "not on main; collect locally")
+                    failed.append(name)
+                    continue
+            rows = scheduled(name, now.date())
+            print(name, rows or "MISSED")
+            if not rows or rows[0]["conclusion"] != "success":
+                failed.append(name)
+            elif name == SHADOW:
+                job = rows[0]
+                expected = f"transit-{now.date()}-{job['run_attempt']}"
+                artifacts = api(f"actions/runs/{job['id']}/artifacts")["artifacts"]
+                if not any(a["name"] == expected and not a["expired"] for a in artifacts):
+                    print(name, "missing observation artifact")
+                    failed.append(name)
+        except Exception:
+            print(name, "UNKNOWN")
+            failed.append(name)
+    if failed:
+        raise SystemExit("Investigate: " + ", ".join(failed))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
@@ -188,20 +218,7 @@ def main():
     if not START <= today <= END or now.astimezone(ZAGREB).date() != today:
         raise SystemExit("Outside trial dates")
     if args.audit:
-        failed = []
-        for name in ("update-data.yml", "health-watchdog.yml", SHADOW):
-            try:
-                rows = scheduled(name, today)
-            except Exception:
-                print(name, "UNKNOWN")
-                failed.append(name)
-                continue
-            print(name, rows or "MISSED")
-            if not rows or rows[0]["conclusion"] != "success":
-                failed.append(name)
-        if failed:
-            raise SystemExit("Investigate: " + ", ".join(failed))
-        return
+        return audit(now)
     args.folder.mkdir(parents=True, exist_ok=True)
     try:
         previous = history(args.folder, today)

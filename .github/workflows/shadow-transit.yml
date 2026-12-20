@@ -1,0 +1,52 @@
+name: Transit publication dry run
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/shadow-transit.yml"
+      - "scripts/shadow_*.py"
+      - "scripts/test_shadow_*.py"
+  schedule:
+    - cron: "37 13 20-25 12 *"
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  statuses: read
+  pull-requests: read
+
+jobs:
+  simulations:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts -p 'test_shadow_*.py' -v
+
+  observe:
+    if: github.event_name == 'schedule' && github.repository == 'mislavjc/doseg'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - id: window
+        run: |
+          day=$(date -u +%F)
+          if [[ "$day" =~ ^2026-12-2[0-5]$ ]]; then
+            echo "day=$day" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.day
+      - if: steps.window.outputs.day
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/shadow_transit.py "$RUNNER_TEMP/trial"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.window.outputs.day != ''
+        with:
+          name: transit-${{ steps.window.outputs.day }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/trial/${{ steps.window.outputs.day }}.json
+          if-no-files-found: error
+          retention-days: 30

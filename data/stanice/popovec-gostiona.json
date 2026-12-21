@@ -6,16 +6,17 @@
   "lon": 16.1324,
   "mode": "bus",
   "bothDirections": true,
-  "lineCount": 5,
+  "lineCount": 6,
   "tramLines": [],
   "busLines": [
     "264",
+    "270",
     "271",
     "272",
     "273",
     "274"
   ],
-  "firstDeparture": "4:37",
+  "firstDeparture": "4:27",
   "lastDeparture": "0:22",
   "directionGroups": 2,
   "lines": [
@@ -29,6 +30,20 @@
       "peakHeadwayMin": 30.0,
       "peakRangeMin": null,
       "allDayHeadwayMin": 70.3
+    },
+    {
+      "broj": "270",
+      "mode": "bus",
+      "isNight": false,
+      "headsign": "Dubec",
+      "isLoop": false,
+      "bothDirections": true,
+      "peakHeadwayMin": 50.0,
+      "peakRangeMin": [
+        43,
+        58
+      ],
+      "allDayHeadwayMin": 44.0
     },
     {
       "broj": "271",
@@ -101,6 +116,84 @@
     "lines": [
       {
         "broj": "264",
+        "mode": "bus",
+        "shape": [
+          [
+            16.14442,
+            45.85408
+          ],
+          [
+            16.14363,
+            45.85315
+          ],
+          [
+            16.14259,
+            45.85216
+          ],
+          [
+            16.1402,
+            45.85028
+          ],
+          [
+            16.13926,
+            45.84962
+          ],
+          [
+            16.13926,
+            45.84962
+          ],
+          [
+            16.13845,
+            45.84896
+          ],
+          [
+            16.13569,
+            45.84676
+          ],
+          [
+            16.13318,
+            45.84481
+          ],
+          [
+            16.13232,
+            45.84416
+          ],
+          [
+            16.13191,
+            45.84392
+          ],
+          [
+            16.1319,
+            45.84392
+          ],
+          [
+            16.13154,
+            45.84356
+          ],
+          [
+            16.12662,
+            45.83979
+          ],
+          [
+            16.12475,
+            45.83833
+          ],
+          [
+            16.12413,
+            45.8379
+          ],
+          [
+            16.12123,
+            45.83504
+          ],
+          [
+            16.11946,
+            45.83342
+          ]
+        ]
+      },
+      {
+        "broj": "270",
         "mode": "bus",
         "shape": [
           [
@@ -468,9 +561,9 @@
     ]
   },
   "reach": {
-    "stations15": 23,
-    "stations30": 78,
-    "stations45": 204
+    "stations15": 30,
+    "stations30": 92,
+    "stations45": 218
   },
   "prevSlug": "poljanice-iv",
   "nextSlug": "popovecka-51"

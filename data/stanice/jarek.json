@@ -537,8 +537,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 74,
-    "stations45": 255
+    "stations30": 75,
+    "stations45": 256
   },
   "prevSlug": "jankomir",
   "nextSlug": "jarun"

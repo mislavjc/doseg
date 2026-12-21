@@ -569,8 +569,8 @@
   },
   "reach": {
     "stations15": 16,
-    "stations30": 45,
-    "stations45": 96
+    "stations30": 40,
+    "stations45": 98
   },
   "prevSlug": "selnica",
   "nextSlug": "selska"

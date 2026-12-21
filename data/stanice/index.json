@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-17T00:00:00.000Z",
+  "generatedAt": "2026-12-21T00:00:00.000Z",
   "serviceDates": {
     "radniDan": "2026-12-22",
-    "subota": "2026-12-19",
-    "nedjelja": "2026-12-20"
+    "subota": "2027-01-02",
+    "nedjelja": "2026-12-27"
   },
   "stops": [
     {
@@ -74,9 +74,9 @@
       "name": "Aleja mira",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 5,
-      "lat": 45.8626,
-      "lon": 16.11507
+      "lineCount": 4,
+      "lat": 45.86253,
+      "lon": 16.11511
     },
     {
       "slug": "aleja-tisine",
@@ -416,8 +416,8 @@
       "name": "Bistrička - O.Š.",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 6,
-      "lat": 45.83049,
+      "lineCount": 5,
+      "lat": 45.8305,
       "lon": 16.10691
     },
     {
@@ -426,8 +426,8 @@
       "kvart": "Sesvete",
       "mode": "bus",
       "lineCount": 20,
-      "lat": 45.82778,
-      "lon": 16.10683
+      "lat": 45.82776,
+      "lon": 16.10687
     },
     {
       "slug": "bizek",
@@ -1496,7 +1496,7 @@
       "name": "Cvjetna cesta",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 2,
+      "lineCount": 1,
       "lat": 45.89739,
       "lon": 16.12497
     },
@@ -2027,7 +2027,7 @@
       "name": "Đurđekovec",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 3,
+      "lineCount": 2,
       "lat": 45.87781,
       "lon": 16.11516
     },
@@ -2221,6 +2221,15 @@
       "lon": 15.82297
     },
     {
+      "slug": "gajci-lovre-sedinica",
+      "name": "Gajci-Lovre Sedinića",
+      "kvart": "Sesvete",
+      "mode": "bus",
+      "lineCount": 1,
+      "lat": 45.88448,
+      "lon": 16.13779
+    },
+    {
       "slug": "gajnice",
       "name": "Gajnice",
       "kvart": "Podsused - Vrapče",
@@ -2279,9 +2288,9 @@
       "name": "Gata 13",
       "kvart": "Novi Zagreb - istok",
       "mode": "bus",
-      "lineCount": 1,
-      "lat": 45.76263,
-      "lon": 16.01467
+      "lineCount": 3,
+      "lat": 45.76256,
+      "lon": 16.01469
     },
     {
       "slug": "getaldiceva-gospica",
@@ -2873,9 +2882,9 @@
       "name": "Grebenščica",
       "kvart": "Podsljeme",
       "mode": "bus",
-      "lineCount": 1,
-      "lat": 45.85204,
-      "lon": 15.95875
+      "lineCount": 2,
+      "lat": 45.85186,
+      "lon": 15.95887
     },
     {
       "slug": "grgati-8",
@@ -3553,15 +3562,6 @@
       "lon": 15.95751
     },
     {
-      "slug": "jakusevec-centar",
-      "name": "Jakuševec, centar",
-      "kvart": "Novi Zagreb - istok",
-      "mode": "bus",
-      "lineCount": 2,
-      "lat": 45.76051,
-      "lon": 16.01559
-    },
-    {
       "slug": "jakusevec-groblje",
       "name": "Jakuševec, groblje",
       "kvart": "Novi Zagreb - istok",
@@ -3569,15 +3569,6 @@
       "lineCount": 2,
       "lat": 45.758,
       "lon": 16.02067
-    },
-    {
-      "slug": "jakusevec-skola",
-      "name": "Jakuševec, škola",
-      "kvart": "Novi Zagreb - istok",
-      "mode": "bus",
-      "lineCount": 2,
-      "lat": 45.76085,
-      "lon": 16.01096
     },
     {
       "slug": "jalsevec",
@@ -3979,10 +3970,19 @@
       "slug": "kamenarka",
       "name": "Kamenarka",
       "kvart": "Novi Zagreb - istok",
-      "mode": "tram",
+      "mode": "both",
+      "lineCount": 5,
+      "lat": 45.7651,
+      "lon": 16.00695
+    },
+    {
+      "slug": "kamenarka-18",
+      "name": "Kamenarka 18",
+      "kvart": "Novi Zagreb - istok",
+      "mode": "bus",
       "lineCount": 2,
-      "lat": 45.76481,
-      "lon": 16.00694
+      "lat": 45.76445,
+      "lon": 16.01063
     },
     {
       "slug": "kamenarski-breg",
@@ -4111,6 +4111,15 @@
       "lon": 15.97649
     },
     {
+      "slug": "kaptol-skola",
+      "name": "Kaptol - škola",
+      "kvart": "Gornji grad - Medveščak",
+      "mode": "bus",
+      "lineCount": 6,
+      "lat": 45.81795,
+      "lon": 15.97787
+    },
+    {
       "slug": "kapucinska",
       "name": "Kapucinska",
       "kvart": "Gornja Dubrava",
@@ -4214,7 +4223,7 @@
       "name": "Kašinska-rasadnik",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 6,
+      "lineCount": 5,
       "lat": 45.84194,
       "lon": 16.10903
     },
@@ -4718,7 +4727,7 @@
       "name": "Kralji",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 2,
+      "lineCount": 1,
       "lat": 45.89272,
       "lon": 16.12368
     },
@@ -5371,6 +5380,15 @@
       "lon": 16.02984
     },
     {
+      "slug": "majketerezije",
+      "name": "MajkeTerezije",
+      "kvart": "Podsused - Vrapče",
+      "mode": "bus",
+      "lineCount": 3,
+      "lat": 45.81381,
+      "lon": 15.89842
+    },
+    {
       "slug": "maksimirska-naselja",
       "name": "Maksimirska naselja",
       "kvart": "Maksimir",
@@ -5492,7 +5510,7 @@
       "name": "Mark.polje-raskrižje",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 4,
+      "lineCount": 3,
       "lat": 45.87039,
       "lon": 16.11336
     },
@@ -5960,9 +5978,9 @@
       "name": "Mlinovi",
       "kvart": "Podsljeme",
       "mode": "bus",
-      "lineCount": 1,
-      "lat": 45.84703,
-      "lon": 15.96568
+      "lineCount": 2,
+      "lat": 45.84701,
+      "lon": 15.96565
     },
     {
       "slug": "mlinovi-gornji",
@@ -6094,10 +6112,10 @@
       "slug": "murati",
       "name": "Murati",
       "kvart": "Novi Zagreb - istok",
-      "mode": "tram",
-      "lineCount": 2,
-      "lat": 45.76862,
-      "lon": 16.00567
+      "mode": "both",
+      "lineCount": 4,
+      "lat": 45.7683,
+      "lon": 16.00569
     },
     {
       "slug": "muzej-grada-zagreba",
@@ -6370,6 +6388,15 @@
       "lon": 15.87961
     },
     {
+      "slug": "obrez",
+      "name": "Obrež",
+      "kvart": "Sesvete",
+      "mode": "bus",
+      "lineCount": 1,
+      "lat": 45.87198,
+      "lon": 16.14519
+    },
+    {
       "slug": "obrez-skola",
       "name": "Obrež - škola",
       "kvart": "Brezovica",
@@ -6446,7 +6473,7 @@
       "name": "Odvojak Reber",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 2,
+      "lineCount": 1,
       "lat": 45.90091,
       "lon": 16.12506
     },
@@ -6710,6 +6737,15 @@
       "lineCount": 2,
       "lat": 45.82108,
       "lon": 15.96549
+    },
+    {
+      "slug": "paruzevinska-cesta",
+      "name": "Paruževinska cesta",
+      "kvart": "Sesvete",
+      "mode": "bus",
+      "lineCount": 1,
+      "lat": 45.88028,
+      "lon": 16.1382
     },
     {
       "slug": "paunovac",
@@ -7157,7 +7193,7 @@
       "name": "Popovec-gostiona",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 5,
+      "lineCount": 6,
       "lat": 45.84424,
       "lon": 16.1324
     },
@@ -7184,9 +7220,9 @@
       "name": "Potočani",
       "kvart": "Podsljeme",
       "mode": "bus",
-      "lineCount": 1,
-      "lat": 45.85502,
-      "lon": 15.95485
+      "lineCount": 2,
+      "lat": 45.85501,
+      "lon": 15.95484
     },
     {
       "slug": "potocko",
@@ -7250,6 +7286,24 @@
       "lineCount": 1,
       "lat": 45.89906,
       "lon": 16.11141
+    },
+    {
+      "slug": "prepustovec-izletist",
+      "name": "Prepuštovec-izletišt",
+      "kvart": "Sesvete",
+      "mode": "bus",
+      "lineCount": 1,
+      "lat": 45.9011,
+      "lon": 16.13238
+    },
+    {
+      "slug": "prepustovec-vurnovec",
+      "name": "Prepuštovec-Vurnovec",
+      "kvart": "Sesvete",
+      "mode": "bus",
+      "lineCount": 1,
+      "lat": 45.89153,
+      "lon": 16.13375
     },
     {
       "slug": "prevendari",
@@ -7473,8 +7527,8 @@
       "kvart": "Sesvete",
       "mode": "bus",
       "lineCount": 1,
-      "lat": 45.90425,
-      "lon": 16.13047
+      "lat": 45.90396,
+      "lon": 16.13076
     },
     {
       "slug": "put-za-kerestinec",
@@ -7670,9 +7724,9 @@
       "name": "Reber, Habeki",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 3,
-      "lat": 45.88531,
-      "lon": 16.11536
+      "lineCount": 2,
+      "lat": 45.88533,
+      "lon": 16.11534
     },
     {
       "slug": "rebro-5",
@@ -8026,42 +8080,6 @@
       "lon": 15.86064
     },
     {
-      "slug": "sarajev-jakusevecka",
-      "name": "Sarajev.-Jakuševečka",
-      "kvart": "Novi Zagreb - istok",
-      "mode": "bus",
-      "lineCount": 2,
-      "lat": 45.76105,
-      "lon": 16.00845
-    },
-    {
-      "slug": "sarajev-ukrajinska",
-      "name": "Sarajev.-Ukrajinska",
-      "kvart": "Novi Zagreb - istok",
-      "mode": "bus",
-      "lineCount": 2,
-      "lat": 45.7729,
-      "lon": 16.00322
-    },
-    {
-      "slug": "sarajev-vatikanska",
-      "name": "Sarajev.-Vatikanska",
-      "kvart": "Novi Zagreb - istok",
-      "mode": "bus",
-      "lineCount": 2,
-      "lat": 45.76846,
-      "lon": 16.00557
-    },
-    {
-      "slug": "sarajevska-hrelic",
-      "name": "Sarajevska - Hrelić",
-      "kvart": "Novi Zagreb - istok",
-      "mode": "bus",
-      "lineCount": 3,
-      "lat": 45.76544,
-      "lon": 16.00683
-    },
-    {
       "slug": "sarajevska-rotor",
       "name": "Sarajevska-rotor",
       "kvart": "Novi Zagreb - istok",
@@ -8399,9 +8417,9 @@
       "name": "Sesvete-ukrcaj",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 13,
+      "lineCount": 12,
       "lat": 45.82595,
-      "lon": 16.10782
+      "lon": 16.10781
     },
     {
       "slug": "sesvetska-sela",
@@ -8521,6 +8539,15 @@
       "lon": 16.038
     },
     {
+      "slug": "skanici",
+      "name": "Škanići",
+      "kvart": "Sesvete",
+      "mode": "bus",
+      "lineCount": 1,
+      "lat": 45.89725,
+      "lon": 16.13378
+    },
+    {
       "slug": "skocilovici",
       "name": "Skočilovići",
       "kvart": "Črnomerec",
@@ -8534,7 +8561,7 @@
       "name": "Škola Kašina",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 2,
+      "lineCount": 1,
       "lat": 45.90594,
       "lon": 16.12526
     },
@@ -8678,16 +8705,16 @@
       "name": "Snježničke stube",
       "kvart": "Podsljeme",
       "mode": "bus",
-      "lineCount": 1,
-      "lat": 45.84454,
-      "lon": 15.97134
+      "lineCount": 2,
+      "lat": 45.8445,
+      "lon": 15.97138
     },
     {
       "slug": "soblinec",
       "name": "Soblinec",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 5,
+      "lineCount": 6,
       "lat": 45.85756,
       "lon": 16.14772
     },
@@ -8696,18 +8723,9 @@
       "name": "Soblinec-rask.-škola",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 5,
-      "lat": 45.86412,
-      "lon": 16.15404
-    },
-    {
-      "slug": "soblinecka-22",
-      "name": "Soblinečka 22",
-      "kvart": "Sesvete",
-      "mode": "bus",
-      "lineCount": 1,
-      "lat": 45.90397,
-      "lon": 16.13034
+      "lineCount": 6,
+      "lat": 45.86413,
+      "lon": 16.15399
     },
     {
       "slug": "sobolski-put",
@@ -9478,10 +9496,10 @@
       "slug": "trg-dr-f-tudmana",
       "name": "Trg dr. F. Tuđmana",
       "kvart": "Črnomerec",
-      "mode": "tram",
-      "lineCount": 5,
-      "lat": 45.81307,
-      "lon": 15.95734
+      "mode": "both",
+      "lineCount": 6,
+      "lat": 45.81308,
+      "lon": 15.95738
     },
     {
       "slug": "trg-dr-tudmana",
@@ -9736,22 +9754,13 @@
       "lon": 15.94931
     },
     {
-      "slug": "ukrajinska-novi-zagreb-istok",
+      "slug": "ukrajinska",
       "name": "Ukrajinska",
       "kvart": "Novi Zagreb - istok",
-      "mode": "tram",
-      "lineCount": 2,
-      "lat": 45.77326,
-      "lon": 16.00384
-    },
-    {
-      "slug": "ukrajinska-novi-zagreb-istok-2",
-      "name": "Ukrajinska",
-      "kvart": "Novi Zagreb - istok",
-      "mode": "bus",
-      "lineCount": 1,
-      "lat": 45.77301,
-      "lon": 16.00111
+      "mode": "both",
+      "lineCount": 5,
+      "lat": 45.77308,
+      "lon": 16.00326
     },
     {
       "slug": "ul-kaktusa-34",
@@ -9857,9 +9866,9 @@
       "name": "Varaždinska-Selčina",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 6,
-      "lat": 45.83109,
-      "lon": 16.11644
+      "lineCount": 7,
+      "lat": 45.8311,
+      "lon": 16.11645
     },
     {
       "slug": "varoska",
@@ -10258,6 +10267,15 @@
       "lon": 15.94907
     },
     {
+      "slug": "vojnoviceva",
+      "name": "Vojnovićeva",
+      "kvart": "Sesvete",
+      "mode": "bus",
+      "lineCount": 1,
+      "lat": 45.87706,
+      "lon": 16.14142
+    },
+    {
       "slug": "voltino",
       "name": "Voltino",
       "kvart": "Trešnjevka - sjever",
@@ -10406,7 +10424,7 @@
       "name": "Vugrovečka",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 5,
+      "lineCount": 6,
       "lat": 45.84986,
       "lon": 16.1396
     },
@@ -10415,7 +10433,7 @@
       "name": "Vugrovečka 21",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 6,
+      "lineCount": 5,
       "lat": 45.84846,
       "lon": 16.11057
     },
@@ -10424,7 +10442,7 @@
       "name": "Vugrovečka 42",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 6,
+      "lineCount": 5,
       "lat": 45.85152,
       "lon": 16.11162
     },
@@ -10433,7 +10451,7 @@
       "name": "Vugrovečka 70",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 5,
+      "lineCount": 4,
       "lat": 45.85486,
       "lon": 16.1127
     },
@@ -10442,7 +10460,7 @@
       "name": "Vugrovečka 73",
       "kvart": "Sesvete",
       "mode": "bus",
-      "lineCount": 6,
+      "lineCount": 5,
       "lat": 45.85368,
       "lon": 16.11247
     },
@@ -10508,6 +10526,15 @@
       "lineCount": 1,
       "lat": 45.61557,
       "lon": 15.94852
+    },
+    {
+      "slug": "vurnovec-b-b-kusova",
+      "name": "Vurnovec-B.B.-Kusova",
+      "kvart": "Sesvete",
+      "mode": "bus",
+      "lineCount": 1,
+      "lat": 45.88865,
+      "lon": 16.13658
     },
     {
       "slug": "zadvorska-4",

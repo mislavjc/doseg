@@ -65,12 +65,12 @@
       "headsign": "Dom Ksaver",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        30,
-        30
+        20,
+        20
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 22.8
     }
   ],
   "neighbors": [
@@ -942,9 +942,9 @@
     ]
   },
   "reach": {
-    "stations15": 28,
-    "stations30": 170,
-    "stations45": 360
+    "stations15": 29,
+    "stations30": 171,
+    "stations45": 358
   },
   "prevSlug": "jalsina",
   "nextSlug": "jankomir"

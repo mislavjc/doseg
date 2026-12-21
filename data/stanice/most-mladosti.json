@@ -1579,9 +1579,9 @@
     ]
   },
   "reach": {
-    "stations15": 26,
-    "stations30": 142,
-    "stations45": 360
+    "stations15": 23,
+    "stations30": 141,
+    "stations45": 363
   },
   "prevSlug": "moravce-benkova",
   "nextSlug": "mrksina"

@@ -414,9 +414,9 @@
     ]
   },
   "reach": {
-    "stations15": 64,
-    "stations30": 237,
-    "stations45": 451
+    "stations15": 65,
+    "stations30": 238,
+    "stations45": 453
   },
   "prevSlug": "planinska-20",
   "nextSlug": "podbrezje"

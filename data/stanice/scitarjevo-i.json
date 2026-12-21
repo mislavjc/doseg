@@ -13,7 +13,7 @@
     "308"
   ],
   "firstDeparture": "4:54",
-  "lastDeparture": "23:23",
+  "lastDeparture": "23:20",
   "directionGroups": 2,
   "lines": [
     {
@@ -364,8 +364,8 @@
   },
   "reach": {
     "stations15": 5,
-    "stations30": 24,
-    "stations45": 48
+    "stations30": 26,
+    "stations45": 42
   },
   "prevSlug": "savudrijska",
   "nextSlug": "scitarjevo-ii"

@@ -13,7 +13,7 @@
     "174"
   ],
   "firstDeparture": "4:31",
-  "lastDeparture": "1:41",
+  "lastDeparture": "1:51",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 9.5,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     },
     {
       "broj": "174",
@@ -520,8 +520,8 @@
   },
   "reach": {
     "stations15": 25,
-    "stations30": 58,
-    "stations45": 161
+    "stations30": 59,
+    "stations45": 162
   },
   "prevSlug": "mavracici",
   "nextSlug": "medarska"

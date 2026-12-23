@@ -53,12 +53,12 @@
       "headsign": "Svetice",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.1,
+      "peakHeadwayMin": 16.6,
       "peakRangeMin": [
-        13,
-        13
+        16,
+        17
       ],
-      "allDayHeadwayMin": 16.9
+      "allDayHeadwayMin": 18.2
     },
     {
       "broj": "228",
@@ -1585,8 +1585,8 @@
   },
   "reach": {
     "stations15": 42,
-    "stations30": 170,
-    "stations45": 416
+    "stations30": 171,
+    "stations45": 414
   },
   "prevSlug": "bukovacka-160",
   "nextSlug": "bukovacka-276"

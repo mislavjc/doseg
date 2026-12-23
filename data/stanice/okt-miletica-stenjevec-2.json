@@ -37,12 +37,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 25.0,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        25
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.1
     }
   ],
   "neighbors": [
@@ -495,8 +495,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 94,
-    "stations45": 293
+    "stations30": 95,
+    "stations45": 294
   },
   "prevSlug": "okt-miletica-stenjevec",
   "nextSlug": "olipska"

@@ -14,7 +14,7 @@
     "227",
     "228"
   ],
-  "firstDeparture": "4:30",
+  "firstDeparture": "4:25",
   "lastDeparture": "0:10",
   "directionGroups": 1,
   "lines": [
@@ -53,12 +53,12 @@
       "headsign": "Grač. dolje",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.9,
+      "peakHeadwayMin": 16.5,
       "peakRangeMin": [
-        13,
-        14
+        16,
+        17
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 18.2
     },
     {
       "broj": "228",
@@ -1353,8 +1353,8 @@
   },
   "reach": {
     "stations15": 62,
-    "stations30": 239,
-    "stations45": 551
+    "stations30": 240,
+    "stations45": 549
   },
   "prevSlug": "svetice-maksimir",
   "nextSlug": "svetosimunska"

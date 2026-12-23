@@ -12,7 +12,7 @@
     "127"
   ],
   "firstDeparture": "4:24",
-  "lastDeparture": "0:07",
+  "lastDeparture": "0:27",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Mikulići",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 11.9,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        12,
-        14
+        20,
+        20
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 20.0
     }
   ],
   "neighbors": [
@@ -382,8 +382,8 @@
   },
   "reach": {
     "stations15": 21,
-    "stations30": 119,
-    "stations45": 359
+    "stations30": 120,
+    "stations45": 361
   },
   "prevSlug": "stenjevecka",
   "nextSlug": "strmec-bukevski"

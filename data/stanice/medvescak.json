@@ -95,6 +95,10 @@
     {
       "name": "Rockefellerova",
       "slug": "rockefellerova"
+    },
+    {
+      "name": "Kaptol - škola",
+      "slug": "kaptol-skola"
     }
   ],
   "hero": {
@@ -790,9 +794,9 @@
     ]
   },
   "reach": {
-    "stations15": 75,
-    "stations30": 228,
-    "stations45": 507
+    "stations15": 76,
+    "stations30": 227,
+    "stations45": 505
   },
   "prevSlug": "medpotoki-30",
   "nextSlug": "meglajci"

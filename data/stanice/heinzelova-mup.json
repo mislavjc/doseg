@@ -28,7 +28,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.2
+      "allDayHeadwayMin": 232.5
     },
     {
       "broj": "217",
@@ -64,7 +64,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 80.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 45.0
     },
     {
       "broj": "290",
@@ -838,7 +838,7 @@
   "reach": {
     "stations15": 32,
     "stations30": 168,
-    "stations45": 382
+    "stations45": 381
   },
   "prevSlug": "heinzelova",
   "nextSlug": "heinzelova-sjever"

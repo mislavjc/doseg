@@ -15,8 +15,8 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:24",
-  "lastDeparture": "0:45",
+  "firstDeparture": "4:25",
+  "lastDeparture": "0:49",
   "directionGroups": 2,
   "lines": [
     {
@@ -26,12 +26,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.7,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "7",
@@ -40,12 +40,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "8",
@@ -70,7 +70,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "35",
@@ -81,7 +81,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.1
+      "allDayHeadwayMin": 55.2
     }
   ],
   "neighbors": [
@@ -1571,9 +1571,9 @@
     ]
   },
   "reach": {
-    "stations15": 37,
-    "stations30": 180,
-    "stations45": 438
+    "stations15": 34,
+    "stations30": 179,
+    "stations45": 440
   },
   "prevSlug": "borovje-pescenica-zitnjak",
   "nextSlug": "bosanska"

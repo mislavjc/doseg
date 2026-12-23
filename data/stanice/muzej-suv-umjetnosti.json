@@ -2,11 +2,11 @@
   "slug": "muzej-suv-umjetnosti",
   "name": "Muzej suv.umjetnosti",
   "kvart": "Novi Zagreb - zapad",
-  "lat": 45.77765,
+  "lat": 45.77768,
   "lon": 15.98042,
   "mode": "both",
   "bothDirections": true,
-  "lineCount": 16,
+  "lineCount": 17,
   "tramLines": [
     "7",
     "14",
@@ -25,6 +25,7 @@
     "268",
     "310",
     "311",
+    "313",
     "330"
   ],
   "firstDeparture": "0:39",
@@ -38,12 +39,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "14",
@@ -68,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "109",
@@ -224,6 +225,17 @@
       "allDayHeadwayMin": 174.2
     },
     {
+      "broj": "313",
+      "mode": "bus",
+      "isNight": false,
+      "headsign": "Gl.kolodvor",
+      "isLoop": false,
+      "bothDirections": false,
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 610.0
+    },
+    {
       "broj": "330",
       "mode": "bus",
       "isNight": false,
@@ -282,10 +294,10 @@
   ],
   "hero": {
     "bbox": [
-      15.97835,
-      45.77621,
-      15.98248,
-      45.77909
+      15.97836,
+      45.77624,
+      15.98249,
+      45.77912
     ],
     "lines": [
       {
@@ -2591,6 +2603,64 @@
         ]
       },
       {
+        "broj": "313",
+        "mode": "bus",
+        "shape": [
+          [
+            15.98089,
+            45.76531
+          ],
+          [
+            15.98062,
+            45.76878
+          ],
+          [
+            15.98044,
+            45.77222
+          ],
+          [
+            15.9804,
+            45.77357
+          ],
+          [
+            15.98067,
+            45.77593
+          ],
+          [
+            15.98066,
+            45.77861
+          ],
+          [
+            15.98066,
+            45.77861
+          ],
+          [
+            15.98023,
+            45.78027
+          ],
+          [
+            15.97999,
+            45.78455
+          ],
+          [
+            15.97983,
+            45.78653
+          ],
+          [
+            15.9797,
+            45.78766
+          ],
+          [
+            15.97958,
+            45.78996
+          ],
+          [
+            15.9795,
+            45.79138
+          ]
+        ]
+      },
+      {
         "broj": "330",
         "mode": "bus",
         "shape": [
@@ -2671,8 +2741,8 @@
     ]
   },
   "reach": {
-    "stations15": 57,
-    "stations30": 204,
+    "stations15": 56,
+    "stations30": 203,
     "stations45": 527
   },
   "prevSlug": "muzej-grada-zagreba",

@@ -37,12 +37,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 25.0,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        25
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.1
     }
   ],
   "neighbors": [
@@ -447,8 +447,8 @@
   },
   "reach": {
     "stations15": 39,
-    "stations30": 121,
-    "stations45": 326
+    "stations30": 122,
+    "stations45": 328
   },
   "prevSlug": "kestenovac-drage",
   "nextSlug": "klake"

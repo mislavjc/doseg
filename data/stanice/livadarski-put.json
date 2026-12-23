@@ -11,8 +11,8 @@
   "busLines": [
     "215"
   ],
-  "firstDeparture": "4:28",
-  "lastDeparture": "0:12",
+  "firstDeparture": "4:29",
+  "lastDeparture": "0:13",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 11.2,
       "peakRangeMin": [
-        10,
-        10
+        11,
+        11
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 13.3
     }
   ],
   "neighbors": [
@@ -251,7 +251,7 @@
   "reach": {
     "stations15": 33,
     "stations30": 156,
-    "stations45": 364
+    "stations45": 362
   },
   "prevSlug": "lisinski",
   "nextSlug": "lj-posav-rimski-put"

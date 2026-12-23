@@ -14,7 +14,7 @@
     "182"
   ],
   "firstDeparture": "4:32",
-  "lastDeparture": "1:42",
+  "lastDeparture": "1:52",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,12 +24,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 9.5,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     },
     {
       "broj": "174",
@@ -725,8 +725,8 @@
   },
   "reach": {
     "stations15": 18,
-    "stations30": 48,
-    "stations45": 161
+    "stations30": 49,
+    "stations45": 162
   },
   "prevSlug": "st-dom-s-radic",
   "nextSlug": "stara-oporovecka"

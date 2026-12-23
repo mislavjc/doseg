@@ -11,8 +11,8 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:35",
-  "lastDeparture": "0:19",
+  "firstDeparture": "4:34",
+  "lastDeparture": "0:29",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Lukšić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        10,
-        11
+        15,
+        15
       ],
-      "allDayHeadwayMin": 14.0
+      "allDayHeadwayMin": 16.5
     }
   ],
   "neighbors": [
@@ -486,8 +486,8 @@
   },
   "reach": {
     "stations15": 26,
-    "stations30": 89,
-    "stations45": 312
+    "stations30": 90,
+    "stations45": 314
   },
   "prevSlug": "cugovec",
   "nextSlug": "culinecka"

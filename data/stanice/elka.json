@@ -23,7 +23,7 @@
     "281"
   ],
   "firstDeparture": "4:28",
-  "lastDeparture": "1:01",
+  "lastDeparture": "1:09",
   "directionGroups": 3,
   "lines": [
     {
@@ -33,12 +33,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "3",
@@ -47,12 +47,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.2,
+      "peakHeadwayMin": 13.9,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "33",
@@ -63,7 +63,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "107",
@@ -99,7 +99,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 235.2
     },
     {
       "broj": "222",
@@ -149,7 +149,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 80.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 45.0
     },
     {
       "broj": "281",
@@ -2734,8 +2734,8 @@
   },
   "reach": {
     "stations15": 41,
-    "stations30": 180,
-    "stations45": 429
+    "stations30": 177,
+    "stations45": 427
   },
   "prevSlug": "dvorac-luznica",
   "nextSlug": "fakultetsko-dobro"

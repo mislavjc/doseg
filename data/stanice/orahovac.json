@@ -11,8 +11,8 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:35",
-  "lastDeparture": "0:20",
+  "firstDeparture": "4:33",
+  "lastDeparture": "0:30",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Lukšić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        10,
-        11
+        15,
+        15
       ],
-      "allDayHeadwayMin": 14.0
+      "allDayHeadwayMin": 16.5
     }
   ],
   "neighbors": [
@@ -454,8 +454,8 @@
   },
   "reach": {
     "stations15": 31,
-    "stations30": 112,
-    "stations45": 339
+    "stations30": 113,
+    "stations45": 341
   },
   "prevSlug": "oporovec",
   "nextSlug": "oresje-2-a"

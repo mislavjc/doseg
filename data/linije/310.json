@@ -2028,6 +2028,12 @@
         "terminal": "Glavni kolodvor"
       },
       {
+        "broj": "313",
+        "mode": "bus",
+        "isNight": false,
+        "terminal": "Glavni kolodvor"
+      },
+      {
         "broj": "330",
         "mode": "bus",
         "isNight": false,
@@ -2060,7 +2066,7 @@
   "prevBroj": "308",
   "nextBroj": "311",
   "reach": {
-    "areaKm2": 10.3,
+    "areaKm2": 10.7,
     "stopName": "Lomnica-dom zdravlja",
     "lat": 45.71403,
     "lon": 16.02292

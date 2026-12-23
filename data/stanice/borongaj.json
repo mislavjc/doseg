@@ -19,7 +19,7 @@
     "269"
   ],
   "firstDeparture": "4:41",
-  "lastDeparture": "0:17",
+  "lastDeparture": "0:13",
   "directionGroups": 2,
   "lines": [
     {
@@ -57,12 +57,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 7.3,
+      "peakHeadwayMin": 7.9,
       "peakRangeMin": [
-        7,
-        7
+        8,
+        8
       ],
-      "allDayHeadwayMin": 8.4
+      "allDayHeadwayMin": 9.1
     },
     {
       "broj": "32",
@@ -73,7 +73,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.4
+      "allDayHeadwayMin": 48.3
     },
     {
       "broj": "228",
@@ -107,12 +107,12 @@
       "headsign": "Ses.Kraljev.",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.1,
+      "peakHeadwayMin": 15.4,
       "peakRangeMin": [
-        12,
-        12
+        15,
+        15
       ],
-      "allDayHeadwayMin": 16.7
+      "allDayHeadwayMin": 17.5
     }
   ],
   "neighbors": [
@@ -1263,8 +1263,8 @@
   },
   "reach": {
     "stations15": 27,
-    "stations30": 174,
-    "stations45": 459
+    "stations30": 175,
+    "stations45": 457
   },
   "prevSlug": "borcec",
   "nextSlug": "borongaj-jug"

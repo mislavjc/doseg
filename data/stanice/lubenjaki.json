@@ -12,7 +12,7 @@
     "127"
   ],
   "firstDeparture": "4:29",
-  "lastDeparture": "0:02",
+  "lastDeparture": "0:22",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Mikulići",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 11.9,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        12,
-        14
+        20,
+        20
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 20.0
     }
   ],
   "neighbors": [
@@ -491,7 +491,7 @@
   "reach": {
     "stations15": 17,
     "stations30": 63,
-    "stations45": 269
+    "stations45": 271
   },
   "prevSlug": "lozaki",
   "nextSlug": "lucko"

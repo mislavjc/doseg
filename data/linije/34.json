@@ -2098,8 +2098,8 @@
     2,
     2,
     2,
+    2,
     1,
-    0,
     0,
     0,
     0,
@@ -2152,6 +2152,12 @@
           "minutes": [
             25
           ]
+        },
+        {
+          "hour": 28,
+          "minutes": [
+            20
+          ]
         }
       ],
       [
@@ -2184,6 +2190,12 @@
           "hour": 28,
           "minutes": [
             20
+          ]
+        },
+        {
+          "hour": 29,
+          "minutes": [
+            13
           ]
         }
       ]
@@ -2570,11 +2582,11 @@
     "lon": 15.98676
   },
   "stats": {
-    "dailyDepartures": 12,
+    "dailyDepartures": 14,
     "firstDeparture": "23:08",
-    "lastDeparture": "27:25",
+    "lastDeparture": "28:20",
     "peakHeadwayMin": null,
-    "avgHeadwayMin": 51.4,
+    "avgHeadwayMin": 52.0,
     "travelTimeMin": 47.6,
     "distanceKm": 14.1
   }

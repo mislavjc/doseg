@@ -14,8 +14,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:37",
-  "lastDeparture": "0:57",
+  "firstDeparture": "4:39",
+  "lastDeparture": "1:06",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "3",
@@ -39,12 +39,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.2,
+      "peakHeadwayMin": 13.9,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "13",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -1042,8 +1042,8 @@
   },
   "reach": {
     "stations15": 37,
-    "stations30": 164,
-    "stations45": 393
+    "stations30": 161,
+    "stations45": 391
   },
   "prevSlug": "caviceva-gospica",
   "nextSlug": "caviceva-pescenica-zitnjak-2"

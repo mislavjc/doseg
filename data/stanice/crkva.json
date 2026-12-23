@@ -12,7 +12,7 @@
     "172"
   ],
   "firstDeparture": "4:37",
-  "lastDeparture": "1:47",
+  "lastDeparture": "1:57",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     }
   ],
   "neighbors": [
@@ -278,8 +278,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 61,
-    "stations45": 244
+    "stations30": 62,
+    "stations45": 245
   },
   "prevSlug": "cret-melinisce",
   "nextSlug": "crkva-s-mati-slobode"

@@ -25,12 +25,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.6,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "13",
@@ -55,7 +55,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "34",
@@ -66,7 +66,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 52.0
     }
   ],
   "neighbors": [
@@ -1794,9 +1794,9 @@
     ]
   },
   "reach": {
-    "stations15": 44,
-    "stations30": 241,
-    "stations45": 589
+    "stations15": 45,
+    "stations30": 240,
+    "stations45": 587
   },
   "prevSlug": "zrak-tehnicka-skola",
   "nextSlug": "zukciceva-19"

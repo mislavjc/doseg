@@ -14,7 +14,7 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:21",
+  "firstDeparture": "4:24",
   "lastDeparture": "0:55",
   "directionGroups": 2,
   "lines": [
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.5,
+      "peakHeadwayMin": 14.2,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "5",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -746,8 +746,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 217,
-    "stations45": 500
+    "stations30": 215,
+    "stations45": 499
   },
   "prevSlug": "krematorij",
   "nextSlug": "kruge-trnje-2"

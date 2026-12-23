@@ -22,12 +22,12 @@
       "headsign": "Gran. Novaki",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 20.0,
+      "peakHeadwayMin": 40.0,
       "peakRangeMin": [
-        15,
-        20
+        38,
+        43
       ],
-      "allDayHeadwayMin": 26.9
+      "allDayHeadwayMin": 37.8
     }
   ],
   "neighbors": [
@@ -459,7 +459,7 @@
   "reach": {
     "stations15": 20,
     "stations30": 73,
-    "stations45": 256
+    "stations45": 257
   },
   "prevSlug": "persinovec-72",
   "nextSlug": "petina"

@@ -12,7 +12,7 @@
     "127"
   ],
   "firstDeparture": "4:22",
-  "lastDeparture": "0:09",
+  "lastDeparture": "0:29",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Mikulići",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 11.9,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        12,
-        14
+        20,
+        20
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 20.0
     }
   ],
   "neighbors": [
@@ -318,8 +318,8 @@
   },
   "reach": {
     "stations15": 26,
-    "stations30": 148,
-    "stations45": 373
+    "stations30": 149,
+    "stations45": 375
   },
   "prevSlug": "ulica-breza",
   "nextSlug": "ulica-grada-chicaga"

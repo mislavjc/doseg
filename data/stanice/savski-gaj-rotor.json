@@ -13,7 +13,7 @@
     "31"
   ],
   "busLines": [],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:42",
   "lastDeparture": "0:59",
   "directionGroups": 2,
   "lines": [
@@ -24,12 +24,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "14",
@@ -54,7 +54,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     }
   ],
   "neighbors": [
@@ -629,8 +629,8 @@
   },
   "reach": {
     "stations15": 44,
-    "stations30": 245,
-    "stations45": 516
+    "stations30": 242,
+    "stations45": 517
   },
   "prevSlug": "savski-gaj",
   "nextSlug": "savski-gaj-xii"

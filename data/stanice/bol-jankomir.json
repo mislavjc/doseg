@@ -13,7 +13,7 @@
     "146"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "0:10",
+  "lastDeparture": "0:25",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "Ljubljanica",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 11.0,
+      "peakHeadwayMin": 13.5,
       "peakRangeMin": [
-        11,
-        11
+        12,
+        16
       ],
-      "allDayHeadwayMin": 12.2
+      "allDayHeadwayMin": 14.9
     },
     {
       "broj": "146",
@@ -363,8 +363,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 125,
-    "stations45": 342
+    "stations30": 126,
+    "stations45": 347
   },
   "prevSlug": "bocarski-dom",
   "nextSlug": "boln-jordanovac"

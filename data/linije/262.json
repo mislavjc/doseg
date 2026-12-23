@@ -7,8 +7,7 @@
     "Planina Donja"
   ],
   "via": [
-    "Bistrička-Zagrebačka",
-    "Mark.polje-raskrižje"
+    "Bistrička-Zagrebačka"
   ],
   "oneWay": false,
   "directions": [
@@ -2473,7 +2472,7 @@
   "prevBroj": "261",
   "nextBroj": "263",
   "reach": {
-    "areaKm2": 27.7,
+    "areaKm2": 26.0,
     "stopName": "Reber, Habeki",
     "lat": 45.88497,
     "lon": 16.11544

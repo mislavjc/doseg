@@ -12,7 +12,7 @@
     "128"
   ],
   "firstDeparture": "4:56",
-  "lastDeparture": "0:21",
+  "lastDeparture": "0:31",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.2,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        10,
-        11
+        15,
+        15
       ],
-      "allDayHeadwayMin": 14.0
+      "allDayHeadwayMin": 16.5
     }
   ],
   "neighbors": [
@@ -382,8 +382,8 @@
   },
   "reach": {
     "stations15": 32,
-    "stations30": 129,
-    "stations45": 351
+    "stations30": 130,
+    "stations45": 353
   },
   "prevSlug": "ivice-lovincica",
   "nextSlug": "jackovina-105"

@@ -28,7 +28,7 @@
         19,
         30
       ],
-      "allDayHeadwayMin": 27.6
+      "allDayHeadwayMin": 27.0
     },
     {
       "broj": "315",
@@ -645,7 +645,7 @@
   "reach": {
     "stations15": 28,
     "stations30": 79,
-    "stations45": 294
+    "stations45": 293
   },
   "prevSlug": "sirkovina",
   "nextSlug": "sjeverna"

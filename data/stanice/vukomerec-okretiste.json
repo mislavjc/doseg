@@ -22,12 +22,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 11.3,
       "peakRangeMin": [
-        10,
-        10
+        11,
+        12
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 13.3
     }
   ],
   "neighbors": [
@@ -539,7 +539,7 @@
   "reach": {
     "stations15": 24,
     "stations30": 94,
-    "stations45": 324
+    "stations45": 325
   },
   "prevSlug": "vukasi",
   "nextSlug": "vukomerecka-40"

@@ -13,7 +13,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:51",
-  "lastDeparture": "0:27",
+  "lastDeparture": "0:36",
   "directionGroups": 2,
   "lines": [
     {
@@ -37,12 +37,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.0,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
         8
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     }
   ],
   "neighbors": [
@@ -715,8 +715,8 @@
   },
   "reach": {
     "stations15": 60,
-    "stations30": 222,
-    "stations45": 547
+    "stations30": 224,
+    "stations45": 546
   },
   "prevSlug": "talani",
   "nextSlug": "tehnicki-muzej"

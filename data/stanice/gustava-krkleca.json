@@ -12,7 +12,7 @@
     "115"
   ],
   "firstDeparture": "4:37",
-  "lastDeparture": "0:59",
+  "lastDeparture": "1:02",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.9,
+      "peakHeadwayMin": 12.4,
       "peakRangeMin": [
-        11,
-        11
+        12,
+        12
       ],
-      "allDayHeadwayMin": 12.3
+      "allDayHeadwayMin": 15.0
     }
   ],
   "neighbors": [
@@ -230,8 +230,8 @@
   },
   "reach": {
     "stations15": 39,
-    "stations30": 129,
-    "stations45": 352
+    "stations30": 130,
+    "stations45": 354
   },
   "prevSlug": "gupceva-zvijezda",
   "nextSlug": "habdeliceva"

@@ -1748,9 +1748,9 @@
     0,
     0,
     3,
-    5,
-    6,
-    7,
+    4,
+    4,
+    4,
     4,
     4,
     4,
@@ -1782,37 +1782,34 @@
           "hour": 5,
           "minutes": [
             0,
-            30,
-            50
+            30
           ]
         },
         {
           "hour": 6,
           "minutes": [
-            10,
-            30,
-            50
+            0,
+            30
           ]
         },
         {
           "hour": 7,
           "minutes": [
-            5,
-            30,
-            50
+            0,
+            30
           ]
         },
         {
           "hour": 8,
           "minutes": [
-            10,
+            0,
             30
           ]
         },
         {
           "hour": 9,
           "minutes": [
-            5,
+            0,
             30
           ]
         },
@@ -1932,24 +1929,21 @@
           "hour": 6,
           "minutes": [
             0,
-            20,
-            40
+            30
           ]
         },
         {
           "hour": 7,
           "minutes": [
             0,
-            15,
-            30,
-            55
+            30
           ]
         },
         {
           "hour": 8,
           "minutes": [
-            20,
-            40
+            0,
+            30
           ]
         },
         {
@@ -2657,11 +2651,11 @@
     "lon": 16.04007
   },
   "stats": {
-    "dailyDepartures": 84,
+    "dailyDepartures": 78,
     "firstDeparture": "04:05",
     "lastDeparture": "23:00",
-    "peakHeadwayMin": 21.3,
-    "avgHeadwayMin": 27.7,
+    "peakHeadwayMin": 30.0,
+    "avgHeadwayMin": 29.9,
     "travelTimeMin": 21.8,
     "distanceKm": 10.2
   }

@@ -37,12 +37,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 26.7,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        28
       ],
-      "allDayHeadwayMin": 34.2
+      "allDayHeadwayMin": 30.5
     }
   ],
   "neighbors": [
@@ -615,8 +615,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 117,
-    "stations45": 306
+    "stations30": 118,
+    "stations45": 308
   },
   "prevSlug": "kovaceviceva",
   "nextSlug": "kovinska-stenjevec-2"

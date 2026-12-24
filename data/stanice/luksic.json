@@ -11,8 +11,8 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:44",
-  "lastDeparture": "0:12",
+  "firstDeparture": "4:42",
+  "lastDeparture": "0:22",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.1,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        10,
-        12
+        15,
+        15
       ],
-      "allDayHeadwayMin": 14.0
+      "allDayHeadwayMin": 16.5
     }
   ],
   "neighbors": [
@@ -319,7 +319,7 @@
   "reach": {
     "stations15": 16,
     "stations30": 92,
-    "stations45": 285
+    "stations45": 287
   },
   "prevSlug": "lukoranska-novi-zagreb-zapad-2",
   "nextSlug": "luksic-okretiste"

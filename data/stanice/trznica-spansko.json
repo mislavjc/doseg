@@ -13,7 +13,7 @@
     "136"
   ],
   "firstDeparture": "4:34",
-  "lastDeparture": "1:02",
+  "lastDeparture": "1:05",
   "directionGroups": 3,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.9,
+      "peakHeadwayMin": 12.4,
       "peakRangeMin": [
-        11,
-        11
+        12,
+        12
       ],
-      "allDayHeadwayMin": 12.3
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "136",
@@ -507,8 +507,8 @@
   },
   "reach": {
     "stations15": 34,
-    "stations30": 145,
-    "stations45": 342
+    "stations30": 146,
+    "stations45": 344
   },
   "prevSlug": "trznica-kvatric-donji-grad-2",
   "nextSlug": "tumbri"

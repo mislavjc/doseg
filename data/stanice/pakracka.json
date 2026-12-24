@@ -22,12 +22,12 @@
       "headsign": "Jarun",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 52.5,
       "peakRangeMin": [
-        30,
-        30
+        51,
+        54
       ],
-      "allDayHeadwayMin": 41.1
+      "allDayHeadwayMin": 50.0
     }
   ],
   "neighbors": [
@@ -311,7 +311,7 @@
   "reach": {
     "stations15": 26,
     "stations30": 151,
-    "stations45": 434
+    "stations45": 435
   },
   "prevSlug": "p-d-runolist",
   "nextSlug": "palcici-odvojak"

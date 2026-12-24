@@ -35,12 +35,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 11.3,
       "peakRangeMin": [
-        10,
-        10
+        11,
+        12
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 13.3
     },
     {
       "broj": "235",
@@ -1831,7 +1831,7 @@
   "reach": {
     "stations15": 28,
     "stations30": 129,
-    "stations45": 376
+    "stations45": 377
   },
   "prevSlug": "trg-zrt-fasizma",
   "nextSlug": "trnava-i-trgovina"

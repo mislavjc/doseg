@@ -31,12 +31,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.6,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 7.9
     },
     {
       "broj": "7",
@@ -45,12 +45,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "14",
@@ -75,7 +75,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "109",
@@ -2034,7 +2034,7 @@
   },
   "reach": {
     "stations15": 45,
-    "stations30": 207,
+    "stations30": 204,
     "stations45": 528
   },
   "prevSlug": "sopnicka-skola",

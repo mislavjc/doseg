@@ -25,12 +25,12 @@
       "headsign": "Vidovec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 21.3,
+      "peakHeadwayMin": 30.0,
       "peakRangeMin": [
-        20,
-        21
+        30,
+        30
       ],
-      "allDayHeadwayMin": 27.7
+      "allDayHeadwayMin": 29.9
     },
     {
       "broj": "209",
@@ -39,12 +39,12 @@
       "headsign": "Čučerje",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 16.7,
+      "peakHeadwayMin": 21.3,
       "peakRangeMin": [
-        15,
-        19
+        20,
+        21
       ],
-      "allDayHeadwayMin": 18.6
+      "allDayHeadwayMin": 22.1
     },
     {
       "broj": "210",
@@ -1342,7 +1342,7 @@
   "reach": {
     "stations15": 55,
     "stations30": 101,
-    "stations45": 293
+    "stations45": 294
   },
   "prevSlug": "stadion",
   "nextSlug": "stare-gajnice"

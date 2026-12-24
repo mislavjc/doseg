@@ -12,7 +12,7 @@
     "172"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "1:40",
+  "lastDeparture": "1:50",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.7,
+      "peakHeadwayMin": 11.5,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        14
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 14.4
     }
   ],
   "neighbors": [
@@ -151,7 +151,7 @@
   "reach": {
     "stations15": 16,
     "stations30": 45,
-    "stations45": 129
+    "stations45": 131
   },
   "prevSlug": "zelencica",
   "nextSlug": "zelengaj-53"

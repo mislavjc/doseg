@@ -13,7 +13,7 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:15",
+  "firstDeparture": "4:16",
   "lastDeparture": "1:04",
   "directionGroups": 2,
   "lines": [
@@ -38,12 +38,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "35",
@@ -54,7 +54,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.1
+      "allDayHeadwayMin": 55.2
     }
   ],
   "neighbors": [
@@ -785,8 +785,8 @@
   },
   "reach": {
     "stations15": 43,
-    "stations30": 219,
-    "stations45": 547
+    "stations30": 217,
+    "stations45": 546
   },
   "prevSlug": "trg-mazuranica",
   "nextSlug": "trg-rep-hrvatske"

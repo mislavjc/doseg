@@ -174,9 +174,9 @@
     ]
   },
   "reach": {
-    "stations15": 13,
-    "stations30": 39,
-    "stations45": 98
+    "stations15": 12,
+    "stations30": 21,
+    "stations45": 62
   },
   "prevSlug": "blage-zadre",
   "nextSlug": "blagusa-centar"

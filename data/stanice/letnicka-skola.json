@@ -22,12 +22,12 @@
       "headsign": "Sesvete",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 25.0,
+      "peakHeadwayMin": 50.0,
       "peakRangeMin": [
-        15,
-        35
+        50,
+        50
       ],
-      "allDayHeadwayMin": 40.0
+      "allDayHeadwayMin": 46.0
     }
   ],
   "neighbors": [
@@ -299,7 +299,7 @@
   "reach": {
     "stations15": 11,
     "stations30": 25,
-    "stations45": 117
+    "stations45": 120
   },
   "prevSlug": "letnicka",
   "nextSlug": "lipnica"

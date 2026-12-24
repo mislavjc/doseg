@@ -12,8 +12,8 @@
     "269",
     "278"
   ],
-  "firstDeparture": "4:36",
-  "lastDeparture": "1:11",
+  "firstDeparture": "4:40",
+  "lastDeparture": "1:10",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.0,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        12,
-        12
+        15,
+        15
       ],
-      "allDayHeadwayMin": 17.2
+      "allDayHeadwayMin": 17.6
     },
     {
       "broj": "278",
@@ -37,12 +37,12 @@
       "headsign": "Sesvete",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 25.0,
+      "peakHeadwayMin": 50.0,
       "peakRangeMin": [
-        15,
-        35
+        50,
+        50
       ],
-      "allDayHeadwayMin": 40.0
+      "allDayHeadwayMin": 46.0
     }
   ],
   "neighbors": [
@@ -436,7 +436,7 @@
   "reach": {
     "stations15": 22,
     "stations30": 42,
-    "stations45": 166
+    "stations45": 173
   },
   "prevSlug": "kraljevecka-cesta",
   "nextSlug": "kralji-brezovica"

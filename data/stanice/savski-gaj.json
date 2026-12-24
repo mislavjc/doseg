@@ -28,12 +28,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "14",
@@ -58,7 +58,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "109",
@@ -1677,8 +1677,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 223,
-    "stations45": 509
+    "stations30": 220,
+    "stations45": 510
   },
   "prevSlug": "savska-opatovina",
   "nextSlug": "savski-gaj-rotor"

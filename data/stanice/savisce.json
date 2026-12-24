@@ -27,12 +27,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.0,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.4
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "3",
@@ -41,12 +41,12 @@
       "headsign": "Ljubljanica",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 12.4,
+      "peakHeadwayMin": 14.1,
       "peakRangeMin": [
-        12,
-        12
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "33",
@@ -57,7 +57,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 49.5
+      "allDayHeadwayMin": 47.9
     },
     {
       "broj": "217",
@@ -685,7 +685,7 @@
   "reach": {
     "stations15": 33,
     "stations30": 101,
-    "stations45": 301
+    "stations45": 299
   },
   "prevSlug": "savica-i",
   "nextSlug": "savska"

@@ -33,12 +33,9 @@
       "headsign": "Podsused",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
-      "peakRangeMin": [
-        30,
-        30
-      ],
-      "allDayHeadwayMin": 35.9
+      "peakHeadwayMin": 60.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 59.3
     },
     {
       "broj": "120",
@@ -47,12 +44,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 25.0,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        25
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.1
     },
     {
       "broj": "121",
@@ -2547,64 +2544,36 @@
         "mode": "bus",
         "shape": [
           [
-            15.89798,
-            45.81501
+            15.89837,
+            45.815
           ],
           [
-            15.90045,
-            45.81494
+            15.89842,
+            45.81381
           ],
           [
-            15.90153,
-            45.8148
+            15.89842,
+            45.8138
           ],
           [
-            15.90205,
-            45.81466
+            15.89851,
+            45.81335
           ],
           [
-            15.90263,
-            45.81445
+            15.89871,
+            45.81248
           ],
           [
-            15.90301,
-            45.81433
+            15.89894,
+            45.81241
           ],
           [
-            15.90394,
-            45.81453
+            15.90526,
+            45.81293
           ],
           [
-            15.90484,
-            45.81474
-          ],
-          [
-            15.90598,
-            45.81487
-          ],
-          [
-            15.90591,
-            45.81409
-          ],
-          [
-            15.90604,
-            45.81311
-          ],
-          [
-            15.90623,
-            45.81298
-          ],
-          [
-            15.90684,
-            45.81292
-          ],
-          [
-            15.90712,
-            45.81289
-          ],
-          [
-            15.9073,
-            45.81284
+            15.90625,
+            45.81297
           ],
           [
             15.90747,
@@ -3117,9 +3086,9 @@
     ]
   },
   "reach": {
-    "stations15": 73,
-    "stations30": 203,
-    "stations45": 421
+    "stations15": 74,
+    "stations30": 205,
+    "stations45": 427
   },
   "prevSlug": "rockefellerova",
   "nextSlug": "rosandiceva"

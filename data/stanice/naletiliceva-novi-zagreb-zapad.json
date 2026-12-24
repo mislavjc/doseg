@@ -34,12 +34,12 @@
       "headsign": "Botinec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.6,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
         10,
         10
       ],
-      "allDayHeadwayMin": 12.4
+      "allDayHeadwayMin": 13.3
     },
     {
       "broj": "111",
@@ -103,7 +103,7 @@
         31,
         54
       ],
-      "allDayHeadwayMin": 37.9
+      "allDayHeadwayMin": 39.2
     },
     {
       "broj": "162",
@@ -3184,8 +3184,8 @@
   },
   "reach": {
     "stations15": 64,
-    "stations30": 246,
-    "stations45": 447
+    "stations30": 244,
+    "stations45": 446
   },
   "prevSlug": "naletiliceva-88",
   "nextSlug": "naletiliceva-novi-zagreb-zapad-2"

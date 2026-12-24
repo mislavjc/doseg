@@ -13,7 +13,7 @@
     "136"
   ],
   "firstDeparture": "4:32",
-  "lastDeparture": "1:03",
+  "lastDeparture": "1:07",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.9,
+      "peakHeadwayMin": 12.4,
       "peakRangeMin": [
-        11,
-        11
+        12,
+        12
       ],
-      "allDayHeadwayMin": 12.3
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "136",
@@ -379,8 +379,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 124,
-    "stations45": 335
+    "stations30": 125,
+    "stations45": 336
   },
   "prevSlug": "sostarici",
   "nextSlug": "sportski-centar-novi-zagreb-zapad"

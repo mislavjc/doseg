@@ -13,7 +13,7 @@
     "226",
     "227"
   ],
-  "firstDeparture": "4:32",
+  "firstDeparture": "4:27",
   "lastDeparture": "0:12",
   "directionGroups": 2,
   "lines": [
@@ -52,12 +52,12 @@
       "headsign": "Grač. dolje",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.9,
+      "peakHeadwayMin": 16.5,
       "peakRangeMin": [
-        13,
-        14
+        16,
+        17
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 18.2
     }
   ],
   "neighbors": [
@@ -580,8 +580,8 @@
   },
   "reach": {
     "stations15": 41,
-    "stations30": 150,
-    "stations45": 363
+    "stations30": 151,
+    "stations45": 362
   },
   "prevSlug": "prigornica-sjever",
   "nextSlug": "prilesje-suma"

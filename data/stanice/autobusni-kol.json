@@ -17,7 +17,7 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:18",
+  "firstDeparture": "4:19",
   "lastDeparture": "1:01",
   "directionGroups": 2,
   "lines": [
@@ -28,12 +28,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "5",
@@ -56,12 +56,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.7,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "7",
@@ -70,12 +70,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "8",
@@ -100,7 +100,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "35",
@@ -111,7 +111,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.1
+      "allDayHeadwayMin": 55.2
     }
   ],
   "neighbors": [
@@ -2034,8 +2034,8 @@
   },
   "reach": {
     "stations15": 43,
-    "stations30": 200,
-    "stations45": 518
+    "stations30": 198,
+    "stations45": 519
   },
   "prevSlug": "augusta-piazze",
   "nextSlug": "avenija-g-suska-mup"

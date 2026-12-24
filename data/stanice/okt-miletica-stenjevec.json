@@ -37,12 +37,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 26.7,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        28
       ],
-      "allDayHeadwayMin": 34.2
+      "allDayHeadwayMin": 30.5
     }
   ],
   "neighbors": [
@@ -583,8 +583,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 115,
-    "stations45": 303
+    "stations30": 116,
+    "stations45": 305
   },
   "prevSlug": "odvojak-reber",
   "nextSlug": "okt-miletica-stenjevec-2"

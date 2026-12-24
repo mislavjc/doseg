@@ -27,7 +27,7 @@
         19,
         30
       ],
-      "allDayHeadwayMin": 27.6
+      "allDayHeadwayMin": 27.0
     }
   ],
   "neighbors": [
@@ -291,7 +291,7 @@
   "reach": {
     "stations15": 9,
     "stations30": 130,
-    "stations45": 361
+    "stations45": 360
   },
   "prevSlug": "lukoranska-novi-zagreb-zapad",
   "nextSlug": "luksic"

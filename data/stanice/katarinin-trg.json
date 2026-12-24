@@ -333,9 +333,9 @@
     ]
   },
   "reach": {
-    "stations15": 40,
-    "stations30": 200,
-    "stations45": 503
+    "stations15": 39,
+    "stations30": 178,
+    "stations45": 500
   },
   "prevSlug": "kasinska-sopnica",
   "nextSlug": "kauzlaricev-prilaz"

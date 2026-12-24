@@ -22,12 +22,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 9.6,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
         10,
         10
       ],
-      "allDayHeadwayMin": 12.4
+      "allDayHeadwayMin": 13.3
     }
   ],
   "neighbors": [
@@ -159,7 +159,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 80,
-    "stations45": 284
+    "stations45": 283
   },
   "prevSlug": "botanicki-vrt",
   "nextSlug": "botinka"

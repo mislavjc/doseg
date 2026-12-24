@@ -12,7 +12,7 @@
     "127"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "0:01",
+  "lastDeparture": "0:21",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Mikulići",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 11.9,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        12,
-        14
+        20,
+        20
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 20.0
     }
   ],
   "neighbors": [
@@ -443,7 +443,7 @@
   "reach": {
     "stations15": 12,
     "stations30": 63,
-    "stations45": 263
+    "stations45": 265
   },
   "prevSlug": "goranska",
   "nextSlug": "goricanka"

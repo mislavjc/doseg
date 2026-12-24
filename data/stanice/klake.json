@@ -12,7 +12,7 @@
     "172"
   ],
   "firstDeparture": "4:38",
-  "lastDeparture": "1:48",
+  "lastDeparture": "1:58",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.2,
+      "peakHeadwayMin": 11.0,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 14.4
     }
   ],
   "neighbors": [
@@ -279,7 +279,7 @@
   "reach": {
     "stations15": 21,
     "stations30": 50,
-    "stations45": 241
+    "stations45": 242
   },
   "prevSlug": "king-cross",
   "nextSlug": "klanjec"

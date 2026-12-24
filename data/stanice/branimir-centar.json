@@ -30,12 +30,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "4",
@@ -58,12 +58,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.6,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "8",
@@ -116,7 +116,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "33",
@@ -127,7 +127,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 49.5
+      "allDayHeadwayMin": 47.9
     },
     {
       "broj": "34",
@@ -138,7 +138,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 52.0
     }
   ],
   "neighbors": [
@@ -3669,8 +3669,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 240,
-    "stations45": 671
+    "stations30": 241,
+    "stations45": 670
   },
   "prevSlug": "branim-zagrebacka",
   "nextSlug": "branimirova-a-javora"

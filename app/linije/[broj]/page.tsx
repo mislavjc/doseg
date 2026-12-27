@@ -117,7 +117,7 @@ function VozniRedSection({ data }: { data: LinePageData }) {
         eyebrow="vozni red"
         hook={data.oneWay ? "Svi polasci." : "Svi polasci, oba smjera."}
       >
-        Plavi čip je sljedeći polazak.
+        Plavi čip je sljedeći polazak prema uobičajenom rasporedu.
         {vozniRedNote(data)}
         {depotNote(data)}
       </SectionHeader>

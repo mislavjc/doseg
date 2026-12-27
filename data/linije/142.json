@@ -967,6 +967,16 @@
       ]
     ]
   },
+  "specialDays": {
+    "dates": {
+      "2026-12-25": "nedjelja",
+      "2026-12-26": "nedjelja",
+      "2027-01-01": "nedjelja",
+      "2027-01-06": "nedjelja",
+      "2027-03-29": "nedjelja"
+    },
+    "variants": []
+  },
   "related": {
     "sharedTerminal": [
       {

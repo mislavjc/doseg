@@ -24,9 +24,16 @@ const nextConfig = {
     // ?lat (origin) or ?dlat (destination) — send both to the new home.
     // Unlisted query params pass through to the destination automatically.
     return [
+      ...["ukrajinska-novi-zagreb-istok", "sarajev-ukrajinska"].map((slug) => ({
+        source: `/stanice/${slug}`,
+        destination: "/stanice/ukrajinska",
+        permanent: true,
+      })),
+      // Until Dec 2026 /stanice/ukrajinska permanently redirected here. Browsers
+      // that cached that 308 would loop on the bare address, hence the query.
       {
-        source: "/stanice/ukrajinska",
-        destination: "/stanice/ukrajinska-novi-zagreb-istok-2",
+        source: "/stanice/ukrajinska-novi-zagreb-istok-2",
+        destination: "/stanice/ukrajinska?v=2",
         permanent: true,
       },
       ...["remete-maksimir", "remete-maksimir-2"].map((slug) => ({

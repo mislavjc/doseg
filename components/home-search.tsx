@@ -13,6 +13,7 @@ import { LineBadge } from "@/app/statistika/editorial/blocks"
 import { PlatformLabel } from "@/components/platform-label"
 import { responseJson } from "@/lib/json"
 import { norm } from "@/lib/normalize"
+import { STOP_ALIASES } from "@/lib/stop-aliases"
 
 /**
  * Homepage search over lines + stops (Paper "Home v1.1 — Imenik") plus
@@ -48,13 +49,6 @@ type SearchIndex = {
   stops: Array<IndexedStop>
   aliases: Array<{ alias: string; stop: IndexedStop }>
 }
-
-/** Colloquial names → the stop people mean — only where the official stop
- *  name doesn't contain the colloquialism (norm()-ed keys). */
-const STOP_ALIASES = [
-  { alias: "kvatric", slug: "kvaternikov-trg" },
-  { alias: "britanac", slug: "britanski-trg" },
-] as const
 
 function buildIndex(payload: SearchIndexPayload): SearchIndex {
   const stops = payload.stops.map((s) => ({ ...s, nameNorm: norm(s.name) }))

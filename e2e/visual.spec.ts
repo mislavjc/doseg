@@ -12,6 +12,7 @@ const PAGES = {
   podaci: "/statistika/podaci",
   promjene: "/promjene",
   "o-projektu": "/o-projektu",
+  linije: "/linije",
   "linija-1": "/linije/1",
   "linija-109": "/linije/109",
   "linija-31": "/linije/31",

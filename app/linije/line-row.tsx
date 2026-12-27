@@ -7,7 +7,7 @@ import { routeName } from "./copy"
 
 /**
  * The canonical imenik row for a line (badge · terminals · dotted leader ·
- * headway fact) — shared by the /linije hub and the homepage directory.
+ * headway fact) — used by the homepage directory.
  */
 
 /** Right-column fact for a row: peak headway, or daily departures. */

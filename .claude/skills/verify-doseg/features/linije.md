@@ -9,7 +9,13 @@ hero PNGs in `public/linije/`.
 
 ## Sub-features
 
-- **Index** - tram and bus sections, links to every line page.
+- **Index** - a field (`Broj linije ili mjesto`), an index of number ranges
+  (`110-119` jumps to that part of the list) and every line under `Tramvaji`,
+  `Noćne linije` and `Autobusi`. Typing swaps the list for the matches: end
+  stops first, then lines that stop there (`staje na: Sopot`, from
+  `/api/line-stops`). Enter opens an exact number or the only match, otherwise
+  it moves focus to the first row. Without JavaScript the field is hidden and
+  the anchors still work.
 - **Headline** - h1 `Linija 1: Spr. Trešnj. - Borongaj.` plus a one-line
   summary of mode and notable stops, under a plain nav header (`LineNav`).
 - **Next departures** - h2 `sljedeći polasci`, right under the title: per

@@ -20,6 +20,7 @@ Tunable via env (GATE_*); defaults are deliberately loose enough not to trip on
 a legitimate feed change but tight enough to catch a collapse.
 """
 
+import glob
 import json
 import os
 import statistics
@@ -27,6 +28,10 @@ import struct
 import zlib
 import subprocess
 import sys
+from collections import Counter
+from datetime import date, timedelta
+
+from zet_service import service_days
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -122,10 +127,13 @@ def main():
     if stop_med < MIN_STOP_STATIONS_MEDIAN:
         fail(f"median stop reach {stop_med:.0f} stations < {MIN_STOP_STATIONS_MEDIAN} (walk-only?)")
 
-    # --- 4. Hero maps: none missing, none blank (a broken map source) ---
+    # --- 4. Published dates stand for the ordinary schedule ---
+    check_service_dates()
+
+    # --- 5. Hero maps: none missing, none blank (a broken map source) ---
     check_heroes()
 
-    # --- 5. Churn normalization: revert timestamp-only diffs ---
+    # --- 6. Churn normalization: revert timestamp-only diffs ---
     reverted = normalize_timestamp_only_diffs()
 
     changed = git_changed_count()
@@ -135,6 +143,35 @@ def main():
         f"(reach {stop_cov:.0%}, med {stop_med:.0f}); "
         f"{changed} files materially changed, {reverted} timestamp-only reverts."
     )
+
+
+def check_service_dates():
+    """Refuse a holiday, holiday eve or school-holiday date: its services must be
+    the ones that run on the most dates of that day type over eight weeks (the
+    rule in transit/src/service_days.rs)."""
+    days = service_days("data/gtfs/zet.zip")
+    published = []
+    for path in ("data/linije/index.json", "data/stanice/index.json"):
+        index = load(path)
+        dates = index["serviceDates"]
+        for key, kind in (("radniDan", range(5)), ("subota", [5]), ("nedjelja", [6])):
+            published.append((path, index["generatedAt"], dates[key], kind))
+    for path in sorted(glob.glob("data/district-scores-*.json")):
+        scores = load(path)
+        if scores.get("serviceDate"):
+            day = date.fromisoformat(scores["serviceDate"])
+            published.append((path, scores["generatedAt"], scores["serviceDate"], [day.weekday()]))
+
+    for path, generated, value, kind in published:
+        day = date.fromisoformat(value) if value else None
+        if day is None or day.weekday() not in kind or day not in days:
+            fail(f"{path}: no ZET service of that day type on {value or 'an empty date'}")
+        start = min(date.fromisoformat(generated[:10]), max(days) - timedelta(days=55))
+        window = [start + timedelta(days=n) for n in range(56)]
+        runs = Counter(days[d] for d in window if d in days and d.weekday() in kind)
+        if runs[days[day]] < max(runs.values()):
+            fail(f"{path}: {value} runs a schedule used on {runs[days[day]]} of "
+                 f"{runs.total()} such days, not the ordinary one")
 
 
 def unfilter(ftype, row, prev, bpp):

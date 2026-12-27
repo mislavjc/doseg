@@ -21,6 +21,21 @@ export function formatTime(): string {
   })
 }
 
+/** How far Zagreb's clock runs ahead of UTC at an instant, in ms. */
+function zagrebOffset(at: number): number {
+  const wall = new Date(at).toLocaleString("sv-SE", { timeZone: TZ })
+  return Date.parse(`${wall.replace(" ", "T")}Z`) - at
+}
+
+/** The instant a Zagreb wall clock shows "H:MM" today, whatever timezone the
+ * device is set to. */
+export function zagrebTimeToday(time: string): Date {
+  const [h, m] = time.split(":").map(Number)
+  const day = Date.parse(`${serviceDate()}T00:00:00Z`)
+  const wall = day + (h * 60 + m) * 60_000
+  return new Date(wall - zagrebOffset(wall - zagrebOffset(wall)))
+}
+
 /** Current date in Zagreb as a GTFS service date, "YYYY-MM-DD". Matches the
  * plain-calendar-date rule the Rust isochrone server uses to pick its service
  * day, so both engines route on the same schedule. */

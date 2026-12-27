@@ -1,0 +1,325 @@
+import type { Page } from "@playwright/test"
+
+import { expect, test } from "./test"
+
+// Runs on an Android phone (Chromium) and an iPhone (WebKit).
+
+const JELACIC = { latitude: 45.8131, longitude: 15.9775 }
+const SPLIT = { latitude: 43.5081, longitude: 16.4402 }
+
+const startButton = (page: Page) =>
+  page.getByRole("button", { name: "Kreni od moje lokacije" })
+const sheetToggle = (page: Page) =>
+  page
+    .getByRole("dialog", { name: "Doseg" })
+    .getByRole("button", { name: /detalje dosega/u })
+
+test.describe("/karta start", () => {
+  test("goes from the rider's location to a reach in one tap", async ({
+    context,
+    page,
+  }) => {
+    await context.grantPermissions(["geolocation"])
+    await context.setGeolocation(JELACIC)
+    await page.goto("/karta?t=08:00")
+    await expect(startButton(page)).toBeInViewport({ ratio: 1 })
+    await startButton(page).tap()
+    await expect(sheetToggle(page)).toContainText(/\d+ km² za 30 min/u)
+    await expect(page).toHaveURL(/lat=45\.8131&lon=15\.9775/u)
+    await expect(startButton(page)).toHaveCount(0)
+  })
+
+  test("says what to do when location is refused", async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = (_, onError) =>
+        onError?.({
+          code: 1,
+          message: "",
+          PERMISSION_DENIED: 1,
+          POSITION_UNAVAILABLE: 2,
+          TIMEOUT: 3,
+        })
+    })
+    await page.goto("/karta")
+    await startButton(page).tap()
+    await expect(
+      page.getByText("Preglednik ne dijeli lokaciju").filter({ visible: true })
+    ).toBeVisible()
+    await expect(page).toHaveURL("/karta")
+  })
+
+  test("stays on Zagreb when the rider is in another city", async ({
+    context,
+    page,
+  }) => {
+    await context.grantPermissions(["geolocation"])
+    await context.setGeolocation(SPLIT)
+    await page.goto("/karta")
+    await startButton(page).tap()
+    await expect(
+      page.getByText("Izvan si područja").filter({ visible: true })
+    ).toBeVisible()
+    await expect(page).toHaveURL("/karta")
+  })
+
+  test("keeps every suggestion above the keyboard and the map controls", async ({
+    page,
+  }) => {
+    await page.route("**/api/geocode?*", (route) =>
+      route.fulfill({
+        json: [1, 2, 3, 4, 5].map((n) => ({
+          display_name: `Ilica ${n}, Donji grad`,
+          lat: JELACIC.latitude,
+          lon: JELACIC.longitude,
+          kind: "address",
+        })),
+      })
+    )
+    await page.goto("/karta")
+    await page.waitForLoadState("networkidle")
+    await page.getByRole("textbox", { name: "Polazište" }).fill("Ilica")
+    const last = page.getByRole("button", { name: /Ilica 5/u })
+    await expect(last).toBeVisible()
+    await page.evaluate(() => {
+      const viewport = window.visualViewport!
+      Object.defineProperty(viewport, "height", { get: () => 320 })
+      viewport.dispatchEvent(new Event("resize"))
+    })
+    await last.scrollIntoViewIfNeeded()
+    const box = (await last.boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(320)
+    await last.tap()
+    await expect(page).toHaveURL(/lat=45\.8131/u)
+  })
+})
+
+test("/karta: focus skips the collapsed sheet and returns to its bar", async ({
+  page,
+}) => {
+  await page.goto("/karta?lat=45.81310&lon=15.97750&t=08:00&m=30")
+  const toggle = sheetToggle(page)
+  await expect(toggle).toContainText(/\d+ km²/u)
+  const minutes = page.getByRole("dialog").getByRole("button", { name: "15" })
+  const takesFocus = () =>
+    minutes.evaluate((el: HTMLElement) => {
+      el.focus()
+      return el === document.activeElement
+    })
+  expect(await takesFocus()).toBe(false)
+  await toggle.click()
+  await expect(minutes).toBeInViewport()
+  expect(await takesFocus()).toBe(true)
+  await toggle.evaluate((el: HTMLElement) => el.click())
+  await expect(toggle).toBeFocused()
+  expect(await takesFocus()).toBe(false)
+})
+
+test("/karta: the open sheet scrolls to its last row", async ({ page }) => {
+  await page.goto("/karta?lat=45.81310&lon=15.97750&t=08:00&m=30")
+  const toggle = sheetToggle(page)
+  await expect(toggle).toContainText(/\d+ km²/u)
+  await toggle.click()
+  const last = page
+    .getByRole("dialog")
+    .getByRole("link", { name: "o projektu" })
+  await expect(async () => {
+    await last.evaluate((el) => {
+      const scroller = el.closest(".overflow-y-auto")!
+      scroller.scrollTop = scroller.scrollHeight
+    })
+    await expect(last).toBeInViewport({ ratio: 0.99, timeout: 500 })
+  }).toPass()
+})
+
+test.describe("on a phone set to another timezone", () => {
+  test.use({ timezoneId: "America/New_York" })
+  test("/karta: a route still shows Zagreb times", async ({ page }) => {
+    await page.route("**/api/route?*", (route) =>
+      route.fulfill({
+        json: {
+          duration: 1080,
+          walkDistance: 0,
+          bikeDistance: 0,
+          transfers: 0,
+          legs: [
+            {
+              mode: "TRAM",
+              route: "17",
+              from: { name: "A", lat: 45.8131, lon: 15.9775 },
+              to: { name: "B", lat: 45.7997, lon: 15.9493 },
+              duration: 1080,
+              distance: 3000,
+              legGeometry: {
+                points: "",
+                coords: [
+                  [15.9775, 45.8131],
+                  [15.9493, 45.7997],
+                ],
+              },
+            },
+          ],
+        },
+      })
+    )
+    await page.route("**/api/reverse?*", (route) =>
+      route.fulfill({ json: { display_name: "Zagreb" } })
+    )
+    await page.goto(
+      "/karta?lat=45.81310&lon=15.97750&t=08:00&dlat=45.79970&dlon=15.94930"
+    )
+    await expect(
+      page.getByText("Polazak 08:00, dolazak 08:18").filter({ visible: true })
+    ).toBeVisible()
+  })
+})
+
+test("home: recent lines and stops replace the examples without a shift", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const recents = page.getByRole("region", { name: "Nedavno otvoreno" })
+  const example = page.getByRole("link", { name: "Ilica 5" })
+  await expect(example).toBeVisible()
+  await expect(recents).toHaveCount(0)
+
+  const stored = () =>
+    page.evaluate(() => localStorage.getItem("doseg:nedavno") ?? "")
+  await page.goto("/linije/109")
+  await expect.poll(stored).toContain("/linije/109")
+  await page.goto("/stanice/crnomerec")
+  await expect.poll(stored).toContain("/stanice/crnomerec")
+  await page.addInitScript(() => {
+    // How far the next block sits below this one, on every frame from first paint.
+    const tops = new Set<number>()
+    const sample = () => {
+      const box = document.querySelector("[data-nedavno]")
+      const next = box?.closest("section")?.nextElementSibling
+      if (box && next) {
+        tops.add(
+          Math.round(
+            next.getBoundingClientRect().top - box.getBoundingClientRect().top
+          )
+        )
+        document.documentElement.dataset.tops = [...tops].join(" ")
+      }
+      requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  await page.goto("/")
+  await expect(recents.getByRole("link")).toHaveText([
+    /stanica\s*Črnomerec/u,
+    /109/u,
+  ])
+  await expect(example).toBeHidden()
+  await page.waitForLoadState("networkidle")
+  await expect(page.locator("html")).toHaveAttribute("data-tops", /^\d+$/u)
+
+  await recents.getByRole("link", { name: /109/u }).tap()
+  await expect(page).toHaveURL("/linije/109")
+  await page.goBack()
+  await expect(recents.getByRole("link").first()).toContainText("109")
+  await recents.getByRole("button", { name: "Obriši nedavno otvoreno" }).tap()
+  await expect(recents).toHaveCount(0)
+  await expect(example).toBeVisible()
+  await page.reload()
+  await expect(recents).toHaveCount(0)
+})
+
+test("home: search works again after being offline", async ({ page }) => {
+  let offline = true
+  await page.route("**/api/search-index", (route) =>
+    offline ? route.abort() : route.continue()
+  )
+  await page.goto("/")
+  await page.waitForLoadState("networkidle")
+  const input = page.getByLabel("Pretraži adrese, linije i stanice")
+  await input.fill("150")
+  await expect(page.getByText("Pretraga se nije učitala")).toBeVisible()
+  offline = false
+  await input.fill("107")
+  await expect(page.getByRole("option", { name: /107/u }).first()).toBeVisible()
+  await expect(page.getByText("Pretraga se nije učitala")).toHaveCount(0)
+  await input.fill("999")
+  await expect(page.getByText("Nema takve adrese")).toBeVisible()
+})
+
+test("the menu closes on Escape, on a tap outside and when focus leaves", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const summary = page.locator("summary", { hasText: "izbornik" })
+  const link = page.locator("details").getByRole("link", { name: "bajs" })
+  const size = (await summary.boundingBox())!
+  expect(size.height).toBeGreaterThanOrEqual(44)
+  await summary.tap()
+  await expect(link).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(link).toBeHidden()
+  await expect(summary).toBeFocused()
+  await summary.tap()
+  await expect(link).toBeVisible()
+  await page.getByRole("heading", { level: 1 }).tap()
+  await expect(link).toBeHidden()
+  await summary.tap()
+  await expect(link).toBeVisible()
+  await page.getByLabel("Pretraži adrese, linije i stanice").focus()
+  await expect(link).toBeHidden()
+})
+
+for (const path of [
+  "/",
+  "/karta",
+  "/linije",
+  "/stanice",
+  "/stanice/crnomerec",
+  "/stanice/zelena-mag-rusiscak",
+  "/kvartovi",
+  "/kvartovi/gornji-grad-medvescak",
+  "/statistika",
+  "/statistika/podaci",
+  "/bajs",
+  "/promjene",
+]) {
+  test(`${path} fits a 320px screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto(path)
+    await page.waitForLoadState("networkidle")
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(320)
+    // iOS zooms the page in when a field under 16px takes focus.
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll("input, select, textarea")].flatMap(
+          (el) =>
+            Number.parseFloat(getComputedStyle(el).fontSize) < 16
+              ? [el.outerHTML.slice(0, 80)]
+              : []
+        )
+      )
+    ).toEqual([])
+  })
+}
+
+for (const [path, label] of [
+  ["/", "Pretraži adrese, linije i stanice"],
+  ["/karta", "Polazište"],
+]) {
+  test(`${path} keeps what was typed before the page finished loading`, async ({
+    page,
+  }) => {
+    const { promise: held, resolve: start } = Promise.withResolvers<void>()
+    await page.route("**/api/geocode?*", (route) => route.fulfill({ json: [] }))
+    await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+      await held
+      await route.fallback()
+    })
+    await page.goto(path, { waitUntil: "commit" })
+    const input = page.getByLabel(label).filter({ visible: true })
+    await input.fill("Ilica")
+    start()
+    await page.waitForLoadState("networkidle")
+    await expect(input).toHaveValue("Ilica")
+  })
+}

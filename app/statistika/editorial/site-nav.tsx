@@ -1,12 +1,13 @@
 import Image from "next/image"
 import Link from "next/link"
+import { DisclosureMenu } from "@/components/disclosure-menu"
 import { cn } from "@/lib/utils"
 
 /**
  * Site nav — contained ~640px white bar that sits over the hero map, framed by
  * ASCII corner brackets. Logo mark + "Doseg" wordmark left, mono links right
  * (active = ink, rest = muted). Mobile collapses the links into an "izbornik"
- * disclosure (native <details>, no client JS). Matches Paper node 1O6-0.
+ * disclosure (native <details>). Matches Paper node 1O6-0.
  */
 
 export const NAV_LINKS = [
@@ -77,7 +78,7 @@ export function SiteNav({
       <Bracket char="⌟" className="right-1.5 bottom-[1px]" />
 
       <div className="flex w-full items-center justify-between gap-3">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
+        <Link href="/" className="-my-3 flex shrink-0 items-center gap-2 py-3">
           <Image
             src="/doseg-mark.png"
             alt="Doseg"
@@ -105,21 +106,17 @@ export function SiteNav({
         </nav>
 
         {/* Mobile: izbornik disclosure */}
-        <details className="group relative sm:hidden">
-          <summary className="flex cursor-pointer list-none items-center font-mono text-label text-ink-muted [&::-webkit-details-marker]:hidden">
-            izbornik
-          </summary>
-          <nav className="absolute top-full right-0 z-20 mt-2 flex min-w-32 flex-col gap-2.5 bg-white px-3.5 py-3 shadow-soft ring-1 ring-hairline-strong">
-            {NAV_LINKS.map((l) => (
-              <NavLink
-                key={l.href}
-                label={l.label}
-                href={l.href}
-                active={active === l.label}
-              />
-            ))}
-          </nav>
-        </details>
+        <DisclosureMenu label="izbornik">
+          {NAV_LINKS.map((l) => (
+            <NavLink
+              key={l.href}
+              label={l.label}
+              href={l.href}
+              active={active === l.label}
+              className="flex min-h-11 items-center"
+            />
+          ))}
+        </DisclosureMenu>
       </div>
     </div>
   )

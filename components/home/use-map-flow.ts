@@ -9,6 +9,7 @@ import { fetchExactRoute, fetchIsochrone } from "@/lib/otp"
 import type { IsochroneResponse } from "@/lib/otp"
 import type { WalkAreaFeature } from "@/lib/generated"
 import { decodePolyline } from "@/lib/polyline"
+import { zagrebTimeToday } from "@/lib/zagreb-time"
 import {
   outerBand,
   outerRingsForApi,
@@ -243,11 +244,9 @@ function useUrlBoot(
         setOriginName(name)
       }
     })
-    void actions.loadIsochrone(p, seq).then((ok) => {
-      if (ok) {
-        setPanel({ mode: "reach", origin: p })
-      } else if (seqRef.current === seq) {
-        setPanel({ mode: "error", origin: p })
+    void actions.loadIsochrone(p, seq).then((mode) => {
+      if (mode) {
+        setPanel({ mode, origin: p })
       }
     })
     // oxlint-disable-next-line react/exhaustive-deps -- boot once
@@ -356,6 +355,14 @@ type FlowDeps = {
   setDepartTime: (t: string | null) => void
 }
 
+/** Loads the reach and names the panel it leads to; null when a newer request
+ * replaced this one. The engine answers a point beyond its street graph with an
+ * empty reach, which is "outside", not an error. */
+type LoadIsochrone = (
+  p: LatLon,
+  seq: number
+) => Promise<"reach" | "outside" | "error" | null>
+
 function useOriginActions(deps: FlowDeps) {
   const {
     seqRef,
@@ -370,8 +377,8 @@ function useOriginActions(deps: FlowDeps) {
     setDistrictCtx,
   } = deps
 
-  const loadIsochrone = useCallback(
-    async (p: LatLon, seq: number) => {
+  const loadIsochrone = useCallback<LoadIsochrone>(
+    async (p, seq) => {
       isoAbortRef.current?.abort()
       const abort = new AbortController()
       isoAbortRef.current = abort
@@ -386,15 +393,15 @@ function useOriginActions(deps: FlowDeps) {
           abort.signal
         )
         if (seqRef.current !== seq) {
-          return false
+          return null
         }
         setIso(res)
-        return true
+        return (res.walkArea?.features.length ?? 0) > 0 ? "reach" : "outside"
       } catch (error) {
         if (!(error instanceof Error && error.name === "AbortError")) {
           console.error("isochrone failed", error)
         }
-        return false
+        return seqRef.current === seq ? "error" : null
       }
     },
     [isoAbortRef, seqRef, timeRef, bajsRef, setIso]
@@ -417,11 +424,9 @@ function useOriginActions(deps: FlowDeps) {
           }
         })
       }
-      void loadIsochrone(p, seq).then((ok) => {
-        if (ok) {
-          setPanel({ mode: "reach", origin: p })
-        } else if (seqRef.current === seq) {
-          setPanel({ mode: "error", origin: p })
+      void loadIsochrone(p, seq).then((mode) => {
+        if (mode) {
+          setPanel({ mode, origin: p })
         }
       })
     },
@@ -440,13 +445,6 @@ function useOriginActions(deps: FlowDeps) {
   return { loadIsochrone, startOrigin }
 }
 
-function dateAtTime(t: string): Date {
-  const [h, m] = t.split(":").map(Number)
-  const d = new Date()
-  d.setHours(h, m, 0, 0)
-  return d
-}
-
 function useRouteActions(deps: FlowDeps) {
   const {
     seqRef,
@@ -461,7 +459,9 @@ function useRouteActions(deps: FlowDeps) {
 
   const startRoute = useCallback(
     (from: LatLon, to: LatLon, seq: number, knownName?: string) => {
-      setDepartedAt(timeRef.current ? dateAtTime(timeRef.current) : new Date())
+      setDepartedAt(
+        timeRef.current ? zagrebTimeToday(timeRef.current) : new Date()
+      )
       routeAbortRef.current?.abort()
       const abort = new AbortController()
       routeAbortRef.current = abort
@@ -546,7 +546,7 @@ function useStartDest(
  * a fetch-affecting setting (departure time, BAJS) changes. */
 function useRefetchForSettings(
   deps: FlowDeps,
-  loadIsochrone: (p: LatLon, seq: number) => Promise<boolean>,
+  loadIsochrone: LoadIsochrone,
   startRoute: (
     from: LatLon,
     to: LatLon,
@@ -566,11 +566,9 @@ function useRefetchForSettings(
       startRoute(origin, dest, seq, destName ?? undefined)
     } else {
       setPanel({ mode: "loading", origin })
-      void loadIsochrone(origin, seq).then((ok) => {
-        if (ok) {
-          setPanel({ mode: "reach", origin })
-        } else if (seqRef.current === seq) {
-          setPanel({ mode: "error", origin })
+      void loadIsochrone(origin, seq).then((mode) => {
+        if (mode) {
+          setPanel({ mode, origin })
         }
       })
     }
@@ -606,7 +604,7 @@ function useSettingsActions(deps: FlowDeps, refetch: () => void) {
 /** ⇅ in route mode — swap origin/dest and re-run reach + route. */
 function useSwapAction(
   deps: FlowDeps,
-  loadIsochrone: (p: LatLon, seq: number) => Promise<boolean>,
+  loadIsochrone: LoadIsochrone,
   startRoute: (
     from: LatLon,
     to: LatLon,
@@ -665,7 +663,7 @@ function useSwapAction(
  * back/forward restore that lands on a brand-new origin+dest pair. */
 function useBeginRoute(
   deps: FlowDeps,
-  loadIsochrone: (p: LatLon, seq: number) => Promise<boolean>,
+  loadIsochrone: LoadIsochrone,
   startRoute: (
     from: LatLon,
     to: LatLon,
@@ -781,7 +779,8 @@ function useMapClick(
       if (
         origin === null ||
         panel.mode === "empty" ||
-        panel.mode === "loading"
+        panel.mode === "loading" ||
+        panel.mode === "outside"
       ) {
         startOrigin(p)
         return

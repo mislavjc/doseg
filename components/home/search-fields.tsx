@@ -1,14 +1,14 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { IconArrowBottomTop } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowBottomTop"
 import { IconCrossLarge } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCrossLarge"
 import { IconLocation } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconLocation"
 
 import { GEOCODE_KIND_META } from "@/lib/poi"
+import { useEarlyInput } from "@/lib/use-early-input"
 import { useAddressSearch } from "@/lib/use-address-search"
 import type { GeocodeSuggestion } from "@/lib/use-address-search"
-import { requestMyLocation } from "./reach-state"
 import type { LatLon } from "./reach-state"
 import {
   DestSquare,
@@ -116,6 +116,48 @@ function emptyLabel(loading: boolean, failed: boolean): string {
     : "nema rezultata"
 }
 
+/** Height left for the list above the on-screen keyboard. The keyboard covers
+ * the page without resizing it, and /karta doesn't scroll, so a taller list
+ * would hide its last rows for good. */
+function useRoomBelow() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState<number>()
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) {
+      return
+    }
+    const measure = () => {
+      const top = ref.current?.getBoundingClientRect().top ?? 0
+      setRoom(Math.max(120, viewport.offsetTop + viewport.height - top - 14))
+    }
+    measure()
+    viewport.addEventListener("resize", measure)
+    viewport.addEventListener("scroll", measure)
+    return () => {
+      viewport.removeEventListener("resize", measure)
+      viewport.removeEventListener("scroll", measure)
+    }
+  }, [])
+  return { ref, room }
+}
+
+/** The suggestion list, no taller than the space above the keyboard. */
+function SuggestionPanel({ children }: { children: React.ReactNode }) {
+  const { ref, room } = useRoomBelow()
+  return (
+    <DropdownPanel className="top-full right-0 left-0 mt-1.5 origin-top">
+      <div
+        ref={ref}
+        className="overflow-y-auto overscroll-contain pb-1"
+        style={{ maxHeight: room }}
+      >
+        {children}
+      </div>
+    </DropdownPanel>
+  )
+}
+
 function Dropdown({
   results,
   recents,
@@ -146,7 +188,7 @@ function Dropdown({
   const shownResults = results.slice(0, 5)
   const recentsStart = resultsStart + shownResults.length
   return (
-    <DropdownPanel className="top-full right-0 left-0 mt-1.5 origin-top pb-1">
+    <SuggestionPanel>
       {onRemoveOrigin && (
         <DropdownRow
           icon={<IconCrossLarge size={15} className="text-poi-hospital" />}
@@ -200,7 +242,7 @@ function Dropdown({
           ))}
         </>
       )}
-    </DropdownPanel>
+    </SuggestionPanel>
   )
 }
 
@@ -301,6 +343,14 @@ function SearchRow({
   showClear: boolean
   trailing?: React.ReactNode
 }) {
+  useEarlyInput(inputRef, (early, focused) => {
+    if (focused) {
+      onFocus()
+      if (early !== value) {
+        onChange(early)
+      }
+    }
+  })
   return (
     <label className="flex items-center gap-3 px-3.5 py-[13px]">
       {icon}
@@ -359,7 +409,7 @@ function ClearValueButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="-my-2 -mr-2 flex size-9 shrink-0 items-center justify-center text-ink-faint transition-colors duration-150 hover:text-ink-muted active:scale-[0.97]"
+      className="-my-2 -mr-2 flex size-11 shrink-0 items-center justify-center text-ink-faint transition-colors duration-150 hover:text-ink-muted active:scale-[0.97]"
     >
       <IconCrossLarge size={15} />
     </button>
@@ -444,7 +494,7 @@ function SwapButton({ onSwap }: { onSwap: () => void }) {
       type="button"
       onClick={onSwap}
       aria-label="Zamijeni polazište i odredište"
-      className="absolute top-1/2 right-[46px] flex size-[30px] -translate-y-1/2 items-center justify-center border border-hairline-strong bg-ground text-ink-faint transition-transform duration-150 ease-out hover:text-ink-muted active:scale-[0.97]"
+      className="absolute top-1/2 right-[54px] flex size-[30px] -translate-y-1/2 items-center justify-center border border-hairline-strong bg-ground text-ink-faint transition-transform duration-150 ease-out after:absolute after:-inset-[7px] hover:text-ink-muted active:scale-[0.97]"
     >
       <IconArrowBottomTop size={14} />
     </button>
@@ -462,6 +512,9 @@ export type SearchFieldsProps = {
   onSwap: () => void
   onClearOrigin: () => void
   onClearDest: () => void
+  onUseMyLocation: () => void
+  /** Shown in the empty origin field. */
+  placeholder?: string
 }
 
 export function SearchFields({
@@ -475,6 +528,8 @@ export function SearchFields({
   onSwap,
   onClearOrigin,
   onClearDest,
+  onUseMyLocation,
+  placeholder = "Pretraži ili klikni kartu",
 }: SearchFieldsProps) {
   const {
     activeRow,
@@ -493,7 +548,7 @@ export function SearchFields({
 
   const onMyLocation = () => {
     originRef.current?.blur()
-    requestMyLocation(onSelectOrigin)
+    onUseMyLocation()
   }
 
   const itemArgs = {
@@ -527,6 +582,7 @@ export function SearchFields({
           onSwap,
           onClearOrigin,
           onClearDest,
+          placeholder,
         }}
         activeRow={activeRow}
         rowProps={rowProps}
@@ -562,6 +618,7 @@ function FieldRows({
     | "onSwap"
     | "onClearOrigin"
     | "onClearDest"
+    | "placeholder"
   >
   activeRow: RowKind | null
   rowProps: (
@@ -589,7 +646,7 @@ function FieldRows({
         placeholder={
           hasOrigin
             ? (originName ?? "Novo polazište…")
-            : "Pretraži ili klikni kartu"
+            : (props.placeholder ?? "")
         }
         trailing={
           hasOrigin && resting ? (

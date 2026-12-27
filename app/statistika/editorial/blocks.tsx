@@ -65,19 +65,21 @@ export function FactRow({
         divided && "border-b border-hairline last:border-b-0"
       )}
     >
-      <span className="shrink-0 font-heros text-body text-ink-muted">
+      <span className="min-w-0 font-heros text-body wrap-break-word text-ink-muted">
         {label}
       </span>
       <span className="h-[13px] min-w-0 flex-1 border-b border-dotted border-hairline-strong" />
       {href ? (
         <Link
           href={href}
-          className="shrink-0 font-mono text-body text-zg-blue transition-colors hover:text-navy"
+          className="max-w-[calc(100%-5.5rem)] shrink-0 text-right font-mono text-body text-zg-blue transition-colors hover:text-navy"
         >
           {value}
         </Link>
       ) : (
-        <span className="shrink-0 font-mono text-body text-ink">{value}</span>
+        <span className="max-w-[calc(100%-5.5rem)] shrink-0 text-right font-mono text-body text-ink">
+          {value}
+        </span>
       )}
     </div>
   )
@@ -126,7 +128,7 @@ export function LineBadge({
 }) {
   const outline = mode === "bus"
   const cls = cn(
-    "flex h-6 min-w-[34px] shrink-0 items-center justify-center px-1.5 font-mono text-label",
+    "flex min-h-6 min-w-[34px] shrink-0 items-center justify-center px-1.5 font-mono text-label",
     outline
       ? "border border-zg-blue bg-white text-zg-blue"
       : "bg-zg-blue text-white"

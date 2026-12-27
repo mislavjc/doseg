@@ -6,11 +6,13 @@ import { CestaPitanja, faqJsonLd } from "@/app/statistika/editorial/faq"
 import { Footer } from "@/app/statistika/editorial/footer"
 import { JsonLd, breadcrumbJsonLd } from "@/app/statistika/editorial/json-ld"
 import { EditorialShell, Section } from "@/app/statistika/editorial/primitives"
+import { RememberPage } from "@/components/remember-page"
 import { pseoMetadata } from "@/lib/pseo-metadata"
 import {
   loadStopData,
   loadStopHeroMeta,
   loadStopIndex,
+  platformDirections,
   siblingStops,
 } from "@/lib/stop-data"
 
@@ -81,6 +83,14 @@ export default async function StanicaPage({
         ])}
       />
       <JsonLd data={stopJsonLd(data)} />
+
+      <RememberPage
+        href={`/stanice/${data.slug}`}
+        label={data.name}
+        direction={platformDirections(
+          index.stops.filter((s) => s.name === data.name)
+        ).get(data.slug)}
+      />
 
       <StopHero data={data} meta={loadStopHeroMeta(slug)} />
 

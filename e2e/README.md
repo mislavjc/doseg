@@ -9,7 +9,7 @@ run by the `e2e` job in `.github/workflows/ci.yml` on every PR.
 | `behaviour.spec.ts` | `/karta` map click paints an isochrone and fills the reach panel, the minutes toggle refetches, the `/bajs` station popup opens, the tram map legend and zoom work |
 | `mobile.spec.ts` | the `/karta` bottom sheet opens and closes (Pixel 7) |
 | `svg-text-size.spec.ts` | every SVG chart label on `/statistika/podaci` renders at 12 or 16px, at 390 and 1440 wide, with all sections expanded |
-| `visual.spec.ts` | full-page screenshots of the editorial pages and three line pages, desktop and Pixel 7 |
+| `visual.spec.ts` | full-page screenshots of the editorial pages and three line pages on a pinned timetable, desktop and Pixel 7 |
 
 ## Commands
 
@@ -32,9 +32,29 @@ emulates amd64, which is slow but gives the same pixels. Linux x86_64 machines
 (cloud agents included) run it natively. Keep the image tag in
 `.github/workflows/ci.yml` on the `@playwright/test` version.
 
-**After an intended visual change** (a redesign, a copy edit, a data roll), run
+**After an intended visual change** (a redesign, a copy edit), run
 `bun run e2e:update`, look at the diff in `e2e/__screenshots__/`, and commit
 it with the change.
+
+## Two builds, two data sets
+
+`e2e/serve.ts` builds the app twice:
+
+- **Pinned data** (port 3201) for `visual.spec.ts`. `DATA_DIR` points at
+  `e2e/fixtures/data`, and `e2e/fixtures/data/public` replaces the line hero
+  images. A timetable refresh does not move these screenshots; a layout, style
+  or copy change does.
+- **Committed `data/`** (port 3200) for every other test, so a refresh PR still
+  has to build and render its own data.
+
+The pinned files are copies from commit 5d2c5a6 (feed of 2026-12-17). Data that
+no refresh touches (`districts.geojson`, `promjene/`, POIs) is symlinked to
+`data/`. Only the lines that tests open are pinned; other line and stop pages in
+that build are 404s. `app/linije/*.test.ts` read the same line files through
+`pinnedLine()`.
+
+When a page starts reading a new data file or field, add it to
+`e2e/fixtures/data`, run `bun run e2e:update` and review the screenshots.
 
 ## Determinism
 

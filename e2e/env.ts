@@ -4,6 +4,9 @@
 export const APP_PORT = 3200
 export const UPSTREAM_PORT = 3202
 export const BASE_URL = `http://127.0.0.1:${APP_PORT}`
+/** The same app built on e2e/fixtures/data instead of data/, for visual.spec.ts. */
+export const VISUAL_PORT = 3201
+export const VISUAL_URL = `http://127.0.0.1:${VISUAL_PORT}`
 export const UPSTREAM_URL = `http://127.0.0.1:${UPSTREAM_PORT}`
 
 /** Every e2e run, server and browser, believes it is this instant: a weekday

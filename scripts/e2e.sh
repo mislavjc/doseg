@@ -29,6 +29,6 @@ exec docker run --rm --init --ipc=host --platform linux/amd64 \
     bun install --frozen-lockfile --ignore-scripts >/dev/null
     status=0
     bunx playwright test "$@" || status=$?
-    chown -R "$HOST_UID:$HOST_GID" .next e2e test-results playwright-report 2>/dev/null || true
+    chown -R "$HOST_UID:$HOST_GID" .next .cache e2e test-results playwright-report 2>/dev/null || true
     exit $status
   ' _ "$@"

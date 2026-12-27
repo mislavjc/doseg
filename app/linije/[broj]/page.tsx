@@ -14,6 +14,7 @@ import {
 } from "@/app/statistika/editorial/json-ld"
 import { EditorialShell, Section } from "@/app/statistika/editorial/primitives"
 import type { LinePageData } from "@/lib/generated/LinePageData"
+import type { LinePagesIndex } from "@/lib/generated/LinePagesIndex"
 import { loadHeroMeta, loadLineData, loadLineIndex } from "@/lib/line-data"
 import { pseoMetadata } from "@/lib/pseo-metadata"
 import { kvartoviOnRoute, resolveStopSlugs } from "@/lib/stop-data"
@@ -30,6 +31,7 @@ import {
   vozniRedNote,
 } from "../copy"
 import { LineHero, LineNav } from "../line-hero"
+import { MyStopProvider } from "../my-stop"
 import {
   Cinjenice,
   DosegLinije,
@@ -39,6 +41,7 @@ import {
   Polasci,
   PovezaneLinije,
   PrevNext,
+  Uvod,
   buildFaq,
   frekvencijaCopy,
 } from "../sections"
@@ -102,7 +105,14 @@ function StopsSection({
       </Section>
       <Section width="full" className="py-0" innerClassName="max-w-[1240px]">
         <Stanice
-          directions={data.directions}
+          directions={data.directions.map(({ headsign, stops: list }) => ({
+            headsign,
+            stops: list.map(({ name, offsetMin, tramInterchange }) => ({
+              name,
+              offsetMin,
+              tramInterchange,
+            })),
+          }))}
           terminalChips={terminalChips(data)}
           stopSlugs={stopSlugs}
         />
@@ -133,6 +143,47 @@ function VozniRedSection({
   )
 }
 
+/** Title, next departures, stops and timetable: the part that follows the
+ *  stop the rider picks. */
+function Departures({
+  data,
+  index,
+  stopSlugs,
+}: {
+  data: LinePageData
+  index: LinePagesIndex
+  stopSlugs: Record<string, string>
+}) {
+  const schedule: LineSchedule = {
+    timetable: data.timetable,
+    specialDays: data.specialDays,
+    feedDates: index.feedDates,
+  }
+  return (
+    <MyStopProvider
+      broj={data.broj}
+      line={{
+        stopTimes: data.stopTimes,
+        directions: data.directions.map(({ headsign, stops }) => ({
+          headsign,
+          end: stops[stops.length - 1].name,
+        })),
+        feedDates: index.feedDates,
+        serviceDates: index.serviceDates,
+      }}
+    >
+      <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
+        <Naslov data={data} />
+        <div className="mt-7">
+          <Polasci data={data} schedule={schedule} />
+        </div>
+      </Section>
+      <StopsSection data={data} stopSlugs={stopSlugs} />
+      {everRuns(data) && <VozniRedSection data={data} schedule={schedule} />}
+    </MyStopProvider>
+  )
+}
+
 export default async function LinijaPage({
   params,
 }: {
@@ -144,20 +195,15 @@ export default async function LinijaPage({
     notFound()
   }
   const index = loadLineIndex()
-  const schedule: LineSchedule = {
-    timetable: data.timetable,
-    specialDays: data.specialDays,
-    feedDates: index.feedDates,
-  }
-  const hasTimetable = everRuns(data)
   const faq = buildFaq(data)
   const frek = frekvencijaCopy(data)
   // Link each stop to its own page; duplicate names resolve by nearest coords.
-  const stopSlugs = resolveStopSlugs(data.directions.flatMap((d) => d.stops))
+  const stopSlugs = resolveStopSlugs([
+    ...data.stopTimes.extraStops,
+    ...data.directions.flatMap((d) => d.stops),
+  ])
   const kvartovi = kvartoviOnRoute(data.directions[0].stops, stopSlugs)
   const jumps = [
-    hasTimetable && { href: "#vozni-red", label: "vozni red" },
-    { href: "#stanice", label: "stanice" },
     frek && { href: "#frekvencija", label: "koliko često vozi" },
     kvartovi.length > 0 && { href: "#kvartovi", label: "kvartovi" },
   ].filter((j) => j !== false && j !== null)
@@ -177,10 +223,10 @@ export default async function LinijaPage({
 
       <LineNav />
 
-      <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
-        <Naslov data={data} jumps={jumps}>
-          <Polasci data={data} schedule={schedule} />
-        </Naslov>
+      <Departures data={data} index={index} stopSlugs={stopSlugs} />
+
+      <Section width="article" className="pb-0 sm:pb-0">
+        <Uvod data={data} jumps={jumps} />
       </Section>
 
       <div className="pt-14 sm:pt-20">
@@ -190,8 +236,6 @@ export default async function LinijaPage({
       <Section width="article" className="pb-0 sm:pb-0">
         <Cinjenice data={data} />
       </Section>
-
-      <StopsSection data={data} stopSlugs={stopSlugs} />
 
       {kvartovi.length > 0 && (
         <Section id="kvartovi" width="article" className="pb-0 sm:pb-0">
@@ -211,8 +255,6 @@ export default async function LinijaPage({
           <Frekvencija data={data} />
         </Section>
       )}
-
-      {hasTimetable && <VozniRedSection data={data} schedule={schedule} />}
 
       <Section width="article" className="pb-0 sm:pb-0">
         <CestaPitanja items={faq} />

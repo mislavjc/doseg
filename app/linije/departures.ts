@@ -8,7 +8,7 @@ import {
   WEEKDAY_ACC,
   weekdayOf,
 } from "./service-day"
-import type { LineSchedule, TableKey } from "./service-day"
+import type { LineSchedule, TableKey, TimetableRow } from "./service-day"
 
 export interface Now {
   /** Zagreb calendar date, "2026-12-28". */
@@ -94,6 +94,8 @@ export function nextDeparture(
 export interface Upcoming {
   times: Array<number>
   depotTimes?: Array<number>
+  /** Last stop of the trips that do not run to the end of the line, by time. */
+  ends?: Record<number, string>
   dayOffset: number
   serviceDay: TableKey
   serviceMinute: number
@@ -149,16 +151,24 @@ export function upcomingDepartures(
     }
     if (times.length > 0) {
       const spilled = overnight.includes(times[0])
-      const depotTimes = times.filter((t) => {
+      const rowOf = (t: number): TimetableRow | undefined => {
         const spill = overnight.includes(t)
         const hour = Math.floor(t / 60) + (spill ? 24 : 0)
-        return (spill ? previousRows : todayRows).some(
-          (r) => r.hour === hour && r.dubravaDepot?.includes(t % 60)
-        )
-      })
+        return (spill ? previousRows : todayRows).find((r) => r.hour === hour)
+      }
+      const depotTimes = times.filter((t) =>
+        rowOf(t)?.dubravaDepot?.includes(t % 60)
+      )
+      const ends = Object.fromEntries(
+        times.flatMap((t) => {
+          const end = rowOf(t)?.ends?.[t % 60]
+          return end ? [[t, end]] : []
+        })
+      )
       return {
         times,
         ...(depotTimes.length > 0 && { depotTimes }),
+        ...(Object.keys(ends).length > 0 && { ends }),
         ahead,
         dayOffset,
         serviceDay: spilled ? previous : today,

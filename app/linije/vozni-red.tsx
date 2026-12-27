@@ -3,8 +3,6 @@
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 
-import type { HourRow } from "@/lib/generated/HourRow"
-
 import {
   currentNow,
   serviceDateAt,
@@ -12,27 +10,33 @@ import {
   upcomingDepartures,
 } from "./departures"
 import type { Now } from "./departures"
+import { useMyStop } from "./my-stop"
+import { EndsNote } from "./next-times"
 import { isSpecial, longDay, runs, tableKeyOn, tableRows } from "./service-day"
-import type { LineSchedule, TableKey } from "./service-day"
+import type { LineSchedule, TableKey, TimetableRow } from "./service-day"
 import { SmjerToggle } from "./smjer-toggle"
-import { useClock } from "./use-clock"
+import { boardingLabel } from "./stop-times"
 
 /**
- * Full timetable, all day types and both directions (Paper "Vozni red
- * tablice"). Server renders the plain table; after hydration the component
- * grays out departed times, marks the next departure with a blue chip and, on
- * a day that does not run its ordinary table, puts that day's table first.
+ * Full timetable, one day type at a time (Paper "Linija 109 · moja stanica",
+ * današnji vozni red). The server renders every table and, without JS, shows
+ * them all; after hydration the component opens the table of the day, grays
+ * out departed times and marks the next departure with a blue chip. A day that
+ * does not run its ordinary table gets a tab of its own, "danas". Once the
+ * rider picks a stop, the times are from there instead of the terminals.
  * GTFS hours ≥ 24 are night service and display modulo 24.
  */
 
 const DAY_GROUPS = [
-  { key: "radniDan", label: "radni dan", on: "radnim danom" },
-  { key: "subota", label: "subota", on: "subotom" },
-  { key: "nedjelja", label: "nedjelja", on: "nedjeljom" },
+  { key: "radniDan", tab: "radni dan", label: "radni dan", on: "radnim danom" },
+  { key: "subota", tab: "subota", label: "subota", on: "subotom" },
+  { key: "nedjelja", tab: "nedjelja", label: "nedjelja", on: "nedjeljom" },
 ] as const
 
 interface DayGroup {
   key: TableKey
+  /** Short name on the tab. */
+  tab: string
   label: string
   /** The days this table is for, in the instrumental: "ne vozi subotom". */
   on: string
@@ -52,6 +56,7 @@ function dayGroups(
   return [
     {
       key,
+      tab: date === now.date ? "danas" : "noćas",
       label: usual ? `${day}, kao ${usual.on}` : day,
       on: "danas",
     },
@@ -60,6 +65,7 @@ function dayGroups(
         ? []
         : {
             key: group.key,
+            tab: group.tab,
             label: `${group.label}, uobičajeno`,
             on: group.on,
           }
@@ -68,7 +74,7 @@ function dayGroups(
 }
 
 /** Union of both directions' hours, ascending (GTFS hours, may exceed 23). */
-function mergedHours(dirs: Array<Array<HourRow>>): Array<number> {
+function mergedHours(dirs: Array<Array<TimetableRow>>): Array<number> {
   const hours = new Set<number>()
   for (const dir of dirs) {
     for (const row of dir) {
@@ -85,7 +91,7 @@ function MinuteCell({
   nextDep,
   isCurrentRow,
 }: {
-  row?: HourRow
+  row?: TimetableRow
   hour: number
   now: number | null
   nextDep: number | null
@@ -97,7 +103,8 @@ function MinuteCell({
         const t = hour * 60 + m
         const label =
           String(m).padStart(2, "0") +
-          (row.dubravaDepot?.includes(m) ? "S" : "")
+          (row.dubravaDepot?.includes(m) ? "S" : "") +
+          (row.ends?.[m] ? "*" : "")
         if (t === nextDep) {
           return (
             <span
@@ -133,14 +140,14 @@ function MinuteCell({
 
 function DayTable({
   schedule,
-  terminals,
+  heads,
   now,
   dayKey,
   nextDeps,
   activeDir,
 }: {
   schedule: LineSchedule
-  terminals: Array<string>
+  heads: Array<string>
   now: Now | null
   dayKey: TableKey
   nextDeps: Array<number | null>
@@ -155,15 +162,15 @@ function DayTable({
         <span className="w-14 shrink-0 font-mono text-label text-ink-faint">
           sat
         </span>
-        {terminals.map((t, i) => (
+        {heads.map((head, i) => (
           <span
-            key={t}
+            key={head}
             className={cn(
               "min-w-0 flex-1 font-mono text-label text-zg-blue",
               i !== activeDir && "hidden sm:block"
             )}
           >
-            s terminala {t}
+            {head}
           </span>
         ))}
       </div>
@@ -214,45 +221,107 @@ function DayTable({
   )
 }
 
+function DayTabs({
+  groups,
+  active,
+  onSelect,
+}: {
+  groups: ReadonlyArray<DayGroup>
+  active: TableKey
+  onSelect: (key: TableKey) => void
+}) {
+  return (
+    <div className="flex gap-5 border-b border-hairline-strong noscript:hidden">
+      {groups.map(({ key, tab }) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={key === active}
+          onClick={() => onSelect(key)}
+          className={cn(
+            "-mb-px h-11 min-w-11 border-b-2 text-left font-mono text-label transition-colors",
+            key === active
+              ? "border-zg-blue font-bold text-zg-blue"
+              : "border-transparent text-ink-muted hover:text-ink"
+          )}
+        >
+          {tab}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** What the timetable lists: the terminals' departures, or those of the
+ *  rider's stop. */
+function useTimetable(lineSchedule: LineSchedule, terminals: Array<string>) {
+  const { line, stop, board } = useMyStop()
+  if (!board) {
+    const heads = terminals.map((t) => `s terminala ${t}`)
+    return { schedule: lineSchedule, heads, toggles: heads }
+  }
+  const toggles = board.boardings.map((b) => boardingLabel(line, b))
+  return {
+    schedule: board.schedule,
+    heads: toggles.map((label) => `${stop}, ${label}`),
+    toggles,
+  }
+}
+
 export function VozniRed({
-  schedule,
+  schedule: lineSchedule,
   terminals,
 }: {
   schedule: LineSchedule
   /** Departure terminal display name per direction. */
   terminals: Array<string>
 }) {
-  const clock = useClock()
+  const { clock } = useMyStop()
+  const { schedule, heads, toggles } = useTimetable(lineSchedule, terminals)
   const now = clock ? currentNow(clock) : null
-  const [activeDir, setActiveDir] = useState(0)
-  const upcoming = terminals.map(
+  const [dir, setDir] = useState(0)
+  const [picked, setPicked] = useState<TableKey | null>(null)
+  const activeDir = dir < heads.length ? dir : 0
+  const groups = dayGroups(schedule, now)
+  const today = now && tableKeyOn(schedule, serviceDateAt(schedule, now))
+  const active =
+    [picked, today].find((key) => groups.some((g) => g.key === key)) ??
+    groups[0].key
+  const upcoming = heads.map(
     (_, i) => now && upcomingDepartures(schedule, i, now, 1)
   )
 
   return (
     <div>
-      {terminals.length > 1 && (
-        <div className="pb-6">
-          <SmjerToggle
-            labels={terminals.map((t) => `s terminala ${t}`)}
-            active={activeDir}
-            onSelect={setActiveDir}
-            size="label"
-          />
+      {toggles.length > 1 && (
+        <div className="pb-3">
+          <SmjerToggle labels={toggles} active={activeDir} onSelect={setDir} />
         </div>
       )}
+      <DayTabs groups={groups} active={active} onSelect={setPicked} />
 
-      {dayGroups(schedule, now).map((group, gi) => {
-        const hasService = runs(tableRows(schedule, group.key))
+      {groups.map((group) => {
+        const rows = tableRows(schedule, group.key)
         return (
-          <div key={group.key} className={cn(gi > 0 && "pt-10")}>
-            <p className="pb-3 font-mono text-label text-zg-blue">
+          <div
+            key={group.key}
+            className={cn(
+              "pt-5",
+              group.key !== active && "hidden noscript:block"
+            )}
+          >
+            <p
+              className={cn(
+                "pb-3 font-mono text-label text-zg-blue",
+                group.label === group.tab && "hidden noscript:block"
+              )}
+            >
               {group.label}
             </p>
-            {hasService ? (
+            {runs(rows) ? (
               <DayTable
                 schedule={schedule}
-                terminals={terminals}
+                heads={heads}
                 now={now}
                 dayKey={group.key}
                 nextDeps={upcoming.map((up) =>
@@ -265,6 +334,13 @@ export function VozniRed({
                 ne vozi {group.on}
               </p>
             )}
+            <div className="pt-3">
+              <EndsNote
+                ends={(rows[activeDir] ?? []).flatMap((r) =>
+                  Object.values(r.ends ?? {})
+                )}
+              />
+            </div>
           </div>
         )
       })}

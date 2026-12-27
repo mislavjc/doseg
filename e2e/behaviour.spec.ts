@@ -8,6 +8,9 @@ test("/karta: a map click paints an isochrone and fills the reach panel", async 
   page,
   problems,
 }) => {
+  // The map draws in software: 9s alone, over 30s beside three other browsers
+  // on a slow CI runner.
+  test.slow()
   await page.goto("/karta?t=08:00")
   const map = page.getByRole("region", {
     name: "Interaktivna karta dosega javnog prijevoza",

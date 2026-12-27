@@ -4,7 +4,7 @@
 //! Sunday, see `service_days`), picks the dominant pattern per direction, and
 //! writes one JSON per line plus an index under data/linije/. Run with `cargo run --release --bin transit-scorer -- --line-pages`.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
 use graphql_client::GraphQLQuery;
@@ -16,7 +16,7 @@ use crate::geo::{KM_PER_DEG_LAT, fast_dist_km};
 use crate::route_stats::{
     compute_headway, decode_polyline, format_time, polyline_distance_km, round1,
 };
-use crate::service_days::{ServiceDays, WEEKDAYS};
+use crate::service_days::{ServiceDays, WEEKDAYS, weekday_of};
 
 /// OTP's Polyline scalar — only needed as an opaque String.
 type Polyline = String;
@@ -84,6 +84,7 @@ pub struct LinePageData {
     /// Weekday departures per clock hour (index 0–23, both directions summed)
     pub histogram: Vec<u32>,
     pub timetable: LineTimetable,
+    pub special_days: SpecialDays,
     pub related: RelatedLines,
     pub prev_broj: Option<String>,
     pub next_broj: Option<String>,
@@ -119,7 +120,7 @@ pub struct LineStop {
 
 /// One timetable row: GTFS hour (kept verbatim, may be ≥24 for night service)
 /// and the departure minutes within it.
-#[derive(Serialize, Deserialize, TS)]
+#[derive(Serialize, Deserialize, TS, Clone, PartialEq)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct HourRow {
@@ -138,6 +139,43 @@ pub struct LineTimetable {
     pub radni_dan: Vec<Vec<HourRow>>,
     pub subota: Vec<Vec<HourRow>>,
     pub nedjelja: Vec<Vec<HourRow>>,
+}
+
+impl LineTimetable {
+    /// Which ordinary table `rows` repeats, by its JSON name, trying the one
+    /// `weekday` normally runs first.
+    fn key_of(&self, rows: &[Vec<HourRow>], weekday: i64) -> Option<&'static str> {
+        let mut tables = [
+            ("radniDan", &self.radni_dan),
+            ("subota", &self.subota),
+            ("nedjelja", &self.nedjelja),
+        ];
+        tables.sort_by_key(|&(key, _)| key != ordinary_key(weekday));
+        tables
+            .into_iter()
+            .find(|(_, table)| table.as_slice() == rows)
+            .map(|(key, _)| key)
+    }
+}
+
+fn ordinary_key(weekday: i64) -> &'static str {
+    match weekday {
+        0 => "nedjelja",
+        6 => "subota",
+        _ => "radniDan",
+    }
+}
+
+/// Dates on which a line does not run the ordinary table of that weekday.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../lib/generated/")]
+#[serde(rename_all = "camelCase")]
+pub struct SpecialDays {
+    /// Date to what runs then: a `LineTimetable` key (a holiday on the Sunday
+    /// table) or an index into `variants`
+    pub dates: BTreeMap<String, String>,
+    /// Distinct departures no ordinary table has, per direction
+    pub variants: Vec<Vec<Vec<HourRow>>>,
 }
 
 #[derive(Serialize, Deserialize, TS)]
@@ -214,12 +252,22 @@ pub struct ServiceDates {
     pub nedjelja: String,
 }
 
+/// First and last date the feed schedules tram and bus service on.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../lib/generated/")]
+#[serde(rename_all = "camelCase")]
+pub struct FeedDates {
+    pub first: String,
+    pub last: String,
+}
+
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../lib/generated/")]
 #[serde(rename_all = "camelCase")]
 pub struct LinePagesIndex {
     pub generated_at: String,
     pub service_dates: ServiceDates,
+    pub feed_dates: FeedDates,
     pub lines: Vec<LineIndexEntry>,
 }
 
@@ -578,6 +626,78 @@ pub(crate) fn fetch_and_merge(
     )
 }
 
+/// Dates that share one set of services, with the patterns running on them.
+struct ServiceGroup {
+    dates: Vec<i64>,
+    patterns: indexmap::IndexMap<String, MergedPattern>,
+}
+
+/// Fetch every distinct service set of the feed once.
+fn fetch_service_groups(otp_url: &str, days: &ServiceDays) -> Vec<ServiceGroup> {
+    days.groups()
+        .into_iter()
+        .map(|dates| {
+            let date = format_epoch_days(dates[0]);
+            let patterns = fetch_patterns(otp_url, &date);
+            let trips = total_trips(&patterns);
+            eprintln!(
+                "  {date} and {} more dates ({trips} trips)",
+                dates.len() - 1
+            );
+            assert!(
+                trips > 0 || !days.runs(dates[0]),
+                "OTP has no trips on {date}; is its graph built from zet.zip?"
+            );
+            ServiceGroup {
+                dates,
+                patterns: merge_patterns([patterns, Vec::new(), Vec::new()]),
+            }
+        })
+        .collect()
+}
+
+/// What one line runs on every date that differs from its ordinary timetable.
+/// `dominant` are the patterns that define the page's directions.
+fn special_days(
+    groups: &[ServiceGroup],
+    line: &LineBuild,
+    dominant: &[&MergedPattern],
+    timetable: &LineTimetable,
+) -> SpecialDays {
+    let mut special = SpecialDays {
+        dates: BTreeMap::new(),
+        variants: Vec::new(),
+    };
+    for group in groups {
+        let patterns: Vec<&MergedPattern> = group
+            .patterns
+            .values()
+            .filter(|p| p.broj == line.broj && p.mode == line.mode)
+            .collect();
+        let rows: Vec<Vec<HourRow>> = dominant
+            .iter()
+            .map(|d| direction_rows(&patterns, d, DAY_RADNI))
+            .collect();
+        for &date in &group.dates {
+            let weekday = weekday_of(date);
+            let key = match timetable.key_of(&rows, weekday) {
+                Some(key) if key == ordinary_key(weekday) => continue,
+                Some(key) => key.to_string(),
+                None => {
+                    let seen = special.variants.iter().position(|v| *v == rows);
+                    let variant = seen.unwrap_or_else(|| {
+                        special.variants.push(rows.clone());
+                        special.variants.len() - 1
+                    });
+                    variant.to_string()
+                }
+            };
+            special.dates.insert(format_epoch_days(date), key);
+        }
+    }
+    special
+}
+
 /// Group patterns by line and pick the dominant (busiest) pattern per direction,
 /// numerically sorted. Shared by the line- and stop-page generators so both agree
 /// on each line's canonical directions and night classification.
@@ -707,6 +827,22 @@ fn hour_rows(departures: &[i64], depot: &[i64]) -> Vec<HourRow> {
         .collect();
     rows.sort_by_key(|r| r.hour);
     rows
+}
+
+/// Timetable rows of the direction `dominant` stands for, on one day.
+fn direction_rows(
+    patterns: &[&MergedPattern],
+    dominant: &MergedPattern,
+    day: usize,
+) -> Vec<HourRow> {
+    let depot_patterns: Vec<_> = patterns
+        .iter()
+        .copied()
+        .filter(|p| p.headsign.as_deref() == Some("Spr.Dubrava"))
+        .collect();
+    let first = (dominant.stops[0].lat, dominant.stops[0].lon);
+    let departures = |of| direction_departures(of, first, dominant.direction, day);
+    hour_rows(&departures(patterns), &departures(&depot_patterns))
 }
 
 pub(crate) fn numeric_sort_key(broj: &str) -> (u32, String) {
@@ -904,6 +1040,9 @@ pub fn generate(
     let lines = dominant_lines(&patterns);
     eprintln!("  {} lines", lines.len());
 
+    let days = ServiceDays::load(data_dir);
+    let groups = fetch_service_groups(otp_url, &days);
+
     // Global stop index across dominant patterns (for interchange/via/related).
     let mut global_stops: Vec<GlobalStop> = Vec::new();
     for (li, line) in lines.iter().enumerate() {
@@ -1014,22 +1153,14 @@ pub fn generate(
                 bbox[3] = bbox[3].max(s.lat);
             }
 
-            let direction = p.direction;
-            let dominant_first = (p.stops[0].lat, p.stops[0].lon);
-            let depot_patterns: Vec<_> = line_patterns
-                .iter()
-                .copied()
-                .filter(|p| p.headsign.as_deref() == Some("Spr.Dubrava"))
-                .collect();
             for (day, day_rows) in timetable_days.iter_mut().enumerate() {
-                let deps = direction_departures(&line_patterns, dominant_first, direction, day);
+                let rows = direction_rows(&line_patterns, p, day);
                 if day == DAY_RADNI {
-                    for &dep in &deps {
-                        histogram[((dep / 3600) % 24) as usize] += 1;
+                    for row in &rows {
+                        histogram[(row.hour % 24) as usize] += row.minutes.len() as u32;
                     }
                 }
-                let depot = direction_departures(&depot_patterns, dominant_first, direction, day);
-                day_rows.push(hour_rows(&deps, &depot));
+                day_rows.push(rows);
             }
 
             let end_stop = &p.stops.last().unwrap().name;
@@ -1208,6 +1339,12 @@ pub fn generate(
         };
 
         let [radni_dan, subota, nedjelja] = timetable_days;
+        let timetable = LineTimetable {
+            radni_dan,
+            subota,
+            nedjelja,
+        };
+        let dominant: Vec<&MergedPattern> = line.dominant.iter().map(|&pi| patterns[pi]).collect();
         let data = LinePageData {
             broj: line.broj.clone(),
             mode: LineMode::from_otp(&line.mode),
@@ -1218,11 +1355,8 @@ pub fn generate(
             directions,
             bbox: bbox.iter().map(|v| round5(*v)).collect(),
             histogram,
-            timetable: LineTimetable {
-                radni_dan,
-                subota,
-                nedjelja,
-            },
+            special_days: special_days(&groups, line, &dominant, &timetable),
+            timetable,
             related: RelatedLines {
                 shared_terminal,
                 tram_crossings,
@@ -1258,6 +1392,10 @@ pub fn generate(
         let index = LinePagesIndex {
             generated_at: crate::chrono_now_iso(),
             service_dates,
+            feed_dates: FeedDates {
+                first: format_epoch_days(days.first()),
+                last: format_epoch_days(days.last()),
+            },
             lines: index_entries,
         };
         let json = serde_json::to_string_pretty(&index).expect("JSON serialization failed");
@@ -1291,6 +1429,74 @@ pub fn generate(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn pattern(departures: &[i64]) -> MergedPattern {
+        let stop = |name: &str, lat| MergedStop {
+            name: name.into(),
+            lat,
+            lon: 16.0,
+        };
+        MergedPattern {
+            mode: "BUS".into(),
+            broj: "1".into(),
+            direction: 0,
+            headsign: None,
+            stops: vec![stop("A", 45.0), stop("B", 45.1)],
+            geometry: None,
+            trips: [
+                departures.iter().map(|d| vec![Some(d * 3600)]).collect(),
+                Vec::new(),
+                Vec::new(),
+            ],
+        }
+    }
+
+    #[test]
+    fn special_days_keep_only_what_differs_from_the_ordinary_timetable() {
+        // Epoch day 0 was a Thursday, so 2 is a Saturday and 3 a Sunday.
+        let group = |dates: &[i64], departures: &[i64]| ServiceGroup {
+            dates: dates.to_vec(),
+            patterns: std::iter::once(("p".to_string(), pattern(departures))).collect(),
+        };
+        let groups = [
+            group(&[0, 2], &[5, 6]),
+            group(&[1, 3], &[9]),
+            group(&[4, 5], &[5]),
+            group(&[6], &[]),
+            group(&[7, 9], &[5]),
+        ];
+        let rows = |departures| vec![direction_rows(&[&pattern(departures)], &pattern(&[]), 0)];
+        let timetable = LineTimetable {
+            radni_dan: rows(&[5, 6]),
+            subota: rows(&[5, 6]),
+            nedjelja: rows(&[9]),
+        };
+        let line = LineBuild {
+            broj: "1".into(),
+            mode: "BUS".into(),
+            is_night: false,
+            dominant: vec![0],
+            pattern_idxs: vec![0],
+        };
+        let special = special_days(&groups, &line, &[&pattern(&[5])], &timetable);
+        let dates: Vec<_> = special
+            .dates
+            .iter()
+            .map(|(d, k)| (&d[8..], k.as_str()))
+            .collect();
+        assert_eq!(
+            dates,
+            [
+                ("02", "nedjelja"),
+                ("05", "0"),
+                ("06", "0"),
+                ("07", "1"),
+                ("08", "0"),
+                ("10", "0")
+            ]
+        );
+        assert!(special.variants == [rows(&[5]), rows(&[])]);
+    }
 
     fn stops(names: &[&str]) -> Vec<String> {
         names.iter().map(|n| (*n).to_string()).collect()

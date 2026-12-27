@@ -2318,6 +2318,10 @@
       ]
     ]
   },
+  "specialDays": {
+    "dates": {},
+    "variants": []
+  },
   "related": {
     "sharedTerminal": [
       {

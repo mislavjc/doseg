@@ -1,16 +1,18 @@
 "use client"
 
-import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import { cn } from "@/lib/utils"
 
 import {
   currentNow,
   hhmm,
+  serviceDateAt,
   TIME_ZONE,
   upcomingDepartures,
   whenLabel,
 } from "./departures"
 import type { Now } from "./departures"
+import { serviceDayNote } from "./service-day"
+import type { LineSchedule } from "./service-day"
 import { useClock } from "./use-clock"
 
 /**
@@ -28,15 +30,15 @@ const WEEKDAY = new Intl.DateTimeFormat("hr-HR", {
 function TerminalRow({
   terminal,
   dir,
-  timetable,
+  schedule,
   now,
 }: {
   terminal: string
   dir: number
-  timetable: LineTimetable
+  schedule: LineSchedule
   now: Now | null
 }) {
-  const up = now ? upcomingDepartures(timetable, dir, now) : null
+  const up = now ? upcomingDepartures(schedule, dir, now) : null
   const showTime = (t: number) =>
     `${hhmm(t)}${up?.depotTimes?.includes(t) ? "S" : ""}`
   return (
@@ -77,15 +79,17 @@ function TerminalRow({
 }
 
 export function SljedeciPolasci({
-  timetable,
+  schedule,
   terminals,
 }: {
-  timetable: LineTimetable
+  schedule: LineSchedule
   /** Departure terminal display name per direction. */
   terminals: Array<string>
 }) {
   const clock = useClock()
   const now = clock ? currentNow(clock) : null
+  const note =
+    now && serviceDayNote(schedule, serviceDateAt(schedule, now), now.date)
   return (
     <div>
       <div className="flex justify-between border-b border-ink pb-2.5">
@@ -107,15 +111,12 @@ export function SljedeciPolasci({
             key={t}
             terminal={t}
             dir={i}
-            timetable={timetable}
+            schedule={schedule}
             now={now}
           />
         ))}
       </div>
-      <p className="mt-3 font-heros text-body text-ink-muted">
-        Prema uobičajenom rasporedu. Blagdanima i za školskih praznika ZET može
-        voziti drukčije.
-      </p>
+      {note && <p className="mt-3 font-heros text-body text-ink-2">{note}</p>}
       <a
         href="#vozni-red"
         className="mt-3 inline-block font-mono text-label text-zg-blue transition-colors hover:text-navy"

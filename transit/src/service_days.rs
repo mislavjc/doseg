@@ -110,6 +110,32 @@ impl ServiceDays {
         (!days.is_empty()).then_some(Self(days))
     }
 
+    pub fn first(&self) -> i64 {
+        *self.0.keys().min().expect("a loaded feed has service")
+    }
+
+    pub fn last(&self) -> i64 {
+        *self.0.keys().max().expect("a loaded feed has service")
+    }
+
+    pub fn runs(&self, day: i64) -> bool {
+        self.0.contains_key(&day)
+    }
+
+    /// Every date from the first to the last, grouped by the services running
+    /// then, in order of first use. Dates without service form a group too.
+    pub fn groups(&self) -> Vec<Vec<i64>> {
+        let mut groups: Vec<(Option<&Services>, Vec<i64>)> = Vec::new();
+        for day in self.first()..=self.last() {
+            let running = self.0.get(&day);
+            match groups.iter_mut().find(|(services, _)| *services == running) {
+                Some((_, dates)) => dates.push(day),
+                None => groups.push((running, vec![day])),
+            }
+        }
+        groups.into_iter().map(|(_, dates)| dates).collect()
+    }
+
     /// The date that stands for the ordinary schedule on `weekdays`: the first
     /// one from `today` on, or the last one before it when the feed is running
     /// out. `None` when the feed has no service on those weekdays.
@@ -192,6 +218,22 @@ mod tests {
             assert_eq!(pick(&[3]), day("20270113"));
             assert_eq!(pick(&[6]), day("20270109"));
         }
+    }
+
+    #[test]
+    fn groups_cover_every_date_once() {
+        let mut feed = winter();
+        feed.0.remove(&day("20270110"));
+        let groups = feed.groups();
+        let mut dates = groups.concat();
+        dates.sort_unstable();
+        assert_eq!(
+            dates,
+            (day("20261221")..=day("20270331")).collect::<Vec<_>>()
+        );
+        assert!(groups.contains(&vec![day("20270110")]));
+        assert!(groups.contains(&vec![day("20261225"), day("20261226")]));
+        assert!(!feed.runs(day("20270110")));
     }
 
     #[test]

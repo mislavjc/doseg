@@ -82,6 +82,37 @@ class ServiceDateTests(unittest.TestCase):
         self.check(generated="2027-03-27", radniDan="2027-03-30", nedjelja="2027-03-21")
         self.refuses("not the ordinary one", generated="2027-03-27", nedjelja="2027-03-28")
 
+    def check_special(self, first="2026-12-21", **changed):
+        table = {"sun": "nedjelja", "sat": "subota", "ordinary": "radniDan"}
+        names = ["eve", "christmas", "holiday-sat", "school-holiday", "easter"]
+        dates = {}
+        for n in range(101):
+            day = date(2026, 12, 21) + timedelta(days=n)
+            key = table.get(service(day)) or str(names.index(service(day)))
+            if key != {5: "subota", 6: "nedjelja"}.get(day.weekday(), "radniDan"):
+                dates[day.isoformat()] = key
+        dates |= changed.get("dates", {})
+        rows = lambda minute: [[{"hour": 5, "minutes": [minute]}]]
+        Path("data/linije/index.json").write_text(
+            json.dumps({"feedDates": {"first": first, "last": "2027-03-31"}, "lines": [{"broj": "31"}]}))
+        Path("data/linije/31.json").write_text(json.dumps({
+            "timetable": {"radniDan": rows(0), "subota": rows(1), "nedjelja": rows(2)},
+            "specialDays": {"dates": dates, "variants": changed.get("variants", [rows(n + 3) for n in range(5)])}}))
+        gate.check_special_days()
+
+    def refuses_special(self, message, **kwargs):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            self.check_special(**kwargs)
+        self.assertIn(message, err.getvalue())
+
+    def test_special_days_must_match_the_feeds_calendar(self):
+        self.check_special()
+        self.refuses_special("are not the feed's", first="2026-12-14")
+        self.refuses_special("same services", dates={"2026-12-29": "radniDan"})
+        self.refuses_special("unknown table", dates={"2026-12-29": "9"})
+        self.refuses_special("no line page has departures on 2026-12-24", variants=[[[]]] * 5)
+
 
 if __name__ == "__main__":
     unittest.main()

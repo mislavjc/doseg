@@ -3,13 +3,13 @@
 Playwright tests against a production build (`next build && next start`),
 run by the `e2e` job in `.github/workflows/ci.yml` on every PR.
 
-| file | what it proves |
-| --- | --- |
-| `smoke.spec.ts` | every route family answers 200 with no console errors, page errors or CSP violations; OG images render; `/?lat=` redirects to `/karta` |
-| `behaviour.spec.ts` | `/karta` map click paints an isochrone and fills the reach panel, the minutes toggle refetches, the `/bajs` station popup opens, the tram map legend and zoom work |
-| `mobile.spec.ts` | the `/karta` bottom sheet opens and closes (Pixel 7) |
-| `svg-text-size.spec.ts` | every SVG chart label on `/statistika/podaci` renders at 12 or 16px, at 390 and 1440 wide, with all sections expanded |
-| `visual.spec.ts` | full-page screenshots of the editorial pages and three line pages on a pinned timetable, desktop and Pixel 7 |
+| file                    | what it proves                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `smoke.spec.ts`         | every route family answers 200 with no console errors, page errors or CSP violations; OG images render; `/?lat=` redirects to `/karta`                             |
+| `behaviour.spec.ts`     | `/karta` map click paints an isochrone and fills the reach panel, the minutes toggle refetches, the `/bajs` station popup opens, the tram map legend and zoom work |
+| `mobile.spec.ts`        | the `/karta` bottom sheet opens and closes (Pixel 7)                                                                                                               |
+| `svg-text-size.spec.ts` | every SVG chart label on `/statistika/podaci` renders at 12 or 16px, at 390 and 1440 wide, with all sections expanded                                              |
+| `visual.spec.ts`        | full-page screenshots of the editorial pages, the line directory and three line pages on a pinned timetable, desktop and Pixel 7                                   |
 
 ## Commands
 
@@ -51,7 +51,9 @@ The pinned files are copies from commit 5d2c5a6 (feed of 2026-12-17). Data that
 no refresh touches (`districts.geojson`, `promjene/`, POIs) is symlinked to
 `data/`. Only the lines that tests open are pinned; other line and stop pages in
 that build are 404s. `app/linije/*.test.ts` read the same line files through
-`pinnedLine()`.
+`pinnedLine()`. `feedDates` and `specialDays` were added by hand: line 109 runs a
+made-up reduced weekday on `E2E_NOW`'s date, so its screenshots cover a day that
+differs from the ordinary timetable; lines 1 and 31 cover ordinary days.
 
 When a page starts reading a new data file or field, add it to
 `e2e/fixtures/data`, run `bun run e2e:update` and review the screenshots.

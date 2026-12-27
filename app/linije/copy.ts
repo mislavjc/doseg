@@ -159,6 +159,15 @@ export function serviceStatus(data: LinePageData): ServiceStatus {
   return representativeDay(data).status
 }
 
+/** Whether the line has any departure in the feed. A school line's ordinary
+ *  timetable can be empty while a special day still runs. */
+export function everRuns(data: LinePageData): boolean {
+  return (
+    serviceStatus(data) !== "none" ||
+    data.specialDays.variants.some((rows) => hasService(rows))
+  )
+}
+
 /** First/last departure (minutes-of-day) across the given day rows, or null. */
 function firstLastOfRows(rows: Array<Array<HourRow>>): [number, number] | null {
   const mins = rows.flatMap((dir) => flatDepartures(dir))
@@ -240,7 +249,11 @@ export function vozniRedNote(data: LinePageData): string {
 }
 
 export function depotNote(data: LinePageData): string {
-  return Object.values(data.timetable).some((day) =>
+  const tables = [
+    ...Object.values(data.timetable),
+    ...data.specialDays.variants,
+  ]
+  return tables.some((day) =>
     day.some((rows) => rows.some((row) => row.dubravaDepot !== undefined))
   )
     ? " S označava polazak za spremište Dubrava, ne za krajnju stanicu."

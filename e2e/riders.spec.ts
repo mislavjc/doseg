@@ -187,3 +187,79 @@ test("home: fast typing supersedes a pending geocode and a late index", async ({
   await options.first().click()
   await expect(page).toHaveURL("/adresa/ilica-5")
 })
+
+for (const width of [360, 390]) {
+  test(`/linije: search and every number range fit the first ${width}px screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 660 })
+    await page.goto("/linije")
+    const input = page.getByLabel("Broj linije ili mjesto")
+    await expect(input).toBeInViewport({ ratio: 1 })
+    const ranges = page
+      .getByRole("navigation", { name: "Skoči na linije" })
+      .getByRole("link")
+    await expect(ranges.last()).toBeInViewport({ ratio: 1 })
+    await ranges.filter({ hasText: "130-139" }).click()
+    await expect(page.locator('a[href="/linije/136"]')).toBeInViewport({
+      ratio: 1,
+    })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(width)
+  })
+}
+
+test("/linije: Enter opens a typed number", async ({ page }) => {
+  await page.goto("/linije")
+  const input = page.getByLabel("Broj linije ili mjesto")
+  await input.fill("zet 109 vozni red")
+  await input.press("Enter")
+  await expect(page).toHaveURL("/linije/109")
+})
+
+test("/linije: a place also finds lines passing through it", async ({
+  page,
+}) => {
+  await page.goto("/linije")
+  const input = page.getByLabel("Broj linije ili mjesto")
+  await input.fill("sopot")
+  const results = page.getByRole("listitem").getByRole("link")
+  const passing = results.filter({ hasText: "staje na: Sopot" })
+  await expect(passing.first()).toBeVisible()
+  await expect(results.first()).toHaveAttribute("href", "/linije/6")
+  await input.press("Enter")
+  await expect(results.first()).toBeFocused()
+  await input.fill("")
+  await expect(page.getByRole("heading", { name: "Autobusi" })).toBeVisible()
+})
+
+test("/linije: a failed stop list is retried on the next keystroke", async ({
+  page,
+}) => {
+  await page.route("**/api/line-stops", (route) => route.abort(), { times: 1 })
+  await page.goto("/linije")
+  const input = page.getByLabel("Broj linije ili mjesto")
+  await input.fill("tehnicki")
+  await expect(page.getByRole("status")).toContainText("nije učitao")
+  await input.fill("tehnicki m")
+  await expect(
+    page
+      .getByRole("link")
+      .filter({ hasText: "staje na: Tehnički muzej" })
+      .first()
+  ).toBeVisible()
+})
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+  test("/linije: every line is reachable from the number ranges", async ({
+    page,
+  }) => {
+    await page.goto("/linije")
+    await expect(page.getByLabel("Broj linije ili mjesto")).toBeHidden()
+    await page.getByRole("link", { name: "261-269" }).click()
+    await page.locator('a[href="/linije/268"]').click()
+    await expect(page).toHaveURL("/linije/268")
+  })
+})

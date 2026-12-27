@@ -1,0 +1,170 @@
+import type { FeedDates } from "@/lib/generated/FeedDates"
+import type { HourRow } from "@/lib/generated/HourRow"
+import type { LineTimetable } from "@/lib/generated/LineTimetable"
+import type { SpecialDays } from "@/lib/generated/SpecialDays"
+
+/** Everything needed to tell what a line runs on a given date. */
+export interface LineSchedule {
+  timetable: LineTimetable
+  specialDays: SpecialDays
+  feedDates: FeedDates
+}
+
+type OrdinaryKey = keyof LineTimetable
+/** A table: one of the ordinary three, or an index into the variants. */
+export type TableKey = string
+
+/** Calendar date `days` after an ISO date. */
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+export function weekdayOf(date: string): number {
+  return new Date(`${date}T00:00:00Z`).getUTCDay()
+}
+
+function ordinaryKey(date: string): OrdinaryKey {
+  const weekday = weekdayOf(date)
+  return weekday === 0 ? "nedjelja" : weekday === 6 ? "subota" : "radniDan"
+}
+
+function isOrdinary(key: TableKey): key is OrdinaryKey {
+  return key === "radniDan" || key === "subota" || key === "nedjelja"
+}
+
+export function tableKeyOn(schedule: LineSchedule, date: string): TableKey {
+  return schedule.specialDays.dates[date] ?? ordinaryKey(date)
+}
+
+/** Departures of one table, per direction. */
+export function tableRows(
+  { timetable, specialDays }: LineSchedule,
+  key: TableKey
+): Array<Array<HourRow>> {
+  return isOrdinary(key)
+    ? timetable[key]
+    : (specialDays.variants[Number(key)] ?? [])
+}
+
+export function runs(rows: Array<Array<HourRow>>): boolean {
+  return rows.some((dir) => dir.length > 0)
+}
+
+export function isSpecial(schedule: LineSchedule, date: string): boolean {
+  return date in schedule.specialDays.dates
+}
+
+const DAY_MONTH = new Intl.DateTimeFormat("hr-HR", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+})
+const WEEKDAY_NOM = new Intl.DateTimeFormat("hr-HR", {
+  weekday: "long",
+  timeZone: "UTC",
+})
+export const WEEKDAY_ACC = [
+  "nedjelju",
+  "ponedjeljak",
+  "utorak",
+  "srijedu",
+  "četvrtak",
+  "petak",
+  "subotu",
+]
+const WEEKDAY_GEN = [
+  "nedjelje",
+  "ponedjeljka",
+  "utorka",
+  "srijede",
+  "četvrtka",
+  "petka",
+  "subote",
+]
+
+/** "28. prosinca" */
+export function dayMonth(date: string): string {
+  return DAY_MONTH.format(new Date(`${date}T00:00:00Z`))
+}
+
+/** "ponedjeljak 28. prosinca" */
+export function longDay(date: string): string {
+  return `${WEEKDAY_NOM.format(new Date(`${date}T00:00:00Z`))} ${dayMonth(date)}`
+}
+
+/** Last date in a row on which `date`'s kind of day keeps running its table.
+ *  Other kinds of day in between do not end it: a school holiday's weekday
+ *  timetable carries on after the weekend. */
+function lastDateLike(schedule: LineSchedule, date: string): string {
+  const key = tableKeyOn(schedule, date)
+  let last = date
+  for (
+    let next = addDays(date, 1);
+    next <= schedule.feedDates.last;
+    next = addDays(next, 1)
+  ) {
+    if (ordinaryKey(next) !== ordinaryKey(date)) {
+      continue
+    }
+    if (tableKeyOn(schedule, next) !== key) {
+      break
+    }
+    last = next
+  }
+  return last
+}
+
+/** "nedjeljnom voznom redu" when the line runs a Sunday table on another day,
+ *  the ordinary one or that of the Sunday next to it. Same for Saturday. */
+function timetableName(schedule: LineSchedule, date: string): string {
+  const key = tableKeyOn(schedule, date)
+  const weekday = weekdayOf(date)
+  for (const [day, ordinary, name] of [
+    [0, "nedjelja", "nedjeljnom voznom redu"],
+    [6, "subota", "subotnjem voznom redu"],
+  ] as const) {
+    const before = addDays(date, -((weekday - day + 7) % 7))
+    const near = [before, addDays(before, 7)]
+    if (
+      weekday !== day &&
+      (key === ordinary || near.some((d) => tableKeyOn(schedule, d) === key))
+    ) {
+      return name
+    }
+  }
+  return key === "radniDan"
+    ? "voznom redu za radni dan"
+    : "izmijenjenom voznom redu"
+}
+
+/**
+ * What a rider should know about the timetable of service day `date`, or null
+ * when it is the ordinary one. `today` is the calendar date: after midnight
+ * the previous service day is still running.
+ */
+export function serviceDayNote(
+  schedule: LineSchedule,
+  date: string,
+  today: string
+): string | null {
+  const { first, last } = schedule.feedDates
+  if (date < first || date > last) {
+    return "Za danas nemamo ZET-ov raspored, pa prikazujemo uobičajeni vozni red."
+  }
+  if (!runs(tableRows(schedule, tableKeyOn(schedule, date)))) {
+    return "Linija danas ne vozi."
+  }
+  if (!isSpecial(schedule, date)) {
+    return null
+  }
+  const name = timetableName(schedule, date)
+  if (date !== today) {
+    return `Noćas još vozi po ${name} za ${WEEKDAY_ACC[weekdayOf(date)]} ${dayMonth(date)}.`
+  }
+  const until = lastDateLike(schedule, date)
+  return until === date
+    ? `Samo danas vozi po ${name}.`
+    : `Danas vozi po ${name}, do ${WEEKDAY_GEN[weekdayOf(until)]} ${dayMonth(until)}.`
+}

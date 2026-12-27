@@ -21,16 +21,19 @@ def branch(zet, rail):
     return "gtfs-refresh-" + hashlib.sha256(f"{zet}:{rail}".encode()).hexdigest()[:20]
 
 
-def rail_content(archive):
-    rows = Path("data/gtfs/hzpp-content.sha256").read_text().splitlines()
+def committed(name):
+    return Path("data/gtfs", name).read_text()
+
+
+def rail_content(archive, read=committed):
+    rows = read("hzpp-content.sha256").splitlines()
     return dict(row.split() for row in rows)[archive]
 
 
-def main_feeds():
-    files = Path("data/gtfs")
-    sums = (files / "checksums.sha256").read_text().splitlines()
+def main_feeds(read=committed):
+    sums = read("checksums.sha256").splitlines()
     return (next(row.split()[0] for row in sums if row.endswith("  zet.zip")),
-            rail_content(next(row.split()[0] for row in sums if row.endswith("  hzpp-zagreb.zip"))))
+            rail_content(next(row.split()[0] for row in sums if row.endswith("  hzpp-zagreb.zip")), read))
 
 
 def reviews(head):
@@ -109,7 +112,7 @@ def plan(feeds, defer_until=None, active_trains=0):
             sys.exit(f"::error::{head} already exists without an open review. "
                      "Inspect the branch and any closed PR before retrying.")
     print(f"Schedule changed: {changed}; regenerate: {regenerate}; branch: {head}")
-    output(branch=head, regenerate=str(regenerate).lower())
+    output(branch=head, regenerate=str(regenerate).lower(), pending=str(bool(pr)).lower())
 
 
 def publish(head, date, last, trips, defer_until=None, active_trains=None):
@@ -121,7 +124,8 @@ def publish(head, date, last, trips, defer_until=None, active_trains=None):
         url = gh("pr", "create", "--base", "main", "--head", head,
                  "--title", f"Refresh transit data ({date})",
                  "--body", f"{summary} Validated with regen-data-gate.py. "
-                 f"Review {head} and confirm CI passes before merging to deploy. "
+                 "While DATA_AUTO_PUBLISH is on, the run that opened this merges it once CI passes. "
+                 f"Otherwise review {head} and confirm CI passes before merging to deploy. "
                  "Older schedule PRs are not substitutes.")
         print(url)
         pr = reviews(head)

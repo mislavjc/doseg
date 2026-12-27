@@ -83,7 +83,7 @@ Committed data comes from the Rust crate, never from parsing GTFS zips in TypeSc
 - `scripts/promjene/` ingests ZET announcements into the changelog and builds the geometry for each change.
 - Prod gets data and images through git → Docker. There is no upload step.
 
-The weekly roll is automated: `update-data.yml` pulls the new ZET feed every Monday, validates that the service window is actually usable, and on the server `refresh-gtfs.sh` rebuilds OTP while `regen-data.sh` regenerates the page data, gates it (`regen-data-gate.py` is fail-closed on collapsed counts or walk-only reach), and pushes it as a PR so the normal deploy bakes fresh pages.
+The weekly roll is automated: `update-data.yml` pulls the ZET feed every day (if ZET is unreachable, the server only rolls its service day on the feed it holds and the run fails), validates that the service window is actually usable, and on the server `refresh-gtfs.sh` rebuilds OTP while `regen-data.sh` regenerates the page data, gates it (`regen-data-gate.py` is fail-closed on collapsed counts or walk-only reach), and pushes it as a PR with CI dispatched on its head. Merging it is manual; the normal deploy then bakes fresh pages.
 
 ## Tech stack
 

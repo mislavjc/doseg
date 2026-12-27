@@ -8,7 +8,7 @@ on:
 concurrency: gtfs-refresh
 
 permissions:
-  actions: read
+  actions: write # dispatch ci.yml on the refresh branch
   contents: write
   pull-requests: write
   issues: write
@@ -20,10 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # An unreachable ZET still lets the server roll its service day on the feed
+      # it already holds; the last ZET step then fails the run.
       - name: Download ZET GTFS
+        id: zet
+        continue-on-error: true
         run: |
           mkdir -p data/gtfs
-          curl -fSL --retry 3 --retry-delay 5 \
+          curl -fSL --connect-timeout 10 --max-time 300 --retry 3 --retry-delay 5 \
             -o data/gtfs/zet.zip \
             "https://zet.hr/gtfs-scheduled/latest"
           echo "ZET: $(du -h data/gtfs/zet.zip | cut -f1)"
@@ -35,6 +39,7 @@ jobs:
       # walk-only.
       - name: Validate ZET feed
         id: validate
+        if: steps.zet.outcome == 'success'
         run: python3 scripts/zet_service.py data/gtfs/zet.zip --candidate
 
       - name: Stage future ZET for inspection, not deployment
@@ -47,6 +52,7 @@ jobs:
           compression-level: 0
 
       - name: Download HZPP GTFS
+        if: steps.zet.outcome == 'success'
         run: |
           curl -fSL --retry 3 --retry-delay 5 \
             -o data/gtfs/hzpp.zip \
@@ -55,26 +61,62 @@ jobs:
 
       - name: Filter HZPP to Zagreb area
         id: rail
+        if: steps.zet.outcome == 'success'
         run: python3 scripts/filter-hzpp-gtfs.py data/gtfs/hzpp.zip data/gtfs/hzpp-zagreb.zip --require-active
 
+      - name: Select the feeds to route on
+        id: select
+        if: steps.zet.outcome == 'success'
+        env:
+          DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
+          ACTIVE_TRAINS: ${{ steps.rail.outputs.active_trains }}
+        run: |
+          RAIL_SHA=$(python3 scripts/gtfs-content.py data/gtfs/hzpp-zagreb.zip)
+          python3 scripts/gtfs_roll.py select "$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)" "$RAIL_SHA"
+          echo "RAIL_SHA=$RAIL_SHA" >> "$GITHUB_ENV"
+
+      - name: Sync live routing every day regardless of page generation
+        uses: appleboy/ssh-action@v1
+        env:
+          ZET_SHA: ${{ steps.select.outputs.zet_sha }}
+          DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
+          ZET_UNREACHABLE: ${{ steps.zet.outcome == 'failure' }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          command_timeout: 60m
+          envs: ZET_SHA,RAIL_SHA,GITHUB_SHA,DEFER_UNTIL,ZET_UNREACHABLE
+          script: |
+            set -eu
+            cd /opt/doseg
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            bash scripts/refresh-gtfs.sh --sync
+
+      - name: Fail the run when ZET was unreachable
+        if: steps.zet.outcome == 'failure'
+        run: |
+          echo "::error::ZET GTFS could not be downloaded. The server rolled its service day on the feed it already holds; schedule changes and page generation were skipped."
+          exit 1
+
+      # Everything that asks GitHub about reviews or CI stays below the sync, so a
+      # blocked, failed or missing PR check fails the run without stopping routing.
       - name: Compare schedule content and inspect pending reviews
         id: diff
+        if: steps.zet.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
           ACTIVE_TRAINS: ${{ steps.rail.outputs.active_trains }}
         run: |
-          ZET_SHA=$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)
-          RAIL_SHA=$(python3 scripts/gtfs-content.py data/gtfs/hzpp-zagreb.zip)
-          python3 scripts/gtfs_roll.py plan "$ZET_SHA" "$RAIL_SHA"
+          python3 scripts/gtfs_roll.py plan "$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)" "$RAIL_SHA"
           echo "date=$(TZ=Europe/Zagreb date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
           echo "weekday=$([ "$(TZ=Europe/Zagreb date +%u)" -lt 6 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          echo "RAIL_SHA=$RAIL_SHA" >> "$GITHUB_ENV"
 
       - name: Record only the feeds selected for generation
         if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'true'
         env:
-          ZET_SHA: ${{ steps.diff.outputs.zet_sha }}
+          ZET_SHA: ${{ steps.select.outputs.zet_sha }}
         run: |
           {
             echo "CHECKSUMS<<__CHK__"
@@ -82,23 +124,6 @@ jobs:
             (cd data/gtfs && sha256sum hzpp.zip hzpp-zagreb.zip)
             echo "__CHK__"
           } >> "$GITHUB_ENV"
-
-      - name: Sync live routing every day regardless of page generation
-        uses: appleboy/ssh-action@v1
-        env:
-          ZET_SHA: ${{ steps.diff.outputs.zet_sha }}
-          DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          command_timeout: 60m
-          envs: ZET_SHA,RAIL_SHA,GITHUB_SHA,DEFER_UNTIL
-          script: |
-            set -eu
-            cd /opt/doseg
-            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-            bash scripts/refresh-gtfs.sh --sync
 
       - name: Defer weekday reach regeneration until Monday
         if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'false'
@@ -110,7 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REGEN_BRANCH: ${{ steps.diff.outputs.branch }}
-          ZET_SHA: ${{ steps.diff.outputs.zet_sha }}
+          ZET_SHA: ${{ steps.select.outputs.zet_sha }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
@@ -139,7 +164,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TITLE="GTFS refresh needs attention"
-          BODY="Refresh failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check feed validation, graph sync, generation and PR CI (including Actions approval). Graph and pages may differ."
+          BODY="Refresh failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check the ZET download, feed validation, graph sync, generation and refresh PR CI. Graph and pages may differ."
           issue=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number')
           if [ -n "$issue" ]; then
             gh issue comment "$issue" --body "$BODY"

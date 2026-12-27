@@ -47,39 +47,61 @@ def reviews(head):
                   "do not merge it in place of this schedule. Review separately.")
 
 
-def check_ci(pr, attempts=1):
+def check_ci(pr, attempts=1, dispatch=False):
     if pr["mergeable"] == "CONFLICTING":
         sys.exit(f"::error::Resolve conflicts on {pr['url']} before publication")
     for attempt in range(attempts):
         if attempt:
             time.sleep(10)
-        runs = json.loads(gh("run", "list", "--workflow", "ci.yml", "--event", "pull_request",
-                             "--commit", pr["headRefOid"], "--limit", "1",
-                             "--json", "status,conclusion,url"))
-        if runs:
-            run = runs[0]
+        # GITHUB_TOKEN pull requests get a jobless action_required run; only a run
+        # that executes jobs on this exact head says anything about it.
+        runs = json.loads(gh("run", "list", "--workflow", "ci.yml", "--limit", "20",
+                             "--json", "status,conclusion,url,event",
+                             "--commit", pr["headRefOid"]))
+        started = [run for run in runs if run.get("conclusion") != "action_required"]
+        if started:
+            run = started[0]
             print(pr["url"], run)
             if run["status"] in ("queued", "in_progress", "requested", "pending"):
                 return
             if run["conclusion"] == "success":
                 return
-            sys.exit(f"::error::CI blocked or failed on {pr['url']}: {run}")
-    sys.exit(f"::error::No PR CI for {pr['url']} at {pr['headRefOid']}. "
-             "Check Actions approvals and trigger normal PR checks before merging.")
+            sys.exit(f"::error::CI failed on {pr['url']}: {run}")
+        if dispatch and not attempt:
+            try:
+                gh("workflow", "run", "ci.yml", "--ref", pr["headRefName"])
+            except subprocess.CalledProcessError:
+                sys.exit(f"::error::Could not dispatch CI on {pr['url']}. A branch cut before ci.yml "
+                         "accepted workflow_dispatch still needs its run approved in Actions.")
+    sys.exit(f"::error::CI blocked or missing on {pr['url']} at {pr['headRefOid']}. "
+             "Run CI on that head before merging.")
 
 
-def plan(feeds, defer_until=None, active_trains=0):
+def output(**values):
+    with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        for name, value in values.items():
+            print(f"{name}={value}", file=out)
+
+
+def select(feeds, defer_until=None, active_trains=0):
+    """Pick the feeds to route on. Runs before the sync, so it never asks GitHub."""
     if defer_until:
         zet, rail = main_feeds()
         if feeds[1] != rail and active_trains <= 0:
             sys.exit("::error::Future ZET: changed rail requires HŽPP service in Zagreb today")
         print(f"Deferring {feeds[0]} until {defer_until}; retaining ZET {zet} subject to server validation")
         feeds = (zet, feeds[1])
+    output(zet_sha=feeds[0])
+    return feeds
+
+
+def plan(feeds, defer_until=None, active_trains=0):
+    feeds = select(feeds, defer_until, active_trains)
     head = branch(*feeds)
     changed = feeds != main_feeds()
     pr = reviews(head) if changed else None
     if pr:
-        check_ci(pr)
+        check_ci(pr, attempts=7, dispatch=True)
     regenerate = changed and not pr
     if regenerate:
         refs = subprocess.check_output(["git", "ls-remote", "--heads", "origin", head])
@@ -87,9 +109,7 @@ def plan(feeds, defer_until=None, active_trains=0):
             sys.exit(f"::error::{head} already exists without an open review. "
                      "Inspect the branch and any closed PR before retrying.")
     print(f"Schedule changed: {changed}; regenerate: {regenerate}; branch: {head}")
-    with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-        print(f"zet_sha={feeds[0]}", file=out)
-        print(f"branch={head}\nregenerate={str(regenerate).lower()}", file=out)
+    output(branch=head, regenerate=str(regenerate).lower())
 
 
 def publish(head, date, last, trips, defer_until=None, active_trains=None):
@@ -107,7 +127,7 @@ def publish(head, date, last, trips, defer_until=None, active_trains=None):
         pr = reviews(head)
     if not pr:
         sys.exit(f"::error::No open PR found for pushed branch {head}")
-    check_ci(pr, attempts=7)
+    check_ci(pr, attempts=7, dispatch=True)
 
 
 def publication_start(mtime):
@@ -141,8 +161,9 @@ def watch(live, deployed, mtimes):
 
 if __name__ == "__main__":
     command, *args = sys.argv[1:]
-    if command == "plan":
-        plan(tuple(args), os.environ.get("DEFER_UNTIL"), int(os.environ.get("ACTIVE_TRAINS", "0")))
+    if command in ("select", "plan"):
+        step = select if command == "select" else plan
+        step(tuple(args), os.environ.get("DEFER_UNTIL"), int(os.environ.get("ACTIVE_TRAINS", "0")))
     elif command == "publish":
         publish(*args, defer_until=os.environ.get("DEFER_UNTIL"), active_trains=os.environ.get("ACTIVE_TRAINS"))
     elif command == "service":

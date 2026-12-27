@@ -165,6 +165,59 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "CI"):
                 roll.check_ci(self.pr)
 
+    @patch("gtfs_roll.time.sleep")
+    @patch("gtfs_roll.gh")
+    def test_blocked_or_missing_ci_is_dispatched_once_on_the_review_branch(self, gh, sleep):
+        blocked = {"status": "completed", "conclusion": "action_required", "event": "pull_request"}
+        for before in ([], [blocked]):
+            gh.reset_mock()
+            gh.side_effect = [json.dumps(before), "", json.dumps(before),
+                              json.dumps([{"status": "queued", "event": "workflow_dispatch"}, *before])]
+            roll.check_ci(self.pr, attempts=7, dispatch=True)
+            self.assertEqual([call.args for call in gh.call_args_list if call.args[0] == "workflow"],
+                             [("workflow", "run", "ci.yml", "--ref", self.pr["headRefName"])])
+            self.assertEqual(gh.call_args.args[-2:], ("--commit", "abc"))
+        gh.reset_mock()
+        gh.side_effect = lambda *args: "" if args[0] == "workflow" else json.dumps([blocked])
+        with self.assertRaisesRegex(SystemExit, "blocked or missing"):
+            roll.check_ci(self.pr, attempts=7, dispatch=True)
+        self.assertEqual(sum(call.args[0] == "workflow" for call in gh.call_args_list), 1)
+
+    @patch("gtfs_roll.gh")
+    def test_refused_dispatch_and_failed_ci_stop_the_review(self, gh):
+        gh.side_effect = ["[]", subprocess.CalledProcessError(1, "gh")]
+        with self.assertRaisesRegex(SystemExit, "Could not dispatch CI"):
+            roll.check_ci(self.pr, attempts=7, dispatch=True)
+        gh.reset_mock()
+        gh.side_effect = ['[{"status":"completed","conclusion":"failure","event":"workflow_dispatch"},'
+                          '{"status":"completed","conclusion":"action_required"}]']
+        with self.assertRaisesRegex(SystemExit, "CI failed"):
+            roll.check_ci(self.pr, attempts=7, dispatch=True)
+        self.assertEqual(gh.call_count, 1)
+
+    @patch("gtfs_roll.time.time", return_value=datetime(2026, 12, 23, 12, tzinfo=roll.ZAGREB).timestamp())
+    @patch("gtfs_roll.gh")
+    def test_watch_accepts_dispatched_ci_without_dispatching(self, gh, clock):
+        blocked = {"status": "completed", "conclusion": "action_required"}
+        passed = {"status": "completed", "conclusion": "success", "event": "workflow_dispatch"}
+        gh.side_effect = [json.dumps([self.pr]), json.dumps([passed, blocked])]
+        roll.watch(self.next, self.feeds, (clock(), 0))
+        gh.side_effect = [json.dumps([self.pr]), json.dumps([blocked])]
+        with self.assertRaisesRegex(SystemExit, "blocked or missing"):
+            roll.watch(self.next, self.feeds, (clock(), 0))
+        self.assertNotIn("workflow", [call.args[0] for call in gh.call_args_list])
+
+    @patch("gtfs_roll.gh")
+    def test_routing_sync_never_waits_for_review_or_ci(self, gh):
+        with tempfile.NamedTemporaryFile() as output, patch.dict(os.environ, GITHUB_OUTPUT=output.name):
+            roll.select(self.next)
+            self.assertEqual(output.read().decode(), "zet_sha=new\n")
+        gh.assert_not_called()
+        workflow = (Path(__file__).parents[1] / ".github/workflows/update-data.yml").read_text()
+        steps = [workflow.index(step) for step in ("gtfs_roll.py select", "refresh-gtfs.sh --sync",
+                                                   "gtfs_roll.py plan", "gtfs_roll.py publish")]
+        self.assertEqual(steps, sorted(steps))
+
     @patch("gtfs_roll.gh", return_value="[]")
     @patch("gtfs_roll.time.time", return_value=datetime(2026, 12, 23, 12, tzinfo=roll.ZAGREB).timestamp())
     def test_watch_main_and_deployed_independently(self, clock, gh):
@@ -272,3 +325,69 @@ fi"""
             self.assertNotEqual(subprocess.run(cmd, cwd=root, env=env).returncode, 0)
             self.assertEqual(ZipFile(rail).read("calendar.txt"), b"previous")
             self.assertEqual((root / "log").read_text().splitlines(), ["rebuild"] * 5)
+
+
+class OutageTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "scripts").mkdir()
+        (self.root / "data/gtfs").mkdir(parents=True)
+        for name in ("refresh-gtfs.sh", "gtfs-content.py", "zet_service.py", "gtfs_roll.py"):
+            shutil.copy(Path(__file__).with_name(name), self.root / "scripts")
+        docker = 'if [ "$2" = exec ]; then cat health; else echo "$@" >> restarts; cp after health; fi'
+        curl = 'echo "$@" >> downloads\necho partial > data/gtfs/zet.zip.new\nexit 28'
+        for command, script in {"git": "echo main", "curl": curl, "docker": docker}.items():
+            (self.root / command).write_text("#!/bin/sh\n" + script + "\n")
+            (self.root / command).chmod(0o755)
+        self.today = datetime.now(ZoneInfo("Europe/Zagreb")).date()
+        self.zet = self.root / "data/gtfs/zet.zip"
+        zet_fixture(self.zet, self.today - timedelta(days=9), self.today + timedelta(days=20))
+        self.held = self.zet.read_bytes()
+        self.health("health", self.today - timedelta(days=3))
+        self.health("after", self.today)
+
+    def health(self, name, day, fallback=False):
+        (self.root / name).write_text(json.dumps(
+            dict(status="ok", feed=dict(serviceDate=str(day), fallback=fallback))))
+
+    def sync(self, **env):
+        env = {**os.environ, "GITHUB_SHA": "main", "REGEN_LOCK": str(self.root / "lock"),
+               "PATH": f"{self.root}:{os.environ['PATH']}", **env}
+        code = subprocess.run(["bash", "scripts/refresh-gtfs.sh", "--sync"], cwd=self.root, env=env).returncode
+        self.assertEqual(self.zet.read_bytes(), self.held)
+        self.assertFalse((self.root / "data/gtfs/zet.zip.new").exists())
+        return code
+
+    def restarts(self):
+        path = self.root / "restarts"
+        return path.read_text().splitlines() if path.exists() else []
+
+    def test_runner_outage_rolls_only_the_service_day(self):
+        self.assertEqual(self.sync(ZET_UNREACHABLE="true", ZET_SHA="", RAIL_SHA=""), 0)
+        self.assertEqual(len(self.restarts()), 1)
+        self.assertIn("--no-deps", self.restarts()[0])
+        self.assertTrue(self.restarts()[0].endswith(" isochrone"))
+        self.assertEqual(self.sync(ZET_UNREACHABLE="true"), 0)
+        self.assertEqual(len(self.restarts()), 1)
+        self.assertFalse((self.root / "downloads").exists())
+
+    def test_outage_refuses_an_expired_feed_or_another_revision(self):
+        self.assertNotEqual(self.sync(ZET_UNREACHABLE="true", GITHUB_SHA="other"), 0)
+        zet_fixture(self.zet, self.today - timedelta(days=9), self.today - timedelta(days=1))
+        self.held = self.zet.read_bytes()
+        self.assertNotEqual(self.sync(ZET_UNREACHABLE="true"), 0)
+        self.assertEqual(self.restarts(), [])
+
+    def test_outage_fails_when_the_day_does_not_roll(self):
+        for day, fallback in ((self.today - timedelta(days=3), False), (self.today, True)):
+            self.health("after", day, fallback)
+            self.assertNotEqual(self.sync(ZET_UNREACHABLE="true"), 0)
+
+    def test_server_outage_rolls_the_day_then_fails(self):
+        self.assertNotEqual(self.sync(ZET_UNREACHABLE="false", ZET_SHA="0" * 64, RAIL_SHA="new"), 0)
+        self.assertEqual(len(self.restarts()), 1)
+        self.assertIn("--no-deps", self.restarts()[0])
+        self.assertEqual(json.loads((self.root / "health").read_text())["feed"]["serviceDate"], str(self.today))
+        self.assertIn("--connect-timeout 10", (self.root / "downloads").read_text())

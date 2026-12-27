@@ -1,9 +1,8 @@
 //! Per-line page data for the /linije/[broj] pSEO pages.
 //!
 //! Queries OTP for three representative service dates (weekday / Saturday /
-//! Sunday — probing two candidates each to dodge holidays), picks the dominant
-//! pattern per direction, and writes one JSON per line plus an index under
-//! data/linije/. Run with `cargo run --release --bin transit-scorer -- --line-pages`.
+//! Sunday, see `service_days`), picks the dominant pattern per direction, and
+//! writes one JSON per line plus an index under data/linije/. Run with `cargo run --release --bin transit-scorer -- --line-pages`.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -17,6 +16,7 @@ use crate::geo::{KM_PER_DEG_LAT, fast_dist_km};
 use crate::route_stats::{
     compute_headway, decode_polyline, format_time, polyline_distance_km, round1,
 };
+use crate::service_days::{ServiceDays, WEEKDAYS};
 
 /// OTP's Polyline scalar — only needed as an opaque String.
 type Polyline = String;
@@ -263,23 +263,6 @@ fn total_trips(patterns: &[get_line_patterns::GetLinePatternsPatterns]) -> usize
         .sum()
 }
 
-/// Day-type kinds for representative-date picking.
-#[derive(Clone, Copy)]
-pub(crate) enum DayKind {
-    Weekday,
-    Saturday,
-    Sunday,
-}
-
-/// Feed validity window in epoch days, from OTP's serviceTimeRange.
-pub(crate) fn fetch_service_range_days(otp_url: &str) -> (i64, i64) {
-    let range = crate::otp::service_time_range(otp_url)
-        .unwrap_or_else(|e| panic!("OTP serviceTimeRange request failed: {e}"));
-    let start = range["start"].as_i64().unwrap_or(0);
-    let end = range["end"].as_i64().unwrap_or(0);
-    (start / 86400, end / 86400)
-}
-
 pub(crate) fn epoch_days_today() -> i64 {
     (std::time::SystemTime::now()
         .duration_since(std::time::SystemTime::UNIX_EPOCH)
@@ -293,62 +276,42 @@ pub(crate) fn format_epoch_days(days: i64) -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
-/// Candidate dates for a day kind inside the feed window, preference-ordered.
-/// Weekday prefers Tue/Wed/Thu (least likely to be holiday-adjacent).
-fn candidate_dates(kind: DayKind, today: i64, last_day: i64) -> Vec<String> {
-    // (epoch_days + 4) % 7: 0 = Sunday … 6 = Saturday (1970-01-01 was a Thursday)
-    let wanted: &[i64] = match kind {
-        DayKind::Weekday => &[2, 3, 4, 1, 5], // tue, wed, thu, mon, fri
-        DayKind::Saturday => &[6],
-        DayKind::Sunday => &[0],
+/// Fetch one day type on the date that stands for its ordinary schedule. Panics
+/// when OTP has no trips then: its graph was built from another feed.
+fn fetch_ordinary_day(
+    otp_url: &str,
+    days: &ServiceDays,
+    label: &str,
+    weekdays: &[i64],
+) -> (String, Vec<get_line_patterns::GetLinePatternsPatterns>) {
+    let Some(day) = days.ordinary(weekdays, epoch_days_today()) else {
+        eprintln!("  {label}: no service in the feed!");
+        return (String::new(), Vec::new());
     };
-    let mut out: Vec<String> = Vec::new();
-    for &w in wanted {
-        for d in today..=last_day.min(today + 13) {
-            if (d + 4) % 7 == w {
-                out.push(format_epoch_days(d));
-            }
-        }
-    }
-    out
+    let date = format_epoch_days(day);
+    let patterns = fetch_patterns(otp_url, &date);
+    let n = total_trips(&patterns);
+    eprintln!("  {label}: {date} ({n} trips)");
+    assert!(
+        n > 0,
+        "OTP has no trips on {date}; is its graph built from zet.zip?"
+    );
+    (date, patterns)
 }
 
-/// Fetch a day type from candidate dates inside the feed window. Probes until a
-/// date with service is found, then one more candidate and keeps the busier
-/// one (a public holiday on the first pick would undercount).
-pub(crate) fn pick_date_and_fetch(
-    otp_url: &str,
-    kind: DayKind,
-    label: &str,
-    today: i64,
-    last_day: i64,
-) -> (String, Vec<get_line_patterns::GetLinePatternsPatterns>) {
-    let mut best: Option<(
-        String,
-        Vec<get_line_patterns::GetLinePatternsPatterns>,
-        usize,
-    )> = None;
-    for date in candidate_dates(kind, today, last_day) {
-        let patterns = fetch_patterns(otp_url, &date);
-        let n = total_trips(&patterns);
-        eprintln!("  {label}: {date} ({n} trips)");
-        match best {
-            Some((_, _, best_n)) => {
-                if n > best_n {
-                    best = Some((date, patterns, n));
-                }
-                break; // one extra probe after the first hit — done
-            }
-            None if n > 0 => best = Some((date, patterns, n)),
-            None => {}
-        }
-    }
-    if let Some((date, patterns, _)) = best {
-        (date, patterns)
-    } else {
-        eprintln!("  {label}: no service found in feed window!");
-        (String::new(), Vec::new())
-    }
+/// Refuse to bake reach measured on another day than the published weekday: the
+/// live server routes on today, which may be a holiday. An unreachable server is
+/// left to the per-page calls, which then omit reach.
+pub(crate) fn assert_reach_day(isochrone_url: &str, weekday: &str) {
+    let Ok(mut resp) = ureq::get(format!("{isochrone_url}/health")).call() else {
+        return;
+    };
+    let health: serde_json::Value = resp.body_mut().read_json().unwrap_or_default();
+    let served = health["feed"]["serviceDate"].as_str().unwrap_or("unknown");
+    assert!(
+        served == weekday,
+        "Isochrone server routes on {served}, pages publish {weekday}. Start it with SERVICE_DATE={weekday}."
+    );
 }
 
 /// Merge the three per-date fetches into one pattern map keyed by OTP code.
@@ -594,27 +557,15 @@ pub(crate) fn line_is_night(patterns: &[&MergedPattern], pattern_idxs: &[usize])
 }
 
 /// Fetch the three representative service dates and merge them into one pattern
-/// map. The date probe is clamped INTO the feed window (keeping a ≥7-day tail) so
-/// a lapsed feed degrades to its last valid week instead of returning nothing.
+/// map.
 pub(crate) fn fetch_and_merge(
     otp_url: &str,
+    data_dir: &Path,
 ) -> (ServiceDates, indexmap::IndexMap<String, MergedPattern>) {
-    let (first_day, last_day) = fetch_service_range_days(otp_url);
-    let today = epoch_days_today()
-        .min(last_day.saturating_sub(7))
-        .max(first_day);
-    eprintln!(
-        "  feed window: {} – {} (probing from {})",
-        format_epoch_days(first_day),
-        format_epoch_days(last_day),
-        format_epoch_days(today),
-    );
-    let (date_radni, p_radni) =
-        pick_date_and_fetch(otp_url, DayKind::Weekday, "radni dan", today, last_day);
-    let (date_sub, p_sub) =
-        pick_date_and_fetch(otp_url, DayKind::Saturday, "subota", today, last_day);
-    let (date_ned, p_ned) =
-        pick_date_and_fetch(otp_url, DayKind::Sunday, "nedjelja", today, last_day);
+    let days = ServiceDays::load(data_dir);
+    let (date_radni, p_radni) = fetch_ordinary_day(otp_url, &days, "radni dan", WEEKDAYS);
+    let (date_sub, p_sub) = fetch_ordinary_day(otp_url, &days, "subota", &[6]);
+    let (date_ned, p_ned) = fetch_ordinary_day(otp_url, &days, "nedjelja", &[0]);
     let merged = merge_patterns([p_radni, p_sub, p_ned]);
     eprintln!("  {} tram/bus patterns merged", merged.len());
     (
@@ -944,7 +895,10 @@ pub fn generate(
     data_dir: &Path,
 ) {
     eprintln!("Fetching line patterns from OTP ({otp_url})...");
-    let (service_dates, merged) = fetch_and_merge(otp_url);
+    let (service_dates, merged) = fetch_and_merge(otp_url, data_dir);
+    if !skip_isochrone {
+        assert_reach_day(isochrone_url, &service_dates.radni_dan);
+    }
     let patterns: Vec<&MergedPattern> = merged.values().collect();
 
     let lines = dominant_lines(&patterns);

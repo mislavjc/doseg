@@ -14,6 +14,7 @@ mod network_stats;
 mod osm;
 mod otp;
 mod route_stats;
+mod service_days;
 mod stop_pages;
 mod transit_graph;
 mod walk_expand;
@@ -124,22 +125,13 @@ fn days_to_ymd(days: i64) -> (i64, usize, i64) {
     (y, month, remaining + 1)
 }
 
-/// Find the next occurrence of the given day of the week from today. Returns YYYY-MM-DD.
-fn next_date_for_day(day: &str) -> String {
-    let target_idx = VALID_DAYS.iter().position(|&d| d == day).unwrap();
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::SystemTime::UNIX_EPOCH)
-        .unwrap()
-        .as_secs();
-    // day of week: Thursday 1970-01-01 was day 4
-    let today_idx = ((now / 86400 + 4) % 7) as usize;
-    let mut days_ahead = i64::from(target_idx as i32 - today_idx as i32);
-    if days_ahead <= 0 {
-        days_ahead += 7;
-    }
-    let target_secs = now as i64 + days_ahead * 86400;
-    let (y, month, day_num) = days_to_ymd(target_secs / 86400);
-    format!("{y:04}-{month:02}-{day_num:02}")
+/// The date that stands for the ordinary schedule on the given weekdays (0 =
+/// Sunday). Returns YYYY-MM-DD.
+fn ordinary_date(weekdays: &[i64]) -> String {
+    service_days::ServiceDays::load(Path::new("../data"))
+        .ordinary(weekdays, line_pages::epoch_days_today())
+        .map(line_pages::format_epoch_days)
+        .expect("The ZET feed has no service on that day of the week")
 }
 
 fn parse_args() -> Args {
@@ -229,7 +221,10 @@ fn parse_args() -> Args {
         }
     }
 
-    let service_date = day.as_ref().map(|d| next_date_for_day(d));
+    let service_date = day.as_ref().map(|d| {
+        let weekday = VALID_DAYS.iter().position(|v| v == d).unwrap();
+        ordinary_date(&[weekday as i64])
+    });
 
     Args {
         grid_m,
@@ -579,6 +574,11 @@ struct DistrictResult {
 }
 
 fn main() {
+    // For regen-data.sh, which starts the reach server on this day.
+    if std::env::args().any(|a| a == "--ordinary-weekday") {
+        println!("{}", ordinary_date(service_days::WEEKDAYS));
+        return;
+    }
     let args = parse_args();
 
     // Standalone line-page generation: no walk graph / OSM / scoring needed.

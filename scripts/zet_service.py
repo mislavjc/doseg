@@ -18,7 +18,22 @@ def date(value):
     return datetime.strptime(value, "%Y%m%d").date()
 
 
+def service_days(path):
+    """Tram and bus services running on each date."""
+    active, _, _ = calendar(path)
+    days = {}
+    for service, dates in active.items():
+        for day in dates:
+            days.setdefault(day, set()).add(service)
+    return {day: frozenset(services) for day, services in days.items()}
+
+
 def schedule(path):
+    active, trips, start = calendar(path)
+    return set().union(*active.values()), trips, start
+
+
+def calendar(path):
     with ZipFile(path) as archive:
         def rows(name):
             with archive.open(name) as source:
@@ -58,7 +73,7 @@ def schedule(path):
             value = next(rows("feed_info.txt")).get("feed_start_date")
             if value:
                 start = date(value)
-    return set().union(*active.values()), trips, start
+    return active, trips, start
 
 
 def handoff(path, today, allow_future=False):

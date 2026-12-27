@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-24T00:00:00.000Z",
+  "generatedAt": "2026-12-27T00:00:00.000Z",
   "serviceDates": {
-    "radniDan": "2027-01-05",
-    "subota": "2027-01-02",
-    "nedjelja": "2027-01-03"
+    "radniDan": "2027-01-07",
+    "subota": "2027-01-09",
+    "nedjelja": "2027-01-10"
   },
   "stops": [
     {
@@ -2261,7 +2261,7 @@
       "name": "Galženica",
       "kvart": null,
       "mode": "bus",
-      "lineCount": 3,
+      "lineCount": 4,
       "lat": 45.71275,
       "lon": 16.06748
     },
@@ -2342,9 +2342,9 @@
       "name": "Glavni kolodvor",
       "kvart": "Trnje",
       "mode": "both",
-      "lineCount": 25,
+      "lineCount": 24,
       "lat": 45.80403,
-      "lon": 15.9782
+      "lon": 15.97819
     },
     {
       "slug": "glavnica-donja-okr",
@@ -5051,9 +5051,9 @@
       "name": "Lisinski",
       "kvart": "Trnje",
       "mode": "both",
-      "lineCount": 20,
-      "lat": 45.79955,
-      "lon": 15.97906
+      "lineCount": 19,
+      "lat": 45.79956,
+      "lon": 15.97905
     },
     {
       "slug": "livadarski-put",
@@ -6131,8 +6131,8 @@
       "name": "Muzej suv.umjetnosti",
       "kvart": "Novi Zagreb - zapad",
       "mode": "both",
-      "lineCount": 17,
-      "lat": 45.77768,
+      "lineCount": 16,
+      "lat": 45.77765,
       "lon": 15.98042
     },
     {
@@ -6420,8 +6420,8 @@
       "kvart": "Novi Zagreb - istok",
       "mode": "bus",
       "lineCount": 6,
-      "lat": 45.73944,
-      "lon": 16.0051
+      "lat": 45.73931,
+      "lon": 16.00523
     },
     {
       "slug": "odra-novi-zagreb-istok",
@@ -9921,8 +9921,8 @@
       "kvart": null,
       "mode": "bus",
       "lineCount": 4,
-      "lat": 45.71194,
-      "lon": 16.0774
+      "lat": 45.71188,
+      "lon": 16.07741
     },
     {
       "slug": "velika-kosnica",

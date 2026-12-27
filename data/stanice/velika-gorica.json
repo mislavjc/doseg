@@ -2,8 +2,8 @@
   "slug": "velika-gorica",
   "name": "Velika Gorica",
   "kvart": null,
-  "lat": 45.71194,
-  "lon": 16.0774,
+  "lat": 45.71188,
+  "lon": 16.07741,
   "mode": "bus",
   "bothDirections": false,
   "lineCount": 4,
@@ -55,7 +55,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": null
+      "allDayHeadwayMin": 90.0
     },
     {
       "broj": "330",
@@ -84,10 +84,10 @@
   ],
   "hero": {
     "bbox": [
-      16.07533,
-      45.7105,
-      16.07946,
-      45.71338
+      16.07535,
+      45.71044,
+      16.07948,
+      45.71332
     ],
     "lines": [
       {

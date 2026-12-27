@@ -112,6 +112,10 @@ export function SljedeciPolasci({
           />
         ))}
       </div>
+      <p className="mt-3 font-heros text-body text-ink-muted">
+        Prema uobičajenom rasporedu. Blagdanima i za školskih praznika ZET može
+        voziti drukčije.
+      </p>
       <a
         href="#vozni-red"
         className="mt-3 inline-block font-mono text-label text-zg-blue transition-colors hover:text-navy"

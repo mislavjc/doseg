@@ -3563,7 +3563,9 @@ async fn handle_occupancy(
 /// isochrones would go walk-only. Returns None on any error — runway is a
 /// best-effort signal, never a startup blocker.
 fn fetch_feed_end_epoch(otp_url: &str) -> Option<i64> {
-    otp::service_time_range(otp_url).ok()?.get("end")?.as_i64()
+    let body = serde_json::json!({ "query": "{ serviceTimeRange { start end } }" });
+    let resp: serde_json::Value = otp::post_json(otp_url, &body).ok()?;
+    resp["data"]["serviceTimeRange"]["end"].as_i64()
 }
 
 #[tokio::main]
@@ -3582,6 +3584,9 @@ async fn main() {
     // "wildly less than it should be"). Guard against that by stepping back one
     // week at a time (same weekday → same service level) until we hit a day
     // with real scheduled service.
+    // SERVICE_DATE pins the day instead, so page data can bake the reach of an
+    // ordinary weekday during a holiday week.
+    let pinned = std::env::var("SERVICE_DATE").ok().filter(|d| !d.is_empty());
     let today_days = {
         let now = unix_now();
         ((now + zagreb_offset(now)) as u64) / 86400
@@ -3591,7 +3596,9 @@ async fn main() {
     let mut svc_days = today_days;
     loop {
         let (y, m, d) = days_to_ymd(svc_days);
-        let date = format!("{y:04}-{m:02}-{d:02}");
+        let date = pinned
+            .clone()
+            .unwrap_or_else(|| format!("{y:04}-{m:02}-{d:02}"));
         println!("Loading transit graph from OTP at {otp_url} for {date}...");
         transit_graph = otp::fetch_and_build_graph(&otp_url, Some(&date));
         let departures: usize = transit_graph
@@ -3607,6 +3614,10 @@ async fn main() {
             }
             break;
         }
+        assert!(
+            pinned.is_none(),
+            "No scheduled service on SERVICE_DATE {date}"
+        );
         // Cap the walk-back so a genuinely empty feed fails loudly instead of
         // hammering OTP forever.
         if today_days - svc_days >= 7 * 8 {
@@ -3620,7 +3631,7 @@ async fn main() {
     // Freshness signals for /health: the date actually used, whether it's a
     // fallback, and how many days of schedule the feed still has.
     let (sy, sm, sd) = days_to_ymd(svc_days);
-    let feed_service_date = format!("{sy:04}-{sm:02}-{sd:02}");
+    let feed_service_date = pinned.unwrap_or_else(|| format!("{sy:04}-{sm:02}-{sd:02}"));
     let feed_fallback = svc_days != today_days;
     let feed_runway_days = fetch_feed_end_epoch(&otp_url).map(|end| (end - unix_now()) / 86400);
     if let Some(days) = feed_runway_days {

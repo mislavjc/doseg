@@ -14,7 +14,7 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "5:26",
+  "firstDeparture": "5:25",
   "lastDeparture": "1:08",
   "directionGroups": 1,
   "lines": [
@@ -39,12 +39,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 6.9,
+      "peakHeadwayMin": 6.7,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 8.2
+      "allDayHeadwayMin": 7.7
     },
     {
       "broj": "13",
@@ -69,7 +69,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 54.8
+      "allDayHeadwayMin": 55.0
     }
   ],
   "neighbors": [

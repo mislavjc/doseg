@@ -759,12 +759,6 @@
         "terminal": "Glavni kolodvor"
       },
       {
-        "broj": "313",
-        "mode": "bus",
-        "isNight": false,
-        "terminal": "Glavni kolodvor"
-      },
-      {
         "broj": "315",
         "mode": "bus",
         "isNight": false,

@@ -12,7 +12,7 @@
     "172"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "1:50",
+  "lastDeparture": "1:40",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 11.5,
+      "peakHeadwayMin": 8.7,
       "peakRangeMin": [
-        10,
-        14
+        7,
+        9
       ],
-      "allDayHeadwayMin": 14.4
+      "allDayHeadwayMin": 12.6
     }
   ],
   "neighbors": [

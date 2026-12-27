@@ -68,12 +68,12 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 12.9,
+      "peakHeadwayMin": 10.8,
       "peakRangeMin": [
-        12,
-        12
+        10,
+        11
       ],
-      "allDayHeadwayMin": 15.0
+      "allDayHeadwayMin": 12.3
     },
     {
       "broj": "116",

@@ -14,7 +14,7 @@
     "227",
     "228"
   ],
-  "firstDeparture": "4:25",
+  "firstDeparture": "4:30",
   "lastDeparture": "0:10",
   "directionGroups": 1,
   "lines": [
@@ -53,12 +53,12 @@
       "headsign": "Grač. dolje",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 16.5,
+      "peakHeadwayMin": 13.9,
       "peakRangeMin": [
-        16,
-        17
+        13,
+        14
       ],
-      "allDayHeadwayMin": 18.2
+      "allDayHeadwayMin": 17.1
     },
     {
       "broj": "228",

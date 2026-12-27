@@ -2013,7 +2013,7 @@
     2,
     2,
     2,
-    4,
+    2,
     0,
     0,
     0,
@@ -2070,11 +2070,10 @@
         {
           "hour": 28,
           "minutes": [
-            0,
-            50
+            0
           ],
           "dubravaDepot": [
-            50
+            0
           ]
         }
       ],
@@ -2112,11 +2111,10 @@
         {
           "hour": 28,
           "minutes": [
-            5,
-            45
+            5
           ],
           "dubravaDepot": [
-            45
+            5
           ]
         }
       ]
@@ -2417,11 +2415,11 @@
     "lon": 15.98015
   },
   "stats": {
-    "dailyDepartures": 14,
+    "dailyDepartures": 12,
     "firstDeparture": "23:57",
-    "lastDeparture": "28:50",
+    "lastDeparture": "28:00",
     "peakHeadwayMin": null,
-    "avgHeadwayMin": 48.7,
+    "avgHeadwayMin": 48.5,
     "travelTimeMin": 43.3,
     "distanceKm": 13.6
   }

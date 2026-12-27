@@ -15,7 +15,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:01",
-  "lastDeparture": "0:45",
+  "lastDeparture": "0:43",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 14.2,
+      "peakHeadwayMin": 12.4,
       "peakRangeMin": [
-        14,
-        14
+        12,
+        12
       ],
-      "allDayHeadwayMin": 14.7
+      "allDayHeadwayMin": 12.7
     },
     {
       "broj": "9",
@@ -53,12 +53,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
-        8
+        7
       ],
-      "allDayHeadwayMin": 8.6
+      "allDayHeadwayMin": 7.8
     },
     {
       "broj": "34",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 52.0
+      "allDayHeadwayMin": 51.4
     }
   ],
   "neighbors": [

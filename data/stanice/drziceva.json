@@ -20,7 +20,7 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:21",
+  "firstDeparture": "4:20",
   "lastDeparture": "0:59",
   "directionGroups": 4,
   "lines": [
@@ -31,12 +31,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.5,
+      "peakHeadwayMin": 7.8,
       "peakRangeMin": [
         8,
-        9
+        8
       ],
-      "allDayHeadwayMin": 10.0
+      "allDayHeadwayMin": 9.3
     },
     {
       "broj": "3",
@@ -45,12 +45,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 14.2,
+      "peakHeadwayMin": 12.5,
       "peakRangeMin": [
-        14,
-        14
+        12,
+        13
       ],
-      "allDayHeadwayMin": 14.7
+      "allDayHeadwayMin": 12.7
     },
     {
       "broj": "5",
@@ -73,12 +73,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 6.2,
       "peakRangeMin": [
-        7,
-        7
+        6,
+        6
       ],
-      "allDayHeadwayMin": 8.0
+      "allDayHeadwayMin": 7.6
     },
     {
       "broj": "7",
@@ -87,12 +87,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.0,
+      "peakHeadwayMin": 6.7,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 8.2
+      "allDayHeadwayMin": 7.7
     },
     {
       "broj": "8",
@@ -131,7 +131,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 52.8
+      "allDayHeadwayMin": 53.2
     },
     {
       "broj": "33",
@@ -142,7 +142,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.7
+      "allDayHeadwayMin": 48.5
     },
     {
       "broj": "35",
@@ -153,7 +153,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.2
+      "allDayHeadwayMin": 55.1
     }
   ],
   "neighbors": [

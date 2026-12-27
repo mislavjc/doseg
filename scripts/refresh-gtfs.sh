@@ -23,17 +23,42 @@ health() {
   docker compose exec -T isochrone curl -sf --max-time 10 http://localhost:3001/health
 }
 
+roll_service_day() {
+  local status
+  status=$(health)
+  if ! python3 scripts/gtfs_roll.py service <<< "$status"; then
+    echo "Refreshing isochrone for today's Zagreb service without rebuilding OTP."
+    docker compose up -d --no-deps --force-recreate --wait --wait-timeout 600 isochrone
+    health | python3 scripts/gtfs_roll.py service
+  fi
+}
+
+roll_on_disk() {
+  echo "::warning::ZET unreachable from $1; rolling the service day on the on-disk feed."
+  validate "$GTFS"
+  roll_service_day
+}
+
 if [ "${1:-}" = "--sync" ]; then
   exec 9>"${REGEN_LOCK:-/opt/doseg.lock}"
   flock -w 1800 9
   test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+  if [ "${ZET_UNREACHABLE:-}" = true ]; then
+    roll_on_disk "the runner"
+    exit 0
+  fi
   RAIL=data/gtfs/hzpp-zagreb.zip
   changes=()
   if [ -n "${DEFER_UNTIL:-}" ]; then
     echo "$ZET_SHA  $GTFS" | sha256sum -c -
     python3 scripts/zet_service.py "$GTFS" --until "$DEFER_UNTIL"
   elif ! echo "$ZET_SHA  $GTFS" | sha256sum -c --status; then
-    curl -fsSL --retry 3 -o "$GTFS.new" https://zet.hr/gtfs-scheduled/latest
+    if ! curl -fsSL --connect-timeout 10 --max-time 300 --retry 3 -o "$GTFS.new" https://zet.hr/gtfs-scheduled/latest; then
+      rm -f "$GTFS.new"
+      roll_on_disk "the server"
+      echo "::error::New ZET feed not applied; only the service day was rolled." >&2
+      exit 1
+    fi
     echo "$ZET_SHA  $GTFS.new" | sha256sum -c -
     validate "$GTFS.new"
     changes+=("$GTFS")
@@ -47,12 +72,7 @@ if [ "${1:-}" = "--sync" ]; then
     changes+=("$RAIL")
   fi
   if [ "${#changes[@]}" = 0 ]; then
-    status=$(health)
-    if ! python3 scripts/gtfs_roll.py service <<< "$status"; then
-      echo "Refreshing isochrone for today's Zagreb service without rebuilding OTP."
-      docker compose up -d --no-deps --force-recreate --wait --wait-timeout 600 isochrone
-      health | python3 scripts/gtfs_roll.py service
-    fi
+    roll_service_day
     exit 0
   fi
   for path in "${changes[@]}"; do

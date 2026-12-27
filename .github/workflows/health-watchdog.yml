@@ -40,7 +40,7 @@ jobs:
             H="$(docker compose exec -T isochrone curl -sf --max-time 10 http://localhost:3001/health)"
             echo "health: $H"
             python3 - "$H" <<'PY'
-            import json, sys
+            import json, subprocess, sys
             h = json.loads(sys.argv[1])
             errs = []
             if h.get("status") != "ok":
@@ -52,7 +52,11 @@ jobs:
                 errs.append(f"feed runway {feed.get('runwayDays')}d < 14d - weekly rolls are probably failing")
             rt = h.get("gtfsRt", {})
             if (rt.get("staleSec") or 0) > 3600:
-                errs.append(f"GTFS-RT snapshot stale for {rt.get('staleSec')}s - refresh loop likely wedged (restart isochrone)")
+                zet = subprocess.run(["curl", "-fsS", "-o", "/dev/null", "--connect-timeout", "10", "--max-time", "30",
+                                      "https://www.zet.hr/gtfs-rt-protobuf"]).returncode
+                cause = (f"ZET realtime feed unreachable from the server (curl {zet}); restarting isochrone will not help"
+                         if zet else "ZET answers, so the refresh loop is likely wedged (restart isochrone)")
+                errs.append(f"GTFS-RT snapshot stale for {rt.get('staleSec')}s - {cause}")
             if errs:
                 print("WATCHDOG BREACH: " + "; ".join(errs))
                 sys.exit(1)

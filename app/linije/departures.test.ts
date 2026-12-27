@@ -11,6 +11,7 @@ import {
   upcomingDepartures,
   whenLabel,
 } from "./departures"
+import { pinnedLine } from "./pinned-line"
 
 const day = (...hm: Array<[number, Array<number>]>) =>
   hm.map(([hour, minutes]) => ({ hour, minutes }))
@@ -58,7 +59,7 @@ describe("Sarajevska tram service", () => {
   )
 
   it("marks the 35 depot run after midnight on Saturday night", () => {
-    const { timetable } = loadLineData("35")!
+    const { timetable } = pinnedLine("35")
     expect(
       upcomingDepartures(timetable, 1, at("2026-12-20T04:29:00"))
     ).toMatchObject({
@@ -127,7 +128,7 @@ describe("ZET overnight service", () => {
   it.each(["31", "32", "33", "34", "172", "233"])(
     "keeps line %s running after 04:00",
     (broj) => {
-      const { timetable } = loadLineData(broj)!
+      const { timetable } = pinnedLine(broj)
       const now = at("2026-12-13T04:00:00")
       for (const [i, rows] of timetable.subota.entries()) {
         const first = nextDeparture(rows, 28 * 60)
@@ -143,7 +144,7 @@ describe("ZET overnight service", () => {
   it.each(["03:59", "04:00", "04:14", "04:15"])(
     "shows 04:15 at %s followed by Sunday runs",
     (time) => {
-      const { timetable } = loadLineData("172")!
+      const { timetable } = pinnedLine("172")
       const now = at(`2026-12-13T${time}:00`)
       expect(upcomingDepartures(timetable, 1, now)?.times.map(hhmm)).toEqual([
         "04:15",
@@ -169,7 +170,7 @@ describe("ZET overnight service", () => {
   it("shows Zagreb departures from Borongaj at 12:02 UTC", () => {
     const now = currentNow(new Date("2026-12-12T12:02:00Z"))
     expect(
-      upcomingDepartures(loadLineData("269")!.timetable, 0, now)?.times[0]
+      upcomingDepartures(pinnedLine("269").timetable, 0, now)?.times[0]
     ).toBe(13 * 60 + 15)
   })
 })

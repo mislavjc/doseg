@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { expect, test as base } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
-import { BASE_URL, E2E_NOW, UPSTREAM_URL } from "./env"
+import { E2E_NOW, UPSTREAM_URL } from "./env"
 
 // next start sends no CSP; Caddy adds it in production. Read it from the
 // Caddyfile so the browser enforces exactly what prod enforces.
@@ -21,12 +21,10 @@ function readCsp(): string {
 }
 const CSP = readCsp()
 
-const appOrigin = new URL(BASE_URL).origin
-
 /** Third parties that must never be recorded or reached: analytics. */
 const SILENCED = new Set(["plausible.io"])
 
-async function routeThroughFixtures(page: Page) {
+async function routeThroughFixtures(page: Page, appOrigin: string) {
   await page.context().route(
     (url) => url.origin !== appOrigin,
     async (route) => {
@@ -73,7 +71,7 @@ export type PageProblems = Array<string>
 export const test = base.extend<{ problems: PageProblems }>({
   // Auto: every test is hermetic and clock-pinned, whether it reads problems or not.
   problems: [
-    async ({ page }, use) => {
+    async ({ page, baseURL }, use) => {
       const problems: PageProblems = []
       page.on("console", (msg) => {
         if (msg.type() === "error") {
@@ -93,7 +91,10 @@ export const test = base.extend<{ problems: PageProblems }>({
         })
       })
       await page.clock.setFixedTime(new Date(E2E_NOW))
-      await routeThroughFixtures(page)
+      if (!baseURL) {
+        throw new Error("playwright.config.ts sets no baseURL")
+      }
+      await routeThroughFixtures(page, new URL(baseURL).origin)
       await use(problems)
     },
     { auto: true },

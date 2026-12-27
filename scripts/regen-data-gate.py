@@ -129,6 +129,7 @@ def main():
 
     # --- 4. Published dates stand for the ordinary schedule ---
     check_service_dates()
+    check_special_days()
 
     # --- 5. Hero maps: none missing, none blank (a broken map source) ---
     check_heroes()
@@ -172,6 +173,34 @@ def check_service_dates():
         if runs[days[day]] < max(runs.values()):
             fail(f"{path}: {value} runs a schedule used on {runs[days[day]]} of "
                  f"{runs.total()} such days, not the ordinary one")
+
+
+def check_special_days():
+    """Line pages must cover the feed's own dates, and a line must run one table on
+    all dates that share a set of services."""
+    days = service_days("data/gtfs/zet.zip")
+    index = load("data/linije/index.json")
+    first, last = min(days), max(days)
+    if index.get("feedDates") != {"first": first.isoformat(), "last": last.isoformat()}:
+        fail(f"data/linije/index.json: feedDates {index.get('feedDates')} are not the feed's {first} to {last}")
+    running = set()
+    for line in index["lines"]:
+        path = f"data/linije/{line['broj']}.json"
+        page = load(path)
+        tables = page["timetable"] | {str(n): rows for n, rows in enumerate(page["specialDays"]["variants"])}
+        special = page["specialDays"]["dates"]
+        by_services = {}
+        for day, services in days.items():
+            ordinary = {5: "subota", 6: "nedjelja"}.get(day.weekday(), "radniDan")
+            key = special.get(day.isoformat(), ordinary)
+            if key not in tables:
+                fail(f"{path}: {day} runs an unknown table {key}")
+            if by_services.setdefault(services, tables[key]) != tables[key]:
+                fail(f"{path}: {day} differs from other dates with the same services")
+            if any(tables[key]):
+                running.add(day)
+    if idle := sorted(set(days) - running):
+        fail(f"no line page has departures on {idle[0]}, though the feed does")
 
 
 def unfilter(ftype, row, prev, bpp):

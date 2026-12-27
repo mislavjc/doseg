@@ -1997,6 +1997,10 @@
       ]
     ]
   },
+  "specialDays": {
+    "dates": {},
+    "variants": []
+  },
   "related": {
     "sharedTerminal": [],
     "tramCrossings": [

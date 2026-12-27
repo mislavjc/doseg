@@ -4,25 +4,68 @@ import { useState } from "react"
 import { cn } from "@/lib/utils"
 
 import type { HourRow } from "@/lib/generated/HourRow"
-import type { LineTimetable } from "@/lib/generated/LineTimetable"
 
-import { currentNow, tableMinute, upcomingDepartures } from "./departures"
+import {
+  currentNow,
+  serviceDateAt,
+  tableMinute,
+  upcomingDepartures,
+} from "./departures"
 import type { Now } from "./departures"
+import { isSpecial, longDay, runs, tableKeyOn, tableRows } from "./service-day"
+import type { LineSchedule, TableKey } from "./service-day"
 import { SmjerToggle } from "./smjer-toggle"
 import { useClock } from "./use-clock"
 
 /**
  * Full timetable, all day types and both directions (Paper "Vozni red
  * tablice"). Server renders the plain table; after hydration the component
- * grays out departed times and marks the next departure with a blue chip.
+ * grays out departed times, marks the next departure with a blue chip and, on
+ * a day that does not run its ordinary table, puts that day's table first.
  * GTFS hours ≥ 24 are night service and display modulo 24.
  */
 
 const DAY_GROUPS = [
-  { key: "radniDan", label: "radni dan", missing: "ne vozi radnim danom" },
-  { key: "subota", label: "subota", missing: "ne vozi subotom" },
-  { key: "nedjelja", label: "nedjelja", missing: "ne vozi nedjeljom" },
+  { key: "radniDan", label: "radni dan", on: "radnim danom" },
+  { key: "subota", label: "subota", on: "subotom" },
+  { key: "nedjelja", label: "nedjelja", on: "nedjeljom" },
 ] as const
+
+interface DayGroup {
+  key: TableKey
+  label: string
+  /** The days this table is for, in the instrumental: "ne vozi subotom". */
+  on: string
+}
+
+function dayGroups(
+  schedule: LineSchedule,
+  now: Now | null
+): ReadonlyArray<DayGroup> {
+  const date = now && serviceDateAt(schedule, now)
+  if (!date || !isSpecial(schedule, date)) {
+    return DAY_GROUPS
+  }
+  const key = tableKeyOn(schedule, date)
+  const usual = DAY_GROUPS.find((group) => group.key === key)
+  const day = date === now.date ? `danas, ${longDay(date)}` : longDay(date)
+  return [
+    {
+      key,
+      label: usual ? `${day}, kao ${usual.on}` : day,
+      on: "danas",
+    },
+    ...DAY_GROUPS.flatMap((group) =>
+      group.key === key
+        ? []
+        : {
+            key: group.key,
+            label: `${group.label}, uobičajeno`,
+            on: group.on,
+          }
+    ),
+  ]
+}
 
 /** Union of both directions' hours, ascending (GTFS hours, may exceed 23). */
 function mergedHours(dirs: Array<Array<HourRow>>): Array<number> {
@@ -89,20 +132,21 @@ function MinuteCell({
 }
 
 function DayTable({
-  rows,
+  schedule,
   terminals,
   now,
   dayKey,
   nextDeps,
   activeDir,
 }: {
-  rows: Array<Array<HourRow>>
+  schedule: LineSchedule
   terminals: Array<string>
   now: Now | null
-  dayKey: keyof LineTimetable
+  dayKey: TableKey
   nextDeps: Array<number | null>
   activeDir: number
 }) {
+  const rows = tableRows(schedule, dayKey)
   const hours = mergedHours(rows)
 
   return (
@@ -125,7 +169,7 @@ function DayTable({
       </div>
       {hours.map((hour) => {
         const minute = now
-          ? tableMinute(now, dayKey, hour, hours[hours.length - 1])
+          ? tableMinute(schedule, now, dayKey, hour, hours[hours.length - 1])
           : null
         const isCurrentRow = minute !== null && Math.floor(minute / 60) === hour
         const rowPast = minute !== null && (hour + 1) * 60 <= minute
@@ -171,10 +215,10 @@ function DayTable({
 }
 
 export function VozniRed({
-  timetable,
+  schedule,
   terminals,
 }: {
-  timetable: LineTimetable
+  schedule: LineSchedule
   /** Departure terminal display name per direction. */
   terminals: Array<string>
 }) {
@@ -182,7 +226,7 @@ export function VozniRed({
   const now = clock ? currentNow(clock) : null
   const [activeDir, setActiveDir] = useState(0)
   const upcoming = terminals.map(
-    (_, i) => now && upcomingDepartures(timetable, i, now, 1)
+    (_, i) => now && upcomingDepartures(schedule, i, now, 1)
   )
 
   return (
@@ -198,9 +242,8 @@ export function VozniRed({
         </div>
       )}
 
-      {DAY_GROUPS.map((group, gi) => {
-        const rows = timetable[group.key]
-        const hasService = rows.some((dir) => dir.length > 0)
+      {dayGroups(schedule, now).map((group, gi) => {
+        const hasService = runs(tableRows(schedule, group.key))
         return (
           <div key={group.key} className={cn(gi > 0 && "pt-10")}>
             <p className="pb-3 font-mono text-label text-zg-blue">
@@ -208,7 +251,7 @@ export function VozniRed({
             </p>
             {hasService ? (
               <DayTable
-                rows={rows}
+                schedule={schedule}
                 terminals={terminals}
                 now={now}
                 dayKey={group.key}
@@ -219,7 +262,7 @@ export function VozniRed({
               />
             ) : (
               <p className="font-mono text-label text-ink-faint">
-                {group.missing}
+                ne vozi {group.on}
               </p>
             )}
           </div>

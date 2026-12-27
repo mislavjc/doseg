@@ -2,11 +2,11 @@ import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 
+import { searchAdrese } from "@/lib/adrese-search"
+
 const PHOTON_URL = "https://photon.komoot.io/api/"
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-const DGU_WFS_URL = "https://geoportal.dgu.hr/services/inspire/ad/wfs"
 const ZAGREB_CENTER = { lat: 45.815, lon: 15.982 }
-const ZAGREB_BBOX = "15.82,45.72,16.14,45.90"
 // ~30km
 const NEARBY_THRESHOLD = 0.3
 
@@ -58,16 +58,53 @@ export async function GET(req: NextRequest) {
     return NextResponse.json([])
   }
 
-  const [photon, nominatim, dgu] = await Promise.all([
-    searchPhoton(q),
-    searchNominatim(q),
-    searchDGU(q),
+  const register = searchRegister(q)
+  // Outside geocoders add places and stops beyond the city. When the register
+  // already has an answer, a slow one must not hold it back.
+  const signal = AbortSignal.timeout(register.length > 0 ? 1200 : 4000)
+  const [photon, nominatim] = await Promise.all([
+    orNull(searchPhoton(q, signal)),
+    orNull(searchNominatim(q, signal)),
   ])
-  const results = dedup([...dgu, ...photon, ...nominatim]).slice(0, 7)
+  if (register.length === 0 && !photon && !nominatim) {
+    return NextResponse.json(
+      { error: "Geocoders unavailable" },
+      { status: 503 }
+    )
+  }
+  const results = dedup([
+    ...register,
+    ...(photon ?? []),
+    ...(nominatim ?? []),
+  ]).slice(0, 7)
 
   return NextResponse.json(results, {
     headers: { "Cache-Control": "private, max-age=300" },
   })
+}
+
+/** A source that is down, slow or replies with something other than its JSON
+ * counts as null, so it never takes the others with it. */
+async function orNull<T>(source: Promise<T>): Promise<T | null> {
+  try {
+    return await source
+  } catch (error) {
+    console.error("geocoder failed", error)
+    return null
+  }
+}
+
+async function fetchJson<T>(
+  url: string,
+  schema: z.ZodType<T>,
+  signal: AbortSignal,
+  headers?: HeadersInit
+): Promise<T> {
+  const res = await fetch(url, { headers, next: { revalidate: 300 }, signal })
+  if (!res.ok) {
+    throw new Error(`${new URL(url).host} answered ${res.status}`)
+  }
+  return schema.parse(await res.json())
 }
 
 /** First comma segment, lowercased + diacritics stripped — the "same place"
@@ -111,93 +148,82 @@ function isNearby(lat: number, lon: number) {
   )
 }
 
-async function searchPhoton(q: string): Promise<Array<Result>> {
-  try {
-    const params = new URLSearchParams({
-      q,
-      lat: String(ZAGREB_CENTER.lat),
-      lon: String(ZAGREB_CENTER.lon),
-      limit: "15",
-      lang: "default",
+async function searchPhoton(
+  q: string,
+  signal: AbortSignal
+): Promise<Array<Result>> {
+  const params = new URLSearchParams({
+    q,
+    lat: String(ZAGREB_CENTER.lat),
+    lon: String(ZAGREB_CENTER.lon),
+    limit: "15",
+    lang: "default",
+  })
+  const data = await fetchJson(
+    `${PHOTON_URL}?${params}`,
+    PhotonResponse,
+    signal
+  )
+  return (data.features ?? [])
+    .filter((f) => {
+      const [lon, lat] = f.geometry.coordinates
+      return isNearby(lat, lon)
     })
-    const res = await fetch(`${PHOTON_URL}?${params}`, {
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(4000),
+    .map((f): Result => {
+      const p = f.properties
+      const [lon, lat] = f.geometry.coordinates
+      const parts: Array<string> = []
+      if (p.name) {
+        parts.push(p.name)
+      }
+      if (p.street && p.street !== p.name) {
+        parts.push(p.street)
+      }
+      if (p.housenumber) {
+        parts[parts.length - 1] += ` ${p.housenumber}`
+      }
+      if (p.city) {
+        parts.push(p.city)
+      }
+      const kind = p.housenumber
+        ? "address"
+        : kindFromOsm(p.osm_key, p.osm_value, p.type)
+      return { display_name: parts.join(", "), lat, lon, kind }
     })
-    if (!res.ok) {
-      return []
-    }
-    const data = PhotonResponse.parse(await res.json())
-    return (data.features ?? [])
-      .filter((f) => {
-        const [lon, lat] = f.geometry.coordinates
-        return isNearby(lat, lon)
-      })
-      .map((f): Result => {
-        const p = f.properties
-        const [lon, lat] = f.geometry.coordinates
-        const parts: Array<string> = []
-        if (p.name) {
-          parts.push(p.name)
-        }
-        if (p.street && p.street !== p.name) {
-          parts.push(p.street)
-        }
-        if (p.housenumber) {
-          parts[parts.length - 1] += ` ${p.housenumber}`
-        }
-        if (p.city) {
-          parts.push(p.city)
-        }
-        const kind = p.housenumber
-          ? "address"
-          : kindFromOsm(p.osm_key, p.osm_value, p.type)
-        return { display_name: parts.join(", "), lat, lon, kind }
-      })
-      .slice(0, 5)
-  } catch {
-    return []
-  }
+    .slice(0, 5)
 }
 
-async function searchNominatim(q: string): Promise<Array<Result>> {
-  try {
-    const params = new URLSearchParams({
-      q,
-      format: "jsonv2",
-      limit: "10",
-      countrycodes: "hr",
-      viewbox: "15.82,45.90,16.14,45.72",
-      bounded: "0",
-      "accept-language": "hr",
-    })
-    const res = await fetch(`${NOMINATIM_URL}?${params}`, {
-      headers: { "User-Agent": "Doseg/1.0 (https://doseg.hr)" },
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(4000),
-    })
-    if (!res.ok) {
-      return []
-    }
-    const parsed = NominatimResponse.safeParse(await res.json())
-    if (!parsed.success) {
-      return []
-    }
-    return parsed.data
-      .filter((item) => isNearby(Number(item.lat), Number(item.lon)))
-      .map((item) => ({
-        display_name: item.display_name,
-        lat: Number(item.lat),
-        lon: Number(item.lon),
-        kind: kindFromOsm(
-          item.category,
-          item.type,
-          item.addresstype === "road" ? "street" : undefined
-        ),
-      }))
-  } catch {
-    return []
-  }
+async function searchNominatim(
+  q: string,
+  signal: AbortSignal
+): Promise<Array<Result>> {
+  const params = new URLSearchParams({
+    q,
+    format: "jsonv2",
+    limit: "10",
+    countrycodes: "hr",
+    viewbox: "15.82,45.90,16.14,45.72",
+    bounded: "0",
+    "accept-language": "hr",
+  })
+  const items = await fetchJson(
+    `${NOMINATIM_URL}?${params}`,
+    NominatimResponse,
+    signal,
+    { "User-Agent": "Doseg/1.0 (https://doseg.hr)" }
+  )
+  return items
+    .filter((item) => isNearby(Number(item.lat), Number(item.lon)))
+    .map((item) => ({
+      display_name: item.display_name,
+      lat: Number(item.lat),
+      lon: Number(item.lon),
+      kind: kindFromOsm(
+        item.category,
+        item.type,
+        item.addresstype === "road" ? "street" : undefined
+      ),
+    }))
 }
 
 const Point = z.object({
@@ -234,93 +260,13 @@ const NominatimResponse = z.array(
   })
 )
 
-function parseQuery(q: string): { street: string; house?: string } {
-  const m = q.match(/^(.+?)\s+(\d+\s*[a-zA-Z]?)$/u)
-  return m ? { street: m[1], house: m[2].trim() } : { street: q }
+/** Streets and house numbers from the committed state address register, so
+ * they are found even when every outside geocoder is down. */
+function searchRegister(q: string): Array<Result> {
+  return searchAdrese(q).map((hit) => ({
+    display_name: hit.kvart ? `${hit.label}, ${hit.kvart}` : hit.label,
+    lat: hit.lat,
+    lon: hit.lon,
+    kind: hit.kind === "adresa" ? "address" : "street",
+  }))
 }
-
-async function searchDGU(q: string): Promise<Array<Result>> {
-  const { street: rawStreet, house } = parseQuery(q)
-  const street = rawStreet.replaceAll(/[%_]/gu, " ")
-  const escaped = street.replaceAll("'", "''")
-  const wildcard = escaped.replaceAll(/[cszdCSZD]/gu, "_")
-  // Try exact match first; fall back to diacritics-wildcard only if different
-  const results = await fetchDGU(buildDGUCql(escaped, house), house)
-  if (results.length > 0 || wildcard === escaped) {
-    return results
-  }
-  return fetchDGU(buildDGUCql(wildcard, house), house)
-}
-
-function buildDGUCql(pattern: string, house?: string): string {
-  let cql = `ulica ILIKE '%${pattern}%' AND BBOX(geometry,${ZAGREB_BBOX},'EPSG:4326')`
-  if (house) {
-    cql += ` AND kucni_broj = '${house}'`
-  }
-  return cql
-}
-
-async function fetchDGU(cql: string, house?: string): Promise<Array<Result>> {
-  const params = new URLSearchParams({
-    service: "WFS",
-    version: "2.0.0",
-    request: "GetFeature",
-    typeNames: "ad:AD.Address",
-    outputFormat: "application/json",
-    count: "20",
-    srsName: "EPSG:4326",
-    CQL_FILTER: cql,
-  })
-  const res = await fetch(`${DGU_WFS_URL}?${params}`, {
-    next: { revalidate: 3600 },
-    signal: AbortSignal.timeout(3000),
-  }).catch(() => null)
-  if (!res?.ok) {
-    return []
-  }
-  const parsed = DGUResponse.safeParse(await res.json())
-  if (!parsed.success) {
-    return []
-  }
-  const seen = new Set<number | string>()
-  const out: Array<Result> = []
-  for (const f of parsed.data.features ?? []) {
-    const uid = house ? f.id : f.properties.ulica_id
-    if (seen.has(uid)) {
-      continue
-    }
-    seen.add(uid)
-    const [lon, lat] = f.geometry.coordinates
-    const parts = [f.properties.ulica]
-    if (house && f.properties.kucni_broj) {
-      parts[0] += ` ${f.properties.kucni_broj}`
-    }
-    if (f.properties.naselje) {
-      parts.push(f.properties.naselje)
-    }
-    out.push({
-      display_name: parts.join(", "),
-      lat,
-      lon,
-      kind: house ? "address" : "street",
-    })
-  }
-  return out
-}
-
-const DGUResponse = z.object({
-  features: z
-    .array(
-      z.object({
-        id: z.union([z.number(), z.string()]),
-        geometry: Point,
-        properties: z.object({
-          ulica: z.string(),
-          naselje: z.string().nullish(),
-          ulica_id: z.union([z.number(), z.string()]),
-          kucni_broj: z.string().nullish(),
-        }),
-      })
-    )
-    .optional(),
-})

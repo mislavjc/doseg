@@ -256,7 +256,7 @@ function MapChrome({
         {/* Mobile: top search bar + polazak/layers controls (spec §9). Offsets add
             env(safe-area-inset-top) so the chrome clears the iOS status bar under
             viewport-fit:cover. */}
-        <div className="absolute inset-x-3.5 top-[calc(env(safe-area-inset-top)_+_1rem)] z-30 bg-ground shadow-map md:hidden">
+        <div className="absolute inset-x-3.5 top-[calc(env(safe-area-inset-top)_+_1rem)] z-30 bg-ground shadow-map focus-within:z-50 md:hidden">
           <SearchFields {...searchProps} />
         </div>
         <div className="absolute top-[calc(env(safe-area-inset-top)_+_114px)] right-3.5 z-40 flex items-start gap-2 md:hidden">

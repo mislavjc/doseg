@@ -7,7 +7,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
 
-import type { AdresaHit } from "@/app/api/adrese/route"
+import type { AdresaHit } from "@/lib/adrese-search"
 import type { SearchIndexPayload } from "@/app/api/search-index/route"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
 import { PlatformLabel } from "@/components/platform-label"

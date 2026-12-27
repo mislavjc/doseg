@@ -12,6 +12,7 @@ export type GeocodeSuggestion = {
 function useDebouncedFetch(query: string, onResults: () => void) {
   const [data, setData] = useState<Array<GeocodeSuggestion>>([])
   const [pending, setPending] = useState(false)
+  const [failed, setFailed] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -30,10 +31,16 @@ function useDebouncedFetch(query: string, onResults: () => void) {
       const controller = new AbortController()
       abortRef.current = controller
       setPending(true)
+      setFailed(false)
       fetch(`/api/geocode?q=${encodeURIComponent(query)}`, {
         signal: controller.signal,
       })
-        .then((res) => res.json())
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error(`Geocode request failed: ${res.status}`)
+          }
+          return res.json()
+        })
         .then((d) => {
           if (!controller.signal.aborted) {
             const r = Array.isArray(d) ? d : []
@@ -46,7 +53,9 @@ function useDebouncedFetch(query: string, onResults: () => void) {
         })
         .catch((error: unknown) => {
           if (!(error instanceof DOMException && error.name === "AbortError")) {
+            setData([])
             setPending(false)
+            setFailed(true)
           }
         })
     }, 350)
@@ -70,14 +79,17 @@ function useDebouncedFetch(query: string, onResults: () => void) {
 
   const results = query.length < 2 ? [] : data
   const loading = query.length >= 2 && pending
-  return { results, loading, cancel }
+  return { results, loading, failed: failed && !loading, cancel }
 }
 
 export function useAddressSearch() {
   const [query, setQuery] = useState("")
   const [isOpen, setIsOpen] = useState(false)
   const openOnResults = useCallback(() => setIsOpen(true), [])
-  const { results, loading, cancel } = useDebouncedFetch(query, openOnResults)
+  const { results, loading, failed, cancel } = useDebouncedFetch(
+    query,
+    openOnResults
+  )
 
   const select = useCallback((result: GeocodeSuggestion) => {
     setQuery(result.display_name.split(",")[0])
@@ -90,5 +102,15 @@ export function useAddressSearch() {
     cancel()
   }, [cancel])
 
-  return { query, setQuery, results, loading, isOpen, setIsOpen, select, clear }
+  return {
+    query,
+    setQuery,
+    results,
+    loading,
+    failed,
+    isOpen,
+    setIsOpen,
+    select,
+    clear,
+  }
 }

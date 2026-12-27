@@ -1,52 +1,79 @@
 import type { HourRow } from "@/lib/generated/HourRow"
-import type { LineTimetable } from "@/lib/generated/LineTimetable"
 
-type DayKey = keyof LineTimetable
+import {
+  addDays,
+  dayMonth,
+  tableKeyOn,
+  tableRows,
+  WEEKDAY_ACC,
+  weekdayOf,
+} from "./service-day"
+import type { LineSchedule, TableKey } from "./service-day"
 
 export interface Now {
-  dayKey: DayKey
+  /** Zagreb calendar date, "2026-12-28". */
+  date: string
   minute: number
-  weekday: number
   instant: number
 }
 
 const DAY = 24 * 60
+/** How far to look for the next departure: past the longest school holiday a
+ *  line can sit out inside one timetable. */
+const HORIZON_DAYS = 31
 export const TIME_ZONE = "Europe/Zagreb"
 const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: TIME_ZONE,
-  weekday: "short",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
   hour: "2-digit",
   minute: "2-digit",
 })
-const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-
-function dayKeyOf(weekday: number): DayKey {
-  return weekday === 0 ? "nedjelja" : weekday === 6 ? "subota" : "radniDan"
-}
 
 export function currentNow(d: Date = new Date()): Now {
   const parts = Object.fromEntries(
     clock.formatToParts(d).map(({ type, value }) => [type, value])
   )
-  const weekday = weekdays.indexOf(parts.weekday)
-  const minute = Number(parts.hour) * 60 + Number(parts.minute)
-  return { dayKey: dayKeyOf(weekday), minute, weekday, instant: d.getTime() }
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    minute: Number(parts.hour) * 60 + Number(parts.minute),
+    instant: d.getTime(),
+  }
 }
 
+/**
+ * The service day riders are on: yesterday's while it still has a departure
+ * after midnight and today's first one has not come, else today's.
+ */
+export function serviceDateAt(schedule: LineSchedule, now: Now): string {
+  const yesterday = addDays(now.date, -1)
+  const minutesOn = (date: string) =>
+    tableRows(schedule, tableKeyOn(schedule, date)).flatMap((rows) =>
+      departureMinutes(rows)
+    )
+  const stillOut = minutesOn(yesterday).some((t) => t >= DAY + now.minute)
+  const started = minutesOn(now.date).some((t) => t <= now.minute)
+  return stillOut && !started ? yesterday : now.date
+}
+
+/** Now on the clock of table `key`'s row `hour`, or null when that table is
+ *  not running. */
 export function tableMinute(
+  schedule: LineSchedule,
   now: Now,
-  key: DayKey,
+  key: TableKey,
   hour: number,
   lastHour: number
 ): number | null {
   if (
     hour >= 24 &&
-    key === dayKeyOf((now.weekday + 6) % 7) &&
+    key === tableKeyOn(schedule, addDays(now.date, -1)) &&
     DAY + now.minute < (lastHour + 1) * 60
   ) {
     return DAY + now.minute
   }
-  return key === now.dayKey ? now.minute : null
+  return key === tableKeyOn(schedule, now.date) ? now.minute : null
 }
 
 /** One direction's departures as service-day minutes, ascending. */
@@ -68,7 +95,7 @@ export interface Upcoming {
   times: Array<number>
   depotTimes?: Array<number>
   dayOffset: number
-  serviceDay: DayKey
+  serviceDay: TableKey
   serviceMinute: number
   ahead: number
 }
@@ -87,20 +114,22 @@ function elapsedMinutes(now: Now, dayOffset: number, minute: number) {
 }
 
 export function upcomingDepartures(
-  timetable: LineTimetable,
+  schedule: LineSchedule,
   dir: number,
   now: Now,
   count = 3
 ): Upcoming | null {
-  for (let dayOffset = 0; dayOffset <= 7; dayOffset++) {
-    const weekday = (now.weekday + dayOffset) % 7
-    const previous = dayKeyOf((weekday + 6) % 7)
-    const today = dayKeyOf(weekday)
+  for (let dayOffset = 0; dayOffset <= HORIZON_DAYS; dayOffset++) {
+    const date = addDays(now.date, dayOffset)
+    const previous = tableKeyOn(schedule, addDays(date, -1))
+    const today = tableKeyOn(schedule, date)
+    const previousRows = tableRows(schedule, previous)[dir] ?? []
+    const todayRows = tableRows(schedule, today)[dir] ?? []
     const from = dayOffset === 0 ? now.minute : 0
-    const overnight = departureMinutes(timetable[previous][dir] ?? [])
+    const overnight = departureMinutes(previousRows)
       .filter((t) => t >= DAY + from)
       .map((t) => t - DAY)
-    const regular = departureMinutes(timetable[today][dir] ?? []).filter(
+    const regular = departureMinutes(todayRows).filter(
       (t) => t >= from && t < DAY
     )
     const times: Array<number> = []
@@ -123,7 +152,7 @@ export function upcomingDepartures(
       const depotTimes = times.filter((t) => {
         const spill = overnight.includes(t)
         const hour = Math.floor(t / 60) + (spill ? 24 : 0)
-        return timetable[spill ? previous : today][dir]?.some(
+        return (spill ? previousRows : todayRows).some(
           (r) => r.hour === hour && r.dubravaDepot?.includes(t % 60)
         )
       })
@@ -140,17 +169,8 @@ export function upcomingDepartures(
   return null
 }
 
-const WEEKDAY_ACC = [
-  "nedjelju",
-  "ponedjeljak",
-  "utorak",
-  "srijedu",
-  "četvrtak",
-  "petak",
-  "subotu",
-]
-
-/** "za 4 min", "za 1 h 20 min", "noćas", "sutra", "u ponedjeljak". */
+/** "za 4 min", "za 1 h 20 min", "noćas", "sutra", "u ponedjeljak",
+ *  "7. siječnja" from a week ahead on. */
 export function whenLabel(now: Now, up: Upcoming): string {
   const { ahead } = up
   if (ahead === 0) {
@@ -172,7 +192,8 @@ export function whenLabel(now: Now, up: Upcoming): string {
   if (up.dayOffset === 1) {
     return "sutra"
   }
-  return `u ${WEEKDAY_ACC[(now.weekday + up.dayOffset) % 7]}`
+  const date = addDays(now.date, up.dayOffset)
+  return up.dayOffset < 7 ? `u ${WEEKDAY_ACC[weekdayOf(date)]}` : dayMonth(date)
 }
 
 /** Service-day minutes as a zero-padded clock ("00:11" for 24:11). */

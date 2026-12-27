@@ -1369,6 +1369,15 @@
       ]
     ]
   },
+  "specialDays": {
+    "dates": {
+      "2026-12-25": "subota",
+      "2027-01-01": "subota",
+      "2027-01-06": "subota",
+      "2027-03-29": "subota"
+    },
+    "variants": []
+  },
   "related": {
     "sharedTerminal": [
       {

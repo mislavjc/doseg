@@ -2674,6 +2674,295 @@
       ]
     ]
   },
+  "specialDays": {
+    "dates": {
+      "2026-12-25": "nedjelja",
+      "2026-12-26": "nedjelja",
+      "2026-12-28": "0",
+      "2026-12-29": "0",
+      "2026-12-30": "0",
+      "2026-12-31": "0",
+      "2027-01-01": "nedjelja",
+      "2027-01-04": "0",
+      "2027-01-05": "0",
+      "2027-01-06": "nedjelja",
+      "2027-03-29": "nedjelja"
+    },
+    "variants": [
+      [
+        [
+          {
+            "hour": 5,
+            "minutes": [
+              5,
+              50
+            ]
+          },
+          {
+            "hour": 6,
+            "minutes": [
+              0,
+              25
+            ]
+          },
+          {
+            "hour": 7,
+            "minutes": [
+              30
+            ]
+          },
+          {
+            "hour": 8,
+            "minutes": [
+              10,
+              50
+            ]
+          },
+          {
+            "hour": 9,
+            "minutes": [
+              30
+            ]
+          },
+          {
+            "hour": 10,
+            "minutes": [
+              10
+            ]
+          },
+          {
+            "hour": 11,
+            "minutes": [
+              0,
+              30
+            ]
+          },
+          {
+            "hour": 12,
+            "minutes": [
+              15,
+              50
+            ]
+          },
+          {
+            "hour": 13,
+            "minutes": [
+              45
+            ]
+          },
+          {
+            "hour": 14,
+            "minutes": [
+              10,
+              30
+            ]
+          },
+          {
+            "hour": 15,
+            "minutes": [
+              15,
+              50
+            ]
+          },
+          {
+            "hour": 16,
+            "minutes": [
+              40
+            ]
+          },
+          {
+            "hour": 17,
+            "minutes": [
+              10
+            ]
+          },
+          {
+            "hour": 18,
+            "minutes": [
+              0,
+              30
+            ]
+          },
+          {
+            "hour": 19,
+            "minutes": [
+              20
+            ]
+          },
+          {
+            "hour": 20,
+            "minutes": [
+              0,
+              50
+            ]
+          },
+          {
+            "hour": 21,
+            "minutes": [
+              25
+            ]
+          },
+          {
+            "hour": 22,
+            "minutes": [
+              10,
+              45
+            ]
+          },
+          {
+            "hour": 23,
+            "minutes": [
+              30
+            ]
+          },
+          {
+            "hour": 24,
+            "minutes": [
+              5
+            ]
+          }
+        ],
+        [
+          {
+            "hour": 4,
+            "minutes": [
+              30
+            ]
+          },
+          {
+            "hour": 5,
+            "minutes": [
+              15,
+              45
+            ]
+          },
+          {
+            "hour": 6,
+            "minutes": [
+              30,
+              45
+            ]
+          },
+          {
+            "hour": 7,
+            "minutes": [
+              5
+            ]
+          },
+          {
+            "hour": 8,
+            "minutes": [
+              10,
+              50
+            ]
+          },
+          {
+            "hour": 9,
+            "minutes": [
+              30
+            ]
+          },
+          {
+            "hour": 10,
+            "minutes": [
+              10,
+              50
+            ]
+          },
+          {
+            "hour": 11,
+            "minutes": [
+              40
+            ]
+          },
+          {
+            "hour": 12,
+            "minutes": [
+              15
+            ]
+          },
+          {
+            "hour": 13,
+            "minutes": [
+              0,
+              30
+            ]
+          },
+          {
+            "hour": 14,
+            "minutes": [
+              30,
+              50
+            ]
+          },
+          {
+            "hour": 15,
+            "minutes": [
+              10
+            ]
+          },
+          {
+            "hour": 16,
+            "minutes": [
+              0,
+              30
+            ]
+          },
+          {
+            "hour": 17,
+            "minutes": [
+              20,
+              50
+            ]
+          },
+          {
+            "hour": 18,
+            "minutes": [
+              40
+            ]
+          },
+          {
+            "hour": 19,
+            "minutes": [
+              10
+            ]
+          },
+          {
+            "hour": 20,
+            "minutes": [
+              0,
+              40
+            ]
+          },
+          {
+            "hour": 21,
+            "minutes": [
+              30
+            ]
+          },
+          {
+            "hour": 22,
+            "minutes": [
+              5,
+              50
+            ]
+          },
+          {
+            "hour": 23,
+            "minutes": [
+              20
+            ]
+          },
+          {
+            "hour": 24,
+            "minutes": [
+              5
+            ]
+          }
+        ]
+      ]
+    ]
+  },
   "related": {
     "sharedTerminal": [
       {

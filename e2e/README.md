@@ -51,7 +51,9 @@ The pinned files are copies from commit 5d2c5a6 (feed of 2026-12-17). Data that
 no refresh touches (`districts.geojson`, `promjene/`, POIs) is symlinked to
 `data/`. Only the lines that tests open are pinned; other line and stop pages in
 that build are 404s. `app/linije/*.test.ts` read the same line files through
-`pinnedLine()`.
+`pinnedLine()`. `feedDates` and `specialDays` were added by hand: line 109 runs a
+made-up reduced weekday on `E2E_NOW`'s date, so its screenshots cover a day that
+differs from the ordinary timetable; lines 1 and 31 cover ordinary days.
 
 When a page starts reading a new data file or field, add it to
 `e2e/fixtures/data`, run `bun run e2e:update` and review the screenshots.

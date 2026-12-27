@@ -29,6 +29,7 @@ import {
   departureTerminals,
   depotNote,
   downstreamTerminal,
+  everRuns,
   introText,
   numberWord,
   peakRange,
@@ -39,6 +40,7 @@ import {
   stopCounts,
   weekendKind,
 } from "./copy"
+import type { LineSchedule } from "./service-day"
 import { SljedeciPolasci } from "./sljedeci-polasci"
 
 /**
@@ -94,8 +96,14 @@ export function Naslov({
 
 // ── Sljedeći polasci ────────────────────────────────────────────────────────
 
-export function Polasci({ data }: { data: LinePageData }) {
-  if (serviceStatus(data) === "none") {
+export function Polasci({
+  data,
+  schedule,
+}: {
+  data: LinePageData
+  schedule: LineSchedule
+}) {
+  if (!everRuns(data)) {
     return (
       <div>
         <h2 className="border-b border-ink pb-2.5 font-mono text-label text-zg-blue">
@@ -108,10 +116,7 @@ export function Polasci({ data }: { data: LinePageData }) {
     )
   }
   return (
-    <SljedeciPolasci
-      timetable={data.timetable}
-      terminals={departureTerminals(data)}
-    />
+    <SljedeciPolasci schedule={schedule} terminals={departureTerminals(data)} />
   )
 }
 

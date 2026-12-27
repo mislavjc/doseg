@@ -21,10 +21,10 @@ import { kvartoviOnRoute, resolveStopSlugs } from "@/lib/stop-data"
 import {
   departureTerminals,
   depotNote,
+  everRuns,
   lineMetaDescription,
   lineTitle,
   plural,
-  serviceStatus,
   stopCounts,
   terminalChips,
   vozniRedNote,
@@ -42,6 +42,7 @@ import {
   buildFaq,
   frekvencijaCopy,
 } from "../sections"
+import type { LineSchedule } from "../service-day"
 import { Stanice } from "../stanice"
 import { VozniRed } from "../vozni-red"
 
@@ -110,21 +111,24 @@ function StopsSection({
   )
 }
 
-function VozniRedSection({ data }: { data: LinePageData }) {
+function VozniRedSection({
+  data,
+  schedule,
+}: {
+  data: LinePageData
+  schedule: LineSchedule
+}) {
   return (
     <Section id="vozni-red" width="article" className="pb-0 sm:pb-0">
       <SectionHeader
         eyebrow="vozni red"
         hook={data.oneWay ? "Svi polasci." : "Svi polasci, oba smjera."}
       >
-        Plavi čip je sljedeći polazak prema uobičajenom rasporedu.
+        Plavi čip je sljedeći polazak.
         {vozniRedNote(data)}
         {depotNote(data)}
       </SectionHeader>
-      <VozniRed
-        timetable={data.timetable}
-        terminals={departureTerminals(data)}
-      />
+      <VozniRed schedule={schedule} terminals={departureTerminals(data)} />
     </Section>
   )
 }
@@ -140,14 +144,19 @@ export default async function LinijaPage({
     notFound()
   }
   const index = loadLineIndex()
-  const status = serviceStatus(data)
+  const schedule: LineSchedule = {
+    timetable: data.timetable,
+    specialDays: data.specialDays,
+    feedDates: index.feedDates,
+  }
+  const hasTimetable = everRuns(data)
   const faq = buildFaq(data)
   const frek = frekvencijaCopy(data)
   // Link each stop to its own page; duplicate names resolve by nearest coords.
   const stopSlugs = resolveStopSlugs(data.directions.flatMap((d) => d.stops))
   const kvartovi = kvartoviOnRoute(data.directions[0].stops, stopSlugs)
   const jumps = [
-    status !== "none" && { href: "#vozni-red", label: "vozni red" },
+    hasTimetable && { href: "#vozni-red", label: "vozni red" },
     { href: "#stanice", label: "stanice" },
     frek && { href: "#frekvencija", label: "koliko često vozi" },
     kvartovi.length > 0 && { href: "#kvartovi", label: "kvartovi" },
@@ -170,7 +179,7 @@ export default async function LinijaPage({
 
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
         <Naslov data={data} jumps={jumps}>
-          <Polasci data={data} />
+          <Polasci data={data} schedule={schedule} />
         </Naslov>
       </Section>
 
@@ -203,7 +212,7 @@ export default async function LinijaPage({
         </Section>
       )}
 
-      {status !== "none" && <VozniRedSection data={data} />}
+      {hasTimetable && <VozniRedSection data={data} schedule={schedule} />}
 
       <Section width="article" className="pb-0 sm:pb-0">
         <CestaPitanja items={faq} />

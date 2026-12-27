@@ -24,8 +24,9 @@ use ts_rs::TS;
 use crate::districts::{District, load_districts, point_in_polygon};
 use crate::geo::fast_dist_km;
 use crate::line_pages::{
-    DAY_RADNI, LineBuild, LineMode, MergedPattern, ServiceDates, direction_departures,
-    dominant_lines, fetch_and_merge, numeric_sort_key, round5, stop_offsets_sec,
+    DAY_RADNI, LineBuild, LineMode, MergedPattern, ServiceDates, assert_reach_day,
+    direction_departures, dominant_lines, fetch_and_merge, numeric_sort_key, round5,
+    stop_offsets_sec,
 };
 use crate::route_stats::{compute_headway, decode_polyline, round1};
 
@@ -479,7 +480,10 @@ pub fn generate(
     data_dir: &Path,
 ) {
     eprintln!("Fetching patterns from OTP ({otp_url})...");
-    let (service_dates, merged) = fetch_and_merge(otp_url);
+    let (service_dates, merged) = fetch_and_merge(otp_url, data_dir);
+    if !skip_isochrone {
+        assert_reach_day(isochrone_url, &service_dates.radni_dan);
+    }
     let patterns: Vec<&MergedPattern> = merged.values().collect();
 
     let lines = dominant_lines(&patterns);

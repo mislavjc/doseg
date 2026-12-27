@@ -25,12 +25,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.6,
+      "peakHeadwayMin": 6.2,
       "peakRangeMin": [
-        7,
-        7
+        6,
+        6
       ],
-      "allDayHeadwayMin": 8.0
+      "allDayHeadwayMin": 7.6
     },
     {
       "broj": "13",
@@ -55,7 +55,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 52.8
+      "allDayHeadwayMin": 53.2
     },
     {
       "broj": "34",
@@ -66,7 +66,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 52.0
+      "allDayHeadwayMin": 51.4
     }
   ],
   "neighbors": [

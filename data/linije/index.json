@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-24T00:00:00.000Z",
+  "generatedAt": "2026-12-27T00:00:00.000Z",
   "serviceDates": {
-    "radniDan": "2027-01-05",
-    "subota": "2027-01-02",
-    "nedjelja": "2027-01-03"
+    "radniDan": "2027-01-07",
+    "subota": "2027-01-09",
+    "nedjelja": "2027-01-10"
   },
   "lines": [
     {
@@ -26,9 +26,9 @@
         "Črnomerec",
         "Savišće"
       ],
-      "dailyDepartures": 236,
-      "peakHeadwayMin": 8.6,
-      "avgHeadwayMin": 10.0
+      "dailyDepartures": 252,
+      "peakHeadwayMin": 8.1,
+      "avgHeadwayMin": 9.3
     },
     {
       "broj": "3",
@@ -38,9 +38,9 @@
         "Ljubljanica",
         "Savišće"
       ],
-      "dailyDepartures": 160,
-      "peakHeadwayMin": 14.2,
-      "avgHeadwayMin": 14.7
+      "dailyDepartures": 184,
+      "peakHeadwayMin": 12.4,
+      "avgHeadwayMin": 12.7
     },
     {
       "broj": "4",
@@ -74,9 +74,9 @@
         "Črnomerec",
         "Sopot"
       ],
-      "dailyDepartures": 294,
-      "peakHeadwayMin": 6.6,
-      "avgHeadwayMin": 8.0
+      "dailyDepartures": 310,
+      "peakHeadwayMin": 6.2,
+      "avgHeadwayMin": 7.6
     },
     {
       "broj": "7",
@@ -86,9 +86,9 @@
         "Savski most",
         "Dubrava"
       ],
-      "dailyDepartures": 286,
-      "peakHeadwayMin": 7.0,
-      "avgHeadwayMin": 8.2
+      "dailyDepartures": 306,
+      "peakHeadwayMin": 6.8,
+      "avgHeadwayMin": 7.7
     },
     {
       "broj": "8",
@@ -122,9 +122,9 @@
         "Črnomerec",
         "Dubec"
       ],
-      "dailyDepartures": 314,
-      "peakHeadwayMin": 6.6,
-      "avgHeadwayMin": 7.6
+      "dailyDepartures": 330,
+      "peakHeadwayMin": 6.2,
+      "avgHeadwayMin": 7.1
     },
     {
       "broj": "12",
@@ -134,9 +134,9 @@
         "Ljubljanica",
         "Dubrava"
       ],
-      "dailyDepartures": 276,
-      "peakHeadwayMin": 7.8,
-      "avgHeadwayMin": 8.6
+      "dailyDepartures": 303,
+      "peakHeadwayMin": 7.0,
+      "avgHeadwayMin": 7.8
     },
     {
       "broj": "13",
@@ -182,9 +182,9 @@
         "Prečko",
         "Borongaj"
       ],
-      "dailyDepartures": 261,
-      "peakHeadwayMin": 7.8,
-      "avgHeadwayMin": 9.0
+      "dailyDepartures": 281,
+      "peakHeadwayMin": 7.4,
+      "avgHeadwayMin": 8.4
     },
     {
       "broj": "31",
@@ -194,9 +194,9 @@
         "Črnomerec",
         "Savski most"
       ],
-      "dailyDepartures": 14,
+      "dailyDepartures": 12,
       "peakHeadwayMin": null,
-      "avgHeadwayMin": 52.8
+      "avgHeadwayMin": 53.2
     },
     {
       "broj": "32",
@@ -206,9 +206,9 @@
         "Prečko",
         "Borongaj"
       ],
-      "dailyDepartures": 16,
+      "dailyDepartures": 14,
       "peakHeadwayMin": null,
-      "avgHeadwayMin": 48.3
+      "avgHeadwayMin": 48.2
     },
     {
       "broj": "33",
@@ -218,9 +218,9 @@
         "Mihaljevac",
         "Savišće"
       ],
-      "dailyDepartures": 14,
+      "dailyDepartures": 12,
       "peakHeadwayMin": null,
-      "avgHeadwayMin": 48.7
+      "avgHeadwayMin": 48.5
     },
     {
       "broj": "34",
@@ -230,9 +230,9 @@
         "Ljubljanica",
         "Dubec"
       ],
-      "dailyDepartures": 14,
+      "dailyDepartures": 12,
       "peakHeadwayMin": null,
-      "avgHeadwayMin": 52.0
+      "avgHeadwayMin": 51.4
     },
     {
       "broj": "35",
@@ -242,9 +242,9 @@
         "Kvaternikov trg",
         "Hrelić"
       ],
-      "dailyDepartures": 14,
+      "dailyDepartures": 12,
       "peakHeadwayMin": null,
-      "avgHeadwayMin": 55.2
+      "avgHeadwayMin": 55.1
     },
     {
       "broj": "101",
@@ -362,9 +362,9 @@
         "Savski most",
         "Botinec"
       ],
-      "dailyDepartures": 190,
+      "dailyDepartures": 204,
       "peakHeadwayMin": 10.0,
-      "avgHeadwayMin": 13.3
+      "avgHeadwayMin": 12.4
     },
     {
       "broj": "111",
@@ -386,9 +386,9 @@
         "Savski most",
         "Lučko"
       ],
-      "dailyDepartures": 52,
+      "dailyDepartures": 54,
       "peakHeadwayMin": 57.5,
-      "avgHeadwayMin": 42.8
+      "avgHeadwayMin": 41.2
     },
     {
       "broj": "113",
@@ -422,9 +422,9 @@
         "Ljubljanica",
         "Jankomir"
       ],
-      "dailyDepartures": 162,
-      "peakHeadwayMin": 12.9,
-      "avgHeadwayMin": 15.0
+      "dailyDepartures": 196,
+      "peakHeadwayMin": 10.8,
+      "avgHeadwayMin": 12.3
     },
     {
       "broj": "116",
@@ -446,9 +446,9 @@
         "Črnomerec",
         "Jarun"
       ],
-      "dailyDepartures": 48,
-      "peakHeadwayMin": 52.5,
-      "avgHeadwayMin": 50.0
+      "dailyDepartures": 58,
+      "peakHeadwayMin": 30.0,
+      "avgHeadwayMin": 41.1
     },
     {
       "broj": "118",
@@ -458,9 +458,9 @@
         "Trg Mažuranića",
         "Voltino"
       ],
-      "dailyDepartures": 208,
-      "peakHeadwayMin": 10.0,
-      "avgHeadwayMin": 11.7
+      "dailyDepartures": 238,
+      "peakHeadwayMin": 9.0,
+      "avgHeadwayMin": 10.1
     },
     {
       "broj": "119",
@@ -470,9 +470,9 @@
         "Črnomerec",
         "Podsused"
       ],
-      "dailyDepartures": 42,
-      "peakHeadwayMin": 60.0,
-      "avgHeadwayMin": 59.3
+      "dailyDepartures": 68,
+      "peakHeadwayMin": 30.0,
+      "avgHeadwayMin": 35.9
     },
     {
       "broj": "120",
@@ -482,9 +482,9 @@
         "Črnomerec",
         "Prečko"
       ],
-      "dailyDepartures": 76,
-      "peakHeadwayMin": 25.0,
-      "avgHeadwayMin": 31.1
+      "dailyDepartures": 71,
+      "peakHeadwayMin": 37.5,
+      "avgHeadwayMin": 31.4
     },
     {
       "broj": "121",
@@ -566,9 +566,9 @@
         "Črnomerec",
         "Mikulići"
       ],
-      "dailyDepartures": 120,
-      "peakHeadwayMin": 20.0,
-      "avgHeadwayMin": 20.0
+      "dailyDepartures": 138,
+      "peakHeadwayMin": 11.9,
+      "avgHeadwayMin": 17.1
     },
     {
       "broj": "128",
@@ -578,9 +578,9 @@
         "Črnomerec",
         "Lukšić"
       ],
-      "dailyDepartures": 144,
-      "peakHeadwayMin": 15.0,
-      "avgHeadwayMin": 16.5
+      "dailyDepartures": 168,
+      "peakHeadwayMin": 10.0,
+      "avgHeadwayMin": 14.0
     },
     {
       "broj": "129",
@@ -638,9 +638,9 @@
         "Savski most",
         "Čehi"
       ],
-      "dailyDepartures": 70,
+      "dailyDepartures": 69,
       "peakHeadwayMin": 24.0,
-      "avgHeadwayMin": 27.0
+      "avgHeadwayMin": 27.6
     },
     {
       "broj": "134",
@@ -842,7 +842,7 @@
         "Savski most",
         "Strmec"
       ],
-      "dailyDepartures": 54,
+      "dailyDepartures": 53,
       "peakHeadwayMin": 45.0,
       "avgHeadwayMin": 45.2
     },
@@ -866,9 +866,9 @@
         "Savski most",
         "Štrpet"
       ],
-      "dailyDepartures": 61,
+      "dailyDepartures": 63,
       "peakHeadwayMin": 40.0,
-      "avgHeadwayMin": 39.3
+      "avgHeadwayMin": 38.0
     },
     {
       "broj": "162",
@@ -938,9 +938,9 @@
         "Črnomerec",
         "Zaprešić"
       ],
-      "dailyDepartures": 206,
-      "peakHeadwayMin": 10.0,
-      "avgHeadwayMin": 13.7
+      "dailyDepartures": 229,
+      "peakHeadwayMin": 7.9,
+      "avgHeadwayMin": 12.6
     },
     {
       "broj": "174",
@@ -1082,9 +1082,9 @@
         "Dubrava",
         "Vidovec"
       ],
-      "dailyDepartures": 78,
-      "peakHeadwayMin": 30.0,
-      "avgHeadwayMin": 29.9
+      "dailyDepartures": 84,
+      "peakHeadwayMin": 21.3,
+      "avgHeadwayMin": 27.7
     },
     {
       "broj": "209",
@@ -1094,9 +1094,9 @@
         "Dubrava",
         "Čučerje"
       ],
-      "dailyDepartures": 110,
-      "peakHeadwayMin": 21.0,
-      "avgHeadwayMin": 22.1
+      "dailyDepartures": 130,
+      "peakHeadwayMin": 16.4,
+      "avgHeadwayMin": 18.6
     },
     {
       "broj": "210",
@@ -1166,9 +1166,9 @@
         "Kvaternikov trg",
         "Trnava"
       ],
-      "dailyDepartures": 179,
-      "peakHeadwayMin": 11.2,
-      "avgHeadwayMin": 13.1
+      "dailyDepartures": 197,
+      "peakHeadwayMin": 10.0,
+      "avgHeadwayMin": 11.9
     },
     {
       "broj": "216",
@@ -1178,9 +1178,9 @@
         "Kvaternikov trg",
         "Ivanja Reka"
       ],
-      "dailyDepartures": 11,
+      "dailyDepartures": 31,
       "peakHeadwayMin": null,
-      "avgHeadwayMin": 232.5
+      "avgHeadwayMin": 78.2
     },
     {
       "broj": "217",
@@ -1310,9 +1310,9 @@
         "Svetice",
         "Gračansko dolje"
       ],
-      "dailyDepartures": 130,
-      "peakHeadwayMin": 16.5,
-      "avgHeadwayMin": 18.2
+      "dailyDepartures": 139,
+      "peakHeadwayMin": 13.9,
+      "avgHeadwayMin": 17.1
     },
     {
       "broj": "228",
@@ -1346,9 +1346,9 @@
         "Dubrava",
         "Granešinski Novaki"
       ],
-      "dailyDepartures": 66,
-      "peakHeadwayMin": 40.0,
-      "avgHeadwayMin": 37.8
+      "dailyDepartures": 92,
+      "peakHeadwayMin": 20.0,
+      "avgHeadwayMin": 26.9
     },
     {
       "broj": "231",
@@ -1574,9 +1574,9 @@
         "Borongaj",
         "Sesvetski Kraljevec"
       ],
-      "dailyDepartures": 136,
-      "peakHeadwayMin": 15.4,
-      "avgHeadwayMin": 17.5
+      "dailyDepartures": 140,
+      "peakHeadwayMin": 13.1,
+      "avgHeadwayMin": 16.7
     },
     {
       "broj": "270",
@@ -1660,7 +1660,7 @@
       ],
       "dailyDepartures": 52,
       "peakHeadwayMin": 80.0,
-      "avgHeadwayMin": 45.0
+      "avgHeadwayMin": 44.8
     },
     {
       "broj": "277",
@@ -1682,7 +1682,7 @@
         "Sesvete",
         "Kraljevečki Novaki"
       ],
-      "dailyDepartures": 42,
+      "dailyDepartures": 45,
       "peakHeadwayMin": 55.0,
       "avgHeadwayMin": 46.0
     },
@@ -1802,9 +1802,9 @@
         "Zapruđe",
         "Sasi"
       ],
-      "dailyDepartures": 23,
+      "dailyDepartures": 24,
       "peakHeadwayMin": 65.0,
-      "avgHeadwayMin": 101.5
+      "avgHeadwayMin": 92.3
     },
     {
       "broj": "310",
@@ -1835,12 +1835,12 @@
       "mode": "bus",
       "isNight": false,
       "terminals": [
-        "Glavni kolodvor",
+        "Velika Gorica",
         "Vukomerić"
       ],
-      "dailyDepartures": 3,
+      "dailyDepartures": 5,
       "peakHeadwayMin": null,
-      "avgHeadwayMin": null
+      "avgHeadwayMin": 90.0
     },
     {
       "broj": "315",

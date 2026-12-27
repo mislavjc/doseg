@@ -22,15 +22,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# The baked reach (areaKm2 / stationsNN) comes from the isochrone's schedule-only
-# reach for "today". On a weekend that's reduced service, which would paste
-# weekend reach onto pages that show WEEKDAY headways — an inconsistent dataset
-# (2026-06-28 Sunday roll: line 6 reach 38.9->16.3 km2 with a byte-identical
-# schedule). The daily workflow defers regeneration on weekends; refuse a
-# stray dispatch can't bake weekend reach. Override with ALLOW_WEEKEND_REGEN=1.
+# Baked reach (areaKm2 / stationsNN) no longer depends on the run day: it comes
+# from a second isochrone server pinned to the ordinary weekday the pages publish
+# (see below), so a holiday or school-holiday run is safe. The daily workflow
+# still defers regeneration on weekends and this guard matches it. Override with
+# ALLOW_WEEKEND_REGEN=1.
 DOW="$(TZ=Europe/Zagreb date +%u)" # 1=Mon .. 7=Sun
 if [ "$DOW" -ge 6 ] && [ "${ALLOW_WEEKEND_REGEN:-0}" != "1" ]; then
-  echo "regen: refusing to run on a weekend (Zagreb day $DOW) — baked reach would reflect weekend service on weekday pages. Set ALLOW_WEEKEND_REGEN=1 to override." >&2
+  echo "regen: refusing to run on a weekend (Zagreb day $DOW) — page generation is deferred to Monday. Set ALLOW_WEEKEND_REGEN=1 to override." >&2
   exit 1
 fi
 
@@ -70,7 +69,25 @@ docker compose --profile tools build scorer
 # granularity: a regen for a given feed change is internally consistent; the gate
 # reverts any residual timestamp-only diff.
 export GENERATED_AT="$(date -u +%Y-%m-%dT00:00:00.000Z)"
-scorer() { docker compose --profile tools run --rm -e "GENERATED_AT=$GENERATED_AT" scorer "$@"; }
+REACH=doseg-regen-reach
+scorer() {
+  docker compose --profile tools run --rm -e "GENERATED_AT=$GENERATED_AT" \
+    -e "ISOCHRONE_URL=http://$REACH:3001" scorer "$@"
+}
+
+# The live server routes on today, which may be a holiday. RT_DB_DIR keeps this
+# one's realtime observations out of the production database.
+WEEKDAY="$(docker compose --profile tools run --rm -T scorer --ordinary-weekday)"
+echo "==> Starting a reach server for the ordinary weekday $WEEKDAY"
+docker rm -f "$REACH" >/dev/null 2>&1 || true
+trap 'docker rm -f "$REACH" >/dev/null 2>&1 || true; git reset --hard origin/main' EXIT
+docker compose --profile tools run -d --name "$REACH" --entrypoint isochrone-server \
+  -e "SERVICE_DATE=$WEEKDAY" -e DATA_DIR=/app/data -e RT_DB_DIR=/tmp -e PORT=3001 scorer
+for _ in $(seq 60); do
+  docker exec "$REACH" curl -sf http://localhost:3001/health && break
+  sleep 5
+done
+docker exec "$REACH" curl -sf http://localhost:3001/health | grep -q "\"serviceDate\":\"$WEEKDAY\""
 
 echo "==> Regenerating line pages (data/linije)"
 scorer --line-pages

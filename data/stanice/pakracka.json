@@ -22,12 +22,12 @@
       "headsign": "Jarun",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 52.5,
+      "peakHeadwayMin": 30.0,
       "peakRangeMin": [
-        51,
-        54
+        30,
+        30
       ],
-      "allDayHeadwayMin": 50.0
+      "allDayHeadwayMin": 41.1
     }
   ],
   "neighbors": [

@@ -13,7 +13,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:51",
-  "lastDeparture": "0:36",
+  "lastDeparture": "0:27",
   "directionGroups": 2,
   "lines": [
     {
@@ -37,12 +37,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.5,
+      "peakHeadwayMin": 8.0,
       "peakRangeMin": [
         8,
         8
       ],
-      "allDayHeadwayMin": 10.0
+      "allDayHeadwayMin": 9.3
     }
   ],
   "neighbors": [

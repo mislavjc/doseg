@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { loadLineData } from "@/lib/line-data"
 
 import {
   clockTime,
@@ -15,9 +14,10 @@ import {
   serviceHistogram,
   serviceSpan,
 } from "./copy"
+import { pinnedLine } from "./pinned-line"
 
 it("distinguishes the Iver origin from the 269 route name", () => {
-  const data = loadLineData("269")!
+  const data = pinnedLine("269")
   expect(departureTerminals(data)).toEqual(["Borongaj", "Iver"])
   expect(downstreamTerminal(data, 1)).toMatchObject({
     name: "Sesvetski Kraljevec",
@@ -325,7 +325,7 @@ describe("lineTitle()", () => {
   it.each(["136", "134", "146"])(
     "puts the timetable first on bus %s",
     (broj) => {
-      const data = loadLineData(broj)!
+      const data = pinnedLine(broj)
       expect(lineTitle(data)).toContain(
         `ZET ${broj} vozni red i stanice: ${routeName(data.terminals)}`
       )
@@ -335,7 +335,7 @@ describe("lineTitle()", () => {
   it.each(["234", "172", "116", "118"])(
     "keeps endpoints first on bus %s",
     (broj) => {
-      const data = loadLineData(broj)!
+      const data = pinnedLine(broj)
       expect(lineTitle(data)).toContain(
         `ZET ${broj} ${routeName(data.terminals)}: vozni red i stanice`
       )

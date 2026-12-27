@@ -111,7 +111,7 @@ pub fn otp_url_from_env() -> String {
     std::env::var("OTP_URL").unwrap_or_else(|_| "http://localhost:8080".into())
 }
 
-fn post_json<B: serde::Serialize, R: serde::de::DeserializeOwned>(
+pub fn post_json<B: serde::Serialize, R: serde::de::DeserializeOwned>(
     otp_url: &str,
     body: &B,
 ) -> Result<R, ureq::Error> {
@@ -130,13 +130,6 @@ pub fn query<Q: GraphQLQuery>(otp_url: &str, variables: Q::Variables) -> Q::Resp
         post_json(otp_url, &Q::build_query(variables))
             .unwrap_or_else(|e| panic!("OTP request failed: {e}"));
     resp.data.expect("OTP returned no data")
-}
-
-/// The feed's `serviceTimeRange` object (`start`, `end` as epoch seconds).
-pub fn service_time_range(otp_url: &str) -> Result<serde_json::Value, ureq::Error> {
-    let body = serde_json::json!({ "query": "{ serviceTimeRange { start end } }" });
-    let mut resp: serde_json::Value = post_json(otp_url, &body)?;
-    Ok(resp["data"]["serviceTimeRange"].take())
 }
 
 fn fetch_patterns(otp_url: &str) -> Vec<RawPattern> {

@@ -38,12 +38,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 7.4,
       "peakRangeMin": [
-        8,
-        8
+        7,
+        7
       ],
-      "allDayHeadwayMin": 9.0
+      "allDayHeadwayMin": 8.4
     },
     {
       "broj": "32",
@@ -54,7 +54,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.3
+      "allDayHeadwayMin": 48.2
     }
   ],
   "neighbors": [

@@ -14,7 +14,7 @@
     "163",
     "315"
   ],
-  "firstDeparture": "4:11",
+  "firstDeparture": "4:36",
   "lastDeparture": "23:46",
   "directionGroups": 2,
   "lines": [
@@ -927,9 +927,9 @@
     ]
   },
   "reach": {
-    "stations15": 61,
-    "stations30": 221,
-    "stations45": 411
+    "stations15": 63,
+    "stations30": 262,
+    "stations45": 486
   },
   "prevSlug": "naletiliceva-novi-zagreb-zapad",
   "nextSlug": "nehajska"

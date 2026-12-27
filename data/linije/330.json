@@ -7,7 +7,8 @@
     "Velika Gorica"
   ],
   "via": [
-    "Muzej suv.umjetnosti"
+    "Muzej suv.umjetnosti",
+    "Galženica"
   ],
   "oneWay": false,
   "directions": [
@@ -1168,7 +1169,7 @@
         "broj": "313",
         "mode": "bus",
         "isNight": false,
-        "terminal": "Glavni kolodvor"
+        "terminal": "Velika Gorica"
       }
     ],
     "tramCrossings": [

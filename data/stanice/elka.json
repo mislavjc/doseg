@@ -23,7 +23,7 @@
     "281"
   ],
   "firstDeparture": "4:28",
-  "lastDeparture": "1:09",
+  "lastDeparture": "1:01",
   "directionGroups": 3,
   "lines": [
     {
@@ -33,12 +33,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.5,
+      "peakHeadwayMin": 7.9,
       "peakRangeMin": [
         8,
-        9
+        8
       ],
-      "allDayHeadwayMin": 10.0
+      "allDayHeadwayMin": 9.3
     },
     {
       "broj": "3",
@@ -47,12 +47,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 13.9,
+      "peakHeadwayMin": 12.2,
       "peakRangeMin": [
-        14,
-        14
+        12,
+        13
       ],
-      "allDayHeadwayMin": 14.7
+      "allDayHeadwayMin": 12.7
     },
     {
       "broj": "33",
@@ -63,7 +63,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.7
+      "allDayHeadwayMin": 48.5
     },
     {
       "broj": "107",
@@ -99,7 +99,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 235.2
+      "allDayHeadwayMin": 78.4
     },
     {
       "broj": "222",
@@ -149,7 +149,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 80.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 45.0
+      "allDayHeadwayMin": 44.8
     },
     {
       "broj": "281",

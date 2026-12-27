@@ -2191,12 +2191,6 @@
         "terminal": "Glavni kolodvor"
       },
       {
-        "broj": "313",
-        "mode": "bus",
-        "isNight": false,
-        "terminal": "Glavni kolodvor"
-      },
-      {
         "broj": "330",
         "mode": "bus",
         "isNight": false,

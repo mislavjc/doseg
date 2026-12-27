@@ -735,14 +735,14 @@
           "name": "Sesvetski Kraljevec",
           "lat": 45.81841,
           "lon": 16.16916,
-          "offsetMin": 5,
+          "offsetMin": 6,
           "tramInterchange": []
         },
         {
           "name": "Kobiljak 69",
           "lat": 45.82238,
           "lon": 16.15954,
-          "offsetMin": 7,
+          "offsetMin": 8,
           "tramInterchange": []
         },
         {
@@ -756,7 +756,7 @@
           "name": "Kraljevečki Novaki",
           "lat": 45.82571,
           "lon": 16.14341,
-          "offsetMin": 10,
+          "offsetMin": 11,
           "tramInterchange": []
         },
         {
@@ -770,14 +770,14 @@
           "name": "Blage Zadre",
           "lat": 45.82398,
           "lon": 16.12472,
-          "offsetMin": 14,
+          "offsetMin": 15,
           "tramInterchange": []
         },
         {
           "name": "Vladimira Nazora",
           "lat": 45.82508,
           "lon": 16.11644,
-          "offsetMin": 16,
+          "offsetMin": 17,
           "tramInterchange": []
         },
         {
@@ -801,14 +801,14 @@
           "name": "Osječka",
           "lat": 45.8196,
           "lon": 16.05399,
-          "offsetMin": 30,
+          "offsetMin": 33,
           "tramInterchange": []
         },
         {
           "name": "Štefanov.-Stud.kamp.",
           "lat": 45.81849,
           "lon": 16.0475,
-          "offsetMin": 33,
+          "offsetMin": 34,
           "tramInterchange": []
         },
         {
@@ -1489,29 +1489,29 @@
     45.8283
   ],
   "histogram": [
-    1,
+    0,
     1,
     0,
     0,
     2,
-    6,
-    8,
-    8,
-    8,
+    7,
+    10,
+    10,
+    9,
     7,
     6,
-    6,
-    6,
-    8,
+    4,
     9,
     8,
+    10,
     8,
     8,
-    8,
+    10,
     7,
     6,
     6,
-    6,
+    5,
+    4,
     3
   ],
   "timetable": {
@@ -1526,130 +1526,134 @@
         {
           "hour": 5,
           "minutes": [
+            15,
             30,
-            50
+            45
           ]
         },
         {
           "hour": 6,
           "minutes": [
-            5,
-            20,
-            35,
-            50
+            0,
+            15,
+            30,
+            42,
+            55
           ]
         },
         {
           "hour": 7,
           "minutes": [
-            5,
-            20,
-            35,
-            50
+            7,
+            19,
+            31,
+            43,
+            55
           ]
         },
         {
           "hour": 8,
           "minutes": [
-            5,
+            7,
             20,
-            35,
-            53
+            30,
+            52
           ]
         },
         {
           "hour": 9,
           "minutes": [
-            13,
-            33,
-            54
+            14,
+            34,
+            50
           ]
         },
         {
           "hour": 10,
           "minutes": [
-            15,
-            35,
-            55
+            12,
+            34,
+            56
           ]
         },
         {
           "hour": 11,
           "minutes": [
-            15,
-            35,
-            55
+            18,
+            40
           ]
         },
         {
           "hour": 12,
           "minutes": [
-            15,
-            30,
-            45
+            0,
+            14,
+            28,
+            41,
+            55
           ]
         },
         {
           "hour": 13,
           "minutes": [
-            0,
-            15,
-            30,
-            45
+            8,
+            22,
+            36,
+            50
           ]
         },
         {
           "hour": 14,
           "minutes": [
-            1,
+            3,
             17,
-            31,
-            45,
-            59
+            30,
+            44,
+            58
           ]
         },
         {
           "hour": 15,
           "minutes": [
             12,
-            23,
-            35,
-            50
+            25,
+            39,
+            52
           ]
         },
         {
           "hour": 16,
           "minutes": [
-            5,
+            6,
             20,
-            35,
-            50
+            34,
+            47
           ]
         },
         {
           "hour": 17,
           "minutes": [
-            5,
-            20,
-            35,
-            50
+            1,
+            14,
+            28,
+            42,
+            56
           ]
         },
         {
           "hour": 18,
           "minutes": [
-            5,
-            20,
-            35,
-            52
+            9,
+            23,
+            40
           ]
         },
         {
           "hour": 19,
           "minutes": [
-            10,
-            30,
-            50
+            0,
+            25,
+            45
           ]
         },
         {
@@ -1657,29 +1661,27 @@
           "minutes": [
             10,
             30,
-            50
+            55
           ]
         },
         {
           "hour": 21,
           "minutes": [
-            10,
-            30,
-            50
+            15,
+            40
           ]
         },
         {
           "hour": 22,
           "minutes": [
             10,
-            30,
-            50
+            35
           ]
         },
         {
           "hour": 23,
           "minutes": [
-            30
+            15
           ]
         }
       ],
@@ -1687,7 +1689,7 @@
         {
           "hour": 4,
           "minutes": [
-            30
+            25
           ]
         },
         {
@@ -1703,123 +1705,127 @@
           "hour": 6,
           "minutes": [
             0,
-            15,
-            30,
-            45
+            12,
+            24,
+            36,
+            48
           ]
         },
         {
           "hour": 7,
           "minutes": [
             0,
-            15,
+            12,
             24,
-            45
+            37,
+            49
           ]
         },
         {
           "hour": 8,
           "minutes": [
-            0,
-            15,
-            30,
-            45
+            1,
+            13,
+            25,
+            37,
+            48
           ]
         },
         {
           "hour": 9,
           "minutes": [
             0,
-            15,
-            33,
-            53
+            10,
+            32,
+            54
           ]
         },
         {
           "hour": 10,
           "minutes": [
-            13,
+            14,
             34,
-            55
+            56
           ]
         },
         {
           "hour": 11,
           "minutes": [
-            15,
-            35,
-            55
+            18,
+            40
           ]
         },
         {
           "hour": 12,
           "minutes": [
-            15,
-            35,
-            53
+            2,
+            24,
+            41,
+            55
           ]
         },
         {
           "hour": 13,
           "minutes": [
-            7,
-            23,
-            40,
-            55
+            9,
+            22,
+            36,
+            49
           ]
         },
         {
           "hour": 14,
           "minutes": [
-            10,
-            25,
-            40,
-            56
+            3,
+            17,
+            31,
+            44,
+            58
           ]
         },
         {
           "hour": 15,
           "minutes": [
-            10,
+            11,
             25,
-            40,
-            55
+            39,
+            53
           ]
         },
         {
           "hour": 16,
           "minutes": [
-            10,
-            25,
-            40,
-            55
+            6,
+            20,
+            33,
+            47
           ]
         },
         {
           "hour": 17,
           "minutes": [
-            10,
-            25,
-            40,
+            1,
+            15,
+            28,
+            42,
             55
           ]
         },
         {
           "hour": 18,
           "minutes": [
-            10,
-            25,
-            40,
-            52
+            9,
+            23,
+            37,
+            50
           ]
         },
         {
           "hour": 19,
           "minutes": [
-            5,
-            18,
-            33,
-            52
+            4,
+            25,
+            45
           ]
         },
         {
@@ -1827,22 +1833,21 @@
           "minutes": [
             10,
             30,
-            50
+            55
           ]
         },
         {
           "hour": 21,
           "minutes": [
-            10,
-            30,
-            50
+            15,
+            35,
+            55
           ]
         },
         {
           "hour": 22,
           "minutes": [
-            10,
-            30,
+            20,
             50
           ]
         },
@@ -1850,13 +1855,7 @@
           "hour": 23,
           "minutes": [
             10,
-            35
-          ]
-        },
-        {
-          "hour": 24,
-          "minutes": [
-            5
+            55
           ]
         },
         {
@@ -2488,11 +2487,11 @@
     "lon": 16.13189
   },
   "stats": {
-    "dailyDepartures": 136,
+    "dailyDepartures": 140,
     "firstDeparture": "04:50",
-    "lastDeparture": "23:30",
-    "peakHeadwayMin": 15.4,
-    "avgHeadwayMin": 17.5,
+    "lastDeparture": "23:15",
+    "peakHeadwayMin": 13.1,
+    "avgHeadwayMin": 16.7,
     "travelTimeMin": 30.5,
     "distanceKm": 14.9
   }

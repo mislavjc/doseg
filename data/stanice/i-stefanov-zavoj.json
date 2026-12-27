@@ -14,7 +14,7 @@
     "269"
   ],
   "firstDeparture": "4:48",
-  "lastDeparture": "1:34",
+  "lastDeparture": "1:35",
   "directionGroups": 3,
   "lines": [
     {
@@ -46,12 +46,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.0,
+      "peakHeadwayMin": 12.1,
       "peakRangeMin": [
-        15,
-        15
+        12,
+        12
       ],
-      "allDayHeadwayMin": 17.6
+      "allDayHeadwayMin": 17.2
     }
   ],
   "neighbors": [

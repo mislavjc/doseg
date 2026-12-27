@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-24T00:00:00.000Z",
+  "generatedAt": "2026-12-27T00:00:00.000Z",
   "vehicleKm": {
-    "tram": 37180,
-    "bus": 80815,
-    "rail": 30163,
-    "total": 148158
+    "tram": 38689,
+    "bus": 83055,
+    "rail": 30138,
+    "total": 151883
   },
   "routes": [
     {
@@ -61,27 +61,27 @@
         0,
         10,
         11,
-        16,
+        19,
+        14,
         15,
+        15,
+        14,
+        13,
         13,
         14,
-        14,
-        13,
-        13,
-        14,
-        14,
+        17,
+        15,
+        16,
         16,
         14,
-        13,
-        13,
         11,
+        10,
         8,
-        8,
-        8,
+        10,
         13
       ],
-      "headwayCv": 0.27,
-      "peakHeadwayCv": 0.1,
+      "headwayCv": 0.26,
+      "peakHeadwayCv": 0.08,
       "tortuosity": 1.25,
       "straightLineKm": 8.36,
       "stopSpacing": {
@@ -92,8 +92,8 @@
         "count": 27
       },
       "peakDepPerHour": 15.0,
-      "baseDepPerHour": 13.6,
-      "peakToBaseRatio": 1.1
+      "baseDepPerHour": 14.2,
+      "peakToBaseRatio": 1.06
     },
     {
       "name": "3",
@@ -103,29 +103,29 @@
         0,
         0,
         0,
-        5,
-        8,
-        8,
-        8,
-        9,
-        8,
-        9,
-        9,
-        8,
-        9,
-        8,
-        9,
-        9,
-        8,
-        8,
-        8,
-        8,
         6,
+        9,
+        9,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        9,
+        9,
+        10,
+        10,
+        10,
+        9,
         8,
+        9,
+        9,
         7
       ],
-      "headwayCv": 0.07,
-      "peakHeadwayCv": 0.01,
+      "headwayCv": 0.06,
+      "peakHeadwayCv": 0.02,
       "tortuosity": 1.3,
       "straightLineKm": 7.6,
       "stopSpacing": {
@@ -135,9 +135,9 @@
         "cv": 0.31,
         "count": 27
       },
-      "peakDepPerHour": 9.0,
-      "baseDepPerHour": 8.6,
-      "peakToBaseRatio": 1.05
+      "peakDepPerHour": 10.0,
+      "baseDepPerHour": 9.8,
+      "peakToBaseRatio": 1.02
     },
     {
       "name": "4",
@@ -236,28 +236,28 @@
         0,
         1,
         9,
-        11,
+        12,
+        21,
+        19,
         20,
-        18,
-        18,
-        18,
-        18,
+        20,
+        17,
         18,
         18,
         19,
+        19,
+        19,
+        20,
+        19,
         17,
-        18,
-        18,
-        18,
-        17,
-        13,
+        14,
         10,
-        9,
-        9,
-        13
+        11,
+        11,
+        14
       ],
-      "headwayCv": 0.32,
-      "peakHeadwayCv": 0.01,
+      "headwayCv": 0.3,
+      "peakHeadwayCv": 0.0,
       "tortuosity": 1.79,
       "straightLineKm": 5.67,
       "stopSpacing": {
@@ -267,9 +267,9 @@
         "cv": 0.31,
         "count": 23
       },
-      "peakDepPerHour": 18.0,
-      "baseDepPerHour": 18.0,
-      "peakToBaseRatio": 1.0
+      "peakDepPerHour": 20.0,
+      "baseDepPerHour": 18.2,
+      "peakToBaseRatio": 1.1
     },
     {
       "name": "7",
@@ -279,29 +279,29 @@
         0,
         0,
         1,
-        5,
-        14,
+        7,
         16,
         18,
+        18,
+        17,
         16,
-        15,
         16,
-        15,
-        15,
         17,
         16,
         18,
-        16,
+        18,
         17,
-        15,
-        11,
+        18,
+        17,
+        16,
         12,
-        10,
         12,
+        12,
+        13,
         11
       ],
-      "headwayCv": 0.21,
-      "peakHeadwayCv": 0.05,
+      "headwayCv": 0.18,
+      "peakHeadwayCv": 0.07,
       "tortuosity": 1.68,
       "straightLineKm": 7.78,
       "stopSpacing": {
@@ -312,8 +312,8 @@
         "count": 27
       },
       "peakDepPerHour": 18.0,
-      "baseDepPerHour": 15.8,
-      "peakToBaseRatio": 1.14
+      "baseDepPerHour": 17.0,
+      "peakToBaseRatio": 1.06
     },
     {
       "name": "8",
@@ -412,28 +412,28 @@
         0,
         0,
         14,
-        13,
-        23,
+        12,
+        26,
+        20,
+        18,
+        20,
+        18,
+        18,
+        20,
+        18,
+        21,
         19,
-        18,
-        18,
-        17,
-        17,
-        18,
-        18,
         19,
+        20,
         18,
-        18,
-        18,
-        16,
         17,
-        11,
         12,
         12,
-        17
+        12,
+        16
       ],
-      "headwayCv": 0.22,
-      "peakHeadwayCv": 0.01,
+      "headwayCv": 0.23,
+      "peakHeadwayCv": 0.05,
       "tortuosity": 1.09,
       "straightLineKm": 11.39,
       "stopSpacing": {
@@ -443,9 +443,9 @@
         "cv": 0.3,
         "count": 28
       },
-      "peakDepPerHour": 19.0,
-      "baseDepPerHour": 17.8,
-      "peakToBaseRatio": 1.07
+      "peakDepPerHour": 20.0,
+      "baseDepPerHour": 19.0,
+      "peakToBaseRatio": 1.05
     },
     {
       "name": "12",
@@ -457,27 +457,27 @@
         1,
         7,
         13,
+        20,
+        16,
         18,
-        17,
-        14,
-        14,
-        15,
-        14,
-        14,
         15,
         16,
-        17,
         16,
+        16,
+        17,
+        18,
+        18,
+        18,
+        16,
+        18,
         14,
-        12,
-        12,
-        12,
-        12,
+        11,
+        13,
         12,
         11
       ],
-      "headwayCv": 0.17,
-      "peakHeadwayCv": 0.09,
+      "headwayCv": 0.2,
+      "peakHeadwayCv": 0.07,
       "tortuosity": 1.12,
       "straightLineKm": 8.25,
       "stopSpacing": {
@@ -487,9 +487,9 @@
         "cv": 0.28,
         "count": 20
       },
-      "peakDepPerHour": 17.0,
-      "baseDepPerHour": 14.8,
-      "peakToBaseRatio": 1.15
+      "peakDepPerHour": 18.0,
+      "baseDepPerHour": 16.6,
+      "peakToBaseRatio": 1.08
     },
     {
       "name": "13",
@@ -632,28 +632,28 @@
         0,
         0,
         12,
-        13,
+        14,
+        19,
         18,
         16,
+        16,
+        16,
         15,
         16,
-        14,
-        14,
+        18,
+        17,
+        16,
+        17,
         16,
         16,
-        16,
-        16,
-        16,
-        14,
-        15,
-        9,
-        9,
         10,
         10,
-        14
+        11,
+        11,
+        16
       ],
       "headwayCv": 0.22,
-      "peakHeadwayCv": 0.06,
+      "peakHeadwayCv": 0.04,
       "tortuosity": 1.24,
       "straightLineKm": 9.94,
       "stopSpacing": {
@@ -663,9 +663,9 @@
         "cv": 0.28,
         "count": 30
       },
-      "peakDepPerHour": 16.0,
-      "baseDepPerHour": 15.2,
-      "peakToBaseRatio": 1.05
+      "peakDepPerHour": 18.0,
+      "baseDepPerHour": 16.4,
+      "peakToBaseRatio": 1.1
     },
     {
       "name": "31",
@@ -1293,27 +1293,27 @@
         0,
         5,
         8,
-        6,
+        11,
+        13,
         12,
         12,
         12,
-        10,
         8,
-        10,
         12,
         12,
         12,
-        10,
-        7,
+        12,
+        12,
         8,
         8,
+        9,
         8,
         8,
         8,
         14
       ],
       "headwayCv": 0.31,
-      "peakHeadwayCv": 0.0,
+      "peakHeadwayCv": 0.14,
       "tortuosity": 1.47,
       "straightLineKm": 3.54,
       "stopSpacing": {
@@ -1323,9 +1323,9 @@
         "cv": 0.54,
         "count": 8
       },
-      "peakDepPerHour": 12.0,
-      "baseDepPerHour": 10.4,
-      "peakToBaseRatio": 1.15
+      "peakDepPerHour": 13.0,
+      "baseDepPerHour": 11.2,
+      "peakToBaseRatio": 1.16
     },
     {
       "name": "111",
@@ -1395,12 +1395,12 @@
         1,
         3,
         3,
+        3,
         2,
-        1,
         1,
         1
       ],
-      "headwayCv": 0.61,
+      "headwayCv": 0.59,
       "peakHeadwayCv": null,
       "tortuosity": 1.72,
       "straightLineKm": 5.6,
@@ -1513,27 +1513,27 @@
         0,
         3,
         9,
+        11,
         10,
-        10,
-        9,
-        7,
-        8,
-        7,
-        8,
+        12,
         9,
         10,
         10,
         10,
+        8,
+        11,
+        12,
+        11,
+        11,
+        11,
+        10,
         9,
-        7,
-        8,
-        7,
-        8,
-        6,
-        7
+        9,
+        10,
+        10
       ],
-      "headwayCv": 0.34,
-      "peakHeadwayCv": 0.13,
+      "headwayCv": 0.27,
+      "peakHeadwayCv": 0.06,
       "tortuosity": 1.3,
       "straightLineKm": 4.91,
       "stopSpacing": {
@@ -1543,9 +1543,9 @@
         "cv": 0.56,
         "count": 12
       },
-      "peakDepPerHour": 10.0,
-      "baseDepPerHour": 8.4,
-      "peakToBaseRatio": 1.19
+      "peakDepPerHour": 12.0,
+      "baseDepPerHour": 9.8,
+      "peakToBaseRatio": 1.22
     },
     {
       "name": "116",
@@ -1601,27 +1601,27 @@
         0,
         2,
         2,
+        3,
+        4,
+        4,
+        3,
         2,
+        2,
+        2,
+        3,
+        4,
+        4,
+        4,
         3,
         2,
         3,
         2,
         3,
-        2,
-        2,
-        3,
-        2,
-        2,
-        3,
-        2,
-        3,
-        2,
-        2,
         3,
         3
       ],
-      "headwayCv": 0.06,
-      "peakHeadwayCv": 0.05,
+      "headwayCv": 0.31,
+      "peakHeadwayCv": 0.0,
       "tortuosity": 1.67,
       "straightLineKm": 3.54,
       "stopSpacing": {
@@ -1631,9 +1631,9 @@
         "cv": 0.28,
         "count": 12
       },
-      "peakDepPerHour": 3.0,
-      "baseDepPerHour": 2.4,
-      "peakToBaseRatio": 1.25
+      "peakDepPerHour": 4.0,
+      "baseDepPerHour": 2.6,
+      "peakToBaseRatio": 1.54
     },
     {
       "name": "118",
@@ -1643,28 +1643,28 @@
         0,
         0,
         0,
-        4,
+        3,
         10,
+        12,
+        14,
         13,
-        12,
+        14,
+        15,
+        15,
+        15,
+        13,
+        14,
+        14,
+        14,
+        13,
         11,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        10,
+        13,
         9,
         9,
         9,
-        9,
-        9,
-        7
+        8
       ],
-      "headwayCv": 0.38,
+      "headwayCv": 0.34,
       "peakHeadwayCv": 0.0,
       "tortuosity": 1.39,
       "straightLineKm": 3.49,
@@ -1675,9 +1675,9 @@
         "cv": 0.27,
         "count": 10
       },
-      "peakDepPerHour": 12.0,
-      "baseDepPerHour": 12.0,
-      "peakToBaseRatio": 1.0
+      "peakDepPerHour": 14.0,
+      "baseDepPerHour": 14.4,
+      "peakToBaseRatio": 0.97
     },
     {
       "name": "119",
@@ -1687,20 +1687,20 @@
         0,
         0,
         0,
+        6,
         4,
-        2,
-        1,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
         2,
         2,
         2,
@@ -1708,8 +1708,8 @@
         2,
         4
       ],
-      "headwayCv": 0.09,
-      "peakHeadwayCv": null,
+      "headwayCv": 0.32,
+      "peakHeadwayCv": 0.2,
       "tortuosity": 1.11,
       "straightLineKm": 7.53,
       "stopSpacing": {
@@ -1719,8 +1719,8 @@
         "cv": 0.39,
         "count": 16
       },
-      "peakDepPerHour": 2.0,
-      "baseDepPerHour": 2.0,
+      "peakDepPerHour": 4.0,
+      "baseDepPerHour": 4.0,
       "peakToBaseRatio": 1.0
     },
     {
@@ -1731,13 +1731,13 @@
         0,
         0,
         0,
-        5,
         3,
+        5,
         6,
         4,
+        2,
         5,
-        5,
-        6,
+        7,
         2,
         4,
         5,
@@ -1753,7 +1753,7 @@
         3
       ],
       "headwayCv": 0.31,
-      "peakHeadwayCv": 0.09,
+      "peakHeadwayCv": 0.07,
       "tortuosity": 3.3,
       "straightLineKm": 3.5,
       "stopSpacing": {
@@ -1763,9 +1763,9 @@
         "cv": 0.48,
         "count": 18
       },
-      "peakDepPerHour": 5.0,
-      "baseDepPerHour": 4.0,
-      "peakToBaseRatio": 1.25
+      "peakDepPerHour": 4.0,
+      "baseDepPerHour": 4.2,
+      "peakToBaseRatio": 0.95
     },
     {
       "name": "121",
@@ -2041,27 +2041,27 @@
         0,
         3,
         6,
+        10,
+        10,
+        10,
+        6,
+        6,
+        6,
+        6,
+        7,
+        9,
+        9,
+        7,
         6,
         6,
         6,
         6,
         6,
         6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        6,
-        9
+        7
       ],
-      "headwayCv": 0.0,
-      "peakHeadwayCv": 0.0,
+      "headwayCv": 0.22,
+      "peakHeadwayCv": 0.26,
       "tortuosity": 1.25,
       "straightLineKm": 4.08,
       "stopSpacing": {
@@ -2071,9 +2071,9 @@
         "cv": 0.16,
         "count": 10
       },
-      "peakDepPerHour": 6.0,
-      "baseDepPerHour": 6.0,
-      "peakToBaseRatio": 1.0
+      "peakDepPerHour": 10.0,
+      "baseDepPerHour": 6.8,
+      "peakToBaseRatio": 1.47
     },
     {
       "name": "128",
@@ -2084,28 +2084,28 @@
         0,
         0,
         3,
-        6,
+        9,
+        11,
+        11,
+        12,
+        9,
         8,
         8,
         8,
+        11,
+        10,
+        10,
+        11,
         8,
-        8,
-        8,
-        8,
-        8,
-        8,
-        8,
-        8,
-        8,
-        8,
-        6,
         6,
         6,
         6,
-        7
+        6,
+        6,
+        9
       ],
-      "headwayCv": 0.19,
-      "peakHeadwayCv": 0.0,
+      "headwayCv": 0.26,
+      "peakHeadwayCv": 0.21,
       "tortuosity": 1.24,
       "straightLineKm": 4.12,
       "stopSpacing": {
@@ -2115,9 +2115,9 @@
         "cv": 0.26,
         "count": 13
       },
-      "peakDepPerHour": 8.0,
-      "baseDepPerHour": 8.0,
-      "peakToBaseRatio": 1.0
+      "peakDepPerHour": 12.0,
+      "baseDepPerHour": 9.0,
+      "peakToBaseRatio": 1.33
     },
     {
       "name": "129",
@@ -3073,7 +3073,7 @@
         3
       ],
       "headwayCv": 0.34,
-      "peakHeadwayCv": 0.33,
+      "peakHeadwayCv": 0.0,
       "tortuosity": 1.21,
       "straightLineKm": 10.34,
       "stopSpacing": {
@@ -3140,8 +3140,8 @@
         0,
         0,
         3,
-        4,
-        4,
+        5,
+        5,
         2,
         4,
         2,
@@ -3160,7 +3160,7 @@
         4,
         4
       ],
-      "headwayCv": 0.33,
+      "headwayCv": 0.32,
       "peakHeadwayCv": 0.24,
       "tortuosity": 2.15,
       "straightLineKm": 14.18,
@@ -3403,29 +3403,29 @@
         0,
         0,
         0,
-        8,
+        11,
+        15,
+        15,
+        15,
         14,
-        12,
-        12,
+        10,
+        10,
+        11,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        11,
         10,
         8,
-        8,
-        8,
-        14,
-        12,
-        12,
-        12,
-        12,
-        12,
         9,
-        8,
-        8,
-        8,
-        8,
-        26
+        7,
+        21
       ],
-      "headwayCv": 0.29,
-      "peakHeadwayCv": 0.2,
+      "headwayCv": 0.5,
+      "peakHeadwayCv": 0.19,
       "tortuosity": 1.3,
       "straightLineKm": 12.71,
       "stopSpacing": {
@@ -3435,9 +3435,9 @@
         "cv": 0.7,
         "count": 22
       },
-      "peakDepPerHour": 12.0,
-      "baseDepPerHour": 10.8,
-      "peakToBaseRatio": 1.11
+      "peakDepPerHour": 15.0,
+      "baseDepPerHour": 12.0,
+      "peakToBaseRatio": 1.25
     },
     {
       "name": "174",
@@ -3932,9 +3932,9 @@
         0,
         0,
         3,
-        4,
-        4,
-        4,
+        5,
+        6,
+        7,
         4,
         4,
         4,
@@ -3952,8 +3952,8 @@
         4,
         3
       ],
-      "headwayCv": 0.0,
-      "peakHeadwayCv": 0.0,
+      "headwayCv": 0.16,
+      "peakHeadwayCv": 0.2,
       "tortuosity": 1.24,
       "straightLineKm": 8.17,
       "stopSpacing": {
@@ -3963,9 +3963,9 @@
         "cv": 0.63,
         "count": 21
       },
-      "peakDepPerHour": 4.0,
+      "peakDepPerHour": 7.0,
       "baseDepPerHour": 4.0,
-      "peakToBaseRatio": 1.0
+      "peakToBaseRatio": 1.75
     },
     {
       "name": "209",
@@ -3977,27 +3977,27 @@
         0,
         5,
         6,
-        5,
+        7,
+        8,
+        6,
+        8,
+        8,
+        7,
+        7,
+        8,
+        7,
+        7,
+        8,
+        8,
+        6,
         6,
         5,
-        6,
-        5,
-        6,
-        5,
-        6,
-        6,
-        5,
-        5,
-        6,
-        6,
-        6,
         6,
         4,
-        4,
-        7
+        3
       ],
-      "headwayCv": 0.17,
-      "peakHeadwayCv": 0.11,
+      "headwayCv": 0.35,
+      "peakHeadwayCv": 0.14,
       "tortuosity": 1.18,
       "straightLineKm": 9.12,
       "stopSpacing": {
@@ -4007,9 +4007,9 @@
         "cv": 0.57,
         "count": 21
       },
-      "peakDepPerHour": 6.0,
-      "baseDepPerHour": 5.6,
-      "peakToBaseRatio": 1.07
+      "peakDepPerHour": 8.0,
+      "baseDepPerHour": 7.4,
+      "peakToBaseRatio": 1.08
     },
     {
       "name": "210",
@@ -4241,27 +4241,27 @@
         0,
         5,
         8,
-        9,
         11,
-        11,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
         10,
-        11,
-        11,
         10,
-        11,
-        11,
-        10,
-        11,
         8,
         8,
-        8,
-        8,
-        8,
+        7,
         6,
         5
       ],
-      "headwayCv": 0.31,
-      "peakHeadwayCv": 0.04,
+      "headwayCv": 0.36,
+      "peakHeadwayCv": 0.0,
       "tortuosity": 1.31,
       "straightLineKm": 4.79,
       "stopSpacing": {
@@ -4271,9 +4271,9 @@
         "cv": 0.32,
         "count": 14
       },
-      "peakDepPerHour": 11.0,
-      "baseDepPerHour": 10.8,
-      "peakToBaseRatio": 1.02
+      "peakDepPerHour": 12.0,
+      "baseDepPerHour": 12.0,
+      "peakToBaseRatio": 1.0
     },
     {
       "name": "216",
@@ -4284,27 +4284,27 @@
         0,
         0,
         2,
-        0,
-        0,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
         0,
         2,
         1,
         2,
         1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
         2,
-        0,
-        0,
-        0,
-        0,
+        3,
+        2,
+        1,
+        2,
+        2,
         2
       ],
-      "headwayCv": 0.6,
+      "headwayCv": 0.33,
       "peakHeadwayCv": null,
       "tortuosity": 1.24,
       "straightLineKm": 9.41,
@@ -4316,8 +4316,8 @@
         "count": 20
       },
       "peakDepPerHour": 2.0,
-      "baseDepPerHour": 0.6,
-      "peakToBaseRatio": 3.33
+      "baseDepPerHour": 1.2,
+      "peakToBaseRatio": 1.67
     },
     {
       "name": "217",
@@ -4768,19 +4768,19 @@
         0,
         0,
         4,
-        7,
-        8,
-        6,
-        8,
-        8,
-        6,
-        8,
-        6,
-        8,
+        9,
+        9,
+        9,
+        9,
         8,
         6,
         8,
         6,
+        8,
+        8,
+        6,
+        8,
+        8,
         6,
         5,
         6,
@@ -4788,7 +4788,7 @@
         5,
         6
       ],
-      "headwayCv": 0.15,
+      "headwayCv": 0.18,
       "peakHeadwayCv": 0.03,
       "tortuosity": 1.86,
       "straightLineKm": 5.41,
@@ -4799,9 +4799,9 @@
         "cv": 0.3,
         "count": 21
       },
-      "peakDepPerHour": 8.0,
+      "peakDepPerHour": 9.0,
       "baseDepPerHour": 7.2,
-      "peakToBaseRatio": 1.11
+      "peakToBaseRatio": 1.25
     },
     {
       "name": "228",
@@ -4900,19 +4900,19 @@
         0,
         0,
         2,
+        5,
+        6,
+        8,
         4,
         3,
-        4,
-        2,
         3,
         3,
         3,
-        3,
-        3,
-        4,
-        3,
-        4,
-        3,
+        7,
+        7,
+        6,
+        8,
+        5,
         4,
         3,
         3,
@@ -4920,8 +4920,8 @@
         3,
         5
       ],
-      "headwayCv": 0.19,
-      "peakHeadwayCv": 0.13,
+      "headwayCv": 0.44,
+      "peakHeadwayCv": 0.27,
       "tortuosity": 1.12,
       "straightLineKm": 4.04,
       "stopSpacing": {
@@ -4931,9 +4931,9 @@
         "cv": 0.24,
         "count": 10
       },
-      "peakDepPerHour": 4.0,
-      "baseDepPerHour": 3.2,
-      "peakToBaseRatio": 1.25
+      "peakDepPerHour": 8.0,
+      "baseDepPerHour": 4.6,
+      "peakToBaseRatio": 1.74
     },
     {
       "name": "231",
@@ -5734,30 +5734,30 @@
         0,
         0,
         0,
-        0,
-        5,
-        8,
-        8,
-        8,
-        8,
+        1,
+        4,
+        9,
+        10,
+        10,
+        9,
         7,
         6,
-        6,
-        6,
-        8,
+        4,
         9,
         8,
+        10,
         8,
         8,
-        8,
+        10,
         7,
         6,
         6,
-        6,
-        6
+        5,
+        4,
+        5
       ],
-      "headwayCv": 0.23,
-      "peakHeadwayCv": 0.2,
+      "headwayCv": 0.36,
+      "peakHeadwayCv": 0.04,
       "tortuosity": 1.16,
       "straightLineKm": 12.76,
       "stopSpacing": {
@@ -5767,9 +5767,9 @@
         "cv": 0.7,
         "count": 19
       },
-      "peakDepPerHour": 8.0,
-      "baseDepPerHour": 7.0,
-      "peakToBaseRatio": 1.14
+      "peakDepPerHour": 10.0,
+      "baseDepPerHour": 7.4,
+      "peakToBaseRatio": 1.35
     },
     {
       "name": "270",
@@ -6043,8 +6043,8 @@
         0,
         0,
         0,
-        3,
         2,
+        3,
         4,
         2,
         2,
@@ -6055,16 +6055,16 @@
         2,
         4,
         2,
-        3,
-        3,
+        4,
+        2,
         2,
         2,
         4,
-        4,
-        2,
+        3,
+        3,
         3
       ],
-      "headwayCv": 0.35,
+      "headwayCv": 0.4,
       "peakHeadwayCv": null,
       "tortuosity": 1.51,
       "straightLineKm": 12.46,
@@ -6134,13 +6134,13 @@
         0,
         2,
         3,
+        4,
         3,
         2,
         2,
         2,
-        2,
         3,
-        2,
+        3,
         3,
         3,
         3,
@@ -6163,9 +6163,9 @@
         "cv": 0.47,
         "count": 10
       },
-      "peakDepPerHour": 3.0,
-      "baseDepPerHour": 2.4,
-      "peakToBaseRatio": 1.25
+      "peakDepPerHour": 4.0,
+      "baseDepPerHour": 2.6,
+      "peakToBaseRatio": 1.54
     },
     {
       "name": "279",
@@ -6573,7 +6573,7 @@
         0,
         2,
         2,
-        2,
+        4,
         2,
         2,
         0,
@@ -6589,8 +6589,8 @@
         2,
         2,
         1,
-        2,
-        1
+        3,
+        0
       ],
       "headwayCv": 0.63,
       "peakHeadwayCv": null,
@@ -6712,8 +6712,8 @@
         0,
         0,
         0,
-        0,
-        0,
+        1,
+        1,
         2,
         0,
         0,
@@ -6736,7 +6736,7 @@
         "count": 16
       },
       "peakDepPerHour": 0.0,
-      "baseDepPerHour": 0.0,
+      "baseDepPerHour": 0.4,
       "peakToBaseRatio": null
     },
     {
@@ -7065,7 +7065,7 @@
         1,
         0,
         0,
-        1,
+        2,
         0,
         2,
         2,
@@ -7088,8 +7088,8 @@
         "count": 11
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.6,
-      "peakToBaseRatio": 1.67
+      "baseDepPerHour": 0.8,
+      "peakToBaseRatio": 1.25
     },
     {
       "name": "Hromec - Zagreb Glavni kolodvor",
@@ -7548,19 +7548,19 @@
         0,
         0,
         0,
-        2,
-        0,
-        0,
         1,
         0,
         0,
         1,
+        0,
+        0,
+        0,
         0,
         0,
         0,
         0
       ],
-      "headwayCv": 0.29,
+      "headwayCv": null,
       "peakHeadwayCv": null,
       "tortuosity": 1.93,
       "straightLineKm": 286.72,
@@ -7572,7 +7572,7 @@
         "count": 23
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.4,
+      "baseDepPerHour": 0.2,
       "peakToBaseRatio": null
     },
     {
@@ -7634,8 +7634,8 @@
         0,
         3,
         0,
-        3,
-        1,
+        4,
+        0,
         0,
         2,
         0,
@@ -7648,7 +7648,7 @@
         1,
         0
       ],
-      "headwayCv": 0.66,
+      "headwayCv": 0.69,
       "peakHeadwayCv": null,
       "tortuosity": 1.1,
       "straightLineKm": 256.39,
@@ -8551,16 +8551,16 @@
         0,
         0,
         0,
-        0,
         1,
-        1,
-        0,
-        0,
         0,
         1,
         0,
         0,
         0,
+        1,
+        0,
+        0,
+        1,
         0,
         1,
         0,
@@ -8572,7 +8572,7 @@
         0,
         0
       ],
-      "headwayCv": 0.23,
+      "headwayCv": 0.25,
       "peakHeadwayCv": null,
       "tortuosity": 1.21,
       "straightLineKm": 194.85,
@@ -8584,7 +8584,7 @@
         "count": 9
       },
       "peakDepPerHour": 0.0,
-      "baseDepPerHour": 0.2,
+      "baseDepPerHour": 0.4,
       "peakToBaseRatio": null
     },
     {
@@ -8906,7 +8906,7 @@
         0,
         1,
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -8935,7 +8935,7 @@
         "cv": 0.72,
         "count": 32
       },
-      "peakDepPerHour": 0.0,
+      "peakDepPerHour": 1.0,
       "baseDepPerHour": 0.2,
       "peakToBaseRatio": null
     },
@@ -9000,7 +9000,7 @@
         1,
         0,
         1,
-        0,
+        1,
         0,
         2,
         0,
@@ -9012,7 +9012,7 @@
         0,
         0
       ],
-      "headwayCv": 0.41,
+      "headwayCv": 0.23,
       "peakHeadwayCv": null,
       "tortuosity": 1.11,
       "straightLineKm": 238.58,
@@ -9024,8 +9024,8 @@
         "count": 18
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.4,
-      "peakToBaseRatio": null
+      "baseDepPerHour": 0.6,
+      "peakToBaseRatio": 1.67
     },
     {
       "name": "Zagreb Glavni kolodvor - Zabok",
@@ -9043,7 +9043,7 @@
         0,
         0,
         0,
-        0,
+        1,
         1,
         1,
         0,
@@ -9068,8 +9068,8 @@
         "count": 14
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.4,
-      "peakToBaseRatio": null
+      "baseDepPerHour": 0.6,
+      "peakToBaseRatio": 1.67
     },
     {
       "name": "Zagreb Glavni kolodvor - Đurmanec",
@@ -9176,7 +9176,7 @@
         1,
         0,
         1,
-        0,
+        1,
         0,
         1,
         1,
@@ -9188,7 +9188,7 @@
         1,
         1
       ],
-      "headwayCv": 0.67,
+      "headwayCv": 0.64,
       "peakHeadwayCv": null,
       "tortuosity": 1.46,
       "straightLineKm": 73.1,
@@ -9200,16 +9200,16 @@
         "count": 32
       },
       "peakDepPerHour": 2.0,
-      "baseDepPerHour": 0.4,
-      "peakToBaseRatio": null
+      "baseDepPerHour": 0.6,
+      "peakToBaseRatio": 3.33
     }
   ],
   "deadEndStops": {
     "total": 1441,
     "byMode": {
+      "BUS": 1363,
       "RAIL": 57,
-      "TRAM": 21,
-      "BUS": 1363
+      "TRAM": 21
     },
     "stops": [
       {
@@ -19309,110 +19309,42 @@
     "interlinedBlocks": 94,
     "interlinedExamples": [
       {
-        "blockId": "28001",
+        "blockId": "21201",
         "routes": [
-          "271",
-          "274",
-          "277",
-          "280",
-          "284"
+          "212",
+          "269"
         ]
       },
       {
-        "blockId": "26102",
+        "blockId": "30803",
         "routes": [
-          "261",
-          "262",
-          "273"
+          "307",
+          "308",
+          "313"
         ]
       },
       {
-        "blockId": "13001",
+        "blockId": "13301",
         "routes": [
-          "124",
-          "130"
+          "133",
+          "164"
         ]
       },
       {
-        "blockId": "11003",
+        "blockId": "11202",
         "routes": [
-          "108",
-          "110",
-          "132",
-          "161",
-          "168"
-        ]
-      },
-      {
-        "blockId": "16002",
-        "routes": [
+          "112",
+          "159",
           "160",
+          "164",
           "168"
         ]
       },
       {
-        "blockId": "27102",
+        "blockId": "20201",
         "routes": [
-          "261",
-          "271",
-          "272"
-        ]
-      },
-      {
-        "blockId": "17604",
-        "routes": [
-          "176",
-          "177"
-        ]
-      },
-      {
-        "blockId": "16103",
-        "routes": [
-          "110",
-          "161"
-        ]
-      },
-      {
-        "blockId": "31502",
-        "routes": [
-          "313",
-          "315"
-        ]
-      },
-      {
-        "blockId": "10202",
-        "routes": [
-          "102",
-          "103"
-        ]
-      },
-      {
-        "blockId": "10902",
-        "routes": [
-          "109",
-          "124"
-        ]
-      },
-      {
-        "blockId": "22401",
-        "routes": [
-          "213",
-          "224",
-          "230"
-        ]
-      },
-      {
-        "blockId": "24201",
-        "routes": [
-          "108",
-          "242"
-        ]
-      },
-      {
-        "blockId": "12902",
-        "routes": [
-          "129",
-          "149"
+          "201",
+          "202"
         ]
       },
       {
@@ -19425,47 +19357,108 @@
         ]
       },
       {
-        "blockId": "20102",
+        "blockId": "23201",
         "routes": [
-          "201",
-          "202"
+          "230",
+          "232"
         ]
       },
       {
-        "blockId": "11201",
+        "blockId": "13303",
         "routes": [
-          "108",
-          "110",
-          "112",
-          "132",
-          "161",
-          "163"
-        ]
-      },
-      {
-        "blockId": "13101",
-        "routes": [
-          "116",
-          "120",
-          "131",
-          "137"
-        ]
-      },
-      {
-        "blockId": "16001",
-        "routes": [
-          "110",
-          "160",
-          "162",
-          "163",
+          "133",
           "164"
         ]
       },
       {
-        "blockId": "22302",
+        "blockId": "15101",
         "routes": [
-          "213",
-          "223"
+          "144",
+          "151"
+        ]
+      },
+      {
+        "blockId": "26102",
+        "routes": [
+          "261",
+          "262",
+          "273"
+        ]
+      },
+      {
+        "blockId": "30802",
+        "routes": [
+          "307",
+          "308",
+          "313"
+        ]
+      },
+      {
+        "blockId": "26304",
+        "routes": [
+          "263",
+          "273"
+        ]
+      },
+      {
+        "blockId": "17604",
+        "routes": [
+          "176",
+          "177"
+        ]
+      },
+      {
+        "blockId": "13201",
+        "routes": [
+          "111",
+          "132",
+          "160"
+        ]
+      },
+      {
+        "blockId": "12501",
+        "routes": [
+          "116",
+          "125"
+        ]
+      },
+      {
+        "blockId": "27801",
+        "routes": [
+          "278",
+          "282"
+        ]
+      },
+      {
+        "blockId": "11004",
+        "routes": [
+          "108",
+          "110",
+          "164"
+        ]
+      },
+      {
+        "blockId": "10902",
+        "routes": [
+          "109",
+          "124"
+        ]
+      },
+      {
+        "blockId": "15901",
+        "routes": [
+          "159",
+          "163"
+        ]
+      },
+      {
+        "blockId": "28001",
+        "routes": [
+          "271",
+          "274",
+          "277",
+          "280",
+          "284"
         ]
       }
     ]
@@ -20622,59 +20615,59 @@
       },
       {
         "label": "03:30",
-        "stopCount": 55,
+        "stopCount": 59,
         "tramStops": 8,
-        "busStops": 21,
+        "busStops": 25,
         "railStops": 26
       },
       {
         "label": "04:00",
         "stopCount": 734,
-        "tramStops": 93,
-        "busStops": 583,
+        "tramStops": 94,
+        "busStops": 582,
         "railStops": 58
       },
       {
         "label": "04:30",
-        "stopCount": 1332,
-        "tramStops": 141,
-        "busStops": 1124,
-        "railStops": 68
+        "stopCount": 1329,
+        "tramStops": 140,
+        "busStops": 1119,
+        "railStops": 71
       },
       {
         "label": "05:00",
-        "stopCount": 291,
+        "stopCount": 296,
         "tramStops": 23,
-        "busStops": 219,
-        "railStops": 49
+        "busStops": 221,
+        "railStops": 52
       },
       {
         "label": "05:30",
-        "stopCount": 85,
+        "stopCount": 84,
         "tramStops": 1,
         "busStops": 42,
-        "railStops": 42
+        "railStops": 41
       },
       {
         "label": "06:00",
-        "stopCount": 71,
+        "stopCount": 73,
         "tramStops": 0,
         "busStops": 43,
-        "railStops": 28
+        "railStops": 30
       },
       {
         "label": "06:30",
-        "stopCount": 26,
+        "stopCount": 22,
         "tramStops": 0,
         "busStops": 16,
-        "railStops": 10
+        "railStops": 6
       },
       {
         "label": "07:00",
-        "stopCount": 39,
+        "stopCount": 36,
         "tramStops": 0,
         "busStops": 36,
-        "railStops": 3
+        "railStops": 0
       },
       {
         "label": "07:30",
@@ -20687,10 +20680,10 @@
     "lastServiceHistogram": [
       {
         "label": "19:00",
-        "stopCount": 105,
+        "stopCount": 126,
         "tramStops": 1,
         "busStops": 58,
-        "railStops": 46
+        "railStops": 67
       },
       {
         "label": "19:30",
@@ -20701,79 +20694,79 @@
       },
       {
         "label": "20:00",
-        "stopCount": 36,
+        "stopCount": 35,
         "tramStops": 0,
         "busStops": 16,
-        "railStops": 20
+        "railStops": 19
       },
       {
         "label": "20:30",
-        "stopCount": 46,
+        "stopCount": 43,
         "tramStops": 0,
         "busStops": 26,
-        "railStops": 20
-      },
-      {
-        "label": "21:00",
-        "stopCount": 42,
-        "tramStops": 0,
-        "busStops": 17,
-        "railStops": 25
-      },
-      {
-        "label": "21:30",
-        "stopCount": 50,
-        "tramStops": 0,
-        "busStops": 23,
-        "railStops": 27
-      },
-      {
-        "label": "22:00",
-        "stopCount": 90,
-        "tramStops": 0,
-        "busStops": 56,
-        "railStops": 34
-      },
-      {
-        "label": "22:30",
-        "stopCount": 134,
-        "tramStops": 0,
-        "busStops": 117,
         "railStops": 17
       },
       {
+        "label": "21:00",
+        "stopCount": 40,
+        "tramStops": 0,
+        "busStops": 17,
+        "railStops": 23
+      },
+      {
+        "label": "21:30",
+        "stopCount": 48,
+        "tramStops": 0,
+        "busStops": 23,
+        "railStops": 25
+      },
+      {
+        "label": "22:00",
+        "stopCount": 86,
+        "tramStops": 0,
+        "busStops": 56,
+        "railStops": 30
+      },
+      {
+        "label": "22:30",
+        "stopCount": 128,
+        "tramStops": 0,
+        "busStops": 117,
+        "railStops": 11
+      },
+      {
         "label": "23:00",
-        "stopCount": 389,
+        "stopCount": 390,
         "tramStops": 7,
-        "busStops": 336,
-        "railStops": 46
+        "busStops": 340,
+        "railStops": 43
       },
       {
         "label": "23:30",
-        "stopCount": 640,
+        "stopCount": 649,
         "tramStops": 8,
-        "busStops": 578,
+        "busStops": 587,
         "railStops": 54
       },
       {
         "label": "00:00",
-        "stopCount": 552,
-        "tramStops": 9,
-        "busStops": 509,
+        "stopCount": 558,
+        "tramStops": 11,
+        "busStops": 513,
         "railStops": 34
       },
       {
         "label": "00:30",
-        "stopCount": 282,
-        "tramStops": 4,
-        "busStops": 265,
+        "stopCount": 268,
+        "tramStops": 2,
+        "busStops": 253,
         "railStops": 13
       },
       {
         "label": "01:00",
-        "stopCount": 47,
+        "stopCount": 42,
         "tramStops": 0,
-        "busStops": 40,
+        "busStops": 35,
         "railStops": 7
       },
       {
@@ -20797,22 +20790,22 @@
         "earliestDeparture": "03:10",
         "latestDeparture": "01:00",
         "routesBefore5am": 107,
-        "routesAfterMidnight": 42
+        "routesAfterMidnight": 41
       },
       {
         "mode": "RAIL",
         "earliestDeparture": "03:03",
         "latestDeparture": "23:36",
-        "routesBefore5am": 22,
+        "routesBefore5am": 23,
         "routesAfterMidnight": 0
       }
     ],
     "hasRail": true,
     "nightGap": {
-      "stopsDarkBy22": 290,
-      "stopsDarkBy23": 514,
+      "stopsDarkBy22": 303,
+      "stopsDarkBy23": 517,
       "totalStops": 2795,
-      "pctDarkBy23": 18.4,
+      "pctDarkBy23": 18.5,
       "routesEndingBefore22": [
         "104",
         "106",
@@ -20878,6 +20871,7 @@
         "275",
         "278",
         "283",
+        "308",
         "313",
         "330",
         "Golubovec - Varaždin",
@@ -20891,6 +20885,7 @@
         "Osijek - Zagreb Glavni kolodvor",
         "Pula - Zagreb Glavni kolodvor",
         "Rijeka - Zagreb Glavni kolodvor",
+        "Split - Osijek",
         "Split - Zagreb Glavni kolodvor",
         "Tovarnik - Zagreb Glavni kolodvor",
         "Varaždin - Golubovec",
@@ -21072,25 +21067,25 @@
         "Zaprešić - Vinkovci",
         "Čakovec - Zagreb Glavni kolodvor"
       ],
-      "avgTransferWaitMin": 16.2,
+      "avgTransferWaitMin": 16.3,
       "bestHour": 23,
       "bestHourWaitMin": 3.0,
       "hourlyWait": [
         15.6,
         15.2,
         15.9,
-        18.5,
+        18.8,
         20.5,
         21.3,
         18.3,
         17.8,
         19.3,
-        8.6,
+        9.7,
         17.6,
-        20.0,
+        20.1,
+        13.8,
         14.7,
-        14.2,
-        20.2,
+        20.8,
         11.4,
         16.5,
         19.6,
@@ -21126,29 +21121,29 @@
         "176",
         "177"
       ],
-      "avgTransferWaitMin": 12.5,
-      "bestHour": 12,
-      "bestHourWaitMin": 11.2,
+      "avgTransferWaitMin": 12.8,
+      "bestHour": 16,
+      "bestHourWaitMin": 11.1,
       "hourlyWait": [
-        12.0,
+        11.6,
         11.9,
-        12.1,
-        11.8,
-        13.4,
+        12.6,
+        12.5,
+        14.6,
         13.6,
-        13.6,
-        11.2,
-        12.9,
-        12.7,
-        12.1,
-        12.3,
-        11.7,
-        11.8,
-        12.7,
-        12.2,
         13.7,
-        13.9,
-        12.4
+        12.0,
+        13.6,
+        12.8,
+        11.4,
+        11.1,
+        12.2,
+        12.8,
+        14.1,
+        12.1,
+        12.9,
+        14.1,
+        12.8
       ]
     },
     {
@@ -21180,25 +21175,25 @@
         "Zagreb Glavni kolodvor - Vukovar",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 18.7,
+      "avgTransferWaitMin": 18.4,
       "bestHour": 8,
-      "bestHourWaitMin": 10.2,
+      "bestHourWaitMin": 10.7,
       "hourlyWait": [
         15.0,
         14.5,
         18.3,
-        10.2,
+        10.7,
         23.8,
         15.9,
         15.4,
         24.9,
         18.1,
-        12.4,
+        11.0,
         21.2,
-        18.7,
+        18.8,
         16.2,
-        19.3,
-        18.6,
+        15.9,
+        17.9,
         23.4,
         23.9,
         16.7,
@@ -21433,25 +21428,25 @@
         "Zagreb Glavni kolodvor - Virovitica",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 18.4,
+      "avgTransferWaitMin": 18.5,
       "bestHour": 17,
-      "bestHourWaitMin": 12.5,
+      "bestHourWaitMin": 11.7,
       "hourlyWait": [
         16.7,
         13.6,
         17.0,
-        15.5,
+        15.1,
         29.3,
         15.0,
         19.5,
         16.3,
         20.3,
-        18.2,
+        17.7,
         24.8,
-        20.1,
-        12.5,
-        21.8,
-        14.0,
+        20.5,
+        11.7,
+        23.6,
+        14.2,
         22.4,
         16.8,
         18.1,
@@ -21483,7 +21478,7 @@
         "Zaprešić - Vinkovci",
         "Čakovec - Zagreb Glavni kolodvor"
       ],
-      "avgTransferWaitMin": 18.9,
+      "avgTransferWaitMin": 19.0,
       "bestHour": 6,
       "bestHourWaitMin": 11.5,
       "hourlyWait": [
@@ -21494,9 +21489,9 @@
         19.0,
         20.7,
         32.1,
-        21.7,
+        18.4,
         24.4,
-        17.4,
+        21.3,
         18.4,
         15.8,
         13.1,
@@ -21533,25 +21528,25 @@
         "Zagreb Glavni kolodvor - Virovitica",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 19.3,
-      "bestHour": 6,
-      "bestHourWaitMin": 12.7,
+      "avgTransferWaitMin": 19.1,
+      "bestHour": 18,
+      "bestHourWaitMin": 12.5,
       "hourlyWait": [
         16.9,
         12.7,
         24.0,
-        18.6,
+        17.7,
         31.0,
         17.4,
         15.8,
         24.2,
         15.8,
-        12.7,
+        13.5,
         19.9,
         16.3,
-        23.9,
-        17.0,
-        14.4,
+        24.4,
+        12.5,
+        13.7,
         17.6,
         16.6,
         25.2,
@@ -21631,9 +21626,9 @@
         "Zagreb Glavni kolodvor - Vukovar",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 24.6,
+      "avgTransferWaitMin": 23.9,
       "bestHour": 13,
-      "bestHourWaitMin": 0.0,
+      "bestHourWaitMin": 1.0,
       "hourlyWait": [
         20.5,
         23.0,
@@ -21643,12 +21638,12 @@
         -1.0,
         45.0,
         21.3,
-        0.0,
+        1.0,
         -1.0,
-        15.5,
-        33.5,
-        14.0,
-        9.0,
+        10.0,
+        22.3,
+        21.0,
+        10.0,
         23.5,
         48.5,
         -1.0,
@@ -21679,77 +21674,29 @@
         "Zagreb Glavni kolodvor - Tovarnik",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 18.8,
-      "bestHour": 12,
-      "bestHourWaitMin": 10.0,
+      "avgTransferWaitMin": 18.4,
+      "bestHour": 18,
+      "bestHourWaitMin": 8.0,
       "hourlyWait": [
         15.1,
         24.1,
         16.8,
-        19.3,
+        19.8,
         19.8,
         17.9,
         13.8,
         10.0,
         13.6,
-        21.7,
+        22.9,
         15.7,
-        16.7,
-        21.0,
-        19.7,
-        12.6,
+        15.8,
+        25.7,
+        8.0,
+        10.9,
         24.0,
         19.7,
         28.5,
         28.0
-      ]
-    },
-    {
-      "stopName": "Trnava",
-      "stopKey": "45.81845,16.04940",
-      "lat": 45.8184453,
-      "lon": 16.0494027,
-      "routeCount": 15,
-      "routes": [
-        "Harmica - Dugo Selo",
-        "Harmica - Ivanić Grad",
-        "Ivanić Grad - Savski Marof",
-        "Novoselec - Harmica",
-        "Osijek - Zagreb Glavni kolodvor",
-        "Savski Marof - Novska",
-        "Split - Osijek",
-        "Tovarnik - Zagreb Glavni kolodvor",
-        "Zagreb Glavni kolodvor - Bjelovar",
-        "Zagreb Glavni kolodvor - Koprivnica",
-        "Zagreb Glavni kolodvor - Križevci",
-        "Zagreb Glavni kolodvor - Novoselec",
-        "Zagreb Glavni kolodvor - Slavonski Brod",
-        "Zagreb Glavni kolodvor - Tovarnik",
-        "Zaprešić - Vinkovci"
-      ],
-      "avgTransferWaitMin": 19.6,
-      "bestHour": 10,
-      "bestHourWaitMin": 8.7,
-      "hourlyWait": [
-        20.6,
-        13.8,
-        16.0,
-        19.7,
-        22.0,
-        8.7,
-        18.1,
-        26.7,
-        23.8,
-        24.8,
-        21.2,
-        22.6,
-        19.7,
-        21.1,
-        11.3,
-        19.8,
-        14.8,
-        28.8,
-        -1.0
       ]
     },
     {
@@ -21775,7 +21722,7 @@
         "Zagreb Glavni kolodvor - Tovarnik",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 19.6,
+      "avgTransferWaitMin": 19.5,
       "bestHour": 10,
       "bestHourWaitMin": 8.7,
       "hourlyWait": [
@@ -21788,16 +21735,64 @@
         15.0,
         25.0,
         24.7,
-        22.2,
+        21.3,
         22.3,
-        15.5,
-        23.3,
-        17.5,
-        11.8,
+        15.8,
+        23.6,
+        16.0,
+        12.3,
         19.6,
         13.6,
         25.2,
         27.5
+      ]
+    },
+    {
+      "stopName": "Trnava",
+      "stopKey": "45.81845,16.04940",
+      "lat": 45.8184453,
+      "lon": 16.0494027,
+      "routeCount": 15,
+      "routes": [
+        "Harmica - Dugo Selo",
+        "Harmica - Ivanić Grad",
+        "Ivanić Grad - Savski Marof",
+        "Novoselec - Harmica",
+        "Osijek - Zagreb Glavni kolodvor",
+        "Savski Marof - Novska",
+        "Split - Osijek",
+        "Tovarnik - Zagreb Glavni kolodvor",
+        "Zagreb Glavni kolodvor - Bjelovar",
+        "Zagreb Glavni kolodvor - Koprivnica",
+        "Zagreb Glavni kolodvor - Križevci",
+        "Zagreb Glavni kolodvor - Novoselec",
+        "Zagreb Glavni kolodvor - Slavonski Brod",
+        "Zagreb Glavni kolodvor - Tovarnik",
+        "Zaprešić - Vinkovci"
+      ],
+      "avgTransferWaitMin": 19.8,
+      "bestHour": 10,
+      "bestHourWaitMin": 8.7,
+      "hourlyWait": [
+        20.6,
+        13.8,
+        16.0,
+        19.2,
+        22.0,
+        8.7,
+        18.1,
+        26.7,
+        23.8,
+        24.3,
+        21.2,
+        22.6,
+        21.3,
+        21.7,
+        12.2,
+        19.8,
+        14.8,
+        28.8,
+        -1.0
       ]
     },
     {
@@ -21823,7 +21818,7 @@
         "Zagreb Glavni kolodvor - Tovarnik",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 20.2,
+      "avgTransferWaitMin": 20.3,
       "bestHour": 10,
       "bestHourWaitMin": 8.7,
       "hourlyWait": [
@@ -21836,12 +21831,12 @@
         16.4,
         26.0,
         23.4,
-        23.7,
+        23.2,
         20.0,
-        17.2,
-        25.1,
         17.5,
-        15.4,
+        24.4,
+        20.0,
+        16.3,
         19.6,
         13.6,
         25.2,
@@ -21870,29 +21865,29 @@
         "34",
         "35"
       ],
-      "avgTransferWaitMin": 5.7,
+      "avgTransferWaitMin": 5.8,
       "bestHour": 7,
-      "bestHourWaitMin": 3.8,
+      "bestHourWaitMin": 3.7,
       "hourlyWait": [
-        15.0,
-        4.7,
-        3.8,
-        4.3,
-        5.0,
-        4.4,
-        4.5,
-        4.3,
-        8.1,
-        8.7,
-        4.2,
-        4.3,
-        4.3,
+        14.7,
         4.9,
-        5.4,
-        5.4,
-        5.4,
+        3.7,
+        4.2,
+        4.7,
+        4.2,
+        4.4,
+        4.2,
+        11.5,
+        9.0,
+        4.0,
+        4.1,
+        4.3,
+        4.6,
+        5.1,
+        5.3,
+        5.3,
         5.2,
-        7.3
+        7.2
       ]
     },
     {
@@ -21917,29 +21912,29 @@
         "34",
         "35"
       ],
-      "avgTransferWaitMin": 5.8,
+      "avgTransferWaitMin": 5.9,
       "bestHour": 7,
       "bestHourWaitMin": 3.8,
       "hourlyWait": [
-        15.4,
-        4.9,
+        15.0,
+        5.0,
         3.8,
+        4.1,
+        4.6,
         4.2,
-        4.8,
-        4.3,
-        4.5,
-        4.3,
-        9.4,
-        8.8,
+        4.4,
         4.2,
-        4.2,
+        12.2,
+        9.2,
+        4.1,
+        4.1,
         4.3,
-        4.8,
-        5.2,
-        5.5,
-        5.5,
+        4.6,
+        5.1,
         5.3,
-        7.2
+        5.4,
+        5.2,
+        7.6
       ]
     },
     {
@@ -21964,29 +21959,29 @@
         "34",
         "35"
       ],
-      "avgTransferWaitMin": 5.8,
+      "avgTransferWaitMin": 5.9,
       "bestHour": 7,
-      "bestHourWaitMin": 4.1,
+      "bestHourWaitMin": 3.9,
       "hourlyWait": [
-        14.2,
-        5.0,
+        13.9,
+        5.2,
+        3.9,
         4.1,
-        4.3,
-        4.8,
-        4.3,
-        4.6,
+        4.5,
+        4.1,
         4.4,
-        9.7,
-        9.1,
-        4.1,
-        4.2,
         4.3,
-        4.7,
+        12.9,
+        9.3,
+        4.0,
+        4.0,
+        4.2,
+        4.5,
+        5.1,
         5.4,
         5.4,
-        5.5,
-        5.3,
-        7.3
+        5.2,
+        7.6
       ]
     },
     {
@@ -22013,27 +22008,27 @@
       ],
       "avgTransferWaitMin": 5.9,
       "bestHour": 7,
-      "bestHourWaitMin": 3.9,
+      "bestHourWaitMin": 3.5,
       "hourlyWait": [
-        14.2,
-        5.0,
-        3.9,
-        4.2,
-        4.8,
-        4.3,
+        13.9,
+        5.2,
+        3.5,
+        4.1,
         4.5,
+        4.1,
         4.3,
-        10.1,
+        4.3,
+        13.8,
         9.4,
-        4.1,
-        4.1,
-        4.3,
-        4.7,
-        5.4,
+        4.0,
+        4.0,
+        4.2,
+        4.5,
+        5.2,
         5.4,
         5.5,
-        5.3,
-        7.7
+        5.2,
+        7.5
       ]
     }
   ]

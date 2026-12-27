@@ -53,12 +53,12 @@
       "headsign": "Ljubljanica",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.0,
+      "peakHeadwayMin": 10.8,
       "peakRangeMin": [
-        12,
-        13
+        10,
+        11
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 12.2
     },
     {
       "broj": "116",

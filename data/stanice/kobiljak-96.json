@@ -12,7 +12,7 @@
     "269"
   ],
   "firstDeparture": "5:14",
-  "lastDeparture": "23:54",
+  "lastDeparture": "23:39",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Ses.Kraljev.",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 15.0,
+      "peakHeadwayMin": 12.0,
       "peakRangeMin": [
-        15,
-        15
+        12,
+        12
       ],
-      "allDayHeadwayMin": 17.5
+      "allDayHeadwayMin": 16.7
     }
   ],
   "neighbors": [

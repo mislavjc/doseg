@@ -22,12 +22,12 @@
       "headsign": "Svetice",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 16.4,
+      "peakHeadwayMin": 13.1,
       "peakRangeMin": [
-        16,
-        17
+        13,
+        13
       ],
-      "allDayHeadwayMin": 18.2
+      "allDayHeadwayMin": 16.9
     }
   ],
   "neighbors": [

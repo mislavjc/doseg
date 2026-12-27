@@ -1,25 +1,22 @@
-import { IconArrowRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowRight"
-import { IconArrowUp } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowUp"
 import type { Metadata } from "next"
 
-import { Breadcrumb, JumpLinks } from "@/app/statistika/editorial/blocks"
+import { Breadcrumb } from "@/app/statistika/editorial/blocks"
 import { Footer } from "@/app/statistika/editorial/footer"
-import { Hero } from "@/app/statistika/editorial/hero"
 import { JsonLd } from "@/app/statistika/editorial/json-ld"
 import {
-  Body,
   EditorialShell,
-  Eyebrow,
-  Hook,
   PageTitle,
   Section,
 } from "@/app/statistika/editorial/primitives"
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
 import { formatHrDate } from "@/lib/hr-date"
-import { loadLineIndex } from "@/lib/line-data"
+import { loadLineData, loadLineIndex } from "@/lib/line-data"
 
-import { plural, routeName } from "./copy"
-import { LineRow } from "./line-row"
+import { plural, routeName, serviceStatus } from "./copy"
+import type { DirectoryLine } from "./find-lines"
+import { LineDirectory } from "./line-directory"
+import type { DirectorySection } from "./line-directory"
+import { LineNav } from "./line-hero"
 
 export function generateMetadata(): Metadata {
   const index = loadLineIndex()
@@ -36,98 +33,44 @@ export function generateMetadata(): Metadata {
   }
 }
 
-function LineGroup({
-  lines,
-  topCount,
-  moreLabel,
-}: {
-  lines: Array<LineIndexEntry>
-  topCount: number
-  moreLabel: string
-}) {
-  const top = lines.slice(0, topCount)
-  const rest = lines.slice(topCount)
-  return (
-    <div className="pt-6">
-      <ul>
-        {top.map((l) => (
-          <LineRow key={l.broj} line={l} />
-        ))}
-      </ul>
-      {rest.length > 0 && (
-        <details className="group/det">
-          <summary className="cursor-pointer list-none pt-4 font-mono text-body leading-6 text-zg-blue transition-colors hover:text-navy [&::-webkit-details-marker]:hidden">
-            <span className="inline-flex items-center gap-1 group-open/det:hidden">
-              {moreLabel}
-              <IconArrowRight size={16} className="shrink-0" />
-            </span>
-            <span className="hidden items-center gap-1 group-open/det:inline-flex">
-              manje
-              <IconArrowUp size={16} className="shrink-0" />
-            </span>
-          </summary>
-          <ul className="pt-2">
-            {rest.map((l) => (
-              <LineRow key={l.broj} line={l} />
-            ))}
-          </ul>
-        </details>
-      )}
-    </div>
-  )
+function lineFact(line: LineIndexEntry): DirectoryLine["fact"] {
+  const headway = line.isNight ? line.avgHeadwayMin : line.peakHeadwayMin
+  if (headway !== null && headway > 0 && headway <= 60) {
+    return { wide: "svakih", unit: `${Math.round(headway)} min` }
+  }
+  if (line.dailyDepartures > 0) {
+    const n = line.dailyDepartures
+    return {
+      count: String(n),
+      wide: plural(n, "polazak", "polaska", "polazaka"),
+      unit: "dnevno",
+    }
+  }
+  const data = loadLineData(line.broj)
+  return data && serviceStatus(data) === "weekendOnly"
+    ? { wide: "samo", unit: "vikendom" }
+    : { unit: "ne vozi" }
 }
 
-const HUB_JUMPS = [
-  { href: "#tramvaji", label: "tramvaji" },
-  { href: "#autobusi", label: "autobusi" },
-  { href: "#nocne-linije", label: "noćne linije" },
-]
-
-function HubIntro() {
-  return (
-    <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
-      <Breadcrumb trail={[{ label: "doseg.hr" }, { label: "sve linije" }]} />
-      <PageTitle className="mt-4">
-        ZET vozni red: sve tramvajske i autobusne linije.
-      </PageTitle>
-      <Body className="mt-1 text-ink-muted">
-        polasci, stanice, trasa i doseg svake linije
-      </Body>
-      <Body className="mt-5 max-w-[520px]">
-        Svaka linija ima svoju stranicu: polasci po satu za radni dan, subotu i
-        nedjelju, popis stanica s presjedanjima i doseg s karte. Tu su i noćne
-        linije. Podaci dolaze iz službenog GTFS feeda ZET-a.
-      </Body>
-      <JumpLinks links={HUB_JUMPS} />
-    </Section>
-  )
-}
-
-function NightLines({ lines }: { lines: Array<LineIndexEntry> }) {
-  const headway = lines[0]?.avgHeadwayMin
-  return (
-    <Section id="nocne-linije" width="article">
-      <Eyebrow>
-        noćne linije · {lines.length}{" "}
-        {plural(lines.length, "linija", "linije", "linija")}
-      </Eyebrow>
-      <Hook className="mt-4">Grad ne spava skroz.</Hook>
-      <Body className="mt-3 max-w-[520px] text-ink-muted">
-        Noćni tramvaji preuzimaju mrežu dok dnevne linije spavaju
-        {headway !== null && headway !== undefined && headway !== 0
-          ? `, s polascima otprilike svakih ${Math.round(headway)} minuta`
-          : ""}
-        .
-      </Body>
-      <div className="pt-2">
-        <ul>
-          {lines.map((l) => (
-            <LineRow key={l.broj} line={l} />
-          ))}
-        </ul>
-      </div>
-    </Section>
-  )
+function buildSection(
+  id: string,
+  title: string,
+  lines: Array<LineIndexEntry>,
+  groupKey: (line: LineIndexEntry) => string = () => id
+): DirectorySection {
+  const groups = Map.groupBy(lines, groupKey)
+  return {
+    id,
+    title,
+    groups: [...groups].map(([key, members]) => ({
+      id: key,
+      lines: members.map((l) => ({
+        broj: l.broj,
+        terminals: l.terminals,
+        fact: lineFact(l),
+      })),
+    })),
+  }
 }
 
 export const ensureStatic = "navigation"
@@ -138,6 +81,16 @@ export default function LinijeIndexPage() {
   const dayTrams = index.lines.filter((l) => l.mode === "tram" && !l.isNight)
   const nightLines = index.lines.filter((l) => l.isNight)
   const buses = index.lines.filter((l) => l.mode === "bus" && !l.isNight)
+  const sections = [
+    buildSection("tramvaji", "Tramvaji", dayTrams),
+    buildSection("nocne-linije", "Noćne linije", nightLines),
+    buildSection(
+      "autobusi",
+      "Autobusi",
+      buses,
+      (l) => `linije-${Math.floor(Number(l.broj) / 10)}x`
+    ),
+  ].filter((s) => s.groups.length > 0)
 
   // Declares /linije as the machine-readable hub for all line pages, so
   // Googlebot treats them as one curated set rather than orphaned spokes.
@@ -156,42 +109,15 @@ export default function LinijeIndexPage() {
   return (
     <EditorialShell>
       <JsonLd data={lineListJsonLd} />
-      <Hero active="linije" />
+      <LineNav />
 
-      <HubIntro />
-
-      <Section id="tramvaji" width="article" className="pb-0 sm:pb-0">
-        <Eyebrow>
-          tramvaji · {dayTrams.length}{" "}
-          {plural(
-            dayTrams.length,
-            "dnevna linija",
-            "dnevne linije",
-            "dnevnih linija"
-          )}
-        </Eyebrow>
-        <Hook className="mt-4">Tramvajska mreža.</Hook>
-        <LineGroup
-          lines={dayTrams}
-          topCount={8}
-          moreLabel={`svih ${dayTrams.length} tramvajskih linija`}
-        />
+      <Section width="article" className="pt-6 pb-0 sm:pt-10 sm:pb-0">
+        <Breadcrumb trail={[{ label: "doseg.hr" }, { label: "sve linije" }]} />
+        <PageTitle className="mt-3">
+          ZET vozni red: sve tramvajske i autobusne linije.
+        </PageTitle>
+        <LineDirectory sections={sections} />
       </Section>
-
-      <Section id="autobusi" width="article" className="pb-0 sm:pb-0">
-        <Eyebrow>
-          autobusi · {buses.length}{" "}
-          {plural(buses.length, "linija", "linije", "linija")}
-        </Eyebrow>
-        <Hook className="mt-4">Autobusna mreža.</Hook>
-        <LineGroup
-          lines={buses}
-          topCount={8}
-          moreLabel={`svih ${buses.length} autobusnih linija`}
-        />
-      </Section>
-
-      <NightLines lines={nightLines} />
 
       <Footer updated={index.generatedAt} />
     </EditorialShell>

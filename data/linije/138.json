@@ -943,6 +943,38 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Britanski trg",
+      "Pavlinovićeva",
+      "Pantovčak 82",
+      "OŠ Pantovčak",
+      "Goljak",
+      "Pantovčak 156",
+      "Pantovčak 178b",
+      "Zelengaj",
+      "Zelengaj 65",
+      "Zelengaj 53",
+      "Zelengaj,bolnica",
+      "II. Kraljevec",
+      "Park Zelengaj",
+      "Bolnica Goljak"
+    ],
+    "extraStops": [],
+    "patterns": [
+      "0:0 1 2 3 4 5 6 7 8 9 10 11 12 13 0"
+    ],
+    "runs": [
+      "0:1 1 1 1 1 1 1 0 1 1 1 1 0 2",
+      "0:1 1 1 1 1 1 1 1 0 1 1 1 1 1"
+    ],
+    "tables": [
+      "1:375 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30",
+      "0:480 40 40 40 40 40 40 40 40 40 40 40 40 40 40 40 40 40 40 40",
+      "0:450 40 40 40 40 40 40 40 45 35 30 50 40 35 50 40 35 40 30 50"
+    ],
+    "days": "00001110000121001002100000210000021000002100000210000021000002100000210000021000002100000210000021100"
+  },
   "related": {
     "sharedTerminal": [
       {

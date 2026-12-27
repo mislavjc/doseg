@@ -1158,6 +1158,38 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Kaptol",
+      "Medveščak",
+      "Rockefellerova",
+      "Bijenička",
+      "Inst. R.Bošković",
+      "Srebrnjak",
+      "Lašćinski Borovec",
+      "Vodosprema Lašćina",
+      "Boln. Jordanovac",
+      "Jordanovac",
+      "Lipovac I.",
+      "Kozjak",
+      "Kaptol - škola"
+    ],
+    "extraStops": [],
+    "patterns": [
+      "0:0 1 2 3 4 5 6 7 8 9 10 11",
+      "1:11 6 5 4 3 2 1 12 0"
+    ],
+    "runs": [
+      "0:1 1 2 1 1 0 1 2 2 1 1",
+      "0:2 3 3 2 2 1 0 1 1 1 4",
+      "1:0 2 2 1 1 2 1 1"
+    ],
+    "tables": [
+      "0:390 45 40 65 50 50 50 50 50 50 50 50 50 50 50 60;1:1225;2:365 50 35 65 50 50 50 50 50 50 50 50 50 50 50 50 55",
+      ""
+    ],
+    "days": "00001110000111001001100000110000011000001100000110000011000001100000110000011000001100000110000011100"
+  },
   "related": {
     "sharedTerminal": [
       {

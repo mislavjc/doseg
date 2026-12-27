@@ -2316,6 +2316,48 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Savski most",
+      "Remetinečka os.škola",
+      "Savski gaj XII.",
+      "Naletilićeva",
+      "Karlovačka 18",
+      "Karlovačka 97",
+      "Karlovačka 157",
+      "Petlja - ulaz",
+      "Petlja - izlaz",
+      "Hrastovička",
+      "Put za Leskovac",
+      "Dolenica",
+      "MERCATONE",
+      "Stupnik-crkva",
+      "Donjostupnička",
+      "Meglajci",
+      "Stupnik-škola",
+      "Gornjostupnička",
+      "Micani",
+      "Stupnički Obrež",
+      "Botinka"
+    ],
+    "extraStops": [],
+    "patterns": [
+      "0:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19",
+      "1:19 18 20 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"
+    ],
+    "runs": [
+      "0:2 1 2 1 2 1 1 2 2 1 0 1 2 1 2 1 1 2 1",
+      "0:3 1 2 2 1 1 2 1 2 1 1 1 1 1 2 1 2 1 2",
+      "1:1 0 1 1 1 2 0 2 0 1 1 1 1 1 2 0 3 2 1 4",
+      "1:1 1 0 2 1 2 1 1 2 1 1 2 2 1 1 1 3 1 2 4"
+    ],
+    "tables": [
+      "1:300 70 80 80 70 70 70 75 65 75 70 75 70 70 70 70;2:270 135 870 70;3:335 155 75 70 70 70 80 65 70 70 75 70 205",
+      "0:400 525 140 60 150;1:345 420 65;2:860 95 140 60 150;3:380 50 365",
+      "0:395 330 225 445;1:325 470 85;2:360 485 140;3:430 330 155 510"
+    ],
+    "days": "00001110000121001002100000210000021000002100000210000021000002100000210000021000002100000210000021100"
+  },
   "related": {
     "sharedTerminal": [
       {

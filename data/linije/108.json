@@ -591,6 +591,33 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Glavni kolodvor",
+      "Lisinski",
+      "N.S.knjižnica",
+      "Kockica",
+      "Boćarski dom",
+      "Veslačka",
+      "Savski most",
+      "Marohnićeva"
+    ],
+    "extraStops": [],
+    "patterns": [
+      "0:0 1 2 3 4 5 6",
+      "1:6 5 4 3 7 2 1 0"
+    ],
+    "runs": [
+      "0:2 1 3 2 0 2",
+      "1:0 2 1 2 2 1 1",
+      "1:1 2 1 3 5 0 3"
+    ],
+    "tables": [
+      "0:435 15 40 490 30;1:470 490 30;2:430 20",
+      ""
+    ],
+    "days": "00001110000111001001100000110000011000001100000110000011000001100000110000011000001100000110000011100"
+  },
   "related": {
     "sharedTerminal": [
       {

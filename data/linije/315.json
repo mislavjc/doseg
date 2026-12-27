@@ -2157,6 +2157,119 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Savski most",
+      "Remetinečka os.škola",
+      "Savski gaj XII.",
+      "Naletilićeva",
+      "Sisačka-nadv.-sjever",
+      "Čehi-nadvožnjak",
+      "Remetinečkih žrtava",
+      "Čorova",
+      "Čehi - društveni dom",
+      "Lucmanova",
+      "Čehi - Bulićeva",
+      "Gradska-Malomlačka",
+      "Malomlačka-Igrališna",
+      "Malomlačka 30",
+      "Odra-Malomlačka",
+      "Odra-Svetog Izidora",
+      "Odranska - Đačka",
+      "Hrašće-centar",
+      "Arbanasova 44",
+      "Put za G. Lomnicu",
+      "Lukavec - Kanal",
+      "Lukavec-Dolens. d.d.",
+      "Lukav.-put za Dubra.",
+      "Lukav.-Školska-Lužec",
+      "Odra-nadvožnjak",
+      "Hrašće Turopolj.",
+      "Veliko Polje",
+      "Velika Mlaka",
+      "Ulica Rudolfa Fizira",
+      "Zagrebačka",
+      "Goričanka",
+      "Kolodvorska",
+      "Galženica",
+      "Velika Gorica"
+    ],
+    "extraStops": [
+      {
+        "name": "Odra-nadvožnjak",
+        "lat": 45.73832,
+        "lon": 16.00589
+      },
+      {
+        "name": "Hrašće Turopolj.",
+        "lat": 45.73488,
+        "lon": 16.01073
+      },
+      {
+        "name": "Veliko Polje",
+        "lat": 45.73245,
+        "lon": 16.01732
+      },
+      {
+        "name": "Velika Mlaka",
+        "lat": 45.72907,
+        "lon": 16.02875
+      },
+      {
+        "name": "Ulica Rudolfa Fizira",
+        "lat": 45.72214,
+        "lon": 16.0502
+      },
+      {
+        "name": "Zagrebačka",
+        "lat": 45.72003,
+        "lon": 16.05424
+      },
+      {
+        "name": "Goričanka",
+        "lat": 45.71697,
+        "lon": 16.05732
+      },
+      {
+        "name": "Kolodvorska",
+        "lat": 45.71475,
+        "lon": 16.06153
+      },
+      {
+        "name": "Galženica",
+        "lat": 45.71275,
+        "lon": 16.06748
+      },
+      {
+        "name": "Velika Gorica",
+        "lat": 45.7123,
+        "lon": 16.0776
+      }
+    ],
+    "patterns": [
+      "0:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 24 25 26 27 28 29 30 31 32 33",
+      "0:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23",
+      "0:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21",
+      "0:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17",
+      "1:23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0"
+    ],
+    "runs": [
+      "0:3 1 2 3 1 1 1 0 1 0 2 1 1 0 1 1 1 4 1 0 2 2 1 1 1 1 1",
+      "0:4 1 2 4 1 1 0 1 1 1 2 2 1 1 1 1 1 3 1 0 2 2 1 1 1 1 1",
+      "1:3 1 1 3 1 1 0 1 1 0 1 1 1 1 1 1 1 1 1 1 2 1 1",
+      "1:3 1 2 3 1 1 1 0 1 0 2 1 1 0 1 1 1 1 2 2 2 0 1",
+      "2:3 1 2 3 1 1 1 0 1 0 2 1 1 0 1 1 1 1 2 2 1",
+      "3:3 1 2 3 1 1 1 0 1 0 2 1 1 0 1 1 1",
+      "4:1 0 1 2 1 1 1 0 1 1 1 1 2 0 1 1 0 1 1 4 1 1 5",
+      "4:1 0 1 2 2 1 1 1 0 1 1 1 2 0 1 1 0 1 1 4 2 1 4"
+    ],
+    "tables": [
+      "0:430;2:1045;3:325 25 55 75 150 80 90 85 80 165 80 80;4:1360;5:850;7:285 25 50 30 50 75 155 85 85 85 75 90 80 80 75",
+      "2:435 220 215 225 220;6:625 215;7:400 655 225",
+      "1:480;2:1065;3:325 80 305 175 325 80;4:1360;7:285 75 80 230 85 170 165 160 75"
+    ],
+    "days": "00001110000121001002100000210000021000002100000210000021000002100000210000021000002100000210000021100"
+  },
   "related": {
     "sharedTerminal": [
       {

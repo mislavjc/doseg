@@ -6,6 +6,7 @@ import type { LineStats } from "./LineStats";
 import type { LineTimetable } from "./LineTimetable";
 import type { RelatedLines } from "./RelatedLines";
 import type { SpecialDays } from "./SpecialDays";
+import type { StopTimes } from "./StopTimes";
 
 export type LinePageData = { broj: string, mode: LineMode, 
 /**
@@ -27,4 +28,4 @@ bbox: Array<number>,
 /**
  * Weekday departures per clock hour (index 0–23, both directions summed)
  */
-histogram: Array<number>, timetable: LineTimetable, specialDays: SpecialDays, related: RelatedLines, prevBroj: string | null, nextBroj: string | null, reach?: LineReach, stats: LineStats, };
+histogram: Array<number>, timetable: LineTimetable, specialDays: SpecialDays, stopTimes: StopTimes, related: RelatedLines, prevBroj: string | null, nextBroj: string | null, reach?: LineReach, stats: LineStats, };

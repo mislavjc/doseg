@@ -20,7 +20,9 @@ Tunable via env (GATE_*); defaults are deliberately loose enough not to trip on
 a legitimate feed change but tight enough to catch a collapse.
 """
 
+import csv
 import glob
+import io
 import json
 import os
 import statistics
@@ -30,6 +32,8 @@ import subprocess
 import sys
 from collections import Counter
 from datetime import date, timedelta
+from itertools import accumulate
+from zipfile import ZipFile
 
 from zet_service import service_days
 
@@ -41,6 +45,8 @@ MIN_STOPS = int(os.environ.get("GATE_MIN_STOPS", "1200"))
 MIN_REACH_COVERAGE = float(os.environ.get("GATE_MIN_REACH_COVERAGE", "0.80"))
 MIN_LINE_AREA_MEDIAN = float(os.environ.get("GATE_MIN_LINE_AREA", "10"))
 MIN_STOP_STATIONS_MEDIAN = float(os.environ.get("GATE_MIN_STOP_STATIONS", "12"))
+# Share of the feed's trips on a date that stopTimes may miss or add.
+MAX_TRIP_DRIFT = float(os.environ.get("GATE_MAX_TRIP_DRIFT", "0.01"))
 # Hero maps: share of pixels that are building (blue). Medians run 7-15% per
 # set; a few rural stop crops are legitimately empty, but a broken map source
 # blanks (or floods) nearly all of them at once.
@@ -130,6 +136,7 @@ def main():
     # --- 4. Published dates stand for the ordinary schedule ---
     check_service_dates()
     check_special_days()
+    check_stop_times()
 
     # --- 5. Hero maps: none missing, none blank (a broken map source) ---
     check_heroes()
@@ -201,6 +208,76 @@ def check_special_days():
                 running.add(day)
     if idle := sorted(set(days) - running):
         fail(f"no line page has departures on {idle[0]}, though the feed does")
+
+
+def feed_trips(path):
+    """Tram and bus trips of each service."""
+    with ZipFile(path) as archive:
+        def rows(name):
+            return csv.DictReader(io.TextIOWrapper(archive.open(name), "utf-8-sig"))
+
+        routes = {row["route_id"] for row in rows("routes.txt") if row["route_type"] in ("0", "3")}
+        return Counter(row["service_id"] for row in rows("trips.txt") if row["route_id"] in routes)
+
+
+def unpack_starts(path, times):
+    """First departures of every packed table, per direction (transit/src/line_pages.rs, StopTimes)."""
+    try:
+        patterns = []
+        for packed in times["patterns"]:
+            direction, stops = packed.split(":")
+            calls = [times["stops"][int(stop)] for stop in stops.split()]
+            patterns.append((int(direction), len(calls)))
+        runs = []
+        for packed in times["runs"]:
+            pattern, gaps = packed.split(":")
+            direction, calls = patterns[int(pattern)]
+            if len(gaps.split()) != calls - 1:
+                fail(f"{path}: stopTimes run {packed!r} does not reach every stop")
+            runs.append(direction)
+        tables = []
+        for packed in times["tables"]:
+            starts = {}
+            for entry in filter(None, packed.split(";")):
+                run, gaps = entry.split(":")
+                starts.setdefault(runs[int(run)], []).extend(accumulate(map(int, gaps.split())))
+            tables.append(starts)
+        return tables
+    except (KeyError, IndexError, ValueError) as error:
+        fail(f"{path}: stopTimes cannot be read: {error!r}")
+
+
+def check_stop_times():
+    """Departures from a rider's stop come from stopTimes: every date needs a table that
+    holds the terminal departures shown for it, and together the lines need the feed's trips."""
+    days = service_days("data/gtfs/zet.zip")
+    trips = feed_trips("data/gtfs/zet.zip")
+    first, last = min(days), max(days)
+    dates = [first + timedelta(days=n) for n in range((last - first).days + 1)]
+    published = Counter()
+    for line in load("data/linije/index.json")["lines"]:
+        path = f"data/linije/{line['broj']}.json"
+        page = load(path)
+        times = page.get("stopTimes") or fail(f"{path}: no stopTimes")
+        tables = unpack_starts(path, times)
+        if len(times["days"]) != len(dates):
+            fail(f"{path}: stopTimes cover {len(times['days'])} days, the feed {len(dates)}")
+        terminal = page["timetable"] | {str(n): rows for n, rows in enumerate(page["specialDays"]["variants"])}
+        for day, digit in zip(dates, times["days"]):
+            if int(digit, 36) >= len(tables):
+                fail(f"{path}: {day} uses an unknown stopTimes table {digit}")
+            starts = tables[int(digit, 36)]
+            published[day] += sum(map(len, starts.values()))
+            ordinary = {5: "subota", 6: "nedjelja"}.get(day.weekday(), "radniDan")
+            shown = terminal[page["specialDays"]["dates"].get(day.isoformat(), ordinary)]
+            for direction, rows in enumerate(shown):
+                minutes = Counter(row["hour"] * 60 + minute for row in rows for minute in row["minutes"])
+                if minutes - Counter(starts.get(direction, [])):
+                    fail(f"{path}: stopTimes lack terminal departures shown on {day}")
+    for day in dates:
+        expected = sum(trips[service] for service in days.get(day, ()))
+        if abs(published[day] - expected) > expected * MAX_TRIP_DRIFT:
+            fail(f"stopTimes hold {published[day]} trips on {day}, the feed {expected}")
 
 
 def unfilter(ftype, row, prev, bpp):

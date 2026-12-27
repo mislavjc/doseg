@@ -28,6 +28,8 @@ Converting a data PR to draft holds that one PR.
 - Every started `ci.yml` run on that head SHA succeeded, main has not moved, and
   the public site is healthy. The merge is pinned to the head SHA.
 
+- It does not lose too much compared with main's committed data (below).
+
 Otherwise the PR stays open, the run fails and the "GTFS refresh needs attention"
 issue gets a comment. A later run does not pick up a PR left behind by an earlier
 one: it fails again until someone merges the PR, or closes it and deletes its
@@ -37,6 +39,20 @@ GitHub starts no `push` workflows for a merge made with `GITHUB_TOKEN`, so the r
 dispatches `deploy.yml` and `ci.yml` on main itself. It then waits up to 25 minutes
 for `https://doseg.hr/api/health` to report the merge commit, or a newer main commit
 that contains it, and alerts if it does not.
+
+## Held for a person
+
+Page generation still succeeds, but the PR waits for a manual merge and the issue
+comment names the exact lines or stops when, compared with main:
+
+- any tram line is gone, or more than two lines in total
+- the number of stops falls by more than 1%
+- tram or bus departures fall by more than 10%
+- a line with departures drops to zero, or a line with 20 or more a day loses at
+  least half
+
+A line or stop counts only if it is in the index and has a page. The start of the
+summer timetable is expected to be held. If the change is real, merge the PR.
 
 ## Reverting a bad publish
 

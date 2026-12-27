@@ -196,11 +196,15 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HELD: ${{ steps.merge.outputs.held }}
           MERGED: ${{ steps.merge.outputs.merged }}
           PREVIOUS: ${{ steps.merge.outputs.previous }}
         run: |
           TITLE="GTFS refresh needs attention"
           BODY="Refresh failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check the ZET download, feed validation, graph sync, generation, refresh PR CI and publication. Graph and pages may differ."
+          if [ -n "$HELD" ]; then
+            BODY="$BODY The data PR is held for a person. Compared with main, $HELD. If this is right, merge it by hand."
+          fi
           if [ -n "$MERGED" ]; then
             BODY="$BODY Data merged as $MERGED but not confirmed live; previous published commit $PREVIOUS. Revert steps: docs/data-publishing.md."
           fi

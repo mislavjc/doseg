@@ -82,6 +82,53 @@ def inspect(sha, feeds, base):
         refuse(f"{sha} was not generated from the selected feeds")
 
 
+def timetable(sha):
+    """Lines and stops that are both indexed and have a page at this commit."""
+    pages = set(git("ls-tree", "--name-only", sha, "data/linije/", "data/stanice/").splitlines())
+    lines, stops = (json.loads(git("show", f"{sha}:data/{kind}/index.json"))[key]
+                    for kind, key in (("linije", "lines"), ("stanice", "stops")))
+    return ({line["broj"]: (line["mode"], line["dailyDepartures"] or 0) for line in lines
+             if f"data/linije/{line['broj']}.json" in pages},
+            {stop["slug"] for stop in stops if f"data/stanice/{stop['slug']}.json" in pages})
+
+
+def losses(old, new):
+    """What disappears from main's timetable by more than a routine change explains."""
+    (old_lines, old_stops), (new_lines, new_stops) = old, new
+
+    def ids(names):
+        return ", ".join(sorted(names))
+
+    def fall(line):
+        return f"{line} ({old_lines[line][1]} to {new_lines[line][1] if line in new_lines else 0})"
+
+    reasons = []
+    trams = {line for line, (mode, _) in old_lines.items()
+             if mode == "tram" and new_lines.get(line, ("",))[0] != "tram"}
+    if trams:
+        reasons.append(f"tram lines gone: {ids(trams)}")
+    gone = old_lines.keys() - new_lines.keys()
+    if len(gone) > 2:
+        reasons.append(f"{len(gone)} lines gone: {ids(gone)}")
+    if (len(old_stops) - len(new_stops)) * 100 > len(old_stops):
+        reasons.append(f"stops fell from {len(old_stops)} to {len(new_stops)}, gone: {ids(old_stops - new_stops)}")
+    for mode in ("tram", "bus"):
+        before, after = (sum(count for kind, count in lines.values() if kind == mode)
+                         for lines in (old_lines, new_lines))
+        if after * 10 < before * 9:
+            fewer = [line for line, (kind, count) in old_lines.items()
+                     if kind == mode and new_lines.get(line, (mode, 0))[1] < count]
+            reasons.append(f"{mode} departures fell from {before} to {after}: {ids(map(fall, fewer))}")
+    kept = [line for line in old_lines if line in new_lines and old_lines[line][1]]
+    silent = [line for line in kept if not new_lines[line][1]]
+    if silent:
+        reasons.append(f"lines left without departures: {ids(map(fall, silent))}")
+    halved = [line for line in kept if old_lines[line][1] >= 20 and 0 < new_lines[line][1] * 2 <= old_lines[line][1]]
+    if halved:
+        reasons.append(f"lines that lost at least half their departures: {ids(map(fall, halved))}")
+    return reasons
+
+
 def served():
     """The commit the public site reports, or None when it is unhealthy or unreachable."""
     probe = subprocess.run(["curl", "-fsS", "--max-time", "15", HEALTH], capture_output=True, text=True)
@@ -110,6 +157,10 @@ def merge(feeds, sync, regen, base):
     sha = pr["headRefOid"]
     wait_for_ci(pr)
     inspect(sha, feeds, base)
+    held = "; ".join(losses(timetable(base), timetable(sha)))
+    if held:
+        output(held=held)
+        refuse(f"{pr['url']} is held for a person. Compared with main, {held}. If this is right, merge it by hand")
     previous = served()
     if not previous:
         refuse("the public site is unhealthy, so there is no previous commit to record")

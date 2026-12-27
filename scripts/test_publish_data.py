@@ -27,9 +27,8 @@ class PublishTests(unittest.TestCase):
         self.git("remote", "add", "origin", str(self.root / "origin.git"))
         self.write("scripts/deploy.sh", "code")
         self.write("data/route-stats.json", "{}")
-        self.write("data/linije/index.json", "{}")
+        self.index({"1": ("tram", 100), "2": ("bus", 100)}, ["gone", *(f"s{n}" for n in range(150))])
         self.write("data/linije/1.json", "{}")
-        self.write("data/stanice/gone.json", "{}")
         self.manifest("zet-old", "rail-old")
         self.base = self.commit("base")
         self.git("push", "-q", "origin", "main")
@@ -44,6 +43,7 @@ class PublishTests(unittest.TestCase):
         self.manifest(*FEEDS)
         self.write("data/linije/1.json", '{"new": 1}')
         self.write("public/stanice/hero-trg-m.png", "png")
+        self.index({"1": ("tram", 95), "2": ("bus", 95)}, [f"s{n}" for n in range(150)])
         (self.seed / "data/stanice/gone.json").unlink()
         self.sha = self.push()
 
@@ -68,6 +68,14 @@ class PublishTests(unittest.TestCase):
     def write(self, path, text):
         (self.seed / path).parent.mkdir(parents=True, exist_ok=True)
         (self.seed / path).write_text(text)
+
+    def index(self, lines, stops):
+        self.write("data/linije/index.json", json.dumps(
+            {"lines": [dict(broj=broj, mode=mode, dailyDepartures=count) for broj, (mode, count) in lines.items()]}))
+        self.write("data/stanice/index.json", json.dumps({"stops": [dict(slug=slug) for slug in stops]}))
+        for path in [f"data/linije/{broj}.json" for broj in lines] + [f"data/stanice/{slug}.json" for slug in stops]:
+            if not (self.seed / path).exists():
+                self.write(path, "{}")
 
     def manifest(self, zet, rail):
         self.write("data/gtfs/checksums.sha256", f"{zet}  zet.zip\nraw  hzpp.zip\narchive-{rail}  hzpp-zagreb.zip\n")
@@ -207,6 +215,20 @@ class PublishTests(unittest.TestCase):
         self.amend()
         self.refuses("not generated from the selected feeds")
 
+    def test_holds_a_large_loss_for_a_person_and_names_it(self):
+        self.index({"1": ("tram", 95), "2": ("bus", 0)}, [f"s{n}" for n in range(150)])
+        self.amend()
+        self.refuses("pull/7 is held for a person.*lines left without departures: 2 \\(100 to 0\\).*merge it by hand")
+        held = self.out.read_text()
+        self.assertTrue(held.startswith("held="))
+        self.assertIn("2 (100 to 0)", held)
+        self.assertEqual(held.count("\n"), 1)
+
+    def test_holds_when_pages_vanish_but_the_index_still_lists_them(self):
+        (self.seed / "data/linije/1.json").unlink()
+        self.amend()
+        self.refuses("tram lines gone: 1")
+
     def test_refuses_when_the_pr_or_main_moves_while_ci_runs(self):
         def pushed():
             self.prs = [self.pr(headRefOid="c" * 40)]
@@ -255,6 +277,56 @@ class PublishTests(unittest.TestCase):
                 publish.verify(MERGED, LIVE)
 
 
+class LossTests(unittest.TestCase):
+    lines = {**{f"t{n}": ("tram", 100) for n in range(10)}, **{f"b{n}": ("bus", 100) for n in range(20)},
+             "quiet": ("bus", 19), "seasonal": ("bus", 0)}
+    stops = {f"s{n}" for n in range(200)}
+
+    def losses(self, changes=None, gone=(), stops=None):
+        lines = {line: value for line, value in {**self.lines, **(changes or {})}.items() if line not in gone}
+        return publish.losses((self.lines, self.stops), (lines, self.stops if stops is None else stops))
+
+    def test_growth_and_small_losses_pass(self):
+        self.assertEqual(self.losses(), [])
+        self.assertEqual(self.losses({"new": ("tram", 5), "seasonal": ("bus", 30)}, stops=self.stops | {"new"}), [])
+
+    def test_any_tram_line_gone(self):
+        self.assertEqual(self.losses(gone=["t3"]), ["tram lines gone: t3"])
+        self.assertEqual(self.losses({"t3": ("bus", 100)}), ["tram lines gone: t3"])
+
+    def test_more_than_two_lines_gone(self):
+        self.assertEqual(self.losses(gone=["b1", "quiet"]), [])
+        self.assertEqual(self.losses(gone=["b1", "quiet", "seasonal"]), ["3 lines gone: b1, quiet, seasonal"])
+
+    def test_net_stop_loss_over_one_percent(self):
+        self.assertEqual(self.losses(stops=self.stops - {"s1", "s2"}), [])
+        self.assertEqual(self.losses(stops=self.stops - {"s1", "s2", "s3"} | {"new"}), [])
+        self.assertEqual(self.losses(stops=self.stops - {"s1", "s2", "s3"}),
+                         ["stops fell from 200 to 197, gone: s1, s2, s3"])
+
+    def test_departures_of_a_mode_down_more_than_ten_percent(self):
+        self.assertEqual(self.losses({"t1": ("tram", 60), "t2": ("tram", 60), "t3": ("tram", 80)}), [])
+        self.assertEqual(self.losses({"t1": ("tram", 60), "t2": ("tram", 60), "t3": ("tram", 79)}),
+                         ["tram departures fell from 1000 to 899: t1 (100 to 60), t2 (100 to 60), t3 (100 to 79)"])
+        self.assertRegex(self.losses({f"b{n}": ("bus", 80) for n in range(11)})[0],
+                         "^bus departures fell from 2019 to 1799: b0 ")
+
+    def test_a_line_losing_half_its_departures(self):
+        self.assertEqual(self.losses({"b1": ("bus", 51), "quiet": ("bus", 1)}), [])
+        self.assertEqual(self.losses({"b1": ("bus", 50)}),
+                         ["lines that lost at least half their departures: b1 (100 to 50)"])
+
+    def test_a_line_dropping_to_zero(self):
+        self.assertEqual(self.losses({"quiet": ("bus", 0)}), ["lines left without departures: quiet (19 to 0)"])
+
+    def test_the_december_24_refresh_is_held(self):
+        real = json.loads(Path(__file__).with_name("fixtures").joinpath("refresh-90.json").read_text())
+        old, new = ({line: (mode, counts[side]) for line, (mode, *counts) in real["lines"].items()} for side in (0, 1))
+        kept = {f"kept-{n}" for n in range(real["stopsKept"])}
+        self.assertEqual(publish.losses((old, kept | set(real["stopsGone"])), (new, kept | set(real["stopsNew"]))),
+                         ["lines that lost at least half their departures: 216 (31 to 11)"])
+
+
 class ProbeTests(unittest.TestCase):
     @patch("publish_data.subprocess.run")
     def test_served_needs_a_healthy_full_commit(self, run):
@@ -295,7 +367,10 @@ class WiringTests(unittest.TestCase):
         deploy = self.step("Deploy the merged data and verify the public site")
         self.assertLess(deploy.index("gh workflow run deploy.yml --ref main"), deploy.index("publish_data.py verify"))
         self.assertIn("gh workflow run ci.yml --ref main", self.step("Run CI on main after the data merge"))
-        self.assertIn("if: failure()", self.step("Open or refresh failed roll issue"))
+        alert = self.step("Open or refresh failed roll issue")
+        self.assertIn("if: failure()", alert)
+        self.assertIn("HELD: ${{ steps.merge.outputs.held }}", alert)
+        self.assertIn("Compared with main, $HELD.", alert)
 
     def test_the_server_pushes_only_after_the_gate(self):
         script = (self.root / "scripts/regen-data.sh").read_text()

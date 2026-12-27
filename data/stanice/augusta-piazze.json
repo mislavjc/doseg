@@ -22,12 +22,9 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
-      "peakRangeMin": [
-        30,
-        30
-      ],
-      "allDayHeadwayMin": 41.1
+      "peakHeadwayMin": 50.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 50.0
     }
   ],
   "neighbors": [
@@ -231,7 +228,7 @@
   "reach": {
     "stations15": 17,
     "stations30": 92,
-    "stations45": 300
+    "stations45": 301
   },
   "prevSlug": "aspergeri",
   "nextSlug": "autobusni-kol"

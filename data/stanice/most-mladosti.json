@@ -15,8 +15,8 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:26",
-  "lastDeparture": "0:47",
+  "firstDeparture": "4:27",
+  "lastDeparture": "0:51",
   "directionGroups": 2,
   "lines": [
     {
@@ -26,12 +26,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.3,
+      "peakHeadwayMin": 6.7,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "7",
@@ -40,12 +40,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "8",
@@ -70,7 +70,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "35",
@@ -81,7 +81,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.1
+      "allDayHeadwayMin": 55.2
     }
   ],
   "neighbors": [
@@ -1579,9 +1579,9 @@
     ]
   },
   "reach": {
-    "stations15": 26,
-    "stations30": 142,
-    "stations45": 360
+    "stations15": 23,
+    "stations30": 141,
+    "stations45": 363
   },
   "prevSlug": "moravce-benkova",
   "nextSlug": "mrksina"

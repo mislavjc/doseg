@@ -21,7 +21,7 @@
     "290"
   ],
   "firstDeparture": "4:10",
-  "lastDeparture": "0:56",
+  "lastDeparture": "1:00",
   "directionGroups": 4,
   "lines": [
     {
@@ -31,12 +31,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "3",
@@ -45,12 +45,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.5,
+      "peakHeadwayMin": 14.2,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "13",
@@ -75,7 +75,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "216",
@@ -86,7 +86,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 235.2
     },
     {
       "broj": "217",
@@ -122,7 +122,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 80.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 45.0
     },
     {
       "broj": "290",
@@ -1751,8 +1751,8 @@
   },
   "reach": {
     "stations15": 28,
-    "stations30": 181,
-    "stations45": 392
+    "stations30": 180,
+    "stations45": 391
   },
   "prevSlug": "hbz-centar-skola",
   "nextSlug": "heinzelova-mup"

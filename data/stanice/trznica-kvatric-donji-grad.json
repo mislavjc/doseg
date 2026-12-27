@@ -14,7 +14,7 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "5:25",
+  "firstDeparture": "5:26",
   "lastDeparture": "1:08",
   "directionGroups": 1,
   "lines": [
@@ -39,12 +39,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 6.9,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "13",
@@ -69,7 +69,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.0
+      "allDayHeadwayMin": 54.8
     }
   ],
   "neighbors": [
@@ -1119,7 +1119,7 @@
   "reach": {
     "stations15": 71,
     "stations30": 263,
-    "stations45": 601
+    "stations45": 600
   },
   "prevSlug": "trznica-jarun",
   "nextSlug": "trznica-kvatric-donji-grad-2"

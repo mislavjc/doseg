@@ -37,12 +37,9 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 35.0,
-      "peakRangeMin": [
-        30,
-        38
-      ],
-      "allDayHeadwayMin": 36.1
+      "peakHeadwayMin": 75.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 59.5
     }
   ],
   "neighbors": [
@@ -298,9 +295,9 @@
     ]
   },
   "reach": {
-    "stations15": 37,
-    "stations30": 163,
-    "stations45": 347
+    "stations15": 38,
+    "stations30": 164,
+    "stations45": 349
   },
   "prevSlug": "vucak-podsused-vrapce",
   "nextSlug": "vugrovec-d-groblje"

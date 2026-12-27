@@ -14,8 +14,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:33",
-  "lastDeparture": "0:54",
+  "firstDeparture": "4:36",
+  "lastDeparture": "1:02",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "3",
@@ -39,12 +39,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.2,
+      "peakHeadwayMin": 14.2,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "13",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -975,7 +975,7 @@
   "reach": {
     "stations15": 24,
     "stations30": 112,
-    "stations45": 326
+    "stations45": 325
   },
   "prevSlug": "ivanecka",
   "nextSlug": "ivanja-reka-okret"

@@ -12,7 +12,7 @@
     "172"
   ],
   "firstDeparture": "4:34",
-  "lastDeparture": "1:44",
+  "lastDeparture": "1:54",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 9.5,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     }
   ],
   "neighbors": [
@@ -302,8 +302,8 @@
   },
   "reach": {
     "stations15": 25,
-    "stations30": 61,
-    "stations45": 224
+    "stations30": 63,
+    "stations45": 230
   },
   "prevSlug": "dom-svetog-josipa",
   "nextSlug": "dominika-mandica"

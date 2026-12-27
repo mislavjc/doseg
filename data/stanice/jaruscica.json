@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 41.2
+      "allDayHeadwayMin": 42.8
     },
     {
       "broj": "222",
@@ -652,8 +652,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 178,
-    "stations45": 420
+    "stations30": 176,
+    "stations45": 418
   },
   "prevSlug": "jarun-zapad",
   "nextSlug": "jazbina-120"

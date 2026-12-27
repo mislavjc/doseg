@@ -74,7 +74,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "102",
@@ -97,12 +97,12 @@
       "headsign": "Dom Ksaver",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        30,
-        30
+        20,
+        20
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 22.8
     },
     {
       "broj": "140",
@@ -146,10 +146,6 @@
     {
       "name": "Gračansko dolje",
       "slug": "gracansko-dolje"
-    },
-    {
-      "name": "Šestinski lagvić",
-      "slug": "sestinski-lagvic"
     },
     {
       "name": "Gračanska 10",
@@ -1300,8 +1296,8 @@
   },
   "reach": {
     "stations15": 44,
-    "stations30": 161,
-    "stations45": 332
+    "stations30": 162,
+    "stations45": 330
   },
   "prevSlug": "micevec-nadvoznjak",
   "nextSlug": "mihovci"

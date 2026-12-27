@@ -28,7 +28,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 235.2
     },
     {
       "broj": "217",
@@ -70,7 +70,7 @@
         41,
         44
       ],
-      "allDayHeadwayMin": 44.6
+      "allDayHeadwayMin": 45.0
     },
     {
       "broj": "290",
@@ -867,8 +867,8 @@
   },
   "reach": {
     "stations15": 40,
-    "stations30": 211,
-    "stations45": 435
+    "stations30": 208,
+    "stations45": 433
   },
   "prevSlug": "radnicka-pescenica-zitnjak",
   "nextSlug": "radnicka-trnje"

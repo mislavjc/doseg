@@ -22,12 +22,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 11.3,
       "peakRangeMin": [
-        10,
-        10
+        11,
+        12
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 13.3
     }
   ],
   "neighbors": [
@@ -551,7 +551,7 @@
   "reach": {
     "stations15": 19,
     "stations30": 72,
-    "stations45": 237
+    "stations45": 238
   },
   "prevSlug": "kancelak",
   "nextSlug": "kaptol"

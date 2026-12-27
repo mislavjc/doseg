@@ -2,11 +2,11 @@
   "slug": "lisinski",
   "name": "Lisinski",
   "kvart": "Trnje",
-  "lat": 45.79956,
-  "lon": 15.97905,
+  "lat": 45.79955,
+  "lon": 15.97906,
   "mode": "both",
   "bothDirections": true,
-  "lineCount": 19,
+  "lineCount": 20,
   "tramLines": [
     "3",
     "5",
@@ -28,7 +28,8 @@
     "268",
     "281",
     "310",
-    "311"
+    "311",
+    "313"
   ],
   "firstDeparture": "0:33",
   "lastDeparture": "1:56",
@@ -41,12 +42,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.5,
+      "peakHeadwayMin": 14.2,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "5",
@@ -85,7 +86,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "108",
@@ -281,6 +282,17 @@
       "peakHeadwayMin": null,
       "peakRangeMin": null,
       "allDayHeadwayMin": 174.2
+    },
+    {
+      "broj": "313",
+      "mode": "bus",
+      "isNight": false,
+      "headsign": "Gl.kolodvor",
+      "isLoop": false,
+      "bothDirections": false,
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 610.0
     }
   ],
   "neighbors": [
@@ -307,10 +319,10 @@
   ],
   "hero": {
     "bbox": [
-      15.97698,
+      15.977,
       45.79811,
-      15.98112,
-      45.801
+      15.98113,
+      45.80099
     ],
     "lines": [
       {
@@ -2946,13 +2958,95 @@
             45.80393
           ]
         ]
+      },
+      {
+        "broj": "313",
+        "mode": "bus",
+        "shape": [
+          [
+            15.97983,
+            45.78653
+          ],
+          [
+            15.9797,
+            45.78766
+          ],
+          [
+            15.97958,
+            45.78996
+          ],
+          [
+            15.9795,
+            45.79138
+          ],
+          [
+            15.97953,
+            45.79397
+          ],
+          [
+            15.97965,
+            45.79454
+          ],
+          [
+            15.97967,
+            45.79524
+          ],
+          [
+            15.97952,
+            45.79788
+          ],
+          [
+            15.97945,
+            45.79937
+          ],
+          [
+            15.97955,
+            45.7994
+          ],
+          [
+            15.97956,
+            45.7994
+          ],
+          [
+            15.97946,
+            45.7997
+          ],
+          [
+            15.97934,
+            45.80158
+          ],
+          [
+            15.97913,
+            45.80166
+          ],
+          [
+            15.97851,
+            45.8016
+          ],
+          [
+            15.97821,
+            45.80171
+          ],
+          [
+            15.9783,
+            45.80362
+          ],
+          [
+            15.97836,
+            45.80395
+          ],
+          [
+            15.97857,
+            45.80393
+          ]
+        ]
       }
     ]
   },
   "reach": {
     "stations15": 76,
-    "stations30": 258,
-    "stations45": 588
+    "stations30": 256,
+    "stations45": 589
   },
   "prevSlug": "lipovac-i",
   "nextSlug": "livadarski-put"

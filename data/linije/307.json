@@ -7,7 +7,7 @@
     "Strmec Bukevski"
   ],
   "via": [
-    "Sarajevska - Hrelić"
+    "Ukrajinska"
   ],
   "oneWay": false,
   "directions": [
@@ -22,8 +22,8 @@
           "tramInterchange": []
         },
         {
-          "name": "Sarajev.-Ukrajinska",
-          "lat": 45.77253,
+          "name": "Ukrajinska",
+          "lat": 45.77254,
           "lon": 16.00383,
           "offsetMin": 1,
           "tramInterchange": [
@@ -31,146 +31,137 @@
           ]
         },
         {
-          "name": "Sarajev.-Vatikanska",
-          "lat": 45.7676,
-          "lon": 16.00575,
-          "offsetMin": 2,
+          "name": "Murati",
+          "lat": 45.76768,
+          "lon": 16.00572,
+          "offsetMin": 1,
           "tramInterchange": [
             "8"
           ]
         },
         {
-          "name": "Sarajevska - Hrelić",
-          "lat": 45.76536,
-          "lon": 16.00663,
+          "name": "Kamenarka 18",
+          "lat": 45.76445,
+          "lon": 16.01063,
           "offsetMin": 2,
-          "tramInterchange": [
-            "8"
-          ]
+          "tramInterchange": []
         },
         {
-          "name": "Sarajev.-Jakuševečka",
-          "lat": 45.76124,
-          "lon": 16.00803,
+          "name": "Gata 13",
+          "lat": 45.76242,
+          "lon": 16.01472,
           "offsetMin": 3,
-          "tramInterchange": []
-        },
-        {
-          "name": "Jakuševec, škola",
-          "lat": 45.76084,
-          "lon": 16.01106,
-          "offsetMin": 4,
-          "tramInterchange": []
-        },
-        {
-          "name": "Jakuševec, centar",
-          "lat": 45.76052,
-          "lon": 16.01581,
-          "offsetMin": 5,
           "tramInterchange": []
         },
         {
           "name": "Jakuševec, groblje",
           "lat": 45.75777,
           "lon": 16.02085,
-          "offsetMin": 5,
+          "offsetMin": 3,
           "tramInterchange": []
         },
         {
           "name": "Mičevec, nadvožnjak",
           "lat": 45.75382,
           "lon": 16.04595,
-          "offsetMin": 8,
+          "offsetMin": 6,
           "tramInterchange": []
         },
         {
           "name": "Mičevec, centar",
           "lat": 45.75327,
           "lon": 16.05349,
-          "offsetMin": 9,
+          "offsetMin": 7,
           "tramInterchange": []
         },
         {
           "name": "Bedekovićeva",
           "lat": 45.75421,
           "lon": 16.05878,
-          "offsetMin": 11,
+          "offsetMin": 8,
           "tramInterchange": []
         },
         {
           "name": "Nova Kosnica 66",
           "lat": 45.75993,
           "lon": 16.07251,
-          "offsetMin": 13,
+          "offsetMin": 11,
           "tramInterchange": []
         },
         {
           "name": "Kosnica-izbjeg. nas.",
           "lat": 45.76408,
           "lon": 16.07745,
-          "offsetMin": 14,
+          "offsetMin": 12,
           "tramInterchange": []
         },
         {
           "name": "Kosnica, nadvožnjak",
           "lat": 45.76303,
           "lon": 16.08162,
-          "offsetMin": 14,
+          "offsetMin": 12,
           "tramInterchange": []
         },
         {
           "name": "Kosnica",
           "lat": 45.75648,
           "lon": 16.08648,
-          "offsetMin": 16,
+          "offsetMin": 14,
           "tramInterchange": []
         },
         {
           "name": "Kosnica, Petina",
           "lat": 45.75365,
           "lon": 16.09148,
-          "offsetMin": 17,
+          "offsetMin": 15,
           "tramInterchange": []
         },
         {
           "name": "Selnica",
           "lat": 45.7513,
           "lon": 16.09642,
-          "offsetMin": 18,
+          "offsetMin": 16,
           "tramInterchange": []
         },
         {
           "name": "Selnica-put za Bapče",
           "lat": 45.74948,
           "lon": 16.10122,
-          "offsetMin": 19,
+          "offsetMin": 17,
           "tramInterchange": []
         },
         {
           "name": "Črnkovec",
           "lat": 45.75171,
           "lon": 16.10954,
-          "offsetMin": 21,
+          "offsetMin": 19,
           "tramInterchange": []
         },
         {
           "name": "Ščitarjevo I",
           "lat": 45.76298,
           "lon": 16.11398,
-          "offsetMin": 23,
+          "offsetMin": 21,
           "tramInterchange": []
         },
         {
           "name": "Ščitarjevo II",
           "lat": 45.76861,
           "lon": 16.11666,
-          "offsetMin": 24,
+          "offsetMin": 22,
           "tramInterchange": []
         },
         {
           "name": "Ščitarjevo III",
           "lat": 45.77315,
           "lon": 16.11716,
+          "offsetMin": 23,
+          "tramInterchange": []
+        },
+        {
+          "name": "Sasi, okretište",
+          "lat": 45.78035,
+          "lon": 16.10527,
           "offsetMin": 25,
           "tramInterchange": []
         },
@@ -178,84 +169,77 @@
           "name": "Sasi, okretište",
           "lat": 45.78035,
           "lon": 16.10527,
-          "offsetMin": 27,
-          "tramInterchange": []
-        },
-        {
-          "name": "Sasi, okretište",
-          "lat": 45.78035,
-          "lon": 16.10527,
-          "offsetMin": 38,
+          "offsetMin": 35,
           "tramInterchange": []
         },
         {
           "name": "Ščitarjevo III",
           "lat": 45.77299,
           "lon": 16.11717,
-          "offsetMin": 40,
+          "offsetMin": 38,
           "tramInterchange": []
         },
         {
           "name": "Ščitarjevo II",
           "lat": 45.76857,
           "lon": 16.11663,
-          "offsetMin": 41,
+          "offsetMin": 39,
           "tramInterchange": []
         },
         {
           "name": "Ščitarjevo I",
           "lat": 45.76312,
           "lon": 16.11396,
-          "offsetMin": 42,
+          "offsetMin": 40,
           "tramInterchange": []
         },
         {
           "name": "Črnkovec",
           "lat": 45.75188,
           "lon": 16.10964,
-          "offsetMin": 44,
+          "offsetMin": 41,
           "tramInterchange": []
         },
         {
           "name": "Črnko. put za Strmec",
           "lat": 45.7501,
           "lon": 16.11196,
-          "offsetMin": 45,
+          "offsetMin": 42,
           "tramInterchange": []
         },
         {
           "name": "Črnkovec, centar",
           "lat": 45.75059,
           "lon": 16.12,
-          "offsetMin": 46,
+          "offsetMin": 43,
           "tramInterchange": []
         },
         {
           "name": "Lekneno I",
           "lat": 45.7529,
           "lon": 16.12809,
-          "offsetMin": 47,
+          "offsetMin": 44,
           "tramInterchange": []
         },
         {
           "name": "Lekneno II",
           "lat": 45.748,
           "lon": 16.1384,
-          "offsetMin": 48,
+          "offsetMin": 46,
           "tramInterchange": []
         },
         {
           "name": "Strmec Bukevski",
           "lat": 45.75029,
           "lon": 16.15661,
-          "offsetMin": 50,
+          "offsetMin": 48,
           "tramInterchange": []
         },
         {
           "name": "S. Bukevski, okret.",
           "lat": 45.74514,
           "lon": 16.16296,
-          "offsetMin": 52,
+          "offsetMin": 49,
           "tramInterchange": []
         }
       ],
@@ -277,60 +261,80 @@
           45.77188
         ],
         [
-          16.00574,
-          45.7676
+          16.00572,
+          45.76768
         ],
         [
-          16.00597,
-          45.76718
+          16.00644,
+          45.7659
         ],
         [
-          16.0073,
-          45.76347
+          16.0068,
+          45.76481
         ],
         [
-          16.00801,
-          45.76124
+          16.00704,
+          45.76472
         ],
         [
-          16.00822,
-          45.76086
+          16.00783,
+          45.76489
         ],
         [
-          16.01218,
-          45.76087
+          16.01282,
+          45.76412
         ],
         [
-          16.01306,
-          45.76062
+          16.01406,
+          45.76398
         ],
         [
-          16.0143,
-          45.76046
+          16.01393,
+          45.76369
         ],
         [
-          16.01694,
-          45.76051
+          16.01404,
+          45.7634
         ],
         [
-          16.01743,
-          45.76021
+          16.01539,
+          45.76145
         ],
         [
-          16.01829,
-          45.75953
+          16.01615,
+          45.76053
         ],
         [
-          16.02056,
-          45.75812
+          16.01705,
+          45.76047
+        ],
+        [
+          16.01757,
+          45.76014
+        ],
+        [
+          16.01813,
+          45.7597
+        ],
+        [
+          16.0183,
+          45.75949
+        ],
+        [
+          16.02014,
+          45.75836
+        ],
+        [
+          16.02053,
+          45.75806
         ],
         [
           16.02119,
           45.7574
         ],
         [
-          16.02367,
-          45.7559
+          16.02412,
+          45.75559
         ],
         [
           16.02493,
@@ -365,8 +369,12 @@
           45.7548
         ],
         [
-          16.04354,
-          45.75455
+          16.04353,
+          45.75456
+        ],
+        [
+          16.04429,
+          45.7547
         ],
         [
           16.04444,
@@ -1112,28 +1120,14 @@
           "tramInterchange": []
         },
         {
-          "name": "Jakuševec, centar",
-          "lat": 45.7605,
-          "lon": 16.01538,
+          "name": "Gata 13",
+          "lat": 45.76265,
+          "lon": 16.01467,
           "offsetMin": 25,
           "tramInterchange": []
         },
         {
-          "name": "Jakuševec, škola",
-          "lat": 45.76087,
-          "lon": 16.01085,
-          "offsetMin": 25,
-          "tramInterchange": []
-        },
-        {
-          "name": "Sarajev.-Jakuševečka",
-          "lat": 45.76086,
-          "lon": 16.00888,
-          "offsetMin": 26,
-          "tramInterchange": []
-        },
-        {
-          "name": "Sarajevska - Hrelić",
+          "name": "Kamenarka",
           "lat": 45.76549,
           "lon": 16.00697,
           "offsetMin": 27,
@@ -1142,18 +1136,9 @@
           ]
         },
         {
-          "name": "Sarajev.-Vatikanska",
-          "lat": 45.76933,
-          "lon": 16.00538,
-          "offsetMin": 27,
-          "tramInterchange": [
-            "8"
-          ]
-        },
-        {
-          "name": "Sarajev.-Ukrajinska",
-          "lat": 45.77327,
-          "lon": 16.00261,
+          "name": "Ukrajinska",
+          "lat": 45.77328,
+          "lon": 16.00259,
           "offsetMin": 28,
           "tramInterchange": [
             "8"
@@ -1163,7 +1148,7 @@
           "name": "Zapruđe",
           "lat": 45.77689,
           "lon": 16.00217,
-          "offsetMin": 30,
+          "offsetMin": 29,
           "tramInterchange": []
         }
       ],
@@ -1178,6 +1163,10 @@
         ],
         [
           16.15646,
+          45.75036
+        ],
+        [
+          16.15645,
           45.75036
         ],
         [
@@ -1207,6 +1196,10 @@
         [
           16.13963,
           45.74736
+        ],
+        [
+          16.13837,
+          45.74799
         ],
         [
           16.13837,
@@ -1249,6 +1242,10 @@
           45.75297
         ],
         [
+          16.12791,
+          45.75297
+        ],
+        [
           16.12664,
           45.75258
         ],
@@ -1262,6 +1259,10 @@
         ],
         [
           16.1198,
+          45.75064
+        ],
+        [
+          16.11979,
           45.75064
         ],
         [
@@ -1281,6 +1282,10 @@
           45.7501
         ],
         [
+          16.11185,
+          45.75009
+        ],
+        [
           16.11172,
           45.75004
         ],
@@ -1293,8 +1298,16 @@
           45.75172
         ],
         [
+          16.10985,
+          45.75172
+        ],
+        [
           16.1096,
           45.75183
+        ],
+        [
+          16.10851,
+          45.75115
         ],
         [
           16.10794,
@@ -1319,6 +1332,10 @@
         [
           16.1014,
           45.74948
+        ],
+        [
+          16.10075,
+          45.74956
         ],
         [
           16.10075,
@@ -1397,6 +1414,10 @@
           45.75368
         ],
         [
+          16.09146,
+          45.75368
+        ],
+        [
           16.0921,
           45.7543
         ],
@@ -1423,6 +1444,10 @@
         [
           16.08777,
           45.75617
+        ],
+        [
+          16.08646,
+          45.75658
         ],
         [
           16.08645,
@@ -1461,11 +1486,19 @@
           45.76297
         ],
         [
+          16.08195,
+          45.76297
+        ],
+        [
           16.07982,
           45.76369
         ],
         [
           16.07761,
+          45.76409
+        ],
+        [
+          16.0776,
           45.76409
         ],
         [
@@ -1487,6 +1520,10 @@
         [
           16.07232,
           45.75961
+        ],
+        [
+          16.07232,
+          45.7596
         ],
         [
           16.07191,
@@ -1557,6 +1594,10 @@
           45.75452
         ],
         [
+          16.05863,
+          45.75425
+        ],
+        [
           16.05862,
           45.75425
         ],
@@ -1625,6 +1666,10 @@
           45.75406
         ],
         [
+          16.04587,
+          45.75385
+        ],
+        [
           16.04586,
           45.75385
         ],
@@ -1651,6 +1696,10 @@
         [
           16.04437,
           45.75472
+        ],
+        [
+          16.04406,
+          45.75467
         ],
         [
           16.04352,
@@ -1697,6 +1746,14 @@
           45.75396
         ],
         [
+          16.03331,
+          45.7544
+        ],
+        [
+          16.03125,
+          45.75481
+        ],
+        [
           16.0306,
           45.75494
         ],
@@ -1725,84 +1782,60 @@
           45.75823
         ],
         [
-          16.01836,
-          45.75947
+          16.02047,
+          45.75823
         ],
         [
-          16.01799,
-          45.75988
+          16.02047,
+          45.75823
         ],
         [
-          16.01701,
-          45.76051
+          16.01466,
+          45.76265
         ],
         [
-          16.01638,
-          45.76055
+          16.01466,
+          45.76265
         ],
         [
-          16.01537,
-          45.76049
+          16.01404,
+          45.76332
         ],
         [
-          16.01441,
-          45.76046
+          16.01394,
+          45.76362
         ],
         [
-          16.01369,
-          45.7605
+          16.01406,
+          45.76395
         ],
         [
-          16.01178,
-          45.76091
+          16.00796,
+          45.76491
         ],
         [
-          16.01003,
-          45.76084
+          16.00717,
+          45.76476
         ],
         [
-          16.00888,
-          45.76086
-        ],
-        [
-          16.00818,
-          45.76089
-        ],
-        [
-          16.00712,
-          45.76399
+          16.00691,
+          45.76488
         ],
         [
           16.00675,
           45.76522
         ],
         [
-          16.00654,
-          45.76566
+          16.00674,
+          45.76522
         ],
         [
-          16.00538,
-          45.76899
+          16.00664,
+          45.76541
         ],
         [
-          16.00537,
-          45.76932
-        ],
-        [
-          16.00488,
-          45.77035
-        ],
-        [
-          16.00448,
-          45.77143
-        ],
-        [
-          16.0036,
-          45.77335
-        ],
-        [
-          16.00272,
-          45.77322
+          16.00259,
+          45.77326
         ],
         [
           16.0026,
@@ -1811,6 +1844,14 @@
         [
           16.00261,
           45.77321
+        ],
+        [
+          16.00253,
+          45.77319
+        ],
+        [
+          16.00248,
+          45.77318
         ],
         [
           16.00233,
@@ -2196,17 +2237,17 @@
     "tramCrossings": [
       {
         "broj": "8",
-        "stopName": "Sarajev.-Ukrajinska"
+        "stopName": "Ukrajinska"
       }
     ]
   },
   "prevBroj": "295",
   "nextBroj": "308",
   "reach": {
-    "areaKm2": 25.8,
-    "stopName": "Selnica-put za Bapče",
-    "lat": 45.74948,
-    "lon": 16.10122
+    "areaKm2": 22.6,
+    "stopName": "Črnkovec",
+    "lat": 45.75171,
+    "lon": 16.10954
   },
   "stats": {
     "dailyDepartures": 22,
@@ -2214,7 +2255,7 @@
     "lastDeparture": "23:00",
     "peakHeadwayMin": null,
     "avgHeadwayMin": 118.9,
-    "travelTimeMin": 51.5,
-    "distanceKm": 24.8
+    "travelTimeMin": 49.2,
+    "distanceKm": 24.7
   }
 }

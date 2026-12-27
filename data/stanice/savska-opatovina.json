@@ -53,12 +53,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 38.3,
+      "peakHeadwayMin": 25.0,
       "peakRangeMin": [
-        38,
-        40
+        25,
+        25
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.1
     },
     {
       "broj": "168",
@@ -666,8 +666,8 @@
   },
   "reach": {
     "stations15": 47,
-    "stations30": 150,
-    "stations45": 417
+    "stations30": 151,
+    "stations45": 418
   },
   "prevSlug": "savska-metro",
   "nextSlug": "savski-gaj"

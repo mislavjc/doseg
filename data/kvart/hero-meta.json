@@ -8,7 +8,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 16,
-      "sig": "osm201987720v2:fit1:15.95693,45.80232,16.00341,45.81484:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:2c58e6d4536067325cf26faa1aa6a0d11abbbed3980a42e7ac405f3963080404:5892949673332b61f83a7eb83a429b6b87265744c3f65ec14f96606b596f1fb1"
     },
     "mobile": {
       "west": 15.908074378967285,
@@ -18,7 +18,7 @@
       "width": 840,
       "height": 420,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:15.95693,45.80232,16.00341,45.81484:840x420:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:3c322c33eb358919edfe33b13c9094f7bfde9d4b493ed37be9c6b961303dd99d:7ad9e1f5c192d0a3c3d75bca41656c3a7a5f53eb09dc5be320323e4a1aa41c3d"
     }
   },
   "donja-dubrava": {
@@ -30,7 +30,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:16.03648,45.79984,16.10157,45.82961:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:36651e02ad1177a78ad3a446f170a200e513bcf48f5a4867d4014edab7ea8ec1:0a94a27d89fa7b8eaf650735fd31c59de88c3d6deabefd2a077f221639367878"
     },
     "mobile": {
       "west": 15.996909141540527,
@@ -40,7 +40,7 @@
       "width": 840,
       "height": 551,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:16.03648,45.79984,16.10157,45.82961:840x551:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:2646e6399fbded97d45840a5e0ed5d6aece74ed220b1dcf9acea43c9427a5004:9ae549fedbcc1ba02d4a33b4809ab467ffeb54431a7b911b3a210d71656fa273"
     }
   },
   "brezovica": {
@@ -52,7 +52,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.77321,45.61399,15.98439,45.75172:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:983c1ffd831e8d8f4a287c36ad76e6bc192d0a3fe4d75d955908ec4422ea1470:aede65d9f44b33bbc92e6634920351d6546a315b8a59b24bcf97b7a4cca5cc53"
     },
     "mobile": {
       "west": 15.734567642211914,
@@ -62,7 +62,7 @@
       "width": 840,
       "height": 720,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.77321,45.61399,15.98439,45.75172:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:d07080c7a6c1791f92931d079b093e0649c03cb895ee87d2c7cc2043ca99d4ae:eee286bdefc19451237ab737a73a7f3e2493d1d730f0bc20180d10105e1b3cb4"
     }
   },
   "gornja-dubrava": {
@@ -74,7 +74,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:16.02245,45.82377,16.09997,45.93772:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:1e86db77bf63def4c4b91ebda887b116d152ef2a1f86a36ebd25a756701b1848:fe47e90b835147c2aed01d3da7a2c4ad04122a1cad02fed8bf6d8615eaceb0a9"
     },
     "mobile": {
       "west": 15.917043685913086,
@@ -84,7 +84,7 @@
       "width": 840,
       "height": 720,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:16.02245,45.82377,16.09997,45.93772:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:0530c978b070640e1ebbde41eff731e7ea8c22df1fbcacca5ace8cb96c224ff0:14d4723bc9ecd9f9296d12ef9cf634f0a19b5e5e05f268e3b8ddad6f8be086c4"
     }
   },
   "maksimir": {
@@ -96,7 +96,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:15.97987,45.81162,16.03876,45.86056:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:e4b499fda25043bb9e991b054b58d34770bf7bfde3fddbff815351650002ed5b:ab2e11605380e23a98f1a16e4da7259aa1fb89778ec7d57a15c59fd9b0ebd690"
     },
     "mobile": {
       "west": 15.865116119384766,
@@ -106,7 +106,7 @@
       "width": 840,
       "height": 720,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.97987,45.81162,16.03876,45.86056:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:b902d8032d89ca312a1894584be0578c5f4736257394d3035cee4e4733d44490:171beb3710714c07e69fa6aeba17c4976c3f8aaf4d91ab92e3263a70f4f638fe"
     }
   },
   "gornji-grad-medvescak": {
@@ -118,7 +118,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:15.95294,45.81211,15.99726,45.85294:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:cfc7d52cc24dafecf5a3f69eea1e2d081678fc7fd574ae77923c69f8baa67622:b50b7ca851d7a1741465024325519a39a16779c80f49978aad6773537e2ca24e"
     },
     "mobile": {
       "west": 15.903010368347168,
@@ -128,7 +128,7 @@
       "width": 840,
       "height": 720,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:15.95294,45.81211,15.99726,45.85294:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:3fd6d007512c7a4fe456db9582a92f55061438242d790462f3530c5c210348fc:2297b9f011c911fd609adb3e697561f9f3c9fd90d905117b06895546f8ed89f5"
     }
   },
   "novi-zagreb-istok": {
@@ -140,7 +140,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.97966,45.73272,16.03877,45.78892:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:e88e503e5f80ab42a200956f9c1eab488a441b87208cab7c87c46c829e5b6b3e:ff953cfc28c970b186d13e90a848644e3773328b55b2ce094908d187748a82e5"
     },
     "mobile": {
       "west": 15.865030288696289,
@@ -150,7 +150,7 @@
       "width": 840,
       "height": 720,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.97966,45.73272,16.03877,45.78892:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:c26a5da7c22c67f924054acb3c5b0064648896ddef9b1aac1a47af0964ec5a36:825d62f710a815c25a0df1604e8fc244941c9b293833b6a621c310df7be20872"
     }
   },
   "pescenica-zitnjak": {
@@ -162,7 +162,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.99988,45.75801,16.12886,45.81798:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:40d460f1dad6afd8066a8b5c24257e9e0104d91258de6fb3c24dee15e531104c:9fa22638e76e831ac4d8d8fa6663a892bce1a6432c7b2e44a3c2989de9a58a15"
     },
     "mobile": {
       "west": 15.920133590698242,
@@ -172,7 +172,7 @@
       "width": 840,
       "height": 560,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.99988,45.75801,16.12886,45.81798:840x560:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:77df9d77d9835d48d8245613ab2c223066aaf8ecc7789c9a8ff1251238c9af7c:8ab7fbfff42c2071bcb18de66c92eddbfdbd91e640801c9301e5bb04ca7d05a5"
     }
   },
   "novi-zagreb-zapad": {
@@ -184,7 +184,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.82173,45.71044,16.01901,45.81059:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:567c2ae2bbb6a92c8f5c3d402244f6f1fe144709f338eede555482bda4d4c96b:886f9dddda4694f79212ea9adc8f62d339f5f6b64557a607da58ea15ee50c058"
     },
     "mobile": {
       "west": 15.776195526123047,
@@ -194,7 +194,7 @@
       "width": 840,
       "height": 611,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.82173,45.71044,16.01901,45.81059:840x611:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:b1273c055966ab67cbf90c16f85beebaf89b43a401ac978ba2eee65202f2c6d9:e954d4d554025f0f4ef387c313b0fff389667a27ef72788bc0068c1f8424239a"
     }
   },
   "podsljeme": {
@@ -206,7 +206,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.92234,45.83804,16.05131,45.93930:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:4a5a75bd3e0785b0177de324d41a7ae52fa3de47d42f693056e582ae49251df8:5f3a035c48eb5171635e87804a9bc09daf979533874a844db5967ffd01e53b4b"
     },
     "mobile": {
       "west": 15.842628479003906,
@@ -216,7 +216,7 @@
       "width": 840,
       "height": 720,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.92234,45.83804,16.05131,45.93930:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:a22f60eda7c05502dc167dc48b867139fa1fb614e8c1d01fba64408873ddffdf:7ce2918984fb812730e4ebbc5898a52a6f17fb77e0bf7413d5f1fb3670b3da27"
     }
   },
   "podsused-vrapce": {
@@ -228,7 +228,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.82171,45.79730,15.91819,45.88794:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:8e6bb01884af3d265704e4d8e8c011c35c0e6da2d38bb3361f13eb4f32531b09:2565555f8054556b021ba235778a8663a18db8d24deb991ec0f8fb0d02154133"
     },
     "mobile": {
       "west": 15.725727081298828,
@@ -238,7 +238,7 @@
       "width": 840,
       "height": 720,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.82171,45.79730,15.91819,45.88794:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:dfb4e9717a65ef96b24e18285e23c29b0ef095b8a2d901869cd1a28b624b1927:0a2997d5be0243785c7d2eecb05c855f953cf834693c42f92c28a814cfb32f3b"
     }
   },
   "tresnjevka-jug": {
@@ -250,7 +250,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 16,
-      "sig": "osm201987720v2:fit1:15.88725,45.77230,15.95899,45.79741:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:4e9458b0a11b01c13a72a5efd5954b53a670254a0fb4b5e55315f033b5f32c0e:c3eedd1e7d0a663eb51657ca6be39e9436845ddbb0f37d0d3adc116a41031d04"
     },
     "mobile": {
       "west": 15.85103988647461,
@@ -260,7 +260,7 @@
       "width": 840,
       "height": 422,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:15.88725,45.77230,15.95899,45.79741:840x422:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:b66dd4c9392e51835d55e279cc92ccdc07bac664403be40fb0d6d60f5b6098e3:755b3fe43a3e668a51067f0f35bf1325fb5be97aafde052185db362c164dd55d"
     }
   },
   "tresnjevka-sjever": {
@@ -272,7 +272,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 16,
-      "sig": "osm201987720v2:fit1:15.90853,45.79406,15.96601,45.81074:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:a96878e6d49ff63c02914fc50907597a372df7646186278140e6d4eef5d995b3:f8dacb9e68045b428b03d6ed2219afe6f90a9b6c71f185ff81fdfb00e39045d7"
     },
     "mobile": {
       "west": 15.865159034729004,
@@ -282,7 +282,7 @@
       "width": 840,
       "height": 420,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:15.90853,45.79406,15.96601,45.81074:840x420:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:6ee07161507e8ec60398c6100ffdd66a17454979b519ffe066a3edd218780df2:c8d7374d1ad4827c7434919db77c067b8974de8ac1c97ae1de72d0185acfd00b"
     }
   },
   "trnje": {
@@ -294,7 +294,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 16,
-      "sig": "osm201987720v2:fit1:15.95279,45.78377,16.01700,45.80877:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:0fd628309b858c789c186485b13eeb3e3ccefbaecbd48dd034d5a5d675425225:0387e9986eab3d6c55fa65a54df147760cfa553bd9fcb518808d91757408418d"
     },
     "mobile": {
       "west": 15.912795066833496,
@@ -304,7 +304,7 @@
       "width": 840,
       "height": 469,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:15.95279,45.78377,16.01700,45.80877:840x469:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:c7f3d4ec58f35ac8b6915b707c70deccbcaeb4ca9a637d33a7e2c5c4cb488f8b:572cfc90555896a4063ebedb0b553770e0a2b3b073c0166af30aba22b69146a5"
     }
   },
   "sesvete": {
@@ -316,7 +316,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:16.05149,45.77734,16.23955,45.96915:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:73ce20b51fbe1cb3f64e70cbfcac9766575004c96fb193e429cb56c0dd89d291:b4e8c24f1d1ed75b5e845bbd37c8609ac986c010c4225ca09f1262cd3e6ee098"
     },
     "mobile": {
       "west": 16.00132942199707,
@@ -326,7 +326,7 @@
       "width": 840,
       "height": 720,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:16.05149,45.77734,16.23955,45.96915:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:a88de2704b284a2e4b9673f1a967735d01f3eafcbf9a8efbf261bf3eb0d62277:1057824c850a684d06859ab645c45cd9f21902376c483ea5fdb5623d420c659f"
     }
   },
   "stenjevec": {
@@ -338,7 +338,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 15,
-      "sig": "osm201987720v2:fit1:15.84765,45.78344,15.92973,45.81384:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:0d9ce3e8eee0a0de81e15457b74bbdac2e998803cf78865a32bf4af16604f408:62614ac687b2ab9b43a59d48e2938e6f3e3e6ab7b43df9e9dccb1e70d343448a"
     },
     "mobile": {
       "west": 15.744524002075195,
@@ -348,7 +348,7 @@
       "width": 840,
       "height": 446,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.84765,45.78344,15.92973,45.81384:840x446:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:c105c1066bbcbcff6d9734cdc508e75bb6f5c1dfe2b7004e4aa2930ae99c30f3:5de177a42165ef9ea996929151b271687e16b833ab860749955fa58c2cddf1d0"
     }
   },
   "crnomerec": {
@@ -360,7 +360,7 @@
       "width": 2880,
       "height": 800,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.89985,45.80902,15.95940,45.88956:2880x800:0.45:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:0f5fadbf28363de6100ebdad00a90e4a39277893df4dce1ea6cf2f504d852281:f5877e1f6804d69a4bf0e5fe071864f784477d21dd228acf6dc418ce6214f951"
     },
     "mobile": {
       "west": 15.785465240478516,
@@ -370,7 +370,7 @@
       "width": 840,
       "height": 720,
       "zoom": 14,
-      "sig": "osm201987720v2:fit1:15.89985,45.80902,15.95940,45.88956:840x720:0.5:80::zmax16"
+      "sig": "osma39f6749cef2051c165553eda9acdaf9069e43a4a1bd0907e6cc9c077597b86fv2:f6244a3e816df1b2e4d87580960218c8e27aa15a1d186a9f53a50cad5b809b9a:1a8dc1f38ff9de869531fb4d75cce1848e24eabb6e98834962170115929a1aed"
     }
   }
 }

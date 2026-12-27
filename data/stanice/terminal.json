@@ -14,7 +14,7 @@
     "182"
   ],
   "firstDeparture": "4:33",
-  "lastDeparture": "1:43",
+  "lastDeparture": "1:53",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,12 +24,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 9.5,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     },
     {
       "broj": "174",
@@ -593,8 +593,8 @@
   },
   "reach": {
     "stations15": 20,
-    "stations30": 53,
-    "stations45": 168
+    "stations30": 54,
+    "stations45": 175
   },
   "prevSlug": "tekstilno-teh-f",
   "nextSlug": "tisinska"

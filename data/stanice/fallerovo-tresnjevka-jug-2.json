@@ -68,12 +68,12 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.8,
+      "peakHeadwayMin": 12.9,
       "peakRangeMin": [
-        10,
-        11
+        12,
+        12
       ],
-      "allDayHeadwayMin": 12.3
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "116",
@@ -759,7 +759,7 @@
   "reach": {
     "stations15": 38,
     "stations30": 177,
-    "stations45": 458
+    "stations45": 457
   },
   "prevSlug": "fallerovo-tresnjevka-jug",
   "nextSlug": "fancevljev-prilaz"

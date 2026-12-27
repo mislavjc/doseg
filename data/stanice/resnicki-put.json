@@ -13,8 +13,8 @@
     "215",
     "235"
   ],
-  "firstDeparture": "4:20",
-  "lastDeparture": "0:01",
+  "firstDeparture": "4:21",
+  "lastDeparture": "0:02",
   "directionGroups": 2,
   "lines": [
     {
@@ -35,12 +35,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 11.3,
       "peakRangeMin": [
-        10,
-        10
+        11,
+        12
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 13.3
     },
     {
       "broj": "235",
@@ -1951,7 +1951,7 @@
   "reach": {
     "stations15": 30,
     "stations30": 124,
-    "stations45": 405
+    "stations45": 407
   },
   "prevSlug": "resnicki-gaj",
   "nextSlug": "resnik-104"

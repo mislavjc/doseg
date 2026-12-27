@@ -12,7 +12,7 @@
     "227",
     "232"
   ],
-  "firstDeparture": "4:39",
+  "firstDeparture": "4:40",
   "lastDeparture": "0:04",
   "directionGroups": 1,
   "lines": [
@@ -23,12 +23,12 @@
       "headsign": "Svetice",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.1,
+      "peakHeadwayMin": 16.5,
       "peakRangeMin": [
-        13,
-        13
+        16,
+        17
       ],
-      "allDayHeadwayMin": 16.9
+      "allDayHeadwayMin": 18.2
     },
     {
       "broj": "232",
@@ -1172,7 +1172,7 @@
   "reach": {
     "stations15": 28,
     "stations30": 107,
-    "stations45": 301
+    "stations45": 302
   },
   "prevSlug": "cret-27",
   "nextSlug": "crkva"

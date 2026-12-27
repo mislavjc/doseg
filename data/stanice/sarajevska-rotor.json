@@ -32,8 +32,8 @@
   ],
   "neighbors": [
     {
-      "name": "Sarajevska - Hrelić",
-      "slug": "sarajevska-hrelic"
+      "name": "Kamenarka",
+      "slug": "kamenarka"
     }
   ],
   "hero": {
@@ -49,11 +49,31 @@
         "mode": "bus",
         "shape": [
           [
-            16.00696,
-            45.76549
+            16.00796,
+            45.76491
           ],
           [
-            16.00301,
+            16.00717,
+            45.76476
+          ],
+          [
+            16.00691,
+            45.76488
+          ],
+          [
+            16.00675,
+            45.76522
+          ],
+          [
+            16.00667,
+            45.76544
+          ],
+          [
+            16.00312,
+            45.77572
+          ],
+          [
+            16.003,
             45.77697
           ]
         ]
@@ -61,10 +81,10 @@
     ]
   },
   "reach": {
-    "stations15": 29,
-    "stations30": 145,
-    "stations45": 376
+    "stations15": 26,
+    "stations30": 142,
+    "stations45": 375
   },
-  "prevSlug": "sarajevska-hrelic",
+  "prevSlug": "samoborska",
   "nextSlug": "sasi-okretiste"
 }

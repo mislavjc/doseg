@@ -30,12 +30,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 12.4,
+      "peakHeadwayMin": 14.2,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "9",
@@ -58,12 +58,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 7.0,
+      "peakHeadwayMin": 7.8,
       "peakRangeMin": [
         7,
-        7
+        8
       ],
-      "allDayHeadwayMin": 7.8
+      "allDayHeadwayMin": 8.6
     },
     {
       "broj": "34",
@@ -74,7 +74,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 52.0
     },
     {
       "broj": "113",
@@ -111,12 +111,12 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.8,
+      "peakHeadwayMin": 12.9,
       "peakRangeMin": [
-        10,
-        11
+        12,
+        12
       ],
-      "allDayHeadwayMin": 12.3
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "116",

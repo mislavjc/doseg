@@ -12,7 +12,7 @@
     "172"
   ],
   "firstDeparture": "4:39",
-  "lastDeparture": "1:49",
+  "lastDeparture": "1:59",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.2,
+      "peakHeadwayMin": 11.0,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 14.4
     }
   ],
   "neighbors": [
@@ -278,8 +278,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 72,
-    "stations45": 275
+    "stations30": 73,
+    "stations45": 276
   },
   "prevSlug": "zeljeznicka-stanica",
   "nextSlug": "zeljeznicka-stanica-brezovica"

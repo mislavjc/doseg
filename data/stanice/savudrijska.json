@@ -11,8 +11,8 @@
   "busLines": [
     "215"
   ],
-  "firstDeparture": "4:34",
-  "lastDeparture": "23:49",
+  "firstDeparture": "4:36",
+  "lastDeparture": "23:51",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Trnava",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 11.3,
       "peakRangeMin": [
-        10,
-        10
+        11,
+        12
       ],
-      "allDayHeadwayMin": 11.9
+      "allDayHeadwayMin": 13.1
     }
   ],
   "neighbors": [
@@ -355,7 +355,7 @@
   "reach": {
     "stations15": 21,
     "stations30": 77,
-    "stations45": 254
+    "stations45": 255
   },
   "prevSlug": "savski-most",
   "nextSlug": "scitarjevo-i"

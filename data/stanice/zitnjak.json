@@ -16,8 +16,8 @@
   "busLines": [
     "281"
   ],
-  "firstDeparture": "4:38",
-  "lastDeparture": "0:59",
+  "firstDeparture": "4:41",
+  "lastDeparture": "1:08",
   "directionGroups": 3,
   "lines": [
     {
@@ -27,12 +27,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "3",
@@ -41,12 +41,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.2,
+      "peakHeadwayMin": 13.9,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "13",
@@ -71,7 +71,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "281",
@@ -1040,8 +1040,8 @@
   },
   "reach": {
     "stations15": 32,
-    "stations30": 161,
-    "stations45": 410
+    "stations30": 158,
+    "stations45": 408
   },
   "prevSlug": "zitnjacka",
   "nextSlug": "zitnjak-okretiste"

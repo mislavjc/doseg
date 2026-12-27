@@ -111,8 +111,8 @@
       "slug": "nova-ves"
     },
     {
-      "name": "KAPTOL CENTAR",
-      "slug": "kaptol-centar"
+      "name": "Kaptol - škola",
+      "slug": "kaptol-skola"
     },
     {
       "name": "Medveščak",
@@ -1006,8 +1006,8 @@
     ]
   },
   "reach": {
-    "stations15": 74,
-    "stations30": 229,
+    "stations15": 71,
+    "stations30": 222,
     "stations45": 555
   },
   "prevSlug": "kanfanarska",

@@ -3,10 +3,10 @@
   "name": "Glavni kolodvor",
   "kvart": "Trnje",
   "lat": 45.80403,
-  "lon": 15.97819,
+  "lon": 15.9782,
   "mode": "both",
   "bothDirections": true,
-  "lineCount": 24,
+  "lineCount": 25,
   "tramLines": [
     "2",
     "4",
@@ -33,6 +33,7 @@
     "281",
     "310",
     "311",
+    "313",
     "330"
   ],
   "firstDeparture": "0:30",
@@ -46,12 +47,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "4",
@@ -74,12 +75,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.6,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "9",
@@ -118,7 +119,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "33",
@@ -129,7 +130,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "34",
@@ -140,7 +141,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 52.0
     },
     {
       "broj": "108",
@@ -332,6 +333,17 @@
       "allDayHeadwayMin": 182.0
     },
     {
+      "broj": "313",
+      "mode": "bus",
+      "isNight": false,
+      "headsign": "Gl.kolodvor",
+      "isLoop": false,
+      "bothDirections": false,
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 610.0
+    },
+    {
       "broj": "330",
       "mode": "bus",
       "isNight": false,
@@ -374,10 +386,10 @@
   ],
   "hero": {
     "bbox": [
-      15.97612,
+      15.97613,
       45.80259,
-      15.98026,
-      45.80548
+      15.98027,
+      45.80547
     ],
     "lines": [
       {
@@ -2757,10 +2769,6 @@
         "mode": "tram",
         "shape": [
           [
-            15.97986,
-            45.81836
-          ],
-          [
             15.98045,
             45.8174
           ],
@@ -4121,6 +4129,80 @@
           [
             15.97951,
             45.79097
+          ]
+        ]
+      },
+      {
+        "broj": "313",
+        "mode": "bus",
+        "shape": [
+          [
+            15.97958,
+            45.78996
+          ],
+          [
+            15.9795,
+            45.79138
+          ],
+          [
+            15.97953,
+            45.79397
+          ],
+          [
+            15.97965,
+            45.79454
+          ],
+          [
+            15.97967,
+            45.79524
+          ],
+          [
+            15.97952,
+            45.79788
+          ],
+          [
+            15.97945,
+            45.79937
+          ],
+          [
+            15.97955,
+            45.7994
+          ],
+          [
+            15.97956,
+            45.7994
+          ],
+          [
+            15.97946,
+            45.7997
+          ],
+          [
+            15.97934,
+            45.80158
+          ],
+          [
+            15.97913,
+            45.80166
+          ],
+          [
+            15.97851,
+            45.8016
+          ],
+          [
+            15.97821,
+            45.80171
+          ],
+          [
+            15.9783,
+            45.80362
+          ],
+          [
+            15.97836,
+            45.80395
+          ],
+          [
+            15.97857,
+            45.80393
           ]
         ]
       },

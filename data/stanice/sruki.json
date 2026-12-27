@@ -11,8 +11,8 @@
   "busLines": [
     "209"
   ],
-  "firstDeparture": "4:29",
-  "lastDeparture": "0:26",
+  "firstDeparture": "4:34",
+  "lastDeparture": "0:31",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Čučerje",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 16.7,
+      "peakHeadwayMin": 22.5,
       "peakRangeMin": [
-        15,
-        19
+        20,
+        25
       ],
-      "allDayHeadwayMin": 18.6
+      "allDayHeadwayMin": 22.1
     }
   ],
   "neighbors": [

@@ -38,12 +38,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 38.3,
+      "peakHeadwayMin": 25.0,
       "peakRangeMin": [
-        38,
-        40
+        25,
+        25
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.1
     },
     {
       "broj": "168",
@@ -677,8 +677,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 115,
-    "stations45": 316
+    "stations30": 116,
+    "stations45": 317
   },
   "prevSlug": "r-terminali-jankomir-stenjevec",
   "nextSlug": "radic-setaliste"

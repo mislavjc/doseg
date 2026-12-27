@@ -37,12 +37,9 @@
       "headsign": "Podsused",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
-      "peakRangeMin": [
-        30,
-        30
-      ],
-      "allDayHeadwayMin": 35.9
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 59.3
     }
   ],
   "neighbors": [
@@ -282,9 +279,9 @@
     ]
   },
   "reach": {
-    "stations15": 26,
-    "stations30": 114,
-    "stations45": 294
+    "stations15": 27,
+    "stations30": 115,
+    "stations45": 295
   },
   "prevSlug": "zerjavinec",
   "nextSlug": "zg-velesajam"

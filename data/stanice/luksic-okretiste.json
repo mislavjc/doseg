@@ -12,7 +12,7 @@
     "128"
   ],
   "firstDeparture": "4:45",
-  "lastDeparture": "0:10",
+  "lastDeparture": "0:20",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.1,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        10,
-        10
+        15,
+        15
       ],
-      "allDayHeadwayMin": 14.0
+      "allDayHeadwayMin": 16.5
     }
   ],
   "neighbors": [
@@ -251,7 +251,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 36,
-    "stations45": 176
+    "stations45": 177
   },
   "prevSlug": "luksic",
   "nextSlug": "luzan"

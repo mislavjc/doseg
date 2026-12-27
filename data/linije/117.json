@@ -894,22 +894,22 @@
     0,
     2,
     2,
-    3,
-    4,
-    4,
-    3,
     2,
-    2,
-    2,
-    3,
-    4,
-    4,
-    4,
     3,
     2,
     3,
     2,
     3,
+    2,
+    2,
+    3,
+    2,
+    2,
+    3,
+    2,
+    3,
+    2,
+    2,
     3,
     2
   ],
@@ -925,118 +925,113 @@
         {
           "hour": 5,
           "minutes": [
-            15
+            20
           ]
         },
         {
           "hour": 6,
           "minutes": [
-            5,
-            30
+            10
           ]
         },
         {
           "hour": 7,
           "minutes": [
             0,
-            30
+            50
           ]
         },
         {
           "hour": 8,
           "minutes": [
-            0,
-            30
+            45
           ]
         },
         {
           "hour": 9,
           "minutes": [
-            0
+            30
           ]
         },
         {
           "hour": 10,
           "minutes": [
-            0
+            15
           ]
         },
         {
           "hour": 11,
           "minutes": [
-            0
+            10,
+            55
           ]
         },
         {
           "hour": 12,
           "minutes": [
-            0
+            50
           ]
         },
         {
           "hour": 13,
           "minutes": [
-            0,
-            30
+            35
           ]
         },
         {
           "hour": 14,
           "minutes": [
-            0,
             30
           ]
         },
         {
           "hour": 15,
           "minutes": [
-            0,
-            30
+            20
           ]
         },
         {
           "hour": 16,
           "minutes": [
-            5,
-            35
+            10
           ]
         },
         {
           "hour": 17,
           "minutes": [
-            0
+            0,
+            50
           ]
         },
         {
           "hour": 18,
           "minutes": [
-            0
+            40
           ]
         },
         {
           "hour": 19,
           "minutes": [
-            0,
-            55
+            30
           ]
         },
         {
           "hour": 20,
           "minutes": [
-            45
+            20
           ]
         },
         {
           "hour": 21,
           "minutes": [
-            30
+            10
           ]
         },
         {
           "hour": 22,
           "minutes": [
-            15,
-            55
+            0,
+            50
           ]
         },
         {
@@ -1056,7 +1051,7 @@
         {
           "hour": 5,
           "minutes": [
-            35
+            40
           ]
         },
         {
@@ -1068,28 +1063,26 @@
         {
           "hour": 7,
           "minutes": [
-            0,
-            30
+            20
           ]
         },
         {
           "hour": 8,
           "minutes": [
-            0,
-            30
+            10
           ]
         },
         {
           "hour": 9,
           "minutes": [
-            0,
-            30
+            5,
+            50
           ]
         },
         {
           "hour": 10,
           "minutes": [
-            30
+            40
           ]
         },
         {
@@ -1101,78 +1094,75 @@
         {
           "hour": 12,
           "minutes": [
-            30
+            20
           ]
         },
         {
           "hour": 13,
           "minutes": [
-            30
+            10
           ]
         },
         {
           "hour": 14,
           "minutes": [
             0,
-            30
+            50
           ]
         },
         {
           "hour": 15,
           "minutes": [
-            0,
-            35
+            40
           ]
         },
         {
           "hour": 16,
           "minutes": [
-            5,
             30
           ]
         },
         {
           "hour": 17,
           "minutes": [
-            0,
-            30
+            20
           ]
         },
         {
           "hour": 18,
           "minutes": [
-            30
+            10
           ]
         },
         {
           "hour": 19,
           "minutes": [
-            30
+            0,
+            50
           ]
         },
         {
           "hour": 20,
           "minutes": [
-            25
+            40
           ]
         },
         {
           "hour": 21,
           "minutes": [
-            5,
-            55
+            30
           ]
         },
         {
           "hour": 22,
           "minutes": [
-            35
+            20
           ]
         },
         {
           "hour": 23,
           "minutes": [
-            15
+            10
           ]
         },
         {
@@ -1817,11 +1807,11 @@
     "lon": 15.93031
   },
   "stats": {
-    "dailyDepartures": 58,
+    "dailyDepartures": 48,
     "firstDeparture": "04:30",
     "lastDeparture": "23:40",
-    "peakHeadwayMin": 30.0,
-    "avgHeadwayMin": 41.1,
+    "peakHeadwayMin": 52.5,
+    "avgHeadwayMin": 50.0,
     "travelTimeMin": 16.5,
     "distanceKm": 4.8
   }

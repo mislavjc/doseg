@@ -49,12 +49,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.1,
+      "peakHeadwayMin": 8.6,
       "peakRangeMin": [
         8,
         9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "6",
@@ -63,12 +63,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.6,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "11",
@@ -77,12 +77,12 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.6,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.6
     },
     {
       "broj": "31",
@@ -93,7 +93,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "109",
@@ -116,12 +116,12 @@
       "headsign": "Jarun",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 52.5,
       "peakRangeMin": [
-        30,
-        30
+        51,
+        54
       ],
-      "allDayHeadwayMin": 41.1
+      "allDayHeadwayMin": 50.0
     },
     {
       "broj": "119",
@@ -130,12 +130,9 @@
       "headsign": "Podsused",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
-      "peakRangeMin": [
-        30,
-        30
-      ],
-      "allDayHeadwayMin": 35.9
+      "peakHeadwayMin": 60.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 59.3
     },
     {
       "broj": "120",
@@ -144,12 +141,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 25.0,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        25
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.1
     },
     {
       "broj": "121",
@@ -239,12 +236,12 @@
       "headsign": "Mikulići",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 11.9,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        12,
-        14
+        20,
+        20
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 20.0
     },
     {
       "broj": "128",
@@ -253,12 +250,12 @@
       "headsign": "Lukšić",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        10,
-        11
+        15,
+        15
       ],
-      "allDayHeadwayMin": 14.0
+      "allDayHeadwayMin": 16.5
     },
     {
       "broj": "130",
@@ -376,12 +373,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
-        7,
-        9
+        9,
+        11
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     },
     {
       "broj": "176",
@@ -4329,8 +4326,8 @@
   },
   "reach": {
     "stations15": 50,
-    "stations30": 259,
-    "stations45": 516
+    "stations30": 261,
+    "stations45": 517
   },
   "prevSlug": "crnkovecka-pescenica-zitnjak-2",
   "nextSlug": "cucerje"

@@ -14,7 +14,7 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:17",
+  "firstDeparture": "4:19",
   "lastDeparture": "0:52",
   "directionGroups": 2,
   "lines": [
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.4,
+      "peakHeadwayMin": 14.2,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "5",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -1219,7 +1219,7 @@
   "reach": {
     "stations15": 33,
     "stations30": 215,
-    "stations45": 509
+    "stations45": 510
   },
   "prevSlug": "svetosimunska-trgov",
   "nextSlug": "svilkovici-stenjevec"

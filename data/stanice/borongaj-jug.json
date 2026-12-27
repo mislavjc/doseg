@@ -34,12 +34,12 @@
       "headsign": "Ses.Kraljev.",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.1,
+      "peakHeadwayMin": 15.4,
       "peakRangeMin": [
-        12,
-        12
+        15,
+        15
       ],
-      "allDayHeadwayMin": 16.7
+      "allDayHeadwayMin": 17.5
     }
   ],
   "neighbors": [
@@ -276,8 +276,8 @@
   },
   "reach": {
     "stations15": 36,
-    "stations30": 186,
-    "stations45": 485
+    "stations30": 187,
+    "stations45": 486
   },
   "prevSlug": "borongaj",
   "nextSlug": "borongajska-kampus"

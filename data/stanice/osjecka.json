@@ -14,7 +14,7 @@
     "269"
   ],
   "firstDeparture": "4:46",
-  "lastDeparture": "1:32",
+  "lastDeparture": "1:29",
   "directionGroups": 2,
   "lines": [
     {
@@ -46,12 +46,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.1,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        12,
-        12
+        15,
+        15
       ],
-      "allDayHeadwayMin": 17.2
+      "allDayHeadwayMin": 17.6
     }
   ],
   "neighbors": [
@@ -1123,7 +1123,7 @@
   "reach": {
     "stations15": 27,
     "stations30": 174,
-    "stations45": 526
+    "stations45": 533
   },
   "prevSlug": "os-pantovcak",
   "nextSlug": "otok"

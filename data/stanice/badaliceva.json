@@ -15,7 +15,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:03",
-  "lastDeparture": "0:41",
+  "lastDeparture": "0:44",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.4,
+      "peakHeadwayMin": 14.2,
       "peakRangeMin": [
-        12,
-        12
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "9",
@@ -53,12 +53,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.9,
+      "peakHeadwayMin": 7.6,
       "peakRangeMin": [
         7,
-        7
+        8
       ],
-      "allDayHeadwayMin": 7.8
+      "allDayHeadwayMin": 8.6
     },
     {
       "broj": "34",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 52.0
     }
   ],
   "neighbors": [
@@ -1150,8 +1150,8 @@
   },
   "reach": {
     "stations15": 32,
-    "stations30": 158,
-    "stations45": 498
+    "stations30": 159,
+    "stations45": 497
   },
   "prevSlug": "bacun",
   "nextSlug": "bahlenova"

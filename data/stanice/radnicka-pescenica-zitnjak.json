@@ -45,7 +45,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.2
+      "allDayHeadwayMin": 232.5
     },
     {
       "broj": "217",
@@ -95,7 +95,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 80.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 45.0
     },
     {
       "broj": "281",
@@ -1848,8 +1848,8 @@
   },
   "reach": {
     "stations15": 44,
-    "stations30": 205,
-    "stations45": 446
+    "stations30": 202,
+    "stations45": 445
   },
   "prevSlug": "radnicka-ina",
   "nextSlug": "radnicka-pescenica-zitnjak-2"

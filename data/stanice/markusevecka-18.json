@@ -11,7 +11,7 @@
   "busLines": [
     "227"
   ],
-  "firstDeparture": "4:54",
+  "firstDeparture": "4:49",
   "lastDeparture": "0:14",
   "directionGroups": 1,
   "lines": [
@@ -22,12 +22,12 @@
       "headsign": "Grač. dolje",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.3,
+      "peakHeadwayMin": 16.5,
       "peakRangeMin": [
-        13,
-        14
+        16,
+        17
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 18.2
     }
   ],
   "neighbors": [
@@ -323,7 +323,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 54,
-    "stations45": 129
+    "stations45": 132
   },
   "prevSlug": "markusevecka-140",
   "nextSlug": "markusevecka-trnava"

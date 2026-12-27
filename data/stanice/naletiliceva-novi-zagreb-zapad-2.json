@@ -14,7 +14,7 @@
     "163",
     "315"
   ],
-  "firstDeparture": "4:36",
+  "firstDeparture": "4:11",
   "lastDeparture": "23:46",
   "directionGroups": 2,
   "lines": [
@@ -928,7 +928,7 @@
   },
   "reach": {
     "stations15": 61,
-    "stations30": 222,
+    "stations30": 221,
     "stations45": 411
   },
   "prevSlug": "naletiliceva-novi-zagreb-zapad",

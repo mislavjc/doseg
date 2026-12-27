@@ -22,12 +22,12 @@
       "headsign": "Sesvete",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 25.0,
+      "peakHeadwayMin": 50.0,
       "peakRangeMin": [
-        15,
-        35
+        50,
+        50
       ],
-      "allDayHeadwayMin": 40.0
+      "allDayHeadwayMin": 46.0
     }
   ],
   "neighbors": [
@@ -255,7 +255,7 @@
   "reach": {
     "stations15": 19,
     "stations30": 32,
-    "stations45": 156
+    "stations45": 163
   },
   "prevSlug": "popovecka-51",
   "nextSlug": "potocani"

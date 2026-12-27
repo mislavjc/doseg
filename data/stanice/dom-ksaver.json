@@ -11,8 +11,8 @@
   "busLines": [
     "104"
   ],
-  "firstDeparture": "6:45",
-  "lastDeparture": "18:15",
+  "firstDeparture": "6:10",
+  "lastDeparture": "21:00",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Mihaljevac",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        30,
-        30
+        20,
+        20
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 22.8
     }
   ],
   "neighbors": [
@@ -222,8 +222,8 @@
   },
   "reach": {
     "stations15": 24,
-    "stations30": 101,
-    "stations45": 269
+    "stations30": 102,
+    "stations45": 268
   },
   "prevSlug": "dolenica",
   "nextSlug": "dom-sportova"

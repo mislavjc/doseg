@@ -37,12 +37,9 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 35.0,
-      "peakRangeMin": [
-        30,
-        38
-      ],
-      "allDayHeadwayMin": 36.1
+      "peakHeadwayMin": 75.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 59.5
     }
   ],
   "neighbors": [
@@ -166,9 +163,9 @@
     ]
   },
   "reach": {
-    "stations15": 42,
-    "stations30": 152,
-    "stations45": 340
+    "stations15": 43,
+    "stations30": 154,
+    "stations45": 347
   },
   "prevSlug": "podsused-centar",
   "nextSlug": "podsusedsko-dolje"

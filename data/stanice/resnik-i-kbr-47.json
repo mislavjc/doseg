@@ -24,9 +24,9 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 105.0,
+      "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 235.2
     },
     {
       "broj": "225",
@@ -49,12 +49,9 @@
       "headsign": "Dumovec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 57.5,
-      "peakRangeMin": [
-        46,
-        69
-      ],
-      "allDayHeadwayMin": 44.8
+      "peakHeadwayMin": 80.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 45.0
     }
   ],
   "neighbors": [

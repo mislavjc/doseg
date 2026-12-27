@@ -12,7 +12,7 @@
     "118"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "0:20",
+  "lastDeparture": "0:25",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Trg Mažur.",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 9.0,
+      "peakHeadwayMin": 10.1,
       "peakRangeMin": [
-        9,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.6
     }
   ],
   "neighbors": [
@@ -191,8 +191,8 @@
   "reach": {
     "stations15": 21,
     "stations30": 120,
-    "stations45": 366
+    "stations45": 368
   },
-  "prevSlug": "vodovodna",
+  "prevSlug": "vojnoviceva",
   "nextSlug": "voncinina"
 }

@@ -14,7 +14,7 @@
     "134"
   ],
   "firstDeparture": "4:34",
-  "lastDeparture": "0:46",
+  "lastDeparture": "1:00",
   "directionGroups": 4,
   "lines": [
     {
@@ -24,12 +24,12 @@
       "headsign": "Jarun",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 52.5,
       "peakRangeMin": [
-        30,
-        30
+        51,
+        54
       ],
-      "allDayHeadwayMin": 41.1
+      "allDayHeadwayMin": 50.0
     },
     {
       "broj": "118",
@@ -38,12 +38,12 @@
       "headsign": "Voltino",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.0,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
-        9,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.7
     },
     {
       "broj": "134",
@@ -708,8 +708,8 @@
   },
   "reach": {
     "stations15": 37,
-    "stations30": 214,
-    "stations45": 429
+    "stations30": 215,
+    "stations45": 431
   },
   "prevSlug": "tomislavov-dom",
   "nextSlug": "tr-savica-trnje"

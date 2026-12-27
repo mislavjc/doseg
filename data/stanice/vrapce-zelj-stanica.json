@@ -22,12 +22,9 @@
       "headsign": "Podsused",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
-      "peakRangeMin": [
-        30,
-        30
-      ],
-      "allDayHeadwayMin": 35.9
+      "peakHeadwayMin": 60.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 59.3
     }
   ],
   "neighbors": [
@@ -329,9 +326,9 @@
     ]
   },
   "reach": {
-    "stations15": 75,
-    "stations30": 247,
-    "stations45": 498
+    "stations15": 77,
+    "stations30": 253,
+    "stations45": 506
   },
   "prevSlug": "vrapcanska-aleja",
   "nextSlug": "vrbani"

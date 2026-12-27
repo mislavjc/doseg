@@ -38,12 +38,9 @@
       "headsign": "Podsused",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
-      "peakRangeMin": [
-        30,
-        30
-      ],
-      "allDayHeadwayMin": 35.9
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 59.3
     },
     {
       "broj": "120",
@@ -52,12 +49,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 25.0,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        25
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.1
     }
   ],
   "neighbors": [
@@ -563,10 +560,10 @@
     ]
   },
   "reach": {
-    "stations15": 31,
-    "stations30": 128,
-    "stations45": 308
+    "stations15": 32,
+    "stations30": 129,
+    "stations45": 310
   },
   "prevSlug": "sajam-jakusevec",
-  "nextSlug": "sarajev-jakusevecka"
+  "nextSlug": "sarajevska-rotor"
 }

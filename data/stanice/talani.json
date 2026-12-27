@@ -12,7 +12,7 @@
     "127"
   ],
   "firstDeparture": "4:31",
-  "lastDeparture": "0:00",
+  "lastDeparture": "0:20",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Mikulići",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 11.9,
+      "peakHeadwayMin": 20.0,
       "peakRangeMin": [
-        12,
-        14
+        20,
+        20
       ],
-      "allDayHeadwayMin": 17.1
+      "allDayHeadwayMin": 20.0
     }
   ],
   "neighbors": [
@@ -399,7 +399,7 @@
   "reach": {
     "stations15": 12,
     "stations30": 52,
-    "stations45": 238
+    "stations45": 240
   },
   "prevSlug": "svilkovici-tresnjevka-jug",
   "nextSlug": "talovceva"

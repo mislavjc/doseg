@@ -28,7 +28,7 @@
         35,
         55
       ],
-      "allDayHeadwayMin": 41.5
+      "allDayHeadwayMin": 43.2
     },
     {
       "broj": "222",
@@ -651,8 +651,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 157,
-    "stations45": 431
+    "stations30": 155,
+    "stations45": 430
   },
   "prevSlug": "arena-centar-novi-zagreb-zapad",
   "nextSlug": "arena-zagreb"

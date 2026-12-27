@@ -35,7 +35,7 @@
     "283"
   ],
   "firstDeparture": "3:30",
-  "lastDeparture": "1:26",
+  "lastDeparture": "1:25",
   "directionGroups": 2,
   "lines": [
     {
@@ -59,12 +59,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.6,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.2
+      "allDayHeadwayMin": 7.5
     },
     {
       "broj": "34",
@@ -75,7 +75,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.9
+      "allDayHeadwayMin": 52.1
     },
     {
       "broj": "211",
@@ -223,12 +223,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.1,
+      "peakHeadwayMin": 15.0,
       "peakRangeMin": [
-        12,
-        12
+        15,
+        15
       ],
-      "allDayHeadwayMin": 17.2
+      "allDayHeadwayMin": 17.6
     },
     {
       "broj": "270",
@@ -2941,6 +2941,68 @@
         ]
       },
       {
+        "broj": "270",
+        "mode": "bus",
+        "shape": [
+          [
+            16.0773,
+            45.82839
+          ],
+          [
+            16.07702,
+            45.82834
+          ],
+          [
+            16.07676,
+            45.82768
+          ],
+          [
+            16.07824,
+            45.82739
+          ],
+          [
+            16.08084,
+            45.82697
+          ],
+          [
+            16.0836,
+            45.82655
+          ],
+          [
+            16.08489,
+            45.82642
+          ],
+          [
+            16.08642,
+            45.8261
+          ],
+          [
+            16.08732,
+            45.82594
+          ],
+          [
+            16.08826,
+            45.82596
+          ],
+          [
+            16.0895,
+            45.82612
+          ],
+          [
+            16.0914,
+            45.8265
+          ],
+          [
+            16.09427,
+            45.8269
+          ],
+          [
+            16.09683,
+            45.82734
+          ]
+        ]
+      },
+      {
         "broj": "271",
         "mode": "bus",
         "shape": [
@@ -3626,8 +3688,8 @@
   },
   "reach": {
     "stations15": 52,
-    "stations30": 182,
-    "stations45": 399
+    "stations30": 189,
+    "stations45": 407
   },
   "prevSlug": "drziceva-petlja",
   "nextSlug": "dubecka-89"

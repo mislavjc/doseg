@@ -17,8 +17,8 @@
   "busLines": [
     "222"
   ],
-  "firstDeparture": "4:23",
-  "lastDeparture": "0:44",
+  "firstDeparture": "4:24",
+  "lastDeparture": "0:48",
   "directionGroups": 3,
   "lines": [
     {
@@ -28,12 +28,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.7,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "7",
@@ -42,12 +42,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
         7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "8",
@@ -72,7 +72,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "35",
@@ -83,7 +83,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.1
+      "allDayHeadwayMin": 55.2
     },
     {
       "broj": "222",
@@ -2037,9 +2037,9 @@
     ]
   },
   "reach": {
-    "stations15": 45,
-    "stations30": 217,
-    "stations45": 506
+    "stations15": 42,
+    "stations30": 214,
+    "stations45": 507
   },
   "prevSlug": "filipcici",
   "nextSlug": "franje-malnara"

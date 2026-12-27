@@ -25,12 +25,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 9.6,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
         10,
         10
       ],
-      "allDayHeadwayMin": 12.4
+      "allDayHeadwayMin": 13.3
     },
     {
       "broj": "159",
@@ -824,7 +824,7 @@
   "reach": {
     "stations15": 23,
     "stations30": 127,
-    "stations45": 373
+    "stations45": 370
   },
   "prevSlug": "lukavec-kanal",
   "nextSlug": "lukoranska-novi-zagreb-zapad-2"

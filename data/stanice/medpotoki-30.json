@@ -353,9 +353,9 @@
     ]
   },
   "reach": {
-    "stations15": 32,
-    "stations30": 99,
-    "stations45": 246
+    "stations15": 33,
+    "stations30": 100,
+    "stations45": 249
   },
   "prevSlug": "medpotoki",
   "nextSlug": "medvescak"

@@ -14,7 +14,7 @@
     "177"
   ],
   "firstDeparture": "4:41",
-  "lastDeparture": "1:57",
+  "lastDeparture": "1:35",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,12 +24,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     },
     {
       "broj": "176",
@@ -537,8 +537,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 74,
-    "stations45": 255
+    "stations30": 75,
+    "stations45": 256
   },
   "prevSlug": "jankomir",
   "nextSlug": "jarun"

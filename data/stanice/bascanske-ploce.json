@@ -24,12 +24,12 @@
       "headsign": "Botinec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 9.6,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
         10,
         10
       ],
-      "allDayHeadwayMin": 12.4
+      "allDayHeadwayMin": 13.3
     },
     {
       "broj": "161",
@@ -43,7 +43,7 @@
         31,
         54
       ],
-      "allDayHeadwayMin": 37.9
+      "allDayHeadwayMin": 39.2
     },
     {
       "broj": "162",
@@ -650,7 +650,7 @@
   "reach": {
     "stations15": 15,
     "stations30": 88,
-    "stations45": 306
+    "stations45": 305
   },
   "prevSlug": "barutanski-jarak-96",
   "nextSlug": "bastaliceva-ii"

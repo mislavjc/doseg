@@ -11,8 +11,8 @@
   "busLines": [
     "118"
   ],
-  "firstDeparture": "4:41",
-  "lastDeparture": "0:38",
+  "firstDeparture": "4:42",
+  "lastDeparture": "0:53",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Voltino",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.0,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
-        9,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 10.1
+      "allDayHeadwayMin": 11.7
     }
   ],
   "neighbors": [
@@ -242,7 +242,7 @@
   },
   "reach": {
     "stations15": 31,
-    "stations30": 152,
+    "stations30": 154,
     "stations45": 467
   },
   "prevSlug": "petlja-ulaz",

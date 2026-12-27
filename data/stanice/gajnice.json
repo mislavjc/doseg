@@ -18,7 +18,7 @@
     "177"
   ],
   "firstDeparture": "4:37",
-  "lastDeparture": "1:59",
+  "lastDeparture": "1:45",
   "directionGroups": 2,
   "lines": [
     {
@@ -28,12 +28,12 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 25.0,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        25
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.1
     },
     {
       "broj": "122",
@@ -81,12 +81,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.4,
+      "peakHeadwayMin": 10.5,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        13
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     },
     {
       "broj": "176",
@@ -1037,10 +1037,10 @@
     ]
   },
   "reach": {
-    "stations15": 58,
-    "stations30": 152,
-    "stations45": 334
+    "stations15": 59,
+    "stations30": 153,
+    "stations45": 342
   },
-  "prevSlug": "gajani",
+  "prevSlug": "gajci-lovre-sedinica",
   "nextSlug": "gajnicki-vidikovac"
 }

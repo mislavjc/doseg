@@ -14,7 +14,7 @@
     "177"
   ],
   "firstDeparture": "4:44",
-  "lastDeparture": "1:54",
+  "lastDeparture": "1:55",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,12 +24,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.3,
+      "peakHeadwayMin": 10.0,
       "peakRangeMin": [
-        7,
-        9
+        10,
+        10
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 13.7
     },
     {
       "broj": "176",
@@ -409,8 +409,8 @@
   },
   "reach": {
     "stations15": 32,
-    "stations30": 91,
-    "stations45": 273
+    "stations30": 92,
+    "stations45": 278
   },
   "prevSlug": "podfuscak",
   "nextSlug": "podsused-centar"

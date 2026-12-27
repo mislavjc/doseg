@@ -12,8 +12,8 @@
     "215",
     "236"
   ],
-  "firstDeparture": "4:26",
-  "lastDeparture": "0:07",
+  "firstDeparture": "4:27",
+  "lastDeparture": "0:08",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 11.2,
       "peakRangeMin": [
-        10,
-        10
+        11,
+        11
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 13.3
     },
     {
       "broj": "236",
@@ -736,7 +736,7 @@
   "reach": {
     "stations15": 28,
     "stations30": 98,
-    "stations45": 279
+    "stations45": 278
   },
   "prevSlug": "borongaj-jug",
   "nextSlug": "borovina"

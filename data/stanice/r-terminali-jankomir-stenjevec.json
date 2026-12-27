@@ -38,12 +38,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 37.5,
+      "peakHeadwayMin": 26.7,
       "peakRangeMin": [
-        36,
-        39
+        25,
+        28
       ],
-      "allDayHeadwayMin": 34.2
+      "allDayHeadwayMin": 30.5
     },
     {
       "broj": "168",
@@ -757,7 +757,7 @@
   },
   "reach": {
     "stations15": 33,
-    "stations30": 120,
+    "stations30": 121,
     "stations45": 364
   },
   "prevSlug": "put-za-tumbre",

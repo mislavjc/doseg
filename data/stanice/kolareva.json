@@ -22,12 +22,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 11.2,
       "peakRangeMin": [
-        10,
-        10
+        11,
+        11
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 13.3
     }
   ],
   "neighbors": [
@@ -375,7 +375,7 @@
   "reach": {
     "stations15": 35,
     "stations30": 149,
-    "stations45": 419
+    "stations45": 418
   },
   "prevSlug": "kolakova-grizanska",
   "nextSlug": "koledinecka"

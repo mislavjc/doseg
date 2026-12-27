@@ -14,7 +14,7 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:12",
+  "firstDeparture": "4:13",
   "lastDeparture": "0:36",
   "directionGroups": 1,
   "lines": [
@@ -39,12 +39,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 6.9,
+      "peakHeadwayMin": 7.0,
       "peakRangeMin": [
         7,
-        8
+        7
       ],
-      "allDayHeadwayMin": 7.7
+      "allDayHeadwayMin": 8.2
     },
     {
       "broj": "13",
@@ -69,7 +69,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.1
+      "allDayHeadwayMin": 55.2
     }
   ],
   "neighbors": [
@@ -1146,7 +1146,7 @@
   },
   "reach": {
     "stations15": 65,
-    "stations30": 254,
+    "stations30": 253,
     "stations45": 574
   },
   "prevSlug": "trznica-kvatric-donji-grad",

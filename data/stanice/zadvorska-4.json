@@ -11,7 +11,7 @@
   "busLines": [
     "159"
   ],
-  "firstDeparture": "5:04",
+  "firstDeparture": "4:19",
   "lastDeparture": "23:54",
   "directionGroups": 1,
   "lines": [
@@ -321,6 +321,6 @@
     "stations30": 72,
     "stations45": 144
   },
-  "prevSlug": "vukomeric-okretiste",
+  "prevSlug": "vurnovec-b-b-kusova",
   "nextSlug": "zadvorska-54"
 }

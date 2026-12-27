@@ -15,7 +15,7 @@
   ],
   "busLines": [],
   "firstDeparture": "5:02",
-  "lastDeparture": "0:42",
+  "lastDeparture": "0:51",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "6",
@@ -39,12 +39,12 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.2,
+      "peakHeadwayMin": 6.6,
       "peakRangeMin": [
-        6,
-        6
+        7,
+        7
       ],
-      "allDayHeadwayMin": 7.6
+      "allDayHeadwayMin": 8.0
     },
     {
       "broj": "8",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.8
     }
   ],
   "neighbors": [
@@ -1246,7 +1246,7 @@
   },
   "reach": {
     "stations15": 48,
-    "stations30": 214,
+    "stations30": 212,
     "stations45": 547
   },
   "prevSlug": "branim-skrnjugova",

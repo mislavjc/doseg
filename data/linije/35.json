@@ -775,8 +775,16 @@
       ],
       "shape": [
         [
-          16.00683,
+          16.0068,
           45.76527
+        ],
+        [
+          16.00669,
+          45.7656
+        ],
+        [
+          16.00658,
+          45.76593
         ],
         [
           16.00622,
@@ -1312,8 +1320,8 @@
     2,
     2,
     2,
-    2,
-    0,
+    3,
+    1,
     0,
     0,
     0,
@@ -1369,7 +1377,8 @@
         {
           "hour": 28,
           "minutes": [
-            2
+            2,
+            57
           ]
         }
       ],
@@ -1408,9 +1417,15 @@
           "hour": 28,
           "minutes": [
             30
+          ]
+        },
+        {
+          "hour": 29,
+          "minutes": [
+            23
           ],
           "dubravaDepot": [
-            30
+            23
           ]
         }
       ]
@@ -1674,17 +1689,17 @@
   "prevBroj": "34",
   "nextBroj": "101",
   "reach": {
-    "areaKm2": 51.0,
+    "areaKm2": 51.1,
     "stopName": "Folnegovićevo",
     "lat": 45.79224,
     "lon": 16.00219
   },
   "stats": {
-    "dailyDepartures": 12,
+    "dailyDepartures": 14,
     "firstDeparture": "23:26",
-    "lastDeparture": "28:02",
+    "lastDeparture": "28:57",
     "peakHeadwayMin": null,
-    "avgHeadwayMin": 55.1,
+    "avgHeadwayMin": 55.2,
     "travelTimeMin": 22.9,
     "distanceKm": 6.0
   }

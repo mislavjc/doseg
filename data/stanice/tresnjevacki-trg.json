@@ -15,7 +15,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:01",
-  "lastDeparture": "0:43",
+  "lastDeparture": "0:45",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.4,
+      "peakHeadwayMin": 14.2,
       "peakRangeMin": [
-        12,
-        12
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "9",
@@ -53,12 +53,12 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.0,
+      "peakHeadwayMin": 7.7,
       "peakRangeMin": [
         7,
-        7
+        8
       ],
-      "allDayHeadwayMin": 7.8
+      "allDayHeadwayMin": 8.6
     },
     {
       "broj": "34",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 52.0
     }
   ],
   "neighbors": [
@@ -1050,8 +1050,8 @@
   },
   "reach": {
     "stations15": 31,
-    "stations30": 166,
-    "stations45": 497
+    "stations30": 167,
+    "stations45": 496
   },
   "prevSlug": "trescak",
   "nextSlug": "trg-bana-j-jelacica"

@@ -13,8 +13,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:41",
-  "lastDeparture": "1:02",
+  "firstDeparture": "4:44",
+  "lastDeparture": "1:10",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,12 +24,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 8.5,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 10.0
     },
     {
       "broj": "3",
@@ -38,12 +38,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.2,
+      "peakHeadwayMin": 13.9,
       "peakRangeMin": [
-        12,
-        13
+        14,
+        14
       ],
-      "allDayHeadwayMin": 12.7
+      "allDayHeadwayMin": 14.7
     },
     {
       "broj": "33",
@@ -54,7 +54,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -626,7 +626,7 @@
   "reach": {
     "stations15": 20,
     "stations30": 92,
-    "stations45": 282
+    "stations45": 280
   },
   "prevSlug": "mudifaji-sesvete",
   "nextSlug": "mup"

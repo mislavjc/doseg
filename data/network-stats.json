@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-18T00:00:00.000Z",
+  "generatedAt": "2026-12-24T00:00:00.000Z",
   "vehicleKm": {
-    "tram": 38690,
-    "bus": 82937,
-    "rail": 30164,
-    "total": 151790
+    "tram": 37180,
+    "bus": 80815,
+    "rail": 30163,
+    "total": 148158
   },
   "routes": [
     {
@@ -61,27 +61,27 @@
         0,
         10,
         11,
-        19,
+        16,
+        15,
+        13,
         14,
-        15,
-        15,
         14,
         13,
         13,
         14,
-        17,
-        15,
-        16,
+        14,
         16,
         14,
+        13,
+        13,
         11,
-        10,
         8,
-        10,
+        8,
+        8,
         13
       ],
-      "headwayCv": 0.26,
-      "peakHeadwayCv": 0.08,
+      "headwayCv": 0.27,
+      "peakHeadwayCv": 0.1,
       "tortuosity": 1.25,
       "straightLineKm": 8.36,
       "stopSpacing": {
@@ -92,8 +92,8 @@
         "count": 27
       },
       "peakDepPerHour": 15.0,
-      "baseDepPerHour": 14.2,
-      "peakToBaseRatio": 1.06
+      "baseDepPerHour": 13.6,
+      "peakToBaseRatio": 1.1
     },
     {
       "name": "3",
@@ -103,29 +103,29 @@
         0,
         0,
         0,
-        6,
-        9,
-        9,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        9,
-        9,
-        10,
-        10,
-        10,
+        5,
+        8,
+        8,
+        8,
         9,
         8,
         9,
         9,
+        8,
+        9,
+        8,
+        9,
+        9,
+        8,
+        8,
+        8,
+        8,
+        6,
+        8,
         7
       ],
-      "headwayCv": 0.06,
-      "peakHeadwayCv": 0.02,
+      "headwayCv": 0.07,
+      "peakHeadwayCv": 0.01,
       "tortuosity": 1.3,
       "straightLineKm": 7.6,
       "stopSpacing": {
@@ -135,9 +135,9 @@
         "cv": 0.31,
         "count": 27
       },
-      "peakDepPerHour": 10.0,
-      "baseDepPerHour": 9.8,
-      "peakToBaseRatio": 1.02
+      "peakDepPerHour": 9.0,
+      "baseDepPerHour": 8.6,
+      "peakToBaseRatio": 1.05
     },
     {
       "name": "4",
@@ -236,28 +236,28 @@
         0,
         1,
         9,
-        12,
-        21,
-        19,
+        11,
         20,
-        20,
-        17,
+        18,
+        18,
+        18,
+        18,
         18,
         18,
         19,
-        19,
-        19,
-        20,
-        19,
         17,
-        14,
+        18,
+        18,
+        18,
+        17,
+        13,
         10,
-        11,
-        11,
-        14
+        9,
+        9,
+        13
       ],
-      "headwayCv": 0.3,
-      "peakHeadwayCv": 0.0,
+      "headwayCv": 0.32,
+      "peakHeadwayCv": 0.01,
       "tortuosity": 1.79,
       "straightLineKm": 5.67,
       "stopSpacing": {
@@ -267,9 +267,9 @@
         "cv": 0.31,
         "count": 23
       },
-      "peakDepPerHour": 20.0,
-      "baseDepPerHour": 18.2,
-      "peakToBaseRatio": 1.1
+      "peakDepPerHour": 18.0,
+      "baseDepPerHour": 18.0,
+      "peakToBaseRatio": 1.0
     },
     {
       "name": "7",
@@ -279,29 +279,29 @@
         0,
         0,
         1,
-        7,
+        5,
+        14,
         16,
         18,
-        18,
+        16,
+        15,
+        16,
+        15,
+        15,
         17,
         16,
+        18,
         16,
         17,
-        16,
-        18,
-        18,
-        17,
-        18,
-        17,
-        16,
+        15,
+        11,
         12,
+        10,
         12,
-        12,
-        13,
         11
       ],
-      "headwayCv": 0.18,
-      "peakHeadwayCv": 0.07,
+      "headwayCv": 0.21,
+      "peakHeadwayCv": 0.05,
       "tortuosity": 1.68,
       "straightLineKm": 7.78,
       "stopSpacing": {
@@ -312,8 +312,8 @@
         "count": 27
       },
       "peakDepPerHour": 18.0,
-      "baseDepPerHour": 17.0,
-      "peakToBaseRatio": 1.06
+      "baseDepPerHour": 15.8,
+      "peakToBaseRatio": 1.14
     },
     {
       "name": "8",
@@ -412,28 +412,28 @@
         0,
         0,
         14,
-        12,
-        26,
-        20,
-        18,
-        20,
-        18,
-        18,
-        20,
-        18,
-        21,
+        13,
+        23,
         19,
-        19,
-        20,
+        18,
         18,
         17,
+        17,
+        18,
+        18,
+        19,
+        18,
+        18,
+        18,
+        16,
+        17,
+        11,
         12,
         12,
-        12,
-        16
+        17
       ],
-      "headwayCv": 0.23,
-      "peakHeadwayCv": 0.05,
+      "headwayCv": 0.22,
+      "peakHeadwayCv": 0.01,
       "tortuosity": 1.09,
       "straightLineKm": 11.39,
       "stopSpacing": {
@@ -443,9 +443,9 @@
         "cv": 0.3,
         "count": 28
       },
-      "peakDepPerHour": 20.0,
-      "baseDepPerHour": 19.0,
-      "peakToBaseRatio": 1.05
+      "peakDepPerHour": 19.0,
+      "baseDepPerHour": 17.8,
+      "peakToBaseRatio": 1.07
     },
     {
       "name": "12",
@@ -457,27 +457,27 @@
         1,
         7,
         13,
-        20,
-        16,
         18,
+        17,
+        14,
+        14,
+        15,
+        14,
+        14,
         15,
         16,
-        16,
-        16,
         17,
-        18,
-        18,
-        18,
         16,
-        18,
         14,
-        11,
-        13,
+        12,
+        12,
+        12,
+        12,
         12,
         11
       ],
-      "headwayCv": 0.2,
-      "peakHeadwayCv": 0.07,
+      "headwayCv": 0.17,
+      "peakHeadwayCv": 0.09,
       "tortuosity": 1.12,
       "straightLineKm": 8.25,
       "stopSpacing": {
@@ -487,9 +487,9 @@
         "cv": 0.28,
         "count": 20
       },
-      "peakDepPerHour": 18.0,
-      "baseDepPerHour": 16.6,
-      "peakToBaseRatio": 1.08
+      "peakDepPerHour": 17.0,
+      "baseDepPerHour": 14.8,
+      "peakToBaseRatio": 1.15
     },
     {
       "name": "13",
@@ -632,28 +632,28 @@
         0,
         0,
         12,
-        14,
-        19,
+        13,
         18,
-        16,
-        16,
         16,
         15,
         16,
-        18,
-        17,
-        16,
-        17,
+        14,
+        14,
         16,
         16,
+        16,
+        16,
+        16,
+        14,
+        15,
+        9,
+        9,
         10,
         10,
-        11,
-        11,
-        16
+        14
       ],
       "headwayCv": 0.22,
-      "peakHeadwayCv": 0.04,
+      "peakHeadwayCv": 0.06,
       "tortuosity": 1.24,
       "straightLineKm": 9.94,
       "stopSpacing": {
@@ -663,9 +663,9 @@
         "cv": 0.28,
         "count": 30
       },
-      "peakDepPerHour": 18.0,
-      "baseDepPerHour": 16.4,
-      "peakToBaseRatio": 1.1
+      "peakDepPerHour": 16.0,
+      "baseDepPerHour": 15.2,
+      "peakToBaseRatio": 1.05
     },
     {
       "name": "31",
@@ -1029,26 +1029,26 @@
         0,
         0,
         0,
+        6,
+        6,
+        6,
+        4,
+        3,
+        6,
+        6,
+        6,
+        6,
+        6,
         2,
-        4,
-        4,
-        4,
-        2,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        2,
-        0,
-        0,
-        0,
+        6,
+        6,
+        5,
+        5,
+        1,
         0,
         0
       ],
-      "headwayCv": 0.15,
+      "headwayCv": 0.36,
       "peakHeadwayCv": 0.0,
       "tortuosity": 5.94,
       "straightLineKm": 0.25,
@@ -1059,8 +1059,8 @@
         "cv": 0.06,
         "count": 3
       },
-      "peakDepPerHour": 4.0,
-      "baseDepPerHour": 3.6,
+      "peakDepPerHour": 6.0,
+      "baseDepPerHour": 5.4,
       "peakToBaseRatio": 1.11
     },
     {
@@ -1094,14 +1094,14 @@
       ],
       "headwayCv": 0.3,
       "peakHeadwayCv": 0.0,
-      "tortuosity": 7.25,
+      "tortuosity": 7.24,
       "straightLineKm": 1.11,
       "stopSpacing": {
-        "avgM": 404,
+        "avgM": 382,
         "minM": 198,
         "maxM": 629,
-        "cv": 0.29,
-        "count": 18
+        "cv": 0.28,
+        "count": 19
       },
       "peakDepPerHour": 4.0,
       "baseDepPerHour": 4.0,
@@ -1293,27 +1293,27 @@
         0,
         5,
         8,
-        11,
-        13,
+        6,
         12,
         12,
         12,
+        10,
         8,
+        10,
         12,
         12,
         12,
-        12,
-        12,
+        10,
+        7,
         8,
         8,
-        9,
         8,
         8,
         8,
         14
       ],
       "headwayCv": 0.31,
-      "peakHeadwayCv": 0.14,
+      "peakHeadwayCv": 0.0,
       "tortuosity": 1.47,
       "straightLineKm": 3.54,
       "stopSpacing": {
@@ -1323,9 +1323,9 @@
         "cv": 0.54,
         "count": 8
       },
-      "peakDepPerHour": 13.0,
-      "baseDepPerHour": 11.2,
-      "peakToBaseRatio": 1.16
+      "peakDepPerHour": 12.0,
+      "baseDepPerHour": 10.4,
+      "peakToBaseRatio": 1.15
     },
     {
       "name": "111",
@@ -1395,12 +1395,12 @@
         1,
         3,
         3,
-        3,
         2,
+        1,
         1,
         1
       ],
-      "headwayCv": 0.59,
+      "headwayCv": 0.61,
       "peakHeadwayCv": null,
       "tortuosity": 1.72,
       "straightLineKm": 5.6,
@@ -1513,27 +1513,27 @@
         0,
         3,
         9,
-        11,
         10,
-        12,
+        10,
         9,
-        10,
-        10,
-        10,
+        7,
         8,
-        11,
-        12,
-        11,
-        11,
-        11,
-        10,
-        9,
+        7,
+        8,
         9,
         10,
-        10
+        10,
+        10,
+        9,
+        7,
+        8,
+        7,
+        8,
+        6,
+        7
       ],
-      "headwayCv": 0.27,
-      "peakHeadwayCv": 0.06,
+      "headwayCv": 0.34,
+      "peakHeadwayCv": 0.13,
       "tortuosity": 1.3,
       "straightLineKm": 4.91,
       "stopSpacing": {
@@ -1543,9 +1543,9 @@
         "cv": 0.56,
         "count": 12
       },
-      "peakDepPerHour": 12.0,
-      "baseDepPerHour": 9.8,
-      "peakToBaseRatio": 1.22
+      "peakDepPerHour": 10.0,
+      "baseDepPerHour": 8.4,
+      "peakToBaseRatio": 1.19
     },
     {
       "name": "116",
@@ -1601,27 +1601,27 @@
         0,
         2,
         2,
-        3,
-        4,
-        4,
-        3,
         2,
-        2,
-        2,
-        3,
-        4,
-        4,
-        4,
         3,
         2,
         3,
         2,
         3,
+        2,
+        2,
+        3,
+        2,
+        2,
+        3,
+        2,
+        3,
+        2,
+        2,
         3,
         3
       ],
-      "headwayCv": 0.31,
-      "peakHeadwayCv": 0.0,
+      "headwayCv": 0.06,
+      "peakHeadwayCv": 0.05,
       "tortuosity": 1.67,
       "straightLineKm": 3.54,
       "stopSpacing": {
@@ -1631,9 +1631,9 @@
         "cv": 0.28,
         "count": 12
       },
-      "peakDepPerHour": 4.0,
-      "baseDepPerHour": 2.6,
-      "peakToBaseRatio": 1.54
+      "peakDepPerHour": 3.0,
+      "baseDepPerHour": 2.4,
+      "peakToBaseRatio": 1.25
     },
     {
       "name": "118",
@@ -1643,28 +1643,28 @@
         0,
         0,
         0,
-        3,
+        4,
         10,
+        13,
         12,
-        14,
-        13,
-        14,
-        15,
-        15,
-        15,
-        13,
-        14,
-        14,
-        14,
-        13,
         11,
-        13,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        10,
         9,
         9,
         9,
-        8
+        9,
+        9,
+        7
       ],
-      "headwayCv": 0.34,
+      "headwayCv": 0.38,
       "peakHeadwayCv": 0.0,
       "tortuosity": 1.39,
       "straightLineKm": 3.49,
@@ -1675,9 +1675,9 @@
         "cv": 0.27,
         "count": 10
       },
-      "peakDepPerHour": 14.0,
-      "baseDepPerHour": 14.4,
-      "peakToBaseRatio": 0.97
+      "peakDepPerHour": 12.0,
+      "baseDepPerHour": 12.0,
+      "peakToBaseRatio": 1.0
     },
     {
       "name": "119",
@@ -1687,20 +1687,20 @@
         0,
         0,
         0,
-        6,
         4,
-        3,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        3,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
         2,
         2,
         2,
@@ -1708,8 +1708,8 @@
         2,
         4
       ],
-      "headwayCv": 0.32,
-      "peakHeadwayCv": 0.2,
+      "headwayCv": 0.09,
+      "peakHeadwayCv": null,
       "tortuosity": 1.11,
       "straightLineKm": 7.53,
       "stopSpacing": {
@@ -1719,8 +1719,8 @@
         "cv": 0.39,
         "count": 16
       },
-      "peakDepPerHour": 4.0,
-      "baseDepPerHour": 4.0,
+      "peakDepPerHour": 2.0,
+      "baseDepPerHour": 2.0,
       "peakToBaseRatio": 1.0
     },
     {
@@ -1731,13 +1731,13 @@
         0,
         0,
         0,
-        3,
         5,
+        3,
         6,
         4,
-        2,
         5,
-        7,
+        5,
+        6,
         2,
         4,
         5,
@@ -1753,7 +1753,7 @@
         3
       ],
       "headwayCv": 0.31,
-      "peakHeadwayCv": 0.07,
+      "peakHeadwayCv": 0.09,
       "tortuosity": 3.3,
       "straightLineKm": 3.5,
       "stopSpacing": {
@@ -1763,9 +1763,9 @@
         "cv": 0.48,
         "count": 18
       },
-      "peakDepPerHour": 4.0,
-      "baseDepPerHour": 4.2,
-      "peakToBaseRatio": 0.95
+      "peakDepPerHour": 5.0,
+      "baseDepPerHour": 4.0,
+      "peakToBaseRatio": 1.25
     },
     {
       "name": "121",
@@ -2041,27 +2041,27 @@
         0,
         3,
         6,
-        10,
-        10,
-        10,
-        6,
-        6,
-        6,
-        6,
-        7,
-        9,
-        9,
-        7,
         6,
         6,
         6,
         6,
         6,
         6,
-        7
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        9
       ],
-      "headwayCv": 0.22,
-      "peakHeadwayCv": 0.26,
+      "headwayCv": 0.0,
+      "peakHeadwayCv": 0.0,
       "tortuosity": 1.25,
       "straightLineKm": 4.08,
       "stopSpacing": {
@@ -2071,9 +2071,9 @@
         "cv": 0.16,
         "count": 10
       },
-      "peakDepPerHour": 10.0,
-      "baseDepPerHour": 6.8,
-      "peakToBaseRatio": 1.47
+      "peakDepPerHour": 6.0,
+      "baseDepPerHour": 6.0,
+      "peakToBaseRatio": 1.0
     },
     {
       "name": "128",
@@ -2084,28 +2084,28 @@
         0,
         0,
         3,
-        9,
-        11,
-        11,
-        12,
-        9,
+        6,
         8,
         8,
         8,
-        11,
-        10,
-        10,
-        11,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
         8,
         6,
         6,
         6,
         6,
-        6,
-        9
+        7
       ],
-      "headwayCv": 0.26,
-      "peakHeadwayCv": 0.21,
+      "headwayCv": 0.19,
+      "peakHeadwayCv": 0.0,
       "tortuosity": 1.24,
       "straightLineKm": 4.12,
       "stopSpacing": {
@@ -2115,9 +2115,9 @@
         "cv": 0.26,
         "count": 13
       },
-      "peakDepPerHour": 12.0,
-      "baseDepPerHour": 9.0,
-      "peakToBaseRatio": 1.33
+      "peakDepPerHour": 8.0,
+      "baseDepPerHour": 8.0,
+      "peakToBaseRatio": 1.0
     },
     {
       "name": "129",
@@ -2502,13 +2502,13 @@
       ],
       "headwayCv": 0.14,
       "peakHeadwayCv": 0.05,
-      "tortuosity": 1.56,
-      "straightLineKm": 4.23,
+      "tortuosity": 1.6,
+      "straightLineKm": 4.21,
       "stopSpacing": {
-        "avgM": 509,
-        "minM": 236,
-        "maxM": 950,
-        "cv": 0.36,
+        "avgM": 495,
+        "minM": 259,
+        "maxM": 811,
+        "cv": 0.38,
         "count": 13
       },
       "peakDepPerHour": 3.0,
@@ -2722,14 +2722,14 @@
       ],
       "headwayCv": 0.14,
       "peakHeadwayCv": 0.0,
-      "tortuosity": 46.32,
+      "tortuosity": 43.67,
       "straightLineKm": 0.12,
       "stopSpacing": {
-        "avgM": 410,
-        "minM": 128,
+        "avgM": 382,
+        "minM": 94,
         "maxM": 717,
-        "cv": 0.5,
-        "count": 11
+        "cv": 0.57,
+        "count": 12
       },
       "peakDepPerHour": 2.0,
       "baseDepPerHour": 2.0,
@@ -2766,14 +2766,14 @@
       ],
       "headwayCv": 0.29,
       "peakHeadwayCv": 0.21,
-      "tortuosity": 1.48,
+      "tortuosity": 1.55,
       "straightLineKm": 2.34,
       "stopSpacing": {
-        "avgM": 402,
-        "minM": 271,
+        "avgM": 372,
+        "minM": 157,
         "maxM": 516,
-        "cv": 0.23,
-        "count": 8
+        "cv": 0.32,
+        "count": 9
       },
       "peakDepPerHour": 6.0,
       "baseDepPerHour": 3.6,
@@ -2901,11 +2901,11 @@
       "tortuosity": null,
       "straightLineKm": 0.03,
       "stopSpacing": {
-        "avgM": 373,
+        "avgM": 313,
         "minM": 188,
-        "maxM": 596,
-        "cv": 0.45,
-        "count": 5
+        "maxM": 474,
+        "cv": 0.37,
+        "count": 6
       },
       "peakDepPerHour": 1.0,
       "baseDepPerHour": 1.2,
@@ -3073,7 +3073,7 @@
         3
       ],
       "headwayCv": 0.34,
-      "peakHeadwayCv": 0.0,
+      "peakHeadwayCv": 0.33,
       "tortuosity": 1.21,
       "straightLineKm": 10.34,
       "stopSpacing": {
@@ -3140,8 +3140,8 @@
         0,
         0,
         3,
-        5,
-        5,
+        4,
+        4,
         2,
         4,
         2,
@@ -3160,7 +3160,7 @@
         4,
         4
       ],
-      "headwayCv": 0.32,
+      "headwayCv": 0.33,
       "peakHeadwayCv": 0.24,
       "tortuosity": 2.15,
       "straightLineKm": 14.18,
@@ -3403,29 +3403,29 @@
         0,
         0,
         0,
-        11,
-        15,
-        15,
-        15,
+        8,
         14,
-        10,
-        10,
-        11,
-        13,
-        13,
-        13,
-        13,
-        13,
-        13,
-        11,
+        12,
+        12,
         10,
         8,
+        8,
+        8,
+        14,
+        12,
+        12,
+        12,
+        12,
+        12,
         9,
-        7,
-        21
+        8,
+        8,
+        8,
+        8,
+        26
       ],
-      "headwayCv": 0.5,
-      "peakHeadwayCv": 0.19,
+      "headwayCv": 0.29,
+      "peakHeadwayCv": 0.2,
       "tortuosity": 1.3,
       "straightLineKm": 12.71,
       "stopSpacing": {
@@ -3435,9 +3435,9 @@
         "cv": 0.7,
         "count": 22
       },
-      "peakDepPerHour": 15.0,
-      "baseDepPerHour": 12.0,
-      "peakToBaseRatio": 1.25
+      "peakDepPerHour": 12.0,
+      "baseDepPerHour": 10.8,
+      "peakToBaseRatio": 1.11
     },
     {
       "name": "174",
@@ -3646,13 +3646,13 @@
       ],
       "headwayCv": 0.16,
       "peakHeadwayCv": 0.0,
-      "tortuosity": 3.02,
+      "tortuosity": 3.0,
       "straightLineKm": 1.5,
       "stopSpacing": {
-        "avgM": 419,
-        "minM": 226,
-        "maxM": 572,
-        "cv": 0.26,
+        "avgM": 420,
+        "minM": 258,
+        "maxM": 587,
+        "cv": 0.2,
         "count": 11
       },
       "peakDepPerHour": 6.0,
@@ -3734,14 +3734,14 @@
       ],
       "headwayCv": 0.18,
       "peakHeadwayCv": 0.14,
-      "tortuosity": 3.91,
+      "tortuosity": 3.9,
       "straightLineKm": 2.7,
       "stopSpacing": {
-        "avgM": 439,
-        "minM": 206,
+        "avgM": 421,
+        "minM": 188,
         "maxM": 753,
-        "cv": 0.29,
-        "count": 22
+        "cv": 0.32,
+        "count": 23
       },
       "peakDepPerHour": 5.0,
       "baseDepPerHour": 4.8,
@@ -3932,9 +3932,9 @@
         0,
         0,
         3,
-        5,
-        6,
-        7,
+        4,
+        4,
+        4,
         4,
         4,
         4,
@@ -3952,8 +3952,8 @@
         4,
         3
       ],
-      "headwayCv": 0.16,
-      "peakHeadwayCv": 0.2,
+      "headwayCv": 0.0,
+      "peakHeadwayCv": 0.0,
       "tortuosity": 1.24,
       "straightLineKm": 8.17,
       "stopSpacing": {
@@ -3963,9 +3963,9 @@
         "cv": 0.63,
         "count": 21
       },
-      "peakDepPerHour": 7.0,
+      "peakDepPerHour": 4.0,
       "baseDepPerHour": 4.0,
-      "peakToBaseRatio": 1.75
+      "peakToBaseRatio": 1.0
     },
     {
       "name": "209",
@@ -3977,27 +3977,27 @@
         0,
         5,
         6,
-        7,
-        8,
-        6,
-        8,
-        8,
-        7,
-        7,
-        8,
-        7,
-        7,
-        8,
-        8,
-        6,
+        5,
         6,
         5,
         6,
+        5,
+        6,
+        5,
+        6,
+        6,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
         4,
-        3
+        4,
+        7
       ],
-      "headwayCv": 0.35,
-      "peakHeadwayCv": 0.14,
+      "headwayCv": 0.17,
+      "peakHeadwayCv": 0.11,
       "tortuosity": 1.18,
       "straightLineKm": 9.12,
       "stopSpacing": {
@@ -4007,9 +4007,9 @@
         "cv": 0.57,
         "count": 21
       },
-      "peakDepPerHour": 8.0,
-      "baseDepPerHour": 7.4,
-      "peakToBaseRatio": 1.08
+      "peakDepPerHour": 6.0,
+      "baseDepPerHour": 5.6,
+      "peakToBaseRatio": 1.07
     },
     {
       "name": "210",
@@ -4241,27 +4241,27 @@
         0,
         5,
         8,
+        9,
         11,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
+        11,
         10,
+        11,
+        11,
         10,
+        11,
+        11,
+        10,
+        11,
         8,
         8,
-        7,
+        8,
+        8,
+        8,
         6,
         5
       ],
-      "headwayCv": 0.36,
-      "peakHeadwayCv": 0.0,
+      "headwayCv": 0.31,
+      "peakHeadwayCv": 0.04,
       "tortuosity": 1.31,
       "straightLineKm": 4.79,
       "stopSpacing": {
@@ -4271,9 +4271,9 @@
         "cv": 0.32,
         "count": 14
       },
-      "peakDepPerHour": 12.0,
-      "baseDepPerHour": 12.0,
-      "peakToBaseRatio": 1.0
+      "peakDepPerHour": 11.0,
+      "baseDepPerHour": 10.8,
+      "peakToBaseRatio": 1.02
     },
     {
       "name": "216",
@@ -4284,27 +4284,27 @@
         0,
         0,
         2,
-        2,
-        1,
-        1,
-        2,
-        1,
-        2,
-        1,
+        0,
+        0,
         0,
         2,
         1,
         2,
         1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         2,
-        3,
-        2,
-        1,
-        2,
-        2,
+        0,
+        0,
+        0,
+        0,
         2
       ],
-      "headwayCv": 0.33,
+      "headwayCv": 0.6,
       "peakHeadwayCv": null,
       "tortuosity": 1.24,
       "straightLineKm": 9.41,
@@ -4316,8 +4316,8 @@
         "count": 20
       },
       "peakDepPerHour": 2.0,
-      "baseDepPerHour": 1.2,
-      "peakToBaseRatio": 1.67
+      "baseDepPerHour": 0.6,
+      "peakToBaseRatio": 3.33
     },
     {
       "name": "217",
@@ -4746,14 +4746,14 @@
       ],
       "headwayCv": 0.11,
       "peakHeadwayCv": 0.13,
-      "tortuosity": 3.64,
+      "tortuosity": 3.63,
       "straightLineKm": 2.7,
       "stopSpacing": {
-        "avgM": 448,
-        "minM": 206,
+        "avgM": 428,
+        "minM": 188,
         "maxM": 753,
-        "cv": 0.27,
-        "count": 21
+        "cv": 0.31,
+        "count": 22
       },
       "peakDepPerHour": 4.0,
       "baseDepPerHour": 3.6,
@@ -4768,19 +4768,19 @@
         0,
         0,
         4,
-        9,
-        9,
-        9,
-        9,
-        8,
-        6,
+        7,
         8,
         6,
         8,
         8,
         6,
         8,
+        6,
         8,
+        8,
+        6,
+        8,
+        6,
         6,
         5,
         6,
@@ -4788,7 +4788,7 @@
         5,
         6
       ],
-      "headwayCv": 0.18,
+      "headwayCv": 0.15,
       "peakHeadwayCv": 0.03,
       "tortuosity": 1.86,
       "straightLineKm": 5.41,
@@ -4799,9 +4799,9 @@
         "cv": 0.3,
         "count": 21
       },
-      "peakDepPerHour": 9.0,
+      "peakDepPerHour": 8.0,
       "baseDepPerHour": 7.2,
-      "peakToBaseRatio": 1.25
+      "peakToBaseRatio": 1.11
     },
     {
       "name": "228",
@@ -4900,19 +4900,19 @@
         0,
         0,
         2,
-        5,
-        6,
-        8,
         4,
         3,
+        4,
+        2,
         3,
         3,
         3,
-        7,
-        7,
-        6,
-        8,
-        5,
+        3,
+        3,
+        4,
+        3,
+        4,
+        3,
         4,
         3,
         3,
@@ -4920,8 +4920,8 @@
         3,
         5
       ],
-      "headwayCv": 0.44,
-      "peakHeadwayCv": 0.27,
+      "headwayCv": 0.19,
+      "peakHeadwayCv": 0.13,
       "tortuosity": 1.12,
       "straightLineKm": 4.04,
       "stopSpacing": {
@@ -4931,9 +4931,9 @@
         "cv": 0.24,
         "count": 10
       },
-      "peakDepPerHour": 8.0,
-      "baseDepPerHour": 4.6,
-      "peakToBaseRatio": 1.74
+      "peakDepPerHour": 4.0,
+      "baseDepPerHour": 3.2,
+      "peakToBaseRatio": 1.25
     },
     {
       "name": "231",
@@ -5734,30 +5734,30 @@
         0,
         0,
         0,
-        1,
-        4,
-        9,
-        10,
-        10,
-        9,
-        7,
-        6,
-        4,
-        9,
-        8,
-        10,
-        8,
-        8,
-        10,
-        7,
-        6,
-        6,
+        0,
         5,
-        4,
-        5
+        8,
+        8,
+        8,
+        8,
+        7,
+        6,
+        6,
+        6,
+        8,
+        9,
+        8,
+        8,
+        8,
+        8,
+        7,
+        6,
+        6,
+        6,
+        6
       ],
-      "headwayCv": 0.36,
-      "peakHeadwayCv": 0.04,
+      "headwayCv": 0.23,
+      "peakHeadwayCv": 0.2,
       "tortuosity": 1.16,
       "straightLineKm": 12.76,
       "stopSpacing": {
@@ -5767,9 +5767,9 @@
         "cv": 0.7,
         "count": 19
       },
-      "peakDepPerHour": 10.0,
-      "baseDepPerHour": 7.4,
-      "peakToBaseRatio": 1.35
+      "peakDepPerHour": 8.0,
+      "baseDepPerHour": 7.0,
+      "peakToBaseRatio": 1.14
     },
     {
       "name": "270",
@@ -5802,14 +5802,14 @@
       ],
       "headwayCv": 0.19,
       "peakHeadwayCv": null,
-      "tortuosity": 1.36,
+      "tortuosity": 1.39,
       "straightLineKm": 12.03,
       "stopSpacing": {
-        "avgM": 692,
-        "minM": 134,
-        "maxM": 2358,
-        "cv": 0.68,
-        "count": 23
+        "avgM": 754,
+        "minM": 167,
+        "maxM": 2485,
+        "cv": 0.71,
+        "count": 22
       },
       "peakDepPerHour": 2.0,
       "baseDepPerHour": 2.8,
@@ -6043,8 +6043,8 @@
         0,
         0,
         0,
-        2,
         3,
+        2,
         4,
         2,
         2,
@@ -6055,16 +6055,16 @@
         2,
         4,
         2,
-        4,
-        2,
-        2,
-        2,
-        4,
         3,
         3,
+        2,
+        2,
+        4,
+        4,
+        2,
         3
       ],
-      "headwayCv": 0.4,
+      "headwayCv": 0.35,
       "peakHeadwayCv": null,
       "tortuosity": 1.51,
       "straightLineKm": 12.46,
@@ -6134,13 +6134,13 @@
         0,
         2,
         3,
-        4,
         3,
         2,
         2,
         2,
+        2,
         3,
-        3,
+        2,
         3,
         3,
         3,
@@ -6163,9 +6163,9 @@
         "cv": 0.47,
         "count": 10
       },
-      "peakDepPerHour": 4.0,
-      "baseDepPerHour": 2.6,
-      "peakToBaseRatio": 1.54
+      "peakDepPerHour": 3.0,
+      "baseDepPerHour": 2.4,
+      "peakToBaseRatio": 1.25
     },
     {
       "name": "279",
@@ -6506,11 +6506,11 @@
       ],
       "headwayCv": 0.29,
       "peakHeadwayCv": 0.23,
-      "tortuosity": 9.48,
+      "tortuosity": 11.07,
       "straightLineKm": 0.52,
       "stopSpacing": {
-        "avgM": 830,
-        "minM": 267,
+        "avgM": 829,
+        "minM": 266,
         "maxM": 1547,
         "cv": 0.55,
         "count": 7
@@ -6550,14 +6550,14 @@
       ],
       "headwayCv": 0.65,
       "peakHeadwayCv": null,
-      "tortuosity": 1.94,
+      "tortuosity": 1.93,
       "straightLineKm": 12.97,
       "stopSpacing": {
-        "avgM": 699,
+        "avgM": 763,
         "minM": 0,
         "maxM": 2030,
-        "cv": 0.6,
-        "count": 34
+        "cv": 0.54,
+        "count": 31
       },
       "peakDepPerHour": 2.0,
       "baseDepPerHour": 1.2,
@@ -6573,7 +6573,7 @@
         0,
         2,
         2,
-        4,
+        2,
         2,
         2,
         0,
@@ -6589,19 +6589,19 @@
         2,
         2,
         1,
-        3,
-        0
+        2,
+        1
       ],
       "headwayCv": 0.63,
       "peakHeadwayCv": null,
-      "tortuosity": 2.06,
+      "tortuosity": 2.04,
       "straightLineKm": 8.01,
       "stopSpacing": {
-        "avgM": 666,
-        "minM": 153,
+        "avgM": 763,
+        "minM": 342,
         "maxM": 2030,
-        "cv": 0.62,
-        "count": 23
+        "cv": 0.54,
+        "count": 20
       },
       "peakDepPerHour": 2.0,
       "baseDepPerHour": 1.0,
@@ -6712,8 +6712,8 @@
         0,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         2,
         0,
         0,
@@ -6736,7 +6736,7 @@
         "count": 16
       },
       "peakDepPerHour": 0.0,
-      "baseDepPerHour": 0.4,
+      "baseDepPerHour": 0.0,
       "peakToBaseRatio": null
     },
     {
@@ -7065,7 +7065,7 @@
         1,
         0,
         0,
-        2,
+        1,
         0,
         2,
         2,
@@ -7088,8 +7088,8 @@
         "count": 11
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.8,
-      "peakToBaseRatio": 1.25
+      "baseDepPerHour": 0.6,
+      "peakToBaseRatio": 1.67
     },
     {
       "name": "Hromec - Zagreb Glavni kolodvor",
@@ -7548,19 +7548,19 @@
         0,
         0,
         0,
-        1,
+        2,
         0,
         0,
         1,
         0,
         0,
-        0,
+        1,
         0,
         0,
         0,
         0
       ],
-      "headwayCv": null,
+      "headwayCv": 0.29,
       "peakHeadwayCv": null,
       "tortuosity": 1.93,
       "straightLineKm": 286.72,
@@ -7572,7 +7572,7 @@
         "count": 23
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.2,
+      "baseDepPerHour": 0.4,
       "peakToBaseRatio": null
     },
     {
@@ -7634,8 +7634,8 @@
         0,
         3,
         0,
-        4,
-        0,
+        3,
+        1,
         0,
         2,
         0,
@@ -7648,7 +7648,7 @@
         1,
         0
       ],
-      "headwayCv": 0.69,
+      "headwayCv": 0.66,
       "peakHeadwayCv": null,
       "tortuosity": 1.1,
       "straightLineKm": 256.39,
@@ -7773,7 +7773,7 @@
         2,
         1,
         0,
-        1,
+        2,
         2,
         0,
         1,
@@ -8209,7 +8209,7 @@
         0,
         0,
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -8232,7 +8232,7 @@
         "count": 12
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.2,
+      "baseDepPerHour": 0.0,
       "peakToBaseRatio": null
     },
     {
@@ -8551,16 +8551,16 @@
         0,
         0,
         0,
-        1,
         0,
         1,
-        0,
-        0,
-        0,
         1,
         0,
         0,
+        0,
         1,
+        0,
+        0,
+        0,
         0,
         1,
         0,
@@ -8572,7 +8572,7 @@
         0,
         0
       ],
-      "headwayCv": 0.25,
+      "headwayCv": 0.23,
       "peakHeadwayCv": null,
       "tortuosity": 1.21,
       "straightLineKm": 194.85,
@@ -8584,7 +8584,7 @@
         "count": 9
       },
       "peakDepPerHour": 0.0,
-      "baseDepPerHour": 0.4,
+      "baseDepPerHour": 0.2,
       "peakToBaseRatio": null
     },
     {
@@ -8872,7 +8872,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0,
         0,
         0,
@@ -8880,7 +8880,7 @@
         0,
         0
       ],
-      "headwayCv": null,
+      "headwayCv": 0.03,
       "peakHeadwayCv": null,
       "tortuosity": 1.07,
       "straightLineKm": 11.91,
@@ -8906,7 +8906,7 @@
         0,
         1,
         0,
-        1,
+        0,
         0,
         0,
         0,
@@ -8935,7 +8935,7 @@
         "cv": 0.72,
         "count": 32
       },
-      "peakDepPerHour": 1.0,
+      "peakDepPerHour": 0.0,
       "baseDepPerHour": 0.2,
       "peakToBaseRatio": null
     },
@@ -8959,8 +8959,8 @@
         1,
         0,
         1,
-        0,
         1,
+        0,
         0,
         1,
         0,
@@ -8968,7 +8968,7 @@
         1,
         0
       ],
-      "headwayCv": 0.41,
+      "headwayCv": 0.43,
       "peakHeadwayCv": null,
       "tortuosity": 1.13,
       "straightLineKm": 77.73,
@@ -9000,7 +9000,7 @@
         1,
         0,
         1,
-        1,
+        0,
         0,
         2,
         0,
@@ -9012,7 +9012,7 @@
         0,
         0
       ],
-      "headwayCv": 0.23,
+      "headwayCv": 0.41,
       "peakHeadwayCv": null,
       "tortuosity": 1.11,
       "straightLineKm": 238.58,
@@ -9024,8 +9024,8 @@
         "count": 18
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.6,
-      "peakToBaseRatio": 1.67
+      "baseDepPerHour": 0.4,
+      "peakToBaseRatio": null
     },
     {
       "name": "Zagreb Glavni kolodvor - Zabok",
@@ -9043,7 +9043,7 @@
         0,
         0,
         0,
-        1,
+        0,
         1,
         1,
         0,
@@ -9068,8 +9068,8 @@
         "count": 14
       },
       "peakDepPerHour": 1.0,
-      "baseDepPerHour": 0.6,
-      "peakToBaseRatio": 1.67
+      "baseDepPerHour": 0.4,
+      "peakToBaseRatio": null
     },
     {
       "name": "Zagreb Glavni kolodvor - Đurmanec",
@@ -9176,7 +9176,7 @@
         1,
         0,
         1,
-        1,
+        0,
         0,
         1,
         1,
@@ -9188,7 +9188,7 @@
         1,
         1
       ],
-      "headwayCv": 0.64,
+      "headwayCv": 0.67,
       "peakHeadwayCv": null,
       "tortuosity": 1.46,
       "straightLineKm": 73.1,
@@ -9200,16 +9200,16 @@
         "count": 32
       },
       "peakDepPerHour": 2.0,
-      "baseDepPerHour": 0.6,
-      "peakToBaseRatio": 3.33
+      "baseDepPerHour": 0.4,
+      "peakToBaseRatio": null
     }
   ],
   "deadEndStops": {
-    "total": 1418,
+    "total": 1441,
     "byMode": {
-      "BUS": 1339,
       "RAIL": 57,
-      "TRAM": 22
+      "TRAM": 21,
+      "BUS": 1363
     },
     "stops": [
       {
@@ -9370,34 +9370,6 @@
         "name": "Donje Prekrižje",
         "lat": 45.84309,
         "lon": 15.962565,
-        "route": "102",
-        "mode": "BUS"
-      },
-      {
-        "name": "Potočani",
-        "lat": 45.855006,
-        "lon": 15.954817,
-        "route": "102",
-        "mode": "BUS"
-      },
-      {
-        "name": "Grebenščica",
-        "lat": 45.851501,
-        "lon": 15.959115,
-        "route": "102",
-        "mode": "BUS"
-      },
-      {
-        "name": "Mlinovi",
-        "lat": 45.846983,
-        "lon": 15.965608,
-        "route": "102",
-        "mode": "BUS"
-      },
-      {
-        "name": "Snježničke stube",
-        "lat": 45.844431,
-        "lon": 15.97147,
         "route": "102",
         "mode": "BUS"
       },
@@ -9689,13 +9661,6 @@
         "mode": "BUS"
       },
       {
-        "name": "St. dom S. Radić",
-        "lat": 45.786505,
-        "lon": 15.950506,
-        "route": "109",
-        "mode": "BUS"
-      },
-      {
         "name": "Knežija",
         "lat": 45.788807,
         "lon": 15.945608,
@@ -9962,13 +9927,6 @@
         "mode": "BUS"
       },
       {
-        "name": "Ljubljanica",
-        "lat": 45.795814,
-        "lon": 15.936707,
-        "route": "113",
-        "mode": "BUS"
-      },
-      {
         "name": "Jarun",
         "lat": 45.783464,
         "lon": 15.925684,
@@ -10042,6 +10000,13 @@
         "name": "Petrine",
         "lat": 45.781235,
         "lon": 15.932469,
+        "route": "113",
+        "mode": "BUS"
+      },
+      {
+        "name": "Ljubljanica",
+        "lat": 45.795814,
+        "lon": 15.936707,
         "route": "113",
         "mode": "BUS"
       },
@@ -12538,30 +12503,16 @@
         "mode": "BUS"
       },
       {
-        "name": "Pavlići",
-        "lat": 45.674911,
-        "lon": 15.823561,
+        "name": "Put za Ašpergere",
+        "lat": 45.696466,
+        "lon": 15.837275,
         "route": "162",
         "mode": "BUS"
       },
       {
-        "name": "Gajani",
-        "lat": 45.67065,
-        "lon": 15.822971,
-        "route": "162",
-        "mode": "BUS"
-      },
-      {
-        "name": "Put za Franje",
-        "lat": 45.678902,
-        "lon": 15.839863,
-        "route": "162",
-        "mode": "BUS"
-      },
-      {
-        "name": "Milače",
-        "lat": 45.682841,
-        "lon": 15.845802,
+        "name": "Matički",
+        "lat": 45.692357,
+        "lon": 15.839738,
         "route": "162",
         "mode": "BUS"
       },
@@ -12601,16 +12552,30 @@
         "mode": "BUS"
       },
       {
-        "name": "Put za Ašpergere",
-        "lat": 45.696466,
-        "lon": 15.837275,
+        "name": "Pavlići",
+        "lat": 45.674911,
+        "lon": 15.823561,
         "route": "162",
         "mode": "BUS"
       },
       {
-        "name": "Matički",
-        "lat": 45.692357,
-        "lon": 15.839738,
+        "name": "Gajani",
+        "lat": 45.67065,
+        "lon": 15.822971,
+        "route": "162",
+        "mode": "BUS"
+      },
+      {
+        "name": "Put za Franje",
+        "lat": 45.678902,
+        "lon": 15.839863,
+        "route": "162",
+        "mode": "BUS"
+      },
+      {
+        "name": "Milače",
+        "lat": 45.682841,
+        "lon": 15.845802,
         "route": "162",
         "mode": "BUS"
       },
@@ -12916,6 +12881,13 @@
         "mode": "BUS"
       },
       {
+        "name": "Svilkovići",
+        "lat": 45.797038,
+        "lon": 15.893678,
+        "route": "168",
+        "mode": "BUS"
+      },
+      {
         "name": "Ježdovečka 16",
         "lat": 45.770973,
         "lon": 15.857683,
@@ -12954,13 +12926,6 @@
         "name": "Ježdovec-nadvožnjak",
         "lat": 45.782485,
         "lon": 15.832312,
-        "route": "168",
-        "mode": "BUS"
-      },
-      {
-        "name": "Svilkovići",
-        "lat": 45.797038,
-        "lon": 15.893678,
         "route": "168",
         "mode": "BUS"
       },
@@ -13004,6 +12969,13 @@
         "lat": 45.770803,
         "lon": 15.858201,
         "route": "168",
+        "mode": "BUS"
+      },
+      {
+        "name": "Črnomerec",
+        "lat": 45.815837,
+        "lon": 15.934329,
+        "route": "172",
         "mode": "BUS"
       },
       {
@@ -13059,13 +13031,6 @@
         "name": "Zelengaj",
         "lat": 45.869735,
         "lon": 15.789258,
-        "route": "172",
-        "mode": "BUS"
-      },
-      {
-        "name": "Črnomerec",
-        "lat": 45.815837,
-        "lon": 15.934329,
         "route": "172",
         "mode": "BUS"
       },
@@ -13560,20 +13525,6 @@
         "mode": "BUS"
       },
       {
-        "name": "Konzum",
-        "lat": 45.861475,
-        "lon": 15.786383,
-        "route": "182",
-        "mode": "BUS"
-      },
-      {
-        "name": "Dvorac Lužnica",
-        "lat": 45.861512,
-        "lon": 15.777793,
-        "route": "182",
-        "mode": "BUS"
-      },
-      {
         "name": "Mokrička 8",
         "lat": 45.863348,
         "lon": 15.790697,
@@ -13647,6 +13598,20 @@
         "name": "Mokrička 8",
         "lat": 45.862839,
         "lon": 15.790582,
+        "route": "182",
+        "mode": "BUS"
+      },
+      {
+        "name": "Konzum",
+        "lat": 45.861475,
+        "lon": 15.786383,
+        "route": "182",
+        "mode": "BUS"
+      },
+      {
+        "name": "Dvorac Lužnica",
+        "lat": 45.861512,
+        "lon": 15.777793,
         "route": "182",
         "mode": "BUS"
       },
@@ -14960,27 +14925,6 @@
         "mode": "BUS"
       },
       {
-        "name": "Struge",
-        "lat": 45.790915,
-        "lon": 16.071703,
-        "route": "217",
-        "mode": "BUS"
-      },
-      {
-        "name": "Struge III.",
-        "lat": 45.786868,
-        "lon": 16.065901,
-        "route": "217",
-        "mode": "BUS"
-      },
-      {
-        "name": "Žitnjak-ambulanta",
-        "lat": 45.781732,
-        "lon": 16.061639,
-        "route": "217",
-        "mode": "BUS"
-      },
-      {
         "name": "Petruševečko naselje",
         "lat": 45.773016,
         "lon": 16.048717,
@@ -14998,6 +14942,27 @@
         "name": "Petruševec I odv. V",
         "lat": 45.774685,
         "lon": 16.05722,
+        "route": "217",
+        "mode": "BUS"
+      },
+      {
+        "name": "Struge",
+        "lat": 45.790915,
+        "lon": 16.071703,
+        "route": "217",
+        "mode": "BUS"
+      },
+      {
+        "name": "Struge III.",
+        "lat": 45.786868,
+        "lon": 16.065901,
+        "route": "217",
+        "mode": "BUS"
+      },
+      {
+        "name": "Žitnjak-ambulanta",
+        "lat": 45.781732,
+        "lon": 16.061639,
         "route": "217",
         "mode": "BUS"
       },
@@ -15436,13 +15401,6 @@
         "mode": "BUS"
       },
       {
-        "name": "Dubec",
-        "lat": 45.827758,
-        "lon": 16.075979,
-        "route": "225",
-        "mode": "BUS"
-      },
-      {
         "name": "Kozari Bok",
         "lat": 45.798784,
         "lon": 16.044554,
@@ -15453,6 +15411,13 @@
         "name": "Resnik silos",
         "lat": 45.805602,
         "lon": 16.072548,
+        "route": "225",
+        "mode": "BUS"
+      },
+      {
+        "name": "Dubec",
+        "lat": 45.827758,
+        "lon": 16.075979,
         "route": "225",
         "mode": "BUS"
       },
@@ -16717,9 +16682,79 @@
         "mode": "BUS"
       },
       {
+        "name": "Škola Kašina",
+        "lat": 45.905971,
+        "lon": 16.125196,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Odvojak Reber",
+        "lat": 45.900622,
+        "lon": 16.12489,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Cvjetna cesta",
+        "lat": 45.897529,
+        "lon": 16.124893,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Kralji",
+        "lat": 45.892688,
+        "lon": 16.123619,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Reber, Habeki",
+        "lat": 45.885595,
+        "lon": 16.115385,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
         "name": "Kašina-okretište",
         "lat": 45.926902,
         "lon": 16.116425,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Ninska",
+        "lat": 45.826533,
+        "lon": 16.110713,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Kralji",
+        "lat": 45.892748,
+        "lon": 16.123747,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Cvjetna cesta",
+        "lat": 45.897247,
+        "lon": 16.125055,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Odvojak Reber",
+        "lat": 45.901199,
+        "lon": 16.125225,
+        "route": "263",
+        "mode": "BUS"
+      },
+      {
+        "name": "Škola Kašina",
+        "lat": 45.905918,
+        "lon": 16.125324,
         "route": "263",
         "mode": "BUS"
       },
@@ -16762,13 +16797,6 @@
         "name": "Kamenolom",
         "lat": 45.935367,
         "lon": 16.10214,
-        "route": "263",
-        "mode": "BUS"
-      },
-      {
-        "name": "Ninska",
-        "lat": 45.826533,
-        "lon": 16.110713,
         "route": "263",
         "mode": "BUS"
       },
@@ -16948,13 +16976,6 @@
         "mode": "BUS"
       },
       {
-        "name": "Dubec",
-        "lat": 45.827519,
-        "lon": 16.077276,
-        "route": "269",
-        "mode": "BUS"
-      },
-      {
         "name": "Sesvetska Sela",
         "lat": 45.823721,
         "lon": 16.131891,
@@ -17018,6 +17039,13 @@
         "mode": "BUS"
       },
       {
+        "name": "Dubec",
+        "lat": 45.827519,
+        "lon": 16.077276,
+        "route": "269",
+        "mode": "BUS"
+      },
+      {
         "name": "Put za Cerje",
         "lat": 45.815282,
         "lon": 16.180171,
@@ -17060,9 +17088,72 @@
         "mode": "BUS"
       },
       {
-        "name": "Soblinečka 22",
-        "lat": 45.903967,
-        "lon": 16.130337,
+        "name": "Soblinec-rask.-škola",
+        "lat": 45.864456,
+        "lon": 16.153723,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Obrež",
+        "lat": 45.87216,
+        "lon": 16.145129,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Vojnovićeva",
+        "lat": 45.877129,
+        "lon": 16.141392,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Paruževinska cesta",
+        "lat": 45.880471,
+        "lon": 16.138143,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Gajci-Lovre Sedinića",
+        "lat": 45.884512,
+        "lon": 16.137787,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Vurnovec-B.B.-Kusova",
+        "lat": 45.888799,
+        "lon": 16.13666,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Prepuštovec-Vurnovec",
+        "lat": 45.89178,
+        "lon": 16.133676,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Škanići",
+        "lat": 45.897253,
+        "lon": 16.133781,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Prepuštovec-izletišt",
+        "lat": 45.901157,
+        "lon": 16.132373,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Put za Kašinu",
+        "lat": 45.903675,
+        "lon": 16.131057,
         "route": "270",
         "mode": "BUS"
       },
@@ -17140,6 +17231,62 @@
         "name": "Put za Kašinu",
         "lat": 45.904248,
         "lon": 16.130473,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Prepuštovec-izletišt",
+        "lat": 45.901037,
+        "lon": 16.132379,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Škanići",
+        "lat": 45.897239,
+        "lon": 16.133786,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Prepuštovec-Vurnovec",
+        "lat": 45.891285,
+        "lon": 16.133819,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Vurnovec-B.B.-Kusova",
+        "lat": 45.888503,
+        "lon": 16.136491,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Gajci-Lovre Sedinića",
+        "lat": 45.884444,
+        "lon": 16.137795,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Paruževinska cesta",
+        "lat": 45.880098,
+        "lon": 16.13826,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Vojnovićeva",
+        "lat": 45.876995,
+        "lon": 16.14145,
+        "route": "270",
+        "mode": "BUS"
+      },
+      {
+        "name": "Obrež",
+        "lat": 45.871797,
+        "lon": 16.145255,
         "route": "270",
         "mode": "BUS"
       },
@@ -17956,13 +18103,6 @@
         "mode": "BUS"
       },
       {
-        "name": "Gata 13",
-        "lat": 45.762626,
-        "lon": 16.01467,
-        "route": "295",
-        "mode": "BUS"
-      },
-      {
         "name": "Sarajevska-rotor",
         "lat": 45.776975,
         "lon": 16.003017,
@@ -18057,6 +18197,34 @@
         "name": "Črnkovec",
         "lat": 45.751727,
         "lon": 16.109856,
+        "route": "307",
+        "mode": "BUS"
+      },
+      {
+        "name": "Jakuševec, centar",
+        "lat": 45.760495,
+        "lon": 16.015379,
+        "route": "307",
+        "mode": "BUS"
+      },
+      {
+        "name": "Jakuševec, škola",
+        "lat": 45.760873,
+        "lon": 16.01085,
+        "route": "307",
+        "mode": "BUS"
+      },
+      {
+        "name": "Sarajev.-Jakuševečka",
+        "lat": 45.760863,
+        "lon": 16.00888,
+        "route": "307",
+        "mode": "BUS"
+      },
+      {
+        "name": "Murati",
+        "lat": 45.769325,
+        "lon": 16.005381,
         "route": "307",
         "mode": "BUS"
       },
@@ -18271,34 +18439,6 @@
         "mode": "BUS"
       },
       {
-        "name": "Željezn.-Vukomerička",
-        "lat": 45.714319,
-        "lon": 16.045442,
-        "route": "310",
-        "mode": "BUS"
-      },
-      {
-        "name": "Kačićeva-Željeznička",
-        "lat": 45.71714,
-        "lon": 16.048387,
-        "route": "310",
-        "mode": "BUS"
-      },
-      {
-        "name": "Kačićeva-Vukomerička",
-        "lat": 45.715672,
-        "lon": 16.052302,
-        "route": "310",
-        "mode": "BUS"
-      },
-      {
-        "name": "Kolodvorska 48",
-        "lat": 45.713498,
-        "lon": 16.06043,
-        "route": "310",
-        "mode": "BUS"
-      },
-      {
         "name": "Gradići,K.Tomis. 46",
         "lat": 45.70818,
         "lon": 16.039852,
@@ -18358,6 +18498,34 @@
         "name": "Velika Mlaka",
         "lat": 45.729955,
         "lon": 16.026075,
+        "route": "310",
+        "mode": "BUS"
+      },
+      {
+        "name": "Željezn.-Vukomerička",
+        "lat": 45.714319,
+        "lon": 16.045442,
+        "route": "310",
+        "mode": "BUS"
+      },
+      {
+        "name": "Kačićeva-Željeznička",
+        "lat": 45.71714,
+        "lon": 16.048387,
+        "route": "310",
+        "mode": "BUS"
+      },
+      {
+        "name": "Kačićeva-Vukomerička",
+        "lat": 45.715672,
+        "lon": 16.052302,
+        "route": "310",
+        "mode": "BUS"
+      },
+      {
+        "name": "Kolodvorska 48",
+        "lat": 45.713498,
+        "lon": 16.06043,
         "route": "310",
         "mode": "BUS"
       },
@@ -19125,13 +19293,6 @@
         "mode": "TRAM"
       },
       {
-        "name": "Zapruđe",
-        "lat": 45.779575,
-        "lon": 16.001683,
-        "route": "8",
-        "mode": "TRAM"
-      },
-      {
         "name": "Mihaljevac",
         "lat": 45.841683,
         "lon": 15.974721,
@@ -19145,13 +19306,24 @@
     "busBlocks": 297,
     "railBlocks": 0,
     "totalBlocks": 485,
-    "interlinedBlocks": 91,
+    "interlinedBlocks": 94,
     "interlinedExamples": [
       {
-        "blockId": "24201",
+        "blockId": "28001",
         "routes": [
-          "108",
-          "242"
+          "271",
+          "274",
+          "277",
+          "280",
+          "284"
+        ]
+      },
+      {
+        "blockId": "26102",
+        "routes": [
+          "261",
+          "262",
+          "273"
         ]
       },
       {
@@ -19162,118 +19334,101 @@
         ]
       },
       {
-        "blockId": "27101",
+        "blockId": "11003",
         "routes": [
-          "264",
-          "271",
-          "272",
-          "280"
-        ]
-      },
-      {
-        "blockId": "11202",
-        "routes": [
-          "112",
-          "159",
-          "160",
-          "164",
+          "108",
+          "110",
+          "132",
+          "161",
           "168"
         ]
       },
       {
-        "blockId": "14201",
-        "routes": [
-          "142",
-          "143"
-        ]
-      },
-      {
-        "blockId": "16101",
+        "blockId": "16002",
         "routes": [
           "160",
-          "161",
-          "163"
+          "168"
         ]
       },
       {
-        "blockId": "26101",
-        "routes": [
-          "230",
-          "261",
-          "262",
-          "270",
-          "273",
-          "274"
-        ]
-      },
-      {
-        "blockId": "26201",
+        "blockId": "27102",
         "routes": [
           "261",
-          "262",
-          "270",
-          "273",
-          "277",
-          "280",
-          "284"
+          "271",
+          "272"
         ]
       },
       {
-        "blockId": "30802",
-        "routes": [
-          "307",
-          "308"
-        ]
-      },
-      {
-        "blockId": "26301",
-        "routes": [
-          "224",
-          "263"
-        ]
-      },
-      {
-        "blockId": "28201",
-        "routes": [
-          "278",
-          "282"
-        ]
-      },
-      {
-        "blockId": "20201",
-        "routes": [
-          "201",
-          "202"
-        ]
-      },
-      {
-        "blockId": "12001",
-        "routes": [
-          "120",
-          "177"
-        ]
-      },
-      {
-        "blockId": "17606",
+        "blockId": "17604",
         "routes": [
           "176",
           "177"
         ]
       },
       {
-        "blockId": "11801",
+        "blockId": "16103",
         "routes": [
-          "112",
-          "118",
-          "132"
+          "110",
+          "161"
         ]
       },
       {
-        "blockId": "13201",
+        "blockId": "31502",
         "routes": [
-          "111",
-          "132",
-          "160"
+          "313",
+          "315"
+        ]
+      },
+      {
+        "blockId": "10202",
+        "routes": [
+          "102",
+          "103"
+        ]
+      },
+      {
+        "blockId": "10902",
+        "routes": [
+          "109",
+          "124"
+        ]
+      },
+      {
+        "blockId": "22401",
+        "routes": [
+          "213",
+          "224",
+          "230"
+        ]
+      },
+      {
+        "blockId": "24201",
+        "routes": [
+          "108",
+          "242"
+        ]
+      },
+      {
+        "blockId": "12902",
+        "routes": [
+          "129",
+          "149"
+        ]
+      },
+      {
+        "blockId": "31101",
+        "routes": [
+          "308",
+          "310",
+          "311",
+          "315"
+        ]
+      },
+      {
+        "blockId": "20102",
+        "routes": [
+          "201",
+          "202"
         ]
       },
       {
@@ -19288,25 +19443,29 @@
         ]
       },
       {
-        "blockId": "30801",
+        "blockId": "13101",
         "routes": [
-          "307",
-          "308"
+          "116",
+          "120",
+          "131",
+          "137"
         ]
       },
       {
-        "blockId": "20101",
+        "blockId": "16001",
         "routes": [
-          "201",
-          "202"
-        ]
-      },
-      {
-        "blockId": "16801",
-        "routes": [
+          "110",
+          "160",
           "162",
-          "164",
-          "168"
+          "163",
+          "164"
+        ]
+      },
+      {
+        "blockId": "22302",
+        "routes": [
+          "213",
+          "223"
         ]
       }
     ]
@@ -19334,51 +19493,51 @@
       {
         "name": "101",
         "mode": "BUS",
-        "weekdayTrips": 484,
-        "saturdayTrips": 108,
-        "sundayTrips": 104
+        "weekdayTrips": 536,
+        "saturdayTrips": 164,
+        "sundayTrips": 156
       },
       {
         "name": "102",
         "mode": "BUS",
-        "weekdayTrips": 485,
-        "saturdayTrips": 126,
-        "sundayTrips": 100
+        "weekdayTrips": 535,
+        "saturdayTrips": 202,
+        "sundayTrips": 150
       },
       {
         "name": "103",
         "mode": "BUS",
-        "weekdayTrips": 458,
-        "saturdayTrips": 80,
-        "sundayTrips": 68
+        "weekdayTrips": 492,
+        "saturdayTrips": 126,
+        "sundayTrips": 102
       },
       {
         "name": "104",
         "mode": "BUS",
-        "weekdayTrips": 230,
+        "weekdayTrips": 400,
         "saturdayTrips": 0,
         "sundayTrips": 0
       },
       {
         "name": "105",
         "mode": "BUS",
-        "weekdayTrips": 365,
-        "saturdayTrips": 78,
-        "sundayTrips": 60
+        "weekdayTrips": 395,
+        "saturdayTrips": 126,
+        "sundayTrips": 90
       },
       {
         "name": "106",
         "mode": "BUS",
-        "weekdayTrips": 560,
-        "saturdayTrips": 160,
-        "sundayTrips": 160
+        "weekdayTrips": 640,
+        "saturdayTrips": 240,
+        "sundayTrips": 240
       },
       {
         "name": "107",
         "mode": "BUS",
-        "weekdayTrips": 570,
-        "saturdayTrips": 60,
-        "sundayTrips": 60
+        "weekdayTrips": 600,
+        "saturdayTrips": 90,
+        "sundayTrips": 90
       },
       {
         "name": "108",
@@ -19390,37 +19549,37 @@
       {
         "name": "109",
         "mode": "BUS",
-        "weekdayTrips": 1264,
-        "saturdayTrips": 226,
-        "sundayTrips": 204
+        "weekdayTrips": 1366,
+        "saturdayTrips": 350,
+        "sundayTrips": 306
       },
       {
         "name": "110",
         "mode": "BUS",
-        "weekdayTrips": 1308,
-        "saturdayTrips": 298,
-        "sundayTrips": 288
+        "weekdayTrips": 1424,
+        "saturdayTrips": 452,
+        "sundayTrips": 432
       },
       {
         "name": "111",
         "mode": "BUS",
-        "weekdayTrips": 197,
-        "saturdayTrips": 30,
-        "sundayTrips": 32
+        "weekdayTrips": 213,
+        "saturdayTrips": 44,
+        "sundayTrips": 48
       },
       {
         "name": "112",
         "mode": "BUS",
-        "weekdayTrips": 314,
-        "saturdayTrips": 68,
-        "sundayTrips": 44
+        "weekdayTrips": 332,
+        "saturdayTrips": 114,
+        "sundayTrips": 66
       },
       {
         "name": "113",
         "mode": "BUS",
-        "weekdayTrips": 530,
-        "saturdayTrips": 180,
-        "sundayTrips": 180
+        "weekdayTrips": 620,
+        "saturdayTrips": 270,
+        "sundayTrips": 270
       },
       {
         "name": "114",
@@ -19432,205 +19591,205 @@
       {
         "name": "115",
         "mode": "BUS",
-        "weekdayTrips": 1168,
-        "saturdayTrips": 240,
-        "sundayTrips": 188
+        "weekdayTrips": 1194,
+        "saturdayTrips": 386,
+        "sundayTrips": 282
       },
       {
         "name": "116",
         "mode": "BUS",
-        "weekdayTrips": 496,
-        "saturdayTrips": 127,
-        "sundayTrips": 96
+        "weekdayTrips": 544,
+        "saturdayTrips": 206,
+        "sundayTrips": 144
       },
       {
         "name": "117",
         "mode": "BUS",
-        "weekdayTrips": 362,
-        "saturdayTrips": 82,
-        "sundayTrips": 72
+        "weekdayTrips": 378,
+        "saturdayTrips": 128,
+        "sundayTrips": 108
       },
       {
         "name": "118",
         "mode": "BUS",
-        "weekdayTrips": 1466,
-        "saturdayTrips": 346,
-        "sundayTrips": 276
+        "weekdayTrips": 1544,
+        "saturdayTrips": 554,
+        "sundayTrips": 414
       },
       {
         "name": "119",
         "mode": "BUS",
-        "weekdayTrips": 436,
-        "saturdayTrips": 89,
-        "sundayTrips": 86
+        "weekdayTrips": 425,
+        "saturdayTrips": 135,
+        "sundayTrips": 129
       },
       {
         "name": "120",
         "mode": "BUS",
-        "weekdayTrips": 501,
-        "saturdayTrips": 126,
-        "sundayTrips": 116
+        "weekdayTrips": 563,
+        "saturdayTrips": 194,
+        "sundayTrips": 174
       },
       {
         "name": "121",
         "mode": "BUS",
-        "weekdayTrips": 858,
-        "saturdayTrips": 210,
-        "sundayTrips": 168
+        "weekdayTrips": 942,
+        "saturdayTrips": 336,
+        "sundayTrips": 252
       },
       {
         "name": "122",
         "mode": "BUS",
-        "weekdayTrips": 60,
-        "saturdayTrips": 47,
-        "sundayTrips": 60
+        "weekdayTrips": 90,
+        "saturdayTrips": 64,
+        "sundayTrips": 90
       },
       {
         "name": "123",
         "mode": "BUS",
-        "weekdayTrips": 496,
-        "saturdayTrips": 112,
-        "sundayTrips": 96
+        "weekdayTrips": 544,
+        "saturdayTrips": 176,
+        "sundayTrips": 144
       },
       {
         "name": "124",
         "mode": "BUS",
-        "weekdayTrips": 490,
-        "saturdayTrips": 133,
-        "sundayTrips": 110
+        "weekdayTrips": 545,
+        "saturdayTrips": 211,
+        "sundayTrips": 165
       },
       {
         "name": "125",
         "mode": "BUS",
-        "weekdayTrips": 648,
-        "saturdayTrips": 156,
-        "sundayTrips": 88
+        "weekdayTrips": 692,
+        "saturdayTrips": 268,
+        "sundayTrips": 132
       },
       {
         "name": "126",
         "mode": "BUS",
-        "weekdayTrips": 702,
-        "saturdayTrips": 118,
-        "sundayTrips": 112
+        "weekdayTrips": 758,
+        "saturdayTrips": 180,
+        "sundayTrips": 168
       },
       {
         "name": "127",
         "mode": "BUS",
-        "weekdayTrips": 802,
-        "saturdayTrips": 156,
-        "sundayTrips": 112
+        "weekdayTrips": 822,
+        "saturdayTrips": 256,
+        "sundayTrips": 168
       },
       {
         "name": "128",
         "mode": "BUS",
         "weekdayTrips": 936,
-        "saturdayTrips": 148,
-        "sundayTrips": 96
+        "saturdayTrips": 248,
+        "sundayTrips": 144
       },
       {
         "name": "129",
         "mode": "BUS",
-        "weekdayTrips": 412,
-        "saturdayTrips": 78,
-        "sundayTrips": 72
+        "weekdayTrips": 448,
+        "saturdayTrips": 120,
+        "sundayTrips": 108
       },
       {
         "name": "130",
         "mode": "BUS",
-        "weekdayTrips": 400,
-        "saturdayTrips": 62,
-        "sundayTrips": 40
+        "weekdayTrips": 420,
+        "saturdayTrips": 104,
+        "sundayTrips": 60
       },
       {
         "name": "131",
         "mode": "BUS",
-        "weekdayTrips": 404,
-        "saturdayTrips": 70,
-        "sundayTrips": 64
+        "weekdayTrips": 436,
+        "saturdayTrips": 108,
+        "sundayTrips": 96
       },
       {
         "name": "132",
         "mode": "BUS",
-        "weekdayTrips": 448,
-        "saturdayTrips": 59,
-        "sundayTrips": 58
+        "weekdayTrips": 477,
+        "saturdayTrips": 89,
+        "sundayTrips": 87
       },
       {
         "name": "133",
         "mode": "BUS",
-        "weekdayTrips": 512,
-        "saturdayTrips": 84,
-        "sundayTrips": 72
+        "weekdayTrips": 548,
+        "saturdayTrips": 132,
+        "sundayTrips": 108
       },
       {
         "name": "134",
         "mode": "BUS",
-        "weekdayTrips": 673,
-        "saturdayTrips": 158,
-        "sundayTrips": 128
+        "weekdayTrips": 737,
+        "saturdayTrips": 252,
+        "sundayTrips": 192
       },
       {
         "name": "135",
         "mode": "BUS",
-        "weekdayTrips": 428,
-        "saturdayTrips": 88,
-        "sundayTrips": 88
+        "weekdayTrips": 472,
+        "saturdayTrips": 132,
+        "sundayTrips": 132
       },
       {
         "name": "136",
         "mode": "BUS",
-        "weekdayTrips": 896,
-        "saturdayTrips": 198,
-        "sundayTrips": 196
+        "weekdayTrips": 994,
+        "saturdayTrips": 298,
+        "sundayTrips": 294
       },
       {
         "name": "137",
         "mode": "BUS",
-        "weekdayTrips": 276,
-        "saturdayTrips": 66,
-        "sundayTrips": 56
+        "weekdayTrips": 304,
+        "saturdayTrips": 104,
+        "sundayTrips": 84
       },
       {
         "name": "138",
         "mode": "BUS",
-        "weekdayTrips": 205,
-        "saturdayTrips": 40,
-        "sundayTrips": 40
-      },
-      {
-        "name": "139",
-        "mode": "BUS",
-        "weekdayTrips": 168,
-        "saturdayTrips": 36,
-        "sundayTrips": 28
-      },
-      {
-        "name": "140",
-        "mode": "BUS",
-        "weekdayTrips": 140,
+        "weekdayTrips": 225,
         "saturdayTrips": 60,
         "sundayTrips": 60
       },
       {
+        "name": "139",
+        "mode": "BUS",
+        "weekdayTrips": 182,
+        "saturdayTrips": 58,
+        "sundayTrips": 42
+      },
+      {
+        "name": "140",
+        "mode": "BUS",
+        "weekdayTrips": 170,
+        "saturdayTrips": 90,
+        "sundayTrips": 90
+      },
+      {
         "name": "141",
         "mode": "BUS",
-        "weekdayTrips": 158,
-        "saturdayTrips": 36,
-        "sundayTrips": 28
+        "weekdayTrips": 172,
+        "saturdayTrips": 58,
+        "sundayTrips": 42
       },
       {
         "name": "142",
         "mode": "BUS",
-        "weekdayTrips": 215,
-        "saturdayTrips": 33,
-        "sundayTrips": 30
+        "weekdayTrips": 230,
+        "saturdayTrips": 51,
+        "sundayTrips": 45
       },
       {
         "name": "143",
         "mode": "BUS",
-        "weekdayTrips": 342,
-        "saturdayTrips": 44,
-        "sundayTrips": 12
+        "weekdayTrips": 348,
+        "saturdayTrips": 82,
+        "sundayTrips": 18
       },
       {
         "name": "144",
@@ -19642,30 +19801,30 @@
       {
         "name": "146",
         "mode": "BUS",
-        "weekdayTrips": 582,
-        "saturdayTrips": 112,
-        "sundayTrips": 72
+        "weekdayTrips": 618,
+        "saturdayTrips": 188,
+        "sundayTrips": 108
       },
       {
         "name": "148",
         "mode": "BUS",
-        "weekdayTrips": 144,
-        "saturdayTrips": 39,
-        "sundayTrips": 34
+        "weekdayTrips": 161,
+        "saturdayTrips": 61,
+        "sundayTrips": 51
       },
       {
         "name": "149",
         "mode": "BUS",
-        "weekdayTrips": 386,
-        "saturdayTrips": 82,
-        "sundayTrips": 76
+        "weekdayTrips": 424,
+        "saturdayTrips": 126,
+        "sundayTrips": 114
       },
       {
         "name": "150",
         "mode": "BUS",
-        "weekdayTrips": 540,
-        "saturdayTrips": 112,
-        "sundayTrips": 100
+        "weekdayTrips": 590,
+        "saturdayTrips": 174,
+        "sundayTrips": 150
       },
       {
         "name": "151",
@@ -19678,162 +19837,162 @@
         "name": "159",
         "mode": "BUS",
         "weekdayTrips": 270,
-        "saturdayTrips": 20,
+        "saturdayTrips": 40,
         "sundayTrips": 0
       },
       {
         "name": "160",
         "mode": "BUS",
-        "weekdayTrips": 260,
-        "saturdayTrips": 36,
-        "sundayTrips": 20
+        "weekdayTrips": 270,
+        "saturdayTrips": 62,
+        "sundayTrips": 30
       },
       {
         "name": "161",
         "mode": "BUS",
-        "weekdayTrips": 385,
-        "saturdayTrips": 77,
-        "sundayTrips": 60
+        "weekdayTrips": 411,
+        "saturdayTrips": 124,
+        "sundayTrips": 90
       },
       {
         "name": "162",
         "mode": "BUS",
-        "weekdayTrips": 218,
-        "saturdayTrips": 42,
-        "sundayTrips": 28
+        "weekdayTrips": 232,
+        "saturdayTrips": 70,
+        "sundayTrips": 42
       },
       {
         "name": "163",
         "mode": "BUS",
-        "weekdayTrips": 159,
-        "saturdayTrips": 28,
-        "sundayTrips": 14
+        "weekdayTrips": 166,
+        "saturdayTrips": 49,
+        "sundayTrips": 21
       },
       {
         "name": "164",
         "mode": "BUS",
-        "weekdayTrips": 248,
-        "saturdayTrips": 38,
-        "sundayTrips": 28
+        "weekdayTrips": 262,
+        "saturdayTrips": 62,
+        "sundayTrips": 42
       },
       {
         "name": "166",
         "mode": "BUS",
         "weekdayTrips": 100,
-        "saturdayTrips": 18,
+        "saturdayTrips": 36,
         "sundayTrips": 0
       },
       {
         "name": "168",
         "mode": "BUS",
-        "weekdayTrips": 331,
-        "saturdayTrips": 66,
-        "sundayTrips": 56
+        "weekdayTrips": 359,
+        "saturdayTrips": 104,
+        "sundayTrips": 84
       },
       {
         "name": "172",
         "mode": "BUS",
-        "weekdayTrips": 1379,
-        "saturdayTrips": 215,
-        "sundayTrips": 154
+        "weekdayTrips": 1408,
+        "saturdayTrips": 353,
+        "sundayTrips": 231
       },
       {
         "name": "174",
         "mode": "BUS",
-        "weekdayTrips": 190,
-        "saturdayTrips": 40,
-        "sundayTrips": 20
+        "weekdayTrips": 200,
+        "saturdayTrips": 70,
+        "sundayTrips": 30
       },
       {
         "name": "176",
         "mode": "BUS",
-        "weekdayTrips": 518,
-        "saturdayTrips": 74,
-        "sundayTrips": 48
+        "weekdayTrips": 542,
+        "saturdayTrips": 124,
+        "sundayTrips": 72
       },
       {
         "name": "177",
         "mode": "BUS",
-        "weekdayTrips": 98,
-        "saturdayTrips": 10,
-        "sundayTrips": 8
+        "weekdayTrips": 102,
+        "saturdayTrips": 16,
+        "sundayTrips": 12
       },
       {
         "name": "182",
         "mode": "BUS",
-        "weekdayTrips": 292,
-        "saturdayTrips": 50,
-        "sundayTrips": 32
+        "weekdayTrips": 308,
+        "saturdayTrips": 84,
+        "sundayTrips": 48
       },
       {
         "name": "201",
         "mode": "BUS",
-        "weekdayTrips": 540,
-        "saturdayTrips": 126,
-        "sundayTrips": 120
+        "weekdayTrips": 600,
+        "saturdayTrips": 192,
+        "sundayTrips": 180
       },
       {
         "name": "202",
         "mode": "BUS",
-        "weekdayTrips": 554,
-        "saturdayTrips": 150,
-        "sundayTrips": 124
+        "weekdayTrips": 616,
+        "saturdayTrips": 238,
+        "sundayTrips": 186
       },
       {
         "name": "203",
         "mode": "BUS",
-        "weekdayTrips": 577,
-        "saturdayTrips": 118,
-        "sundayTrips": 102
+        "weekdayTrips": 628,
+        "saturdayTrips": 185,
+        "sundayTrips": 153
       },
       {
         "name": "204",
         "mode": "BUS",
-        "weekdayTrips": 141,
-        "saturdayTrips": 16,
-        "sundayTrips": 16
+        "weekdayTrips": 149,
+        "saturdayTrips": 24,
+        "sundayTrips": 24
       },
       {
         "name": "205",
         "mode": "BUS",
-        "weekdayTrips": 592,
-        "saturdayTrips": 158,
-        "sundayTrips": 152
+        "weekdayTrips": 668,
+        "saturdayTrips": 240,
+        "sundayTrips": 228
       },
       {
         "name": "206",
         "mode": "BUS",
-        "weekdayTrips": 728,
-        "saturdayTrips": 152,
-        "sundayTrips": 148
+        "weekdayTrips": 802,
+        "saturdayTrips": 230,
+        "sundayTrips": 222
       },
       {
         "name": "207",
         "mode": "BUS",
-        "weekdayTrips": 142,
-        "saturdayTrips": 22,
-        "sundayTrips": 22
+        "weekdayTrips": 153,
+        "saturdayTrips": 33,
+        "sundayTrips": 33
       },
       {
         "name": "208",
         "mode": "BUS",
-        "weekdayTrips": 496,
-        "saturdayTrips": 106,
-        "sundayTrips": 76
+        "weekdayTrips": 522,
+        "saturdayTrips": 174,
+        "sundayTrips": 114
       },
       {
         "name": "209",
         "mode": "BUS",
-        "weekdayTrips": 790,
-        "saturdayTrips": 166,
-        "sundayTrips": 140
+        "weekdayTrips": 820,
+        "saturdayTrips": 262,
+        "sundayTrips": 210
       },
       {
         "name": "210",
         "mode": "BUS",
-        "weekdayTrips": 652,
-        "saturdayTrips": 150,
-        "sundayTrips": 112
+        "weekdayTrips": 708,
+        "saturdayTrips": 244,
+        "sundayTrips": 168
       },
       {
         "name": "211",
@@ -19845,51 +20004,51 @@
       {
         "name": "212",
         "mode": "BUS",
-        "weekdayTrips": 866,
-        "saturdayTrips": 250,
-        "sundayTrips": 256
+        "weekdayTrips": 994,
+        "saturdayTrips": 372,
+        "sundayTrips": 384
       },
       {
         "name": "213",
         "mode": "BUS",
-        "weekdayTrips": 436,
-        "saturdayTrips": 66,
-        "sundayTrips": 56
+        "weekdayTrips": 464,
+        "saturdayTrips": 104,
+        "sundayTrips": 84
       },
       {
         "name": "214",
         "mode": "BUS",
-        "weekdayTrips": 252,
-        "saturdayTrips": 74,
-        "sundayTrips": 72
+        "weekdayTrips": 288,
+        "saturdayTrips": 112,
+        "sundayTrips": 108
       },
       {
         "name": "215",
         "mode": "BUS",
-        "weekdayTrips": 1186,
-        "saturdayTrips": 240,
-        "sundayTrips": 196
+        "weekdayTrips": 1248,
+        "saturdayTrips": 382,
+        "sundayTrips": 294
       },
       {
         "name": "216",
         "mode": "BUS",
-        "weekdayTrips": 184,
-        "saturdayTrips": 42,
-        "sundayTrips": 24
+        "weekdayTrips": 156,
+        "saturdayTrips": 72,
+        "sundayTrips": 36
       },
       {
         "name": "217",
         "mode": "BUS",
-        "weekdayTrips": 892,
-        "saturdayTrips": 154,
-        "sundayTrips": 152
+        "weekdayTrips": 968,
+        "saturdayTrips": 232,
+        "sundayTrips": 228
       },
       {
         "name": "218",
         "mode": "BUS",
-        "weekdayTrips": 482,
-        "saturdayTrips": 98,
-        "sundayTrips": 92
+        "weekdayTrips": 528,
+        "saturdayTrips": 150,
+        "sundayTrips": 138
       },
       {
         "name": "219",
@@ -19901,114 +20060,114 @@
       {
         "name": "220",
         "mode": "BUS",
-        "weekdayTrips": 1074,
-        "saturdayTrips": 270,
-        "sundayTrips": 224
+        "weekdayTrips": 1186,
+        "saturdayTrips": 428,
+        "sundayTrips": 336
       },
       {
         "name": "221",
         "mode": "BUS",
-        "weekdayTrips": 1114,
-        "saturdayTrips": 268,
-        "sundayTrips": 224
+        "weekdayTrips": 1226,
+        "saturdayTrips": 424,
+        "sundayTrips": 336
       },
       {
         "name": "222",
         "mode": "BUS",
         "weekdayTrips": 205,
-        "saturdayTrips": 10,
+        "saturdayTrips": 20,
         "sundayTrips": 0
       },
       {
         "name": "223",
         "mode": "BUS",
-        "weekdayTrips": 610,
-        "saturdayTrips": 120,
-        "sundayTrips": 80
+        "weekdayTrips": 650,
+        "saturdayTrips": 200,
+        "sundayTrips": 120
       },
       {
         "name": "224",
         "mode": "BUS",
-        "weekdayTrips": 332,
-        "saturdayTrips": 82,
-        "sundayTrips": 52
+        "weekdayTrips": 358,
+        "saturdayTrips": 138,
+        "sundayTrips": 78
       },
       {
         "name": "225",
         "mode": "BUS",
-        "weekdayTrips": 218,
-        "saturdayTrips": 36,
-        "sundayTrips": 18
+        "weekdayTrips": 227,
+        "saturdayTrips": 63,
+        "sundayTrips": 27
       },
       {
         "name": "226",
         "mode": "BUS",
-        "weekdayTrips": 453,
-        "saturdayTrips": 121,
-        "sundayTrips": 108
+        "weekdayTrips": 507,
+        "saturdayTrips": 188,
+        "sundayTrips": 162
       },
       {
         "name": "227",
         "mode": "BUS",
-        "weekdayTrips": 847,
-        "saturdayTrips": 168,
-        "sundayTrips": 152
+        "weekdayTrips": 905,
+        "saturdayTrips": 260,
+        "sundayTrips": 228
       },
       {
         "name": "228",
         "mode": "BUS",
-        "weekdayTrips": 482,
-        "saturdayTrips": 65,
-        "sundayTrips": 52
+        "weekdayTrips": 508,
+        "saturdayTrips": 104,
+        "sundayTrips": 78
       },
       {
         "name": "229",
         "mode": "BUS",
-        "weekdayTrips": 184,
-        "saturdayTrips": 48,
-        "sundayTrips": 44
+        "weekdayTrips": 206,
+        "saturdayTrips": 74,
+        "sundayTrips": 66
       },
       {
         "name": "230",
         "mode": "BUS",
-        "weekdayTrips": 516,
-        "saturdayTrips": 70,
-        "sundayTrips": 56
+        "weekdayTrips": 492,
+        "saturdayTrips": 112,
+        "sundayTrips": 84
       },
       {
         "name": "231",
         "mode": "BUS",
-        "weekdayTrips": 314,
-        "saturdayTrips": 85,
-        "sundayTrips": 74
+        "weekdayTrips": 351,
+        "saturdayTrips": 133,
+        "sundayTrips": 111
       },
       {
         "name": "232",
         "mode": "BUS",
-        "weekdayTrips": 446,
-        "saturdayTrips": 80,
-        "sundayTrips": 56
+        "weekdayTrips": 474,
+        "saturdayTrips": 132,
+        "sundayTrips": 84
       },
       {
         "name": "233",
         "mode": "BUS",
-        "weekdayTrips": 650,
-        "saturdayTrips": 138,
-        "sundayTrips": 100
+        "weekdayTrips": 700,
+        "saturdayTrips": 226,
+        "sundayTrips": 150
       },
       {
         "name": "234",
         "mode": "BUS",
-        "weekdayTrips": 582,
-        "saturdayTrips": 94,
-        "sundayTrips": 92
+        "weekdayTrips": 628,
+        "saturdayTrips": 142,
+        "sundayTrips": 138
       },
       {
         "name": "235",
         "mode": "BUS",
-        "weekdayTrips": 236,
-        "saturdayTrips": 56,
-        "sundayTrips": 56
+        "weekdayTrips": 264,
+        "saturdayTrips": 84,
+        "sundayTrips": 84
       },
       {
         "name": "236",
@@ -20020,9 +20179,9 @@
       {
         "name": "237",
         "mode": "BUS",
-        "weekdayTrips": 330,
-        "saturdayTrips": 82,
-        "sundayTrips": 80
+        "weekdayTrips": 370,
+        "saturdayTrips": 124,
+        "sundayTrips": 120
       },
       {
         "name": "238",
@@ -20041,107 +20200,107 @@
       {
         "name": "241",
         "mode": "BUS",
-        "weekdayTrips": 256,
-        "saturdayTrips": 78,
-        "sundayTrips": 76
+        "weekdayTrips": 294,
+        "saturdayTrips": 118,
+        "sundayTrips": 114
       },
       {
         "name": "242",
         "mode": "BUS",
-        "weekdayTrips": 332,
-        "saturdayTrips": 88,
-        "sundayTrips": 72
+        "weekdayTrips": 368,
+        "saturdayTrips": 140,
+        "sundayTrips": 108
       },
       {
         "name": "243",
         "mode": "BUS",
         "weekdayTrips": 260,
-        "saturdayTrips": 36,
+        "saturdayTrips": 72,
         "sundayTrips": 0
       },
       {
         "name": "261",
         "mode": "BUS",
-        "weekdayTrips": 270,
-        "saturdayTrips": 62,
-        "sundayTrips": 40
+        "weekdayTrips": 290,
+        "saturdayTrips": 104,
+        "sundayTrips": 60
       },
       {
         "name": "262",
         "mode": "BUS",
-        "weekdayTrips": 303,
-        "saturdayTrips": 60,
-        "sundayTrips": 38
+        "weekdayTrips": 322,
+        "saturdayTrips": 101,
+        "sundayTrips": 57
       },
       {
         "name": "263",
         "mode": "BUS",
-        "weekdayTrips": 560,
-        "saturdayTrips": 120,
-        "sundayTrips": 100
+        "weekdayTrips": 610,
+        "saturdayTrips": 190,
+        "sundayTrips": 150
       },
       {
         "name": "264",
         "mode": "BUS",
-        "weekdayTrips": 198,
-        "saturdayTrips": 48,
-        "sundayTrips": 28
+        "weekdayTrips": 212,
+        "saturdayTrips": 82,
+        "sundayTrips": 42
       },
       {
         "name": "267",
         "mode": "BUS",
-        "weekdayTrips": 158,
-        "saturdayTrips": 28,
-        "sundayTrips": 28
+        "weekdayTrips": 172,
+        "saturdayTrips": 42,
+        "sundayTrips": 42
       },
       {
         "name": "268",
         "mode": "BUS",
-        "weekdayTrips": 1324,
-        "saturdayTrips": 324,
-        "sundayTrips": 304
+        "weekdayTrips": 1476,
+        "saturdayTrips": 496,
+        "sundayTrips": 456
       },
       {
         "name": "269",
         "mode": "BUS",
-        "weekdayTrips": 886,
-        "saturdayTrips": 160,
-        "sundayTrips": 156
+        "weekdayTrips": 956,
+        "saturdayTrips": 242,
+        "sundayTrips": 234
       },
       {
         "name": "270",
         "mode": "BUS",
-        "weekdayTrips": 314,
-        "saturdayTrips": 64,
-        "sundayTrips": 44
+        "weekdayTrips": 336,
+        "saturdayTrips": 106,
+        "sundayTrips": 66
       },
       {
         "name": "271",
         "mode": "BUS",
-        "weekdayTrips": 238,
-        "saturdayTrips": 52,
-        "sundayTrips": 28
+        "weekdayTrips": 252,
+        "saturdayTrips": 90,
+        "sundayTrips": 42
       },
       {
         "name": "272",
         "mode": "BUS",
-        "weekdayTrips": 223,
-        "saturdayTrips": 54,
-        "sundayTrips": 28
+        "weekdayTrips": 237,
+        "saturdayTrips": 94,
+        "sundayTrips": 42
       },
       {
         "name": "273",
         "mode": "BUS",
-        "weekdayTrips": 262,
-        "saturdayTrips": 54,
-        "sundayTrips": 32
+        "weekdayTrips": 278,
+        "saturdayTrips": 92,
+        "sundayTrips": 48
       },
       {
         "name": "274",
         "mode": "BUS",
-        "weekdayTrips": 268,
-        "saturdayTrips": 52,
-        "sundayTrips": 28
+        "weekdayTrips": 282,
+        "saturdayTrips": 90,
+        "sundayTrips": 42
       },
       {
         "name": "275",
@@ -20153,121 +20312,121 @@
       {
         "name": "276",
         "mode": "BUS",
-        "weekdayTrips": 300,
-        "saturdayTrips": 56,
-        "sundayTrips": 40
+        "weekdayTrips": 320,
+        "saturdayTrips": 92,
+        "sundayTrips": 60
       },
       {
         "name": "277",
         "mode": "BUS",
-        "weekdayTrips": 144,
-        "saturdayTrips": 46,
-        "sundayTrips": 24
+        "weekdayTrips": 156,
+        "saturdayTrips": 80,
+        "sundayTrips": 36
       },
       {
         "name": "278",
         "mode": "BUS",
-        "weekdayTrips": 225,
+        "weekdayTrips": 219,
         "saturdayTrips": 0,
         "sundayTrips": 0
       },
       {
         "name": "279",
         "mode": "BUS",
-        "weekdayTrips": 676,
-        "saturdayTrips": 138,
-        "sundayTrips": 116
+        "weekdayTrips": 734,
+        "saturdayTrips": 218,
+        "sundayTrips": 174
       },
       {
         "name": "280",
         "mode": "BUS",
-        "weekdayTrips": 178,
-        "saturdayTrips": 44,
-        "sundayTrips": 28
+        "weekdayTrips": 192,
+        "saturdayTrips": 74,
+        "sundayTrips": 42
       },
       {
         "name": "281",
         "mode": "BUS",
-        "weekdayTrips": 502,
-        "saturdayTrips": 115,
-        "sundayTrips": 112
+        "weekdayTrips": 558,
+        "saturdayTrips": 174,
+        "sundayTrips": 168
       },
       {
         "name": "282",
         "mode": "BUS",
-        "weekdayTrips": 397,
-        "saturdayTrips": 106,
-        "sundayTrips": 92
+        "weekdayTrips": 443,
+        "saturdayTrips": 166,
+        "sundayTrips": 138
       },
       {
         "name": "283",
         "mode": "BUS",
         "weekdayTrips": 150,
-        "saturdayTrips": 30,
+        "saturdayTrips": 60,
         "sundayTrips": 0
       },
       {
         "name": "284",
         "mode": "BUS",
-        "weekdayTrips": 184,
-        "saturdayTrips": 46,
-        "sundayTrips": 24
+        "weekdayTrips": 196,
+        "saturdayTrips": 80,
+        "sundayTrips": 36
       },
       {
         "name": "290",
         "mode": "BUS",
-        "weekdayTrips": 475,
-        "saturdayTrips": 134,
-        "sundayTrips": 130
+        "weekdayTrips": 540,
+        "saturdayTrips": 203,
+        "sundayTrips": 195
       },
       {
         "name": "295",
         "mode": "BUS",
-        "weekdayTrips": 234,
-        "saturdayTrips": 51,
-        "sundayTrips": 84
+        "weekdayTrips": 276,
+        "saturdayTrips": 60,
+        "sundayTrips": 126
       },
       {
         "name": "307",
         "mode": "BUS",
-        "weekdayTrips": 150,
-        "saturdayTrips": 29,
-        "sundayTrips": 20
+        "weekdayTrips": 160,
+        "saturdayTrips": 48,
+        "sundayTrips": 30
       },
       {
         "name": "308",
         "mode": "BUS",
-        "weekdayTrips": 164,
-        "saturdayTrips": 24,
-        "sundayTrips": 24
+        "weekdayTrips": 172,
+        "saturdayTrips": 36,
+        "sundayTrips": 36
       },
       {
         "name": "310",
         "mode": "BUS",
         "weekdayTrips": 210,
-        "saturdayTrips": 18,
+        "saturdayTrips": 36,
         "sundayTrips": 0
       },
       {
         "name": "311",
         "mode": "BUS",
         "weekdayTrips": 85,
-        "saturdayTrips": 11,
+        "saturdayTrips": 22,
         "sundayTrips": 0
       },
       {
         "name": "313",
         "mode": "BUS",
-        "weekdayTrips": 30,
-        "saturdayTrips": 2,
+        "weekdayTrips": 26,
+        "saturdayTrips": 4,
         "sundayTrips": 0
       },
       {
         "name": "315",
         "mode": "BUS",
-        "weekdayTrips": 175,
-        "saturdayTrips": 28,
-        "sundayTrips": 20
+        "weekdayTrips": 185,
+        "saturdayTrips": 46,
+        "sundayTrips": 30
       },
       {
         "name": "330",
@@ -20279,9 +20438,9 @@
       {
         "name": "",
         "mode": "RAIL",
-        "weekdayTrips": 23846,
-        "saturdayTrips": 15053,
-        "sundayTrips": 12133
+        "weekdayTrips": 23567,
+        "saturdayTrips": 14950,
+        "sundayTrips": 12041
       },
       {
         "name": "1",
@@ -20293,51 +20452,51 @@
       {
         "name": "11",
         "mode": "TRAM",
-        "weekdayTrips": 2101,
-        "saturdayTrips": 425,
-        "sundayTrips": 385
+        "weekdayTrips": 2292,
+        "saturdayTrips": 656,
+        "sundayTrips": 576
       },
       {
         "name": "12",
         "mode": "TRAM",
-        "weekdayTrips": 1824,
-        "saturdayTrips": 410,
-        "sundayTrips": 360
+        "weekdayTrips": 2004,
+        "saturdayTrips": 640,
+        "sundayTrips": 540
       },
       {
         "name": "13",
         "mode": "TRAM",
-        "weekdayTrips": 1146,
-        "saturdayTrips": 345,
-        "sundayTrips": 326
+        "weekdayTrips": 1309,
+        "saturdayTrips": 527,
+        "sundayTrips": 489
       },
       {
         "name": "14",
         "mode": "TRAM",
-        "weekdayTrips": 1953,
-        "saturdayTrips": 525,
-        "sundayTrips": 508
+        "weekdayTrips": 2207,
+        "saturdayTrips": 796,
+        "sundayTrips": 762
       },
       {
         "name": "15",
         "mode": "TRAM",
-        "weekdayTrips": 1404,
-        "saturdayTrips": 396,
-        "sundayTrips": 384
+        "weekdayTrips": 1596,
+        "saturdayTrips": 600,
+        "sundayTrips": 576
       },
       {
         "name": "17",
         "mode": "TRAM",
-        "weekdayTrips": 1900,
-        "saturdayTrips": 467,
-        "sundayTrips": 442
+        "weekdayTrips": 2121,
+        "saturdayTrips": 713,
+        "sundayTrips": 663
       },
       {
         "name": "2",
         "mode": "TRAM",
-        "weekdayTrips": 1606,
-        "saturdayTrips": 361,
-        "sundayTrips": 300
+        "weekdayTrips": 1756,
+        "saturdayTrips": 572,
+        "sundayTrips": 450
       },
       {
         "name": "3",
@@ -20349,79 +20508,79 @@
       {
         "name": "31",
         "mode": "TRAM",
-        "weekdayTrips": 104,
-        "saturdayTrips": 32,
-        "sundayTrips": 30
+        "weekdayTrips": 118,
+        "saturdayTrips": 48,
+        "sundayTrips": 44
       },
       {
         "name": "32",
         "mode": "TRAM",
-        "weekdayTrips": 118,
-        "saturdayTrips": 36,
-        "sundayTrips": 34
+        "weekdayTrips": 134,
+        "saturdayTrips": 54,
+        "sundayTrips": 50
       },
       {
         "name": "33",
         "mode": "TRAM",
-        "weekdayTrips": 104,
-        "saturdayTrips": 32,
-        "sundayTrips": 30
+        "weekdayTrips": 118,
+        "saturdayTrips": 48,
+        "sundayTrips": 44
       },
       {
         "name": "34",
         "mode": "TRAM",
-        "weekdayTrips": 90,
-        "saturdayTrips": 28,
-        "sundayTrips": 26
+        "weekdayTrips": 102,
+        "saturdayTrips": 42,
+        "sundayTrips": 38
       },
       {
         "name": "35",
         "mode": "TRAM",
-        "weekdayTrips": 84,
-        "saturdayTrips": 30,
-        "sundayTrips": 28
+        "weekdayTrips": 110,
+        "saturdayTrips": 45,
+        "sundayTrips": 41
       },
       {
         "name": "4",
         "mode": "TRAM",
-        "weekdayTrips": 1572,
-        "saturdayTrips": 383,
-        "sundayTrips": 352
+        "weekdayTrips": 1748,
+        "saturdayTrips": 590,
+        "sundayTrips": 528
       },
       {
         "name": "5",
         "mode": "TRAM",
-        "weekdayTrips": 1460,
-        "saturdayTrips": 373,
-        "sundayTrips": 350
+        "weekdayTrips": 1635,
+        "saturdayTrips": 571,
+        "sundayTrips": 525
       },
       {
         "name": "6",
         "mode": "TRAM",
-        "weekdayTrips": 2006,
-        "saturdayTrips": 441,
-        "sundayTrips": 402
+        "weekdayTrips": 2207,
+        "saturdayTrips": 681,
+        "sundayTrips": 603
       },
       {
         "name": "7",
         "mode": "TRAM",
-        "weekdayTrips": 1826,
-        "saturdayTrips": 376,
-        "sundayTrips": 336
+        "weekdayTrips": 1994,
+        "saturdayTrips": 584,
+        "sundayTrips": 504
       },
       {
         "name": "8",
         "mode": "TRAM",
-        "weekdayTrips": 1447,
-        "saturdayTrips": 362,
-        "sundayTrips": 338
+        "weekdayTrips": 1597,
+        "saturdayTrips": 555,
+        "sundayTrips": 507
       },
       {
         "name": "9",
         "mode": "TRAM",
-        "weekdayTrips": 1464,
-        "saturdayTrips": 410,
-        "sundayTrips": 384
+        "weekdayTrips": 1656,
+        "saturdayTrips": 628,
+        "sundayTrips": 576
       }
     ]
   },
@@ -20429,9 +20588,9 @@
     {
       "name": "295",
       "mode": "BUS",
-      "outboundTrips": 206,
-      "inboundTrips": 28,
-      "ratio": 0.14
+      "outboundTrips": 234,
+      "inboundTrips": 42,
+      "ratio": 0.18
     },
     {
       "name": "144",
@@ -20463,75 +20622,75 @@
       },
       {
         "label": "03:30",
-        "stopCount": 59,
+        "stopCount": 55,
         "tramStops": 8,
-        "busStops": 25,
+        "busStops": 21,
         "railStops": 26
       },
       {
         "label": "04:00",
-        "stopCount": 725,
-        "tramStops": 94,
-        "busStops": 573,
+        "stopCount": 734,
+        "tramStops": 93,
+        "busStops": 583,
         "railStops": 58
       },
       {
         "label": "04:30",
-        "stopCount": 1323,
-        "tramStops": 140,
-        "busStops": 1112,
-        "railStops": 71
+        "stopCount": 1332,
+        "tramStops": 141,
+        "busStops": 1124,
+        "railStops": 68
       },
       {
         "label": "05:00",
-        "stopCount": 298,
+        "stopCount": 291,
         "tramStops": 23,
-        "busStops": 223,
-        "railStops": 52
+        "busStops": 219,
+        "railStops": 49
       },
       {
         "label": "05:30",
-        "stopCount": 84,
+        "stopCount": 85,
         "tramStops": 1,
         "busStops": 42,
-        "railStops": 41
+        "railStops": 42
       },
       {
         "label": "06:00",
-        "stopCount": 69,
+        "stopCount": 71,
         "tramStops": 0,
-        "busStops": 39,
-        "railStops": 30
+        "busStops": 43,
+        "railStops": 28
       },
       {
         "label": "06:30",
         "stopCount": 26,
         "tramStops": 0,
-        "busStops": 20,
-        "railStops": 6
+        "busStops": 16,
+        "railStops": 10
       },
       {
         "label": "07:00",
-        "stopCount": 36,
+        "stopCount": 39,
         "tramStops": 0,
         "busStops": 36,
-        "railStops": 0
+        "railStops": 3
       },
       {
         "label": "07:30",
-        "stopCount": 83,
+        "stopCount": 87,
         "tramStops": 2,
-        "busStops": 41,
+        "busStops": 45,
         "railStops": 40
       }
     ],
     "lastServiceHistogram": [
       {
         "label": "19:00",
-        "stopCount": 126,
+        "stopCount": 105,
         "tramStops": 1,
         "busStops": 58,
-        "railStops": 67
+        "railStops": 46
       },
       {
         "label": "19:30",
@@ -20542,52 +20701,52 @@
       },
       {
         "label": "20:00",
-        "stopCount": 35,
+        "stopCount": 36,
         "tramStops": 0,
         "busStops": 16,
-        "railStops": 19
+        "railStops": 20
       },
       {
         "label": "20:30",
-        "stopCount": 41,
+        "stopCount": 46,
         "tramStops": 0,
-        "busStops": 24,
-        "railStops": 17
+        "busStops": 26,
+        "railStops": 20
       },
       {
         "label": "21:00",
-        "stopCount": 38,
+        "stopCount": 42,
         "tramStops": 0,
-        "busStops": 15,
-        "railStops": 23
-      },
-      {
-        "label": "21:30",
-        "stopCount": 48,
-        "tramStops": 0,
-        "busStops": 23,
+        "busStops": 17,
         "railStops": 25
       },
       {
+        "label": "21:30",
+        "stopCount": 50,
+        "tramStops": 0,
+        "busStops": 23,
+        "railStops": 27
+      },
+      {
         "label": "22:00",
-        "stopCount": 86,
+        "stopCount": 90,
         "tramStops": 0,
         "busStops": 56,
-        "railStops": 30
+        "railStops": 34
       },
       {
         "label": "22:30",
-        "stopCount": 132,
+        "stopCount": 134,
         "tramStops": 0,
-        "busStops": 121,
-        "railStops": 11
+        "busStops": 117,
+        "railStops": 17
       },
       {
         "label": "23:00",
-        "stopCount": 383,
+        "stopCount": 389,
         "tramStops": 7,
-        "busStops": 333,
-        "railStops": 43
+        "busStops": 336,
+        "railStops": 46
       },
       {
         "label": "23:30",
@@ -20598,30 +20757,30 @@
       },
       {
         "label": "00:00",
-        "stopCount": 558,
-        "tramStops": 11,
-        "busStops": 513,
+        "stopCount": 552,
+        "tramStops": 9,
+        "busStops": 509,
         "railStops": 34
       },
       {
         "label": "00:30",
-        "stopCount": 267,
-        "tramStops": 2,
-        "busStops": 252,
+        "stopCount": 282,
+        "tramStops": 4,
+        "busStops": 265,
         "railStops": 13
       },
       {
         "label": "01:00",
-        "stopCount": 42,
+        "stopCount": 47,
         "tramStops": 0,
-        "busStops": 35,
+        "busStops": 40,
         "railStops": 7
       },
       {
         "label": "01:30",
         "stopCount": 371,
         "tramStops": 239,
-        "busStops": 127,
+        "busStops": 128,
         "railStops": 5
       }
     ],
@@ -20638,22 +20797,22 @@
         "earliestDeparture": "03:10",
         "latestDeparture": "01:00",
         "routesBefore5am": 107,
-        "routesAfterMidnight": 41
+        "routesAfterMidnight": 42
       },
       {
         "mode": "RAIL",
         "earliestDeparture": "03:03",
         "latestDeparture": "23:36",
-        "routesBefore5am": 23,
+        "routesBefore5am": 22,
         "routesAfterMidnight": 0
       }
     ],
     "hasRail": true,
     "nightGap": {
-      "stopsDarkBy22": 299,
-      "stopsDarkBy23": 517,
-      "totalStops": 2778,
-      "pctDarkBy23": 18.6,
+      "stopsDarkBy22": 290,
+      "stopsDarkBy23": 514,
+      "totalStops": 2795,
+      "pctDarkBy23": 18.4,
       "routesEndingBefore22": [
         "104",
         "106",
@@ -20719,7 +20878,6 @@
         "275",
         "278",
         "283",
-        "308",
         "313",
         "330",
         "Golubovec - Varaždin",
@@ -20733,7 +20891,6 @@
         "Osijek - Zagreb Glavni kolodvor",
         "Pula - Zagreb Glavni kolodvor",
         "Rijeka - Zagreb Glavni kolodvor",
-        "Split - Osijek",
         "Split - Zagreb Glavni kolodvor",
         "Tovarnik - Zagreb Glavni kolodvor",
         "Varaždin - Golubovec",
@@ -20915,25 +21072,25 @@
         "Zaprešić - Vinkovci",
         "Čakovec - Zagreb Glavni kolodvor"
       ],
-      "avgTransferWaitMin": 16.3,
+      "avgTransferWaitMin": 16.2,
       "bestHour": 23,
       "bestHourWaitMin": 3.0,
       "hourlyWait": [
         15.6,
         15.2,
         15.9,
-        21.1,
-        19.5,
+        18.5,
+        20.5,
         21.3,
         18.3,
         17.8,
-        18.9,
-        9.7,
+        19.3,
+        8.6,
         17.6,
-        19.6,
-        13.3,
-        15.1,
-        20.8,
+        20.0,
+        14.7,
+        14.2,
+        20.2,
         11.4,
         16.5,
         19.6,
@@ -20969,29 +21126,29 @@
         "176",
         "177"
       ],
-      "avgTransferWaitMin": 12.8,
-      "bestHour": 16,
-      "bestHourWaitMin": 11.1,
+      "avgTransferWaitMin": 12.5,
+      "bestHour": 12,
+      "bestHourWaitMin": 11.2,
       "hourlyWait": [
-        11.6,
-        11.9,
-        12.6,
-        12.5,
-        14.6,
-        13.6,
-        13.7,
         12.0,
-        13.6,
-        12.8,
-        11.4,
-        11.1,
-        12.2,
-        12.8,
-        14.1,
+        11.9,
         12.1,
+        11.8,
+        13.4,
+        13.6,
+        13.6,
+        11.2,
         12.9,
-        14.1,
-        12.8
+        12.7,
+        12.1,
+        12.3,
+        11.7,
+        11.8,
+        12.7,
+        12.2,
+        13.7,
+        13.9,
+        12.4
       ]
     },
     {
@@ -21023,80 +21180,29 @@
         "Zagreb Glavni kolodvor - Vukovar",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 18.4,
+      "avgTransferWaitMin": 18.7,
       "bestHour": 8,
-      "bestHourWaitMin": 10.7,
+      "bestHourWaitMin": 10.2,
       "hourlyWait": [
         15.0,
         14.5,
         18.3,
-        10.7,
+        10.2,
         23.8,
         15.9,
         15.4,
         24.9,
         18.1,
-        11.0,
+        12.4,
         21.2,
-        18.8,
+        18.7,
         16.2,
-        15.9,
-        17.9,
+        19.3,
+        18.6,
         23.4,
         23.9,
         16.7,
         28.7
-      ]
-    },
-    {
-      "stopName": "Sesvete-izlaz",
-      "stopKey": "45.82544,16.10951",
-      "lat": 45.825442,
-      "lon": 16.109511,
-      "routeCount": 18,
-      "routes": [
-        "212",
-        "225",
-        "261",
-        "262",
-        "263",
-        "264",
-        "270",
-        "271",
-        "272",
-        "273",
-        "274",
-        "275",
-        "277",
-        "278",
-        "280",
-        "282",
-        "283",
-        "284"
-      ],
-      "avgTransferWaitMin": 16.2,
-      "bestHour": 6,
-      "bestHourWaitMin": 11.7,
-      "hourlyWait": [
-        16.5,
-        11.7,
-        13.2,
-        20.5,
-        14.6,
-        15.6,
-        17.3,
-        18.1,
-        18.5,
-        16.3,
-        17.3,
-        18.2,
-        15.8,
-        15.3,
-        16.8,
-        15.7,
-        15.0,
-        13.8,
-        17.9
       ]
     },
     {
@@ -21127,27 +21233,78 @@
       ],
       "avgTransferWaitMin": 16.3,
       "bestHour": 18,
-      "bestHourWaitMin": 13.6,
+      "bestHourWaitMin": 13.5,
       "hourlyWait": [
-        18.5,
+        18.6,
         14.2,
-        14.8,
+        14.6,
         19.1,
-        16.8,
-        19.1,
-        18.1,
+        16.6,
+        19.3,
+        18.0,
         16.3,
         14.2,
-        14.5,
+        14.7,
         15.7,
-        16.9,
-        15.0,
-        13.6,
-        19.2,
+        16.8,
+        15.1,
+        13.5,
+        19.1,
         16.5,
-        14.8,
-        16.7,
-        16.5
+        14.7,
+        16.6,
+        16.4
+      ]
+    },
+    {
+      "stopName": "Sesvete-izlaz",
+      "stopKey": "45.82544,16.10951",
+      "lat": 45.825442,
+      "lon": 16.109511,
+      "routeCount": 18,
+      "routes": [
+        "212",
+        "225",
+        "261",
+        "262",
+        "263",
+        "264",
+        "270",
+        "271",
+        "272",
+        "273",
+        "274",
+        "275",
+        "277",
+        "278",
+        "280",
+        "282",
+        "283",
+        "284"
+      ],
+      "avgTransferWaitMin": 16.3,
+      "bestHour": 6,
+      "bestHourWaitMin": 11.7,
+      "hourlyWait": [
+        16.5,
+        11.7,
+        13.3,
+        20.7,
+        14.7,
+        15.6,
+        17.2,
+        18.1,
+        18.6,
+        16.3,
+        17.4,
+        18.3,
+        15.7,
+        15.4,
+        16.9,
+        15.7,
+        15.1,
+        13.9,
+        17.8
       ]
     },
     {
@@ -21178,27 +21335,27 @@
       ],
       "avgTransferWaitMin": 17.3,
       "bestHour": 6,
-      "bestHourWaitMin": 12.1,
+      "bestHourWaitMin": 12.0,
       "hourlyWait": [
-        17.4,
-        12.1,
-        14.0,
-        23.0,
-        15.6,
+        17.3,
+        12.0,
+        14.1,
+        23.1,
+        15.7,
         17.4,
         17.2,
         18.6,
         19.6,
         20.0,
-        17.6,
-        20.4,
+        17.7,
+        20.5,
         14.8,
-        16.4,
+        16.5,
         17.5,
         17.0,
-        17.2,
-        15.3,
-        17.5
+        17.3,
+        15.4,
+        17.4
       ]
     },
     {
@@ -21276,25 +21433,25 @@
         "Zagreb Glavni kolodvor - Virovitica",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 18.5,
+      "avgTransferWaitMin": 18.4,
       "bestHour": 17,
-      "bestHourWaitMin": 11.7,
+      "bestHourWaitMin": 12.5,
       "hourlyWait": [
         16.7,
         13.6,
         17.0,
-        15.1,
+        15.5,
         29.3,
         15.0,
         19.5,
         16.3,
         20.3,
-        17.7,
+        18.2,
         24.8,
-        20.5,
-        11.7,
-        23.6,
-        14.2,
+        20.1,
+        12.5,
+        21.8,
+        14.0,
         22.4,
         16.8,
         18.1,
@@ -21326,7 +21483,7 @@
         "Zaprešić - Vinkovci",
         "Čakovec - Zagreb Glavni kolodvor"
       ],
-      "avgTransferWaitMin": 19.0,
+      "avgTransferWaitMin": 18.9,
       "bestHour": 6,
       "bestHourWaitMin": 11.5,
       "hourlyWait": [
@@ -21337,9 +21494,9 @@
         19.0,
         20.7,
         32.1,
-        18.4,
+        21.7,
         24.4,
-        21.3,
+        17.4,
         18.4,
         15.8,
         13.1,
@@ -21376,25 +21533,25 @@
         "Zagreb Glavni kolodvor - Virovitica",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 19.1,
-      "bestHour": 18,
-      "bestHourWaitMin": 12.5,
+      "avgTransferWaitMin": 19.3,
+      "bestHour": 6,
+      "bestHourWaitMin": 12.7,
       "hourlyWait": [
         16.9,
         12.7,
         24.0,
-        17.7,
+        18.6,
         31.0,
         17.4,
         15.8,
         24.2,
         15.8,
-        13.5,
+        12.7,
         19.9,
         16.3,
-        24.4,
-        12.5,
-        13.7,
+        23.9,
+        17.0,
+        14.4,
         17.6,
         16.6,
         25.2,
@@ -21474,9 +21631,9 @@
         "Zagreb Glavni kolodvor - Vukovar",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 23.9,
+      "avgTransferWaitMin": 24.6,
       "bestHour": 13,
-      "bestHourWaitMin": 1.0,
+      "bestHourWaitMin": 0.0,
       "hourlyWait": [
         20.5,
         23.0,
@@ -21486,12 +21643,12 @@
         -1.0,
         45.0,
         21.3,
-        1.0,
+        0.0,
         -1.0,
-        10.0,
-        22.3,
-        21.0,
-        10.0,
+        15.5,
+        33.5,
+        14.0,
+        9.0,
         23.5,
         48.5,
         -1.0,
@@ -21522,77 +21679,29 @@
         "Zagreb Glavni kolodvor - Tovarnik",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 18.4,
-      "bestHour": 18,
-      "bestHourWaitMin": 8.0,
+      "avgTransferWaitMin": 18.8,
+      "bestHour": 12,
+      "bestHourWaitMin": 10.0,
       "hourlyWait": [
         15.1,
         24.1,
         16.8,
-        19.8,
+        19.3,
         19.8,
         17.9,
         13.8,
         10.0,
         13.6,
-        22.9,
+        21.7,
         15.7,
-        15.8,
-        25.7,
-        8.0,
-        10.9,
+        16.7,
+        21.0,
+        19.7,
+        12.6,
         24.0,
         19.7,
         28.5,
         28.0
-      ]
-    },
-    {
-      "stopName": "Sesvetska Sopnica",
-      "stopKey": "45.82457,16.08579",
-      "lat": 45.82457,
-      "lon": 16.08579,
-      "routeCount": 15,
-      "routes": [
-        "Harmica - Dugo Selo",
-        "Harmica - Ivanić Grad",
-        "Ivanić Grad - Savski Marof",
-        "Novoselec - Harmica",
-        "Osijek - Zagreb Glavni kolodvor",
-        "Savski Marof - Novska",
-        "Split - Osijek",
-        "Tovarnik - Zagreb Glavni kolodvor",
-        "Zagreb Glavni kolodvor - Bjelovar",
-        "Zagreb Glavni kolodvor - Koprivnica",
-        "Zagreb Glavni kolodvor - Križevci",
-        "Zagreb Glavni kolodvor - Novoselec",
-        "Zagreb Glavni kolodvor - Slavonski Brod",
-        "Zagreb Glavni kolodvor - Tovarnik",
-        "Zaprešić - Vinkovci"
-      ],
-      "avgTransferWaitMin": 19.5,
-      "bestHour": 10,
-      "bestHourWaitMin": 8.7,
-      "hourlyWait": [
-        16.9,
-        14.0,
-        19.3,
-        18.9,
-        31.0,
-        8.7,
-        15.0,
-        25.0,
-        24.7,
-        21.3,
-        22.3,
-        15.8,
-        23.6,
-        16.0,
-        12.3,
-        19.6,
-        13.6,
-        25.2,
-        27.5
       ]
     },
     {
@@ -21618,29 +21727,77 @@
         "Zagreb Glavni kolodvor - Tovarnik",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 19.8,
+      "avgTransferWaitMin": 19.6,
       "bestHour": 10,
       "bestHourWaitMin": 8.7,
       "hourlyWait": [
         20.6,
         13.8,
         16.0,
-        19.2,
+        19.7,
         22.0,
         8.7,
         18.1,
         26.7,
         23.8,
-        24.3,
+        24.8,
         21.2,
         22.6,
-        21.3,
-        21.7,
-        12.2,
+        19.7,
+        21.1,
+        11.3,
         19.8,
         14.8,
         28.8,
         -1.0
+      ]
+    },
+    {
+      "stopName": "Sesvetska Sopnica",
+      "stopKey": "45.82457,16.08579",
+      "lat": 45.82457,
+      "lon": 16.08579,
+      "routeCount": 15,
+      "routes": [
+        "Harmica - Dugo Selo",
+        "Harmica - Ivanić Grad",
+        "Ivanić Grad - Savski Marof",
+        "Novoselec - Harmica",
+        "Osijek - Zagreb Glavni kolodvor",
+        "Savski Marof - Novska",
+        "Split - Osijek",
+        "Tovarnik - Zagreb Glavni kolodvor",
+        "Zagreb Glavni kolodvor - Bjelovar",
+        "Zagreb Glavni kolodvor - Koprivnica",
+        "Zagreb Glavni kolodvor - Križevci",
+        "Zagreb Glavni kolodvor - Novoselec",
+        "Zagreb Glavni kolodvor - Slavonski Brod",
+        "Zagreb Glavni kolodvor - Tovarnik",
+        "Zaprešić - Vinkovci"
+      ],
+      "avgTransferWaitMin": 19.6,
+      "bestHour": 10,
+      "bestHourWaitMin": 8.7,
+      "hourlyWait": [
+        16.9,
+        14.0,
+        19.3,
+        18.9,
+        31.0,
+        8.7,
+        15.0,
+        25.0,
+        24.7,
+        22.2,
+        22.3,
+        15.5,
+        23.3,
+        17.5,
+        11.8,
+        19.6,
+        13.6,
+        25.2,
+        27.5
       ]
     },
     {
@@ -21666,7 +21823,7 @@
         "Zagreb Glavni kolodvor - Tovarnik",
         "Zaprešić - Vinkovci"
       ],
-      "avgTransferWaitMin": 20.3,
+      "avgTransferWaitMin": 20.2,
       "bestHour": 10,
       "bestHourWaitMin": 8.7,
       "hourlyWait": [
@@ -21679,12 +21836,12 @@
         16.4,
         26.0,
         23.4,
-        23.2,
+        23.7,
         20.0,
+        17.2,
+        25.1,
         17.5,
-        24.4,
-        20.0,
-        16.3,
+        15.4,
         19.6,
         13.6,
         25.2,
@@ -21713,29 +21870,29 @@
         "34",
         "35"
       ],
-      "avgTransferWaitMin": 5.8,
+      "avgTransferWaitMin": 5.7,
       "bestHour": 7,
-      "bestHourWaitMin": 3.7,
+      "bestHourWaitMin": 3.8,
       "hourlyWait": [
-        14.7,
-        4.9,
-        3.7,
-        4.2,
+        15.0,
         4.7,
-        4.2,
-        4.4,
-        4.2,
-        11.5,
-        9.0,
-        4.0,
-        4.1,
+        3.8,
         4.3,
-        4.6,
-        5.1,
-        5.3,
-        5.3,
+        5.0,
+        4.4,
+        4.5,
+        4.3,
+        8.1,
+        8.7,
+        4.2,
+        4.3,
+        4.3,
+        4.9,
+        5.4,
+        5.4,
+        5.4,
         5.2,
-        7.2
+        7.3
       ]
     },
     {
@@ -21760,29 +21917,29 @@
         "34",
         "35"
       ],
-      "avgTransferWaitMin": 5.9,
+      "avgTransferWaitMin": 5.8,
       "bestHour": 7,
       "bestHourWaitMin": 3.8,
       "hourlyWait": [
-        15.0,
-        5.0,
+        15.4,
+        4.9,
         3.8,
-        4.1,
-        4.6,
         4.2,
-        4.4,
-        4.2,
-        12.2,
-        9.2,
-        4.1,
-        4.1,
+        4.8,
         4.3,
-        4.6,
-        5.1,
-        5.3,
-        5.4,
+        4.5,
+        4.3,
+        9.4,
+        8.8,
+        4.2,
+        4.2,
+        4.3,
+        4.8,
         5.2,
-        7.6
+        5.5,
+        5.5,
+        5.3,
+        7.2
       ]
     },
     {
@@ -21807,29 +21964,29 @@
         "34",
         "35"
       ],
-      "avgTransferWaitMin": 5.9,
+      "avgTransferWaitMin": 5.8,
       "bestHour": 7,
-      "bestHourWaitMin": 3.9,
+      "bestHourWaitMin": 4.1,
       "hourlyWait": [
-        13.9,
-        5.2,
-        3.9,
+        14.2,
+        5.0,
         4.1,
-        4.5,
-        4.1,
-        4.4,
         4.3,
-        12.9,
-        9.3,
-        4.0,
-        4.0,
+        4.8,
+        4.3,
+        4.6,
+        4.4,
+        9.7,
+        9.1,
+        4.1,
         4.2,
-        4.5,
-        5.1,
+        4.3,
+        4.7,
         5.4,
         5.4,
-        5.2,
-        7.6
+        5.5,
+        5.3,
+        7.3
       ]
     },
     {
@@ -21856,27 +22013,27 @@
       ],
       "avgTransferWaitMin": 5.9,
       "bestHour": 7,
-      "bestHourWaitMin": 3.5,
+      "bestHourWaitMin": 3.9,
       "hourlyWait": [
-        13.9,
-        5.2,
-        3.5,
-        4.1,
-        4.5,
-        4.1,
-        4.3,
-        4.3,
-        13.8,
-        9.4,
-        4.0,
-        4.0,
+        14.2,
+        5.0,
+        3.9,
         4.2,
+        4.8,
+        4.3,
         4.5,
-        5.2,
+        4.3,
+        10.1,
+        9.4,
+        4.1,
+        4.1,
+        4.3,
+        4.7,
+        5.4,
         5.4,
         5.5,
-        5.2,
-        7.5
+        5.3,
+        7.7
       ]
     }
   ]

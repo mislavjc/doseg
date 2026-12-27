@@ -23,12 +23,12 @@
       "headsign": "Jarun",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 52.5,
       "peakRangeMin": [
-        30,
-        30
+        51,
+        54
       ],
-      "allDayHeadwayMin": 41.1
+      "allDayHeadwayMin": 50.0
     },
     {
       "broj": "134",
@@ -414,9 +414,9 @@
     ]
   },
   "reach": {
-    "stations15": 64,
-    "stations30": 237,
-    "stations45": 451
+    "stations15": 65,
+    "stations30": 238,
+    "stations45": 453
   },
   "prevSlug": "planinska-20",
   "nextSlug": "podbrezje"

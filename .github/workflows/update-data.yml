@@ -8,7 +8,7 @@ on:
 concurrency: gtfs-refresh
 
 permissions:
-  actions: write # dispatch ci.yml on the refresh branch
+  actions: write # dispatch ci.yml on the refresh branch, and deploy.yml after a data merge
   contents: write
   pull-requests: write
   issues: write
@@ -76,6 +76,7 @@ jobs:
           echo "RAIL_SHA=$RAIL_SHA" >> "$GITHUB_ENV"
 
       - name: Sync live routing every day regardless of page generation
+        id: sync
         uses: appleboy/ssh-action@v1
         env:
           ZET_SHA: ${{ steps.select.outputs.zet_sha }}
@@ -130,6 +131,7 @@ jobs:
         run: echo "::warning::Live routing synced. Pages still pending; Monday will compare eligible feeds with main and generate a review."
 
       - name: Regenerate page data on server
+        id: regen
         if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'true'
         uses: appleboy/ssh-action@v1
         env:
@@ -158,13 +160,50 @@ jobs:
           python3 scripts/gtfs_roll.py publish "${{ steps.diff.outputs.branch }}" \
             "${{ steps.diff.outputs.date }}" "${{ steps.validate.outputs.last_date }}" "${{ steps.validate.outputs.trips }}"
 
+      # Off switch: gh variable set DATA_AUTO_PUBLISH --body off
+      # Only unset or "on" publishes. docs/data-publishing.md has the rules and the revert.
+      - name: Merge the data PR this run generated
+        id: merge
+        if: >-
+          (vars.DATA_AUTO_PUBLISH == '' || vars.DATA_AUTO_PUBLISH == 'on') &&
+          (steps.diff.outputs.pending == 'true' ||
+          (steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'true'))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SYNC: ${{ steps.sync.outcome }}
+          REGEN: ${{ steps.regen.outcome }}
+          ZET_SHA: ${{ steps.select.outputs.zet_sha }}
+        run: python3 scripts/publish_data.py merge "$ZET_SHA" "$RAIL_SHA"
+
+      # A merge made with GITHUB_TOKEN starts no push workflows, so start them here.
+      - name: Deploy the merged data and verify the public site
+        if: steps.merge.outputs.merged != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MERGED: ${{ steps.merge.outputs.merged }}
+          PREVIOUS: ${{ steps.merge.outputs.previous }}
+        run: |
+          gh workflow run deploy.yml --ref main
+          python3 scripts/publish_data.py verify "$MERGED" "$PREVIOUS"
+
+      - name: Run CI on main after the data merge
+        if: "!cancelled() && steps.merge.outputs.merged != ''"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run ci.yml --ref main
+
       - name: Open or refresh failed roll issue
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MERGED: ${{ steps.merge.outputs.merged }}
+          PREVIOUS: ${{ steps.merge.outputs.previous }}
         run: |
           TITLE="GTFS refresh needs attention"
-          BODY="Refresh failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check the ZET download, feed validation, graph sync, generation and refresh PR CI. Graph and pages may differ."
+          BODY="Refresh failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check the ZET download, feed validation, graph sync, generation, refresh PR CI and publication. Graph and pages may differ."
+          if [ -n "$MERGED" ]; then
+            BODY="$BODY Data merged as $MERGED but not confirmed live; previous published commit $PREVIOUS. Revert steps: docs/data-publishing.md."
+          fi
           issue=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number')
           if [ -n "$issue" ]; then
             gh issue comment "$issue" --body "$BODY"

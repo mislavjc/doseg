@@ -14,6 +14,7 @@ import { cityScore } from "@/lib/district-scores"
 import { districtContains, loadDistricts } from "@/lib/district-at"
 import type { DistrictFeature } from "@/lib/district-at"
 import { fastDistKm } from "@/lib/geo"
+import { formatHrDate } from "@/lib/hr-date"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadLineIndex, readHeroMeta } from "@/lib/line-data"
 import type { LineHeroMeta } from "@/lib/line-data"
@@ -102,6 +103,8 @@ export interface KvartData {
   bestPoint: { lat: number; lon: number }
   commute: Array<CommuteRow>
   within30: number
+  /** The service day the trips were timed on. */
+  commuteDate: string
   lines: Array<KvartLine>
   poi: Array<PoiCat>
   promjene: Array<KvartPromjena>
@@ -216,7 +219,11 @@ function buildCommute(name: string) {
       commute.sort((a, b) => a.min - b.min)
     }
   }
-  return { commute, within30 }
+  return {
+    commute,
+    within30,
+    commuteDate: tm ? formatHrDate(tm.date) : "",
+  }
 }
 
 const byNum = (a: KvartLine, b: KvartLine) => Number(a.broj) - Number(b.broj)
@@ -294,7 +301,7 @@ function loadKvartImpl(slug: string): KvartData | null {
   const cityAvgScore = cityScore(all)
   const bars = buildBars(all, d, cityAvgScore)
 
-  const { commute, within30 } = buildCommute(d.name)
+  const { commute, within30, commuteDate } = buildCommute(d.name)
 
   const { lines, tramCount, busCount, nightLines } = buildLines(d)
 
@@ -350,6 +357,7 @@ function loadKvartImpl(slug: string): KvartData | null {
     bestPoint: d.bestPoint,
     commute,
     within30,
+    commuteDate,
     lines,
     poi,
     promjene,

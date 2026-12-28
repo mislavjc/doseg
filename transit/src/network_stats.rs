@@ -299,7 +299,7 @@ fn busiest_pattern(graph: &TransitGraphJson, group: &RouteGroup) -> usize {
 }
 
 // ---------------------------------------------------------------------------
-// 1.1 Hourly departure counts (24 buckets, summed across all patterns)
+// 1.1 Departures per clock hour, summed across all patterns; 24:30 counts as 0
 // ---------------------------------------------------------------------------
 
 fn compute_hourly_departures(
@@ -310,7 +310,7 @@ fn compute_hourly_departures(
     let mut hours = [0u64; 24];
     for &pi in &group.pattern_indices {
         for &dep in &graph.patterns[pi].departures {
-            let h = ((dep / 3600.0).floor() as usize).min(23);
+            let h = (dep / 3600.0).floor() as usize % 24;
             hours[h] += 1;
         }
     }

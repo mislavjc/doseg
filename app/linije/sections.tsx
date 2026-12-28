@@ -25,12 +25,13 @@ import {
   MODE_ADJ,
   MODE_NOUN,
   cap,
-  clockTime,
   departureTerminals,
   depotNote,
   downstreamTerminal,
   everRuns,
+  firstAndLast,
   introText,
+  nightAnswer,
   numberWord,
   peakRange,
   plural,
@@ -200,7 +201,7 @@ export function Cinjenice({ data }: { data: LinePageData }) {
             />
             <FactRow
               label="prvi i zadnji polazak"
-              value={`${clockTime(data.stats.firstDeparture)} · ${clockTime(data.stats.lastDeparture)}`}
+              value={firstAndLast(data).join(" · ")}
             />
           </>
         ) : (
@@ -390,21 +391,18 @@ export function buildFaq(data: LinePageData): Array<FaqItem> {
     }
   }
   const noun = MODE_NOUN[data.mode]
-  items.push({
-    q: `Koliko često vozi linija ${data.broj}?`,
-    a: frequencyAnswer(data),
-    className,
-  })
-
-  const [lastH] = data.stats.lastDeparture.split(":").map(Number)
-  const night = lastH >= 24 || lastH < 4
-  items.push({
-    q: `Vozi li ${data.broj} noću?`,
-    a: night
-      ? `Da, zadnji polazak s terminala ${data.terminals[0]} je u ${clockTime(data.stats.lastDeparture)}.`
-      : `Ne. Zadnji polazak s terminala ${data.terminals[0]} je u ${clockTime(data.stats.lastDeparture)}, prvi sljedeći u ${clockTime(data.stats.firstDeparture)}.`,
-    className,
-  })
+  items.push(
+    {
+      q: `Koliko često vozi linija ${data.broj}?`,
+      a: frequencyAnswer(data),
+      className,
+    },
+    {
+      q: `Vozi li ${data.broj} noću?`,
+      a: nightAnswer(data),
+      className,
+    }
+  )
 
   // Tram transfer — only when the line actually meets daytime trams (the
   // generator already excludes night trams from interchange data).

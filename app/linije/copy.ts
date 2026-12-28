@@ -174,6 +174,54 @@ function firstLastOfRows(rows: Array<Array<HourRow>>): [number, number] | null {
   return mins.length > 0 ? [Math.min(...mins), Math.max(...mins)] : null
 }
 
+/** Departures before 3:00 belong to the night that is ending, whichever way
+ *  the feed writes them (24:30, or 0:30 on the next service day). */
+const DAY_START = 3 * 60
+
+/** First and last weekday departure of one direction, as minutes from
+ *  midnight; past midnight counts on from 1440. Null when it does not run. */
+function weekdaySpan(
+  data: Pick<LinePageData, "timetable">,
+  direction: number
+): [number, number] | null {
+  const mins = flatDepartures(data.timetable.radniDan[direction] ?? []).map(
+    (t) => (t < DAY_START ? t + 1440 : t)
+  )
+  return mins.length > 0 ? [Math.min(...mins), Math.max(...mins)] : null
+}
+
+/** "4:01" and "23:20" for the first direction, the one the page describes. */
+export function firstAndLast(data: LinePageData): [string, string] {
+  const { firstDeparture, lastDeparture } = data.stats
+  const span = weekdaySpan(data, 0)
+  // The stats take a 0:30 run at the start of the service day for the first.
+  return span && Number(firstDeparture.split(":")[0]) * 60 < DAY_START
+    ? [clockFromMin(span[0]), clockFromMin(span[1])]
+    : [clockTime(firstDeparture), clockTime(lastDeparture)]
+}
+
+/** Whether the line runs at night, from both ends: on a third of the lines the
+ *  last departures of the two directions fall on different sides of midnight. */
+export function nightAnswer(data: LinePageData): string {
+  const terminals = departureTerminals(data)
+  const ends = data.directions.flatMap((_, i) => {
+    const span = weekdaySpan(data, i)
+    return span
+      ? [{ terminal: terminals[i], first: span[0], last: span[1] }]
+      : []
+  })
+  const times = (key: "first" | "last") =>
+    ends
+      .map((end) => `s terminala ${end.terminal} u ${clockFromMin(end[key])}`)
+      .join(", a ")
+  const lead = data.isNight
+    ? "Da."
+    : ends.some((end) => end.last >= 1440)
+      ? "Samo kratko iza ponoći."
+      : "Ne."
+  return `${lead} Radnim danom zadnji polazak je ${times("last")}. Prvi je ${times("first")}.`
+}
+
 /** Service hours for one-line summaries (the OG card), honest for lines with
  *  no weekday service: never "0:00 - 0:00". */
 export function serviceSpan(data: LinePageData): string {
@@ -190,7 +238,7 @@ export function serviceSpan(data: LinePageData): string {
       ? `vikendom ${clockFromMin(fl[0])} - ${clockFromMin(fl[1])}`
       : "samo vikendom"
   }
-  return `${clockTime(data.stats.firstDeparture)} - ${clockTime(data.stats.lastDeparture)}`
+  return firstAndLast(data).join(" - ")
 }
 
 /**
@@ -327,8 +375,7 @@ export function introText(data: LinePageData): string {
   }
 
   const range = peakRange(data)
-  const first = clockTime(data.stats.firstDeparture)
-  const last = clockTime(data.stats.lastDeparture)
+  const [first, last] = firstAndLast(data)
   const tail = `Prvi ${noun} s terminala ${departureTerminals(data)[0]} kreće u ${first}, zadnji u ${last}, a od kraja do kraja vozi ${trajanje} ${krozStanica}.`
   if (range) {
     const [lo, hi] = range

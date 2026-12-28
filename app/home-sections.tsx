@@ -315,8 +315,8 @@ export function TrazenoSection({ stopSlugs }: { stopSlugs: Set<string> }) {
   })
   return (
     <Section width="article" className="pb-0 sm:pb-0">
-      <Eyebrow>iz stvarnih google upita · zadnjih 28 dana</Eyebrow>
-      <Hook className="mt-4">Ljudi upravo traže.</Hook>
+      <Eyebrow>iz stvarnih google upita</Eyebrow>
+      <Hook className="mt-4">Ljudi traže i ovo.</Hook>
       <ul className="pt-4">
         {items.map((t) => (
           <li key={t.href}>

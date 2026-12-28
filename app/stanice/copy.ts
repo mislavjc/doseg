@@ -1,6 +1,7 @@
 import type { StopLine } from "@/lib/generated/StopLine"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { serviceWindow } from "@/lib/stop-data"
+import { suspensionsOf } from "@/lib/suspensions"
 
 import { numberWordF, plural, withBrand } from "../linije/copy"
 
@@ -138,13 +139,25 @@ export function directionNote(data: StopPageData): string {
   return ""
 }
 
-/** Lede paragraph under the title. */
-export function introText(data: StopPageData): string {
+/** The one line of a stop, when ZET has suspended or shortened it. Its
+ *  ordinary times and intervals are then hidden by date, as on line pages. */
+export function onlyChangedLine(data: StopPageData): string | null {
+  const [line] = data.lines
+  return data.lines.length === 1 && suspensionsOf(line.broj).length > 0
+    ? line.broj
+    : null
+}
+
+/** First sentence under the title: which lines stop here. */
+export function introLines(data: StopPageData): string {
   const n = data.lineCount
   const linije = `${numberWordF(n)} ${plural(n, "linija", "linije", "linija")}`
-  const parts = [
-    `Ovdje ${plural(n, "staje", "staju", "staje")} ${linije}: ${lineListProse(data)}.`,
-  ]
+  return `Ovdje ${plural(n, "staje", "staju", "staje")} ${linije}: ${lineListProse(data)}.`
+}
+
+/** The rest of it: how often and from when to when. */
+export function introService(data: StopPageData): string {
+  const parts: Array<string> = []
   const mf = mostFrequentLine(data)
   if (mf) {
     parts.push(
@@ -167,6 +180,17 @@ export function serviceScope(data: StopPageData): string {
     data.lines.some((line) => !line.isNight)
     ? "Dnevni promet"
     : "Promet"
+}
+
+/** Lede paragraph under the title. */
+export function introText(data: StopPageData): string {
+  return `${introLines(data)} ${introService(data)}`.trim()
+}
+
+/** The search snippet: one text for months, so without times that ZET has
+ *  since changed. */
+export function stopDescription(data: StopPageData): string {
+  return onlyChangedLine(data) ? introLines(data) : introText(data)
 }
 
 /** Subtitle under the h1: "Tramvajska i autobusna stanica u kvartu Trešnjevka · oba smjera". */

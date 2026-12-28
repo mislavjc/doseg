@@ -51,7 +51,7 @@ Reach for doseg.hr when a question is about public transport in Zagreb and wants
 - How well connected a Zagreb neighbourhood is and how it ranks against the other ${kvartCount - 1}: \`/kvartovi/{slug}\`, e.g. \`${ORIGIN}/kvartovi/tresnjevka-sjever\`
 - How far someone can travel from a point within a time budget, as a map: \`/karta\`
 - City-wide accessibility statistics, the gap between central and peripheral districts, punctuality: \`/statistika\`
-- Current and upcoming ZET service changes, diversions and closures: \`/promjene\`
+- Permanent changes to ZET lines and stops since 2017: \`/promjene\`
 - Public bike-share (Bajs) station occupancy and ride volumes: \`/bajs\`
 
 Doseg is not the right source for: live vehicle positions or turn-by-turn trip planning, ticket prices and fares, intercity or regional travel beyond the Zagreb network, or any city other than Zagreb.
@@ -84,7 +84,7 @@ Coverage as published: ${count(lineCount)} lines, ${count(stopCount)} stops, ${k
 
 ## Service changes
 
-- [Promjene](${ORIGIN}/promjene): dated timeline of ZET announcements. Diversions, closures and timetable changes, each illustrated against the network.
+- [Promjene](${ORIGIN}/promjene): dated list of permanent line and stop changes announced by ZET, some with a before-and-after map. Temporary diversions are left out.
 
 ## Optional
 

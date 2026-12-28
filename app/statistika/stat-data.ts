@@ -1,7 +1,10 @@
 import { join } from "node:path"
 import { getDataDir } from "@/lib/data-dir"
 import { cityScore } from "@/lib/district-scores"
+import { plural } from "@/app/linije/copy"
 import { fmtHR } from "@/lib/format"
+import type { LineMode } from "@/lib/generated/LineMode"
+import { loadLineIndex } from "@/lib/line-data"
 import { readJsonCached } from "@/lib/page-data"
 import type {
   District as DistrictScore,
@@ -349,6 +352,21 @@ export function computeFrequencyInsights(data: ScoreData) {
   }
 }
 
+/** How often one daytime line of a mode comes in the peak, in minutes: the
+ *  middle half of the lines, from the line pages. */
+export function peakHeadways(mode: LineMode): [number, number] | null {
+  const minutes = loadLineIndex()
+    .lines.filter((l) => l.mode === mode && !l.isNight)
+    .flatMap((l) => l.peakHeadwayMin ?? [])
+    .toSorted((a, b) => a - b)
+  if (minutes.length === 0) {
+    return null
+  }
+  const at = (share: number) =>
+    Math.round(minutes[Math.floor((minutes.length - 1) * share)])
+  return [at(0.25), at(0.75)]
+}
+
 export const TRAM_SPEED_KMH = 15
 export const BUS_SPEED_KMH = 25
 export const TRAIN_SPEED_KMH = 40
@@ -603,16 +621,24 @@ function findMatrixGaps(
   usedNames: Set<string>
 ): Array<ConnectivityGap> {
   const gaps: Array<ConnectivityGap> = []
-  const pairs: Array<{ from: string; to: string; time: number }> = []
+  const pairs: Array<{
+    from: string
+    to: string
+    time: number
+    transfers: number
+  }> = []
   const n = travelMatrix.districts.length
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      const t = Math.max(travelMatrix.matrix[i][j], travelMatrix.matrix[j][i])
+      const { matrix, transferMatrix, districts } = travelMatrix
+      const [a, b] = matrix[i][j] >= matrix[j][i] ? [i, j] : [j, i]
+      const t = matrix[a][b]
       if (t > 80) {
         pairs.push({
-          from: travelMatrix.districts[i],
-          to: travelMatrix.districts[j],
+          from: districts[a],
+          to: districts[b],
           time: t,
+          transfers: transferMatrix[a][b],
         })
       }
     }
@@ -628,9 +654,8 @@ function findMatrixGaps(
     }
     gaps.push({
       severity: p.time > 100 ? "critical" : "warning",
-      issue: `${p.from} \u2194 ${p.to}: ${Math.round(p.time)} min putovanja`,
-      impact:
-        "Nema izravne veze - zahtijeva presjedanje kroz centar, što udvostručuje vrijeme putovanja",
+      issue: `${p.from} \u2192 ${p.to}: ${Math.round(p.time)} min putovanja`,
+      impact: `Najbrži put s polaskom između 8 i 9 h, ${p.transfers === 0 ? "bez presjedanja" : `uz ${p.transfers} ${plural(p.transfers, "presjedanje", "presjedanja", "presjedanja")}`}`,
       recommendation:
         "Razmotriti dijagonalnu ili kružnu liniju koja povezuje rubne kvartove bez prolaska kroz centar",
     })
@@ -659,8 +684,7 @@ function computeConnectivityGaps(
     gaps.push({
       severity: "warning",
       issue: `${d.name} (${fmtPop(d.population ?? 0)} stan.) nema tramvajsku vezu`,
-      impact:
-        "Oslanja se isključivo na autobusne linije koje su sporije i manje pouzdane od tramvaja",
+      impact: "Kroz kvart ne vozi nijedna tramvajska linija",
       recommendation:
         "Produljenje tramvajske mreže ili uvođenje BRT linije s prioritetom na prometnicama",
     })

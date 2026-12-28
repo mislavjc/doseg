@@ -147,7 +147,8 @@ export function Matrica({ data }: { data: KvartData }) {
         eyebrow="matrica putovanja"
         hook="Koliko grada ti je nadohvat?"
       >
-        Vrijeme javnim prijevozom do svakog drugog kvarta u jutarnjoj špici.{" "}
+        Najbrži put do svakog drugog kvarta radnim danom, s polaskom između 8 i
+        9 h.{" "}
         <strong className="font-bold text-ink">
           {data.within30} od {data.total - 1} kvartova unutar 30 min.
         </strong>
@@ -183,7 +184,8 @@ export function Matrica({ data }: { data: KvartData }) {
           </Link>
         ))}
         <MonoLabel className="mt-2.5 block">
-          tamnije = bliže · iz najpovezanije točke kvarta
+          tamnije = bliže · iz najpovezanije točke kvarta · vozni red za{" "}
+          {data.commuteDate}
         </MonoLabel>
       </div>
     </>
@@ -325,7 +327,7 @@ export function OvisiOAdresi({ data }: { data: KvartData }) {
   return (
     <>
       <SectionHeader eyebrow="ovisi o adresi" hook="Nije svuda jednako.">
-        Kvart nije ujednačen: uz prugu dosegneš puno, na rubu znatno manje.
+        Kvart nije ujednačen: doseg ovisi o tome s koje adrese krećeš.
       </SectionHeader>
       <MonoLabel className="block">
         dostupnih dijelova grada (mrežnih ćelija) za 30 min, ovisno o adresi
@@ -357,7 +359,7 @@ export function OvisiOAdresi({ data }: { data: KvartData }) {
         </span>
       </div>
       <MonoLabel className="block">
-        rub kvarta → uz prugu · do najbliže stanice prosječno{" "}
+        najslabija → najbolja točka · do najbliže stanice prosječno{" "}
         {data.avgNearestStopM} m · {data.desertPct}% pustinja
       </MonoLabel>
     </>
@@ -504,7 +506,7 @@ export function buildFaq(data: KvartData): Array<FaqItem> {
       ? [
           {
             q: `Koliko traje put do drugih kvartova?`,
-            a: `Najbrže do kvarta ${top.name} (${top.min} min). Ukupno ${data.within30} od ${data.total - 1} kvartova dosegneš javnim prijevozom za 30 minuta.`,
+            a: `Najbrže do kvarta ${top.name} (${top.min} min). Ukupno ${data.within30} od ${data.total - 1} kvartova dosegneš za 30 minuta, ako radnim danom kreneš između 8 i 9 h.`,
           },
         ]
       : []),

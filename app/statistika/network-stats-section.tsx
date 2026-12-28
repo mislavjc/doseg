@@ -240,13 +240,12 @@ function NetworkOverview({ data }: { data: NetworkStatsOutput }) {
 
       <NetworkOverviewCards data={data} />
       <Insight>
-        Tramvaji čine samo {tramPct}% prijeđenih kilometara, ali su srce mreže -
-        kvartovi s tramvajskim linijama postižu u prosjeku{" "}
+        Tramvaji čine samo {tramPct}% prijeđenih kilometara, a kvartovi s
+        tramvajskim linijama postižu u prosjeku{" "}
         <strong>
           {tramLead} {plural(tramLead, "bod", "boda", "bodova")} više
         </strong>{" "}
-        od onih bez. Od slijepih stanica, {deadEndBusPct}% su autobusne -
-        poremećaj na jednoj liniji ostavlja te putnike bez alternative.
+        od onih bez. Od slijepih stanica, {deadEndBusPct}% su autobusne.
       </Insight>
     </div>
   )
@@ -593,16 +592,16 @@ function RouteQualityInsight({
         {insights.fastest && insights.slowest && (
           <>
             {" "}
-            Korelacija je jasna: linije s većim razmakom stajališta voze brže.{" "}
+            Najbrži je{" "}
             <strong className="font-medium text-ink">
-              Tramvaj {insights.fastest.name}
+              tramvaj {insights.fastest.name}
             </strong>{" "}
-            ({Math.round(insights.fastest.spacing)} m razmak) postiže{" "}
-            {fmtHR(insights.fastest.speed, 1)} km/h, dok{" "}
+            ({Math.round(insights.fastest.spacing)} m između stajališta) s{" "}
+            {fmtHR(insights.fastest.speed, 1)} km/h, a najsporiji{" "}
             <strong className="font-medium text-ink">
               tramvaj {insights.slowest.name}
             </strong>{" "}
-            ({Math.round(insights.slowest.spacing)} m) ide samo{" "}
+            ({Math.round(insights.slowest.spacing)} m) s{" "}
             {fmtHR(insights.slowest.speed, 1)} km/h.
           </>
         )}
@@ -898,17 +897,16 @@ function WeekendAsymmetryInsight({
     <Insight>
       {weekdayTrams.length > 0 && (
         <>
-          Tramvajske linije <strong>{weekdayTrams.join(", ")}</strong> potpuno
-          nestaju vikendom - ZET ih zamjenjuje drugačijim voznim redom.
+          Tramvajske linije <strong>{weekdayTrams.join(", ")}</strong> ne voze
+          vikendom.
         </>
       )}
       {topAsymmetric.length > 0 && (
         <>
           {" "}
           Linija {topAsymmetric[0].name} ima {topAsymmetric[0].outboundTrips}{" "}
-          polazaka u jednom smjeru, ali samo {topAsymmetric[0].inboundTrips} u
-          drugom - vjerojatno ekspresna varijanta koja se vraća pod drugim
-          brojem linije.
+          polazaka u jednom smjeru, a {topAsymmetric[0].inboundTrips} u drugom
+          (svi dani u voznom redu zajedno).
         </>
       )}
     </Insight>
@@ -1199,9 +1197,7 @@ function ServiceSpanInsight({ span }: { span: ServiceSpan }) {
           )}{" "}
           uslugu prije 23:00.
         </>
-      )}{" "}
-      Ako propustite zadnji polazak, na velikom dijelu mreže nemate alternativu
-      osim taksija.
+      )}
     </Insight>
   )
 }
@@ -1505,12 +1501,11 @@ function PulseInsight({
         <strong>
           {pulsedCount} od {hubs.length}
         </strong>{" "}
-        analiziranih čvorišta (prosječno čekanje na presjedanje &lt;5 min u
-        vršnom satu). Najbolje sinkronizirano čvorište je{" "}
-        <strong>{bestHub.stopName}</strong> s prosječnim čekanjem od samo{" "}
-        {fmtHR(bestHub.avgTransferWaitMin, 1)} minuta. Ukupni prosjek od{" "}
-        {fmtHR(avgWait, 1)} minuta sugerira da postoji određena koordinacija,
-        ali ne sustavni pulse.
+        analiziranih čvorišta (prosječno čekanje na presjedanje kraće od 5 min u
+        njihovu najboljem satu). Najbolje sinkronizirano čvorište je{" "}
+        <strong>{bestHub.stopName}</strong> s prosječnim čekanjem od{" "}
+        {fmtHR(bestHub.avgTransferWaitMin, 1)} minuta. Prosjek svih je{" "}
+        {fmtHR(avgWait, 1)} minuta.
       </Insight>
     )
   }
@@ -1518,10 +1513,8 @@ function PulseInsight({
     <Insight>
       Zagreb ne koristi pulse scheduling - prosječno čekanje na presjedanje na
       velikim čvorištima iznosi <strong>{fmtHR(avgWait, 1)} minuta</strong>.
-      Presjedanja su uglavnom prepuštena slučaju, što je tipično za mreže s
-      kratkim intervalima. Najbolje sinkronizirano čvorište je{" "}
-      <strong>{bestHub.stopName}</strong> s prosječnim čekanjem od{" "}
-      {fmtHR(bestHub.avgTransferWaitMin, 1)} minuta.
+      Najbolje sinkronizirano čvorište je <strong>{bestHub.stopName}</strong> s
+      prosječnim čekanjem od {fmtHR(bestHub.avgTransferWaitMin, 1)} minuta.
     </Insight>
   )
 }

@@ -117,7 +117,7 @@ echo "worker \${w:-NOT ATTACHED}"; echo "server \${h:-NO ANSWER}"
 [ -n "$h" ] && [ -n "$w" ] && { [ "$w" = "$h" ] && echo "copies current" || echo "copies stale: run block 1"; }
 for p in / /linije /linije/109 /linije/8 /stanice/kvaternikov-trg /karta /robots.txt /doseg-mark.png; do
   curl -s -m 30 -o /dev/null -D /tmp/h -H 'Accept: text/html' -w "$p %{http_code} %{time_total}s " "https://doseg.hr$p"
-  grep -i '^x-doseg-fallback' /tmp/h | tr -d '\\r' || echo "from the server"
+  f=$(grep -i '^x-doseg-fallback' /tmp/h | tr -d '\\r'); echo "\${f:-from the server}"
 done` })
 return { routes, check: check.output }
 ```

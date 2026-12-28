@@ -18,6 +18,7 @@ the bytes came from ZET.
 ZET sometimes answers 429 even when asked every 30 s, probably because Workers
 share outgoing addresses. A copy past its fresh time is then served with its real
 `X-Fetched-At` until its held time runs out; after that ZET's error is passed on.
+The same copy is served when ZET takes longer than 3 s.
 Each Cloudflare location keeps its own copy and leaves 10 s between requests to
 ZET. Every answer from ZET is logged with its status in Workers Logs.
 

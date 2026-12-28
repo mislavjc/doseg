@@ -128,6 +128,38 @@ it("leaves ZET alone for 10s after a refusal, then recovers", async () => {
   expect(zet).toHaveBeenCalledTimes(3)
 })
 
+it("serves the held copy after 3s when ZET is slow, and keeps the late answer", async () => {
+  await call(LIVE)
+  await later(30)
+  zet.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        setTimeout(() => resolve(new Response(bytes.slice())), 6000)
+      })
+  )
+  let status = 0
+  const work: Array<Promise<unknown>> = []
+  const slow = relay
+    .fetch(new Request(HOST + LIVE), null, {
+      waitUntil: (job) => {
+        work.push(job)
+      },
+    })
+    .then((response) => {
+      ;({ status } = response)
+      return fetchedAgo(response.headers)
+    })
+  await later(2.9)
+  expect(status).toBe(0)
+  await later(0.1)
+  expect(await slow).toBe(33)
+  expect(status).toBe(200)
+  await later(3)
+  await Promise.all(work)
+  expect(fetchedAgo((await call(LIVE)).headers)).toBe(0)
+  expect(zet).toHaveBeenCalledTimes(2)
+})
+
 it("stops serving a held copy after 5 minutes and passes the error on", async () => {
   await call(LIVE)
   zet.mockImplementation(refuse(429))

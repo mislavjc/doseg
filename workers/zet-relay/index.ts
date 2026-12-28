@@ -33,6 +33,9 @@ const FEEDS = new Map<string, Feed>([
 ])
 
 const HEADERS_TIMEOUT = 10_000
+/** How long ZET may take before a caller gets the held copy: the site itself
+ * gives up on the relay after 5 s. */
+const HELD_AFTER_MS = 3000
 /** Seconds between requests to ZET from one Cloudflare location. */
 const SPACING = 10
 /** How long a caller without any copy waits for one already on its way. */
@@ -42,6 +45,11 @@ const WAIT_MS = 500
 interface Context {
   waitUntil: (work: Promise<unknown>) => void
 }
+
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms)
+  })
 
 const age = (copy: Response) =>
   Math.floor(Date.now() / 1000) - Number(copy.headers.get("X-Fetched-At"))
@@ -102,9 +110,7 @@ async function copyOnItsWay(
 ): Promise<Response | undefined> {
   for (let step = 0; step < WAIT_STEPS; step += 1) {
     // oxlint-disable-next-line no-await-in-loop -- waiting is the point
-    await new Promise((resolve) => {
-      setTimeout(resolve, WAIT_MS)
-    })
+    await sleep(WAIT_MS)
     // oxlint-disable-next-line no-await-in-loop -- one look per step
     const copy = await cache.match(key)
     if (copy) {
@@ -138,7 +144,24 @@ async function answer(
       headers: { "Cache-Control": `public, max-age=${SPACING}` },
     })
   )
-  const latest = await fromZet(feed)
+  const asking = fromZet(feed)
+  if (held) {
+    const slow = await Promise.race([
+      asking.then(() => false),
+      sleep(HELD_AFTER_MS).then(() => true),
+    ])
+    if (slow) {
+      const keep = async () => {
+        const late = await asking
+        if (late.ok) {
+          await cache.put(key, late)
+        }
+      }
+      ctx.waitUntil(keep().catch(() => {}))
+      return held
+    }
+  }
+  const latest = await asking
   if (!latest.ok) {
     return held ?? latest
   }

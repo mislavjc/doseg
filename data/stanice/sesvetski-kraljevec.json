@@ -11,8 +11,8 @@
   "busLines": [
     "269"
   ],
-  "firstDeparture": "4:31",
-  "lastDeparture": "1:06",
+  "firstDeparture": "4:11",
+  "lastDeparture": "1:05",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,9 +25,9 @@
       "peakHeadwayMin": 12.0,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
-      "allDayHeadwayMin": 17.2
+      "allDayHeadwayMin": 17.1
     }
   ],
   "neighbors": [

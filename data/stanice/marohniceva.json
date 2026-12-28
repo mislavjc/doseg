@@ -12,7 +12,7 @@
     "107",
     "108"
   ],
-  "firstDeparture": "5:00",
+  "firstDeparture": "4:27",
   "lastDeparture": "23:25",
   "directionGroups": 2,
   "lines": [
@@ -23,7 +23,7 @@
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.7,
+      "peakHeadwayMin": 15.8,
       "peakRangeMin": [
         15,
         15
@@ -37,12 +37,12 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 20.0,
+      "peakHeadwayMin": 18.8,
       "peakRangeMin": [
-        20,
-        20
+        18,
+        19
       ],
-      "allDayHeadwayMin": 140.0
+      "allDayHeadwayMin": 139.4
     }
   ],
   "neighbors": [

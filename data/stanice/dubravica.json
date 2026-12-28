@@ -17,8 +17,8 @@
     "176",
     "177"
   ],
-  "firstDeparture": "4:36",
-  "lastDeparture": "1:59",
+  "firstDeparture": "4:30",
+  "lastDeparture": "1:45",
   "directionGroups": 2,
   "lines": [
     {
@@ -33,7 +33,7 @@
         36,
         39
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 34.0
     },
     {
       "broj": "122",
@@ -72,7 +72,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 35.2
+      "allDayHeadwayMin": 35.8
     },
     {
       "broj": "172",
@@ -81,12 +81,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.3,
+      "peakHeadwayMin": 9.8,
       "peakRangeMin": [
-        7,
-        9
+        9,
+        12
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 12.9
     },
     {
       "broj": "176",
@@ -95,12 +95,12 @@
       "headsign": "G. Bistra",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 22.0,
+      "peakHeadwayMin": 36.7,
       "peakRangeMin": [
-        15,
-        20
+        35,
+        38
       ],
-      "allDayHeadwayMin": 26.5
+      "allDayHeadwayMin": 29.3
     },
     {
       "broj": "177",
@@ -111,7 +111,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 161.4
+      "allDayHeadwayMin": 115.7
     }
   ],
   "neighbors": [

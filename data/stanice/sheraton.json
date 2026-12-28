@@ -16,8 +16,8 @@
     "34"
   ],
   "busLines": [],
-  "firstDeparture": "4:28",
-  "lastDeparture": "0:57",
+  "firstDeparture": "4:23",
+  "lastDeparture": "0:38",
   "directionGroups": 4,
   "lines": [
     {
@@ -27,12 +27,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.0,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "8",
@@ -69,12 +69,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 13.0,
+      "peakHeadwayMin": 13.2,
       "peakRangeMin": [
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "33",
@@ -85,7 +85,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.1
     },
     {
       "broj": "34",

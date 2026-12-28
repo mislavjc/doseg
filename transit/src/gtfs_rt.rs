@@ -14,8 +14,10 @@ const ZET_RT_URL: &str = "https://www.zet.hr/gtfs-rt-protobuf";
 const RELAY_RT_URL: &str = "https://doseg-zet-relay.mislavjc.workers.dev/gtfs-rt-protobuf";
 /// While the relay works, how long to leave a ZET that did not answer alone.
 const DIRECT_RETRY: Duration = Duration::from_secs(600);
-/// The relay caches for 25s, so an older feed than this is not live data.
-const RELAY_MAX_AGE_SEC: i64 = 600;
+/// Ten missed polls. Past this the timetable is the better guess, and ZET reuses
+/// trip ids from day to day, so old delays would land on today's trips. Mirrors
+/// `LIVE_MAX_AGE_MS` in lib/gtfs-rt.ts.
+const LIVE_MAX_AGE_SEC: i64 = 300;
 const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
 /// Without limits a connection ZET stops answering holds the refresh loop until
 /// a restart. The total covers DNS, connect and the whole body.
@@ -217,8 +219,6 @@ pub struct SnapshotAlert {
 }
 
 pub struct FeedParseResult {
-    /// The feed's own header time, when it has one.
-    pub stamped: Option<i64>,
     pub trips: HashMap<String, TripRT>,
     pub vehicles: HashMap<String, VehicleRT>,
     pub snapshot: RtSnapshot,
@@ -391,8 +391,11 @@ fn fetch_and_parse(url: &str, timeout: Duration) -> Option<FeedParseResult> {
         eprintln!("GTFS-RT: response has no feed header");
         return None;
     };
-    let stamped = header.timestamp.map(|t| t as i64);
-    let timestamp = stamped.unwrap_or_else(unix_now);
+    let timestamp = header.timestamp.map_or(0, |t| t as i64);
+    if (unix_now() - timestamp).abs() > LIVE_MAX_AGE_SEC {
+        eprintln!("GTFS-RT: {url} is undated or stale: {timestamp}");
+        return None;
+    }
 
     let mut rt = HashMap::new();
     let mut snapshot_trips = Vec::new();
@@ -441,12 +444,12 @@ fn fetch_and_parse(url: &str, timeout: Duration) -> Option<FeedParseResult> {
                 .stop_time_update
                 .iter()
                 .filter_map(|stu| {
-                    let delay = stu
-                        .arrival
-                        .as_ref()
-                        .and_then(|a| a.delay)
-                        .or_else(|| stu.departure.as_ref().and_then(|d| d.delay))
-                        .unwrap_or(0);
+                    // ZET sends 0 when it has not measured the trip, never for
+                    // "on time".
+                    let measured = |e: &Option<StopTimeEvent>| {
+                        e.as_ref().and_then(|e| e.delay).filter(|&d| d != 0)
+                    };
+                    let delay = measured(&stu.arrival).or_else(|| measured(&stu.departure))?;
                     if !(MIN_PLAUSIBLE_DELAY..=MAX_PLAUSIBLE_DELAY).contains(&delay) {
                         return None;
                     }
@@ -537,7 +540,6 @@ fn fetch_and_parse(url: &str, timeout: Duration) -> Option<FeedParseResult> {
     }
 
     Some(FeedParseResult {
-        stamped,
         trips: rt,
         vehicles,
         snapshot: RtSnapshot {
@@ -587,17 +589,20 @@ impl RtFetcher {
     }
 
     fn fetch_relay(&self) -> Option<FeedParseResult> {
-        let feed = fetch_and_parse(&self.relay, self.timeout)?;
-        let fresh = feed
-            .stamped
-            .is_some_and(|t| (unix_now() - t).abs() <= RELAY_MAX_AGE_SEC);
-        if !fresh {
-            eprintln!(
-                "GTFS-RT: relay feed is undated or stale: {:?}",
-                feed.stamped
-            );
-        }
-        fresh.then_some(feed)
+        fetch_and_parse(&self.relay, self.timeout)
+    }
+}
+
+/// Empties the stores once the last good feed is too old to call live, so
+/// routing falls back to the timetable.
+fn drop_expired(store: &RtStore, vehicles: &VehicleStore, last_refresh: &RtLastRefresh) {
+    let live = last_refresh
+        .read()
+        .unwrap()
+        .is_some_and(|(at, _)| at.elapsed().as_secs() <= LIVE_MAX_AGE_SEC as u64);
+    if !live {
+        store.write().unwrap().clear();
+        vehicles.write().unwrap().clear();
     }
 }
 
@@ -624,11 +629,8 @@ pub fn spawn_refresh_task(
                     let vehicle_count = feed_result.vehicles.len();
                     *store.write().unwrap() = feed_result.trips;
                     *vehicle_store.write().unwrap() = feed_result.vehicles;
-                    // The relay may hold a feed for minutes; report its real age.
-                    let age = match (source, feed_result.stamped) {
-                        (RtSource::Relay, Some(at)) => (unix_now() - at).max(0) as u64,
-                        _ => 0,
-                    };
+                    // A feed can be minutes old when it arrives; count from its own time.
+                    let age = (unix_now() - feed_result.snapshot.timestamp).max(0) as u64;
                     let live_at = Instant::now().checked_sub(Duration::from_secs(age));
                     *last_refresh.write().unwrap() =
                         Some((live_at.unwrap_or_else(Instant::now), source));
@@ -648,6 +650,7 @@ pub fn spawn_refresh_task(
                     eprintln!("GTFS-RT: spawn_blocking failed: {e}");
                 }
             }
+            drop_expired(&store, &vehicle_store, &last_refresh);
             tokio::time::sleep(REFRESH_INTERVAL).await;
         }
     });
@@ -663,14 +666,8 @@ mod tests {
 
     #[test]
     fn a_stalled_connection_is_dropped_and_the_next_fetch_succeeds() {
-        let feed = FeedMessage {
-            header: Some(FeedHeader {
-                gtfs_realtime_version: "2.0".into(),
-                timestamp: Some(1_798_459_200),
-            }),
-            entity: Vec::new(),
-        }
-        .encode_to_vec();
+        let sent_at = unix_now();
+        let feed = feed_at(sent_at, Vec::new());
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}/", listener.local_addr().unwrap());
         std::thread::spawn(move || {
@@ -696,7 +693,7 @@ mod tests {
             assert!(started.elapsed() < Duration::from_secs(5));
         }
         let result = fetch_and_parse(&url, Duration::from_secs(5)).unwrap();
-        assert_eq!(result.snapshot.timestamp, 1_798_459_200);
+        assert_eq!(result.snapshot.timestamp, sent_at);
     }
 
     #[test]
@@ -749,15 +746,19 @@ mod tests {
         }
     }
 
-    fn feed_aged(seconds: i64) -> Vec<u8> {
+    fn feed_at(timestamp: i64, entity: Vec<FeedEntity>) -> Vec<u8> {
         FeedMessage {
             header: Some(FeedHeader {
                 gtfs_realtime_version: "2.0".into(),
-                timestamp: Some((unix_now() - seconds) as u64),
+                timestamp: Some(timestamp as u64),
             }),
-            entity: Vec::new(),
+            entity,
         }
         .encode_to_vec()
+    }
+
+    fn feed_aged(seconds: i64) -> Vec<u8> {
+        feed_at(unix_now() - seconds, Vec::new())
     }
 
     fn fetcher(direct: &Upstream, relay: &Upstream) -> RtFetcher {
@@ -829,11 +830,66 @@ mod tests {
         for body in [
             b"<html>blocked</html>".to_vec(),
             Vec::new(),
-            feed_aged(RELAY_MAX_AGE_SEC + 60),
+            feed_aged(LIVE_MAX_AGE_SEC + 60),
         ] {
             relay.answer(200, body);
             assert_eq!(source(&mut fetcher), None);
         }
         assert_eq!(zet.hits(), 3);
+    }
+
+    #[test]
+    fn a_frozen_feed_from_zet_itself_is_refused_too() {
+        let zet = Upstream::new(200, feed_aged(86_400));
+        let relay = Upstream::new(200, feed_aged(20));
+        assert_eq!(source(&mut fetcher(&zet, &relay)), Some(RtSource::Relay));
+    }
+
+    #[test]
+    fn a_zero_delay_is_not_a_measurement() {
+        let trip = |id: &str, delay| FeedEntity {
+            id: id.into(),
+            trip_update: Some(TripUpdate {
+                trip: Some(TripDescriptor {
+                    trip_id: Some(id.into()),
+                    route_id: None,
+                }),
+                stop_time_update: vec![StopTimeUpdate {
+                    stop_sequence: Some(3),
+                    arrival: Some(StopTimeEvent {
+                        delay: Some(delay),
+                        time: None,
+                        uncertainty: None,
+                    }),
+                    departure: None,
+                    stop_id: None,
+                }],
+            }),
+            ..Default::default()
+        };
+        let body = feed_at(unix_now(), vec![trip("unmeasured", 0), trip("late", 240)]);
+        let zet = Upstream::new(200, body);
+        let feed = fetch_and_parse(&zet.url, Duration::from_secs(5)).unwrap();
+        assert_eq!(feed.trips.keys().collect::<Vec<_>>(), ["late"]);
+        assert_eq!(feed.snapshot.trips.len(), 2);
+    }
+
+    #[test]
+    fn delays_go_once_the_last_feed_is_too_old() {
+        let trip = TripRT {
+            stop_times: Vec::new(),
+        };
+        let store: RtStore = Arc::new(RwLock::new(HashMap::from([("1".into(), trip)])));
+        let vehicles = new_vehicle_store();
+        let aged = |sec| {
+            let at = Instant::now()
+                .checked_sub(Duration::from_secs(sec))
+                .unwrap();
+            Arc::new(RwLock::new(Some((at, RtSource::Direct))))
+        };
+        drop_expired(&store, &vehicles, &aged(60));
+        assert_eq!(store.read().unwrap().len(), 1);
+        drop_expired(&store, &vehicles, &aged(LIVE_MAX_AGE_SEC as u64 + 1));
+        assert!(store.read().unwrap().is_empty());
     }
 }

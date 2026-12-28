@@ -13,7 +13,7 @@
     "119"
   ],
   "firstDeparture": "4:07",
-  "lastDeparture": "1:52",
+  "lastDeparture": "1:51",
   "directionGroups": 1,
   "lines": [
     {
@@ -37,7 +37,7 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 35.0,
+      "peakHeadwayMin": 35.1,
       "peakRangeMin": [
         30,
         38

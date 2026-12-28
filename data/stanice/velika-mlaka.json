@@ -12,7 +12,7 @@
     "268",
     "310"
   ],
-  "firstDeparture": "0:51",
+  "firstDeparture": "0:49",
   "lastDeparture": "0:45",
   "directionGroups": 3,
   "lines": [
@@ -37,12 +37,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 40.0,
-      "peakRangeMin": [
-        35,
-        45
-      ],
-      "allDayHeadwayMin": 55.5
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 61.7
     }
   ],
   "neighbors": [

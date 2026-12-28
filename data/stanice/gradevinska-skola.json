@@ -15,7 +15,7 @@
     "242",
     "268"
   ],
-  "firstDeparture": "0:40",
+  "firstDeparture": "0:37",
   "lastDeparture": "0:57",
   "directionGroups": 3,
   "lines": [
@@ -28,7 +28,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 126.6
     },
     {
       "broj": "221",
@@ -53,7 +53,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 67.9
+      "allDayHeadwayMin": 68.0
     },
     {
       "broj": "242",
@@ -73,7 +73,7 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.8,
+      "peakHeadwayMin": 10.7,
       "peakRangeMin": [
         11,
         11

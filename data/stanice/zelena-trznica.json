@@ -19,7 +19,7 @@
     "281"
   ],
   "firstDeparture": "4:26",
-  "lastDeparture": "0:15",
+  "lastDeparture": "0:17",
   "directionGroups": 3,
   "lines": [
     {
@@ -29,12 +29,12 @@
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.7,
+      "peakHeadwayMin": 18.3,
       "peakRangeMin": [
         15,
         15
       ],
-      "allDayHeadwayMin": 22.1
+      "allDayHeadwayMin": 24.0
     },
     {
       "broj": "214",
@@ -54,9 +54,9 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 105.0,
+      "peakHeadwayMin": 102.3,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 78.7
     },
     {
       "broj": "222",
@@ -70,7 +70,7 @@
         25,
         33
       ],
-      "allDayHeadwayMin": 56.8
+      "allDayHeadwayMin": 59.1
     },
     {
       "broj": "225",
@@ -84,7 +84,7 @@
         35,
         45
       ],
-      "allDayHeadwayMin": 55.6
+      "allDayHeadwayMin": 55.1
     },
     {
       "broj": "235",
@@ -95,7 +95,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.2
+      "allDayHeadwayMin": 63.3
     },
     {
       "broj": "276",
@@ -106,7 +106,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 80.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 44.7
     },
     {
       "broj": "281",

@@ -19,8 +19,8 @@
     "34"
   ],
   "busLines": [],
-  "firstDeparture": "4:26",
-  "lastDeparture": "0:54",
+  "firstDeparture": "4:15",
+  "lastDeparture": "0:36",
   "directionGroups": 3,
   "lines": [
     {
@@ -35,7 +35,7 @@
         8,
         8
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 9.5
     },
     {
       "broj": "4",
@@ -100,12 +100,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 13.0,
+      "peakHeadwayMin": 13.1,
       "peakRangeMin": [
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "31",
@@ -116,7 +116,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 53.0
     },
     {
       "broj": "33",
@@ -127,7 +127,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 49.5
+      "allDayHeadwayMin": 49.3
     },
     {
       "broj": "34",

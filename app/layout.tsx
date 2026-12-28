@@ -5,6 +5,7 @@ import { PlausibleProvider } from "@/components/plausible-provider"
 import { Agentation } from "@/components/agentation"
 import { OpenTabCheck } from "@/components/open-tab-check"
 import { PrefetchOnTouch } from "@/components/prefetch-on-touch"
+import { ScriptRecovery } from "@/components/script-recovery"
 import { StoredPages } from "@/components/stored-pages"
 import { color } from "@/lib/design-tokens"
 import SwrProvider from "@/lib/swr-config"
@@ -59,6 +60,9 @@ export default function RootLayout({
       lang="hr"
       className={`antialiased ${geistMono.variable} ${heros.variable} font-sans`}
     >
+      <head>
+        <ScriptRecovery />
+      </head>
       <body>
         <JsonLd data={websiteJsonLd} />
         <PlausibleProvider />

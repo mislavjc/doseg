@@ -11,7 +11,7 @@
   "busLines": [
     "133"
   ],
-  "firstDeparture": "5:08",
+  "firstDeparture": "4:36",
   "lastDeparture": "23:58",
   "directionGroups": 2,
   "lines": [
@@ -22,12 +22,12 @@
       "headsign": "Čehi",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 23.8,
+      "peakHeadwayMin": 23.6,
       "peakRangeMin": [
         19,
         30
       ],
-      "allDayHeadwayMin": 27.6
+      "allDayHeadwayMin": 26.4
     }
   ],
   "neighbors": [

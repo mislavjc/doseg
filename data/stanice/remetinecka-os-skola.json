@@ -24,7 +24,7 @@
     "234",
     "315"
   ],
-  "firstDeparture": "4:13",
+  "firstDeparture": "4:01",
   "lastDeparture": "1:27",
   "directionGroups": 3,
   "lines": [
@@ -49,9 +49,9 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 85.0,
+      "peakHeadwayMin": 89.8,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 71.3
+      "allDayHeadwayMin": 71.6
     },
     {
       "broj": "132",
@@ -65,7 +65,7 @@
         34,
         41
       ],
-      "allDayHeadwayMin": 30.3
+      "allDayHeadwayMin": 39.7
     },
     {
       "broj": "133",
@@ -79,7 +79,7 @@
         19,
         30
       ],
-      "allDayHeadwayMin": 27.6
+      "allDayHeadwayMin": 26.4
     },
     {
       "broj": "159",
@@ -143,7 +143,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 81.8
+      "allDayHeadwayMin": 81.5
     },
     {
       "broj": "164",
@@ -157,7 +157,7 @@
         44,
         51
       ],
-      "allDayHeadwayMin": 56.0
+      "allDayHeadwayMin": 67.5
     },
     {
       "broj": "168",
@@ -166,7 +166,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 50.0,
+      "peakHeadwayMin": 48.7,
       "peakRangeMin": null,
       "allDayHeadwayMin": 44.0
     },

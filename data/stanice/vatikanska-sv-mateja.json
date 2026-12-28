@@ -13,7 +13,7 @@
     "220"
   ],
   "firstDeparture": "4:26",
-  "lastDeparture": "1:46",
+  "lastDeparture": "23:54",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "Dugave",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.3,
+      "peakHeadwayMin": 9.0,
       "peakRangeMin": [
         8,
         8
       ],
-      "allDayHeadwayMin": 10.8
+      "allDayHeadwayMin": 10.7
     },
     {
       "broj": "220",
@@ -42,7 +42,7 @@
         12,
         15
       ],
-      "allDayHeadwayMin": 15.2
+      "allDayHeadwayMin": 14.4
     }
   ],
   "neighbors": [

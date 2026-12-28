@@ -43,7 +43,7 @@
         38,
         43
       ],
-      "allDayHeadwayMin": 42.0
+      "allDayHeadwayMin": 41.9
     },
     {
       "broj": "238",
@@ -54,7 +54,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 40.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 52.2
+      "allDayHeadwayMin": 52.6
     }
   ],
   "neighbors": [

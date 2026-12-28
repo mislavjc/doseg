@@ -14,7 +14,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:15",
-  "lastDeparture": "1:04",
+  "lastDeparture": "0:45",
   "directionGroups": 2,
   "lines": [
     {
@@ -38,7 +38,7 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 6.8,
       "peakRangeMin": [
         7,
         7

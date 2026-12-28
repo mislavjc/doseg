@@ -1,6 +1,5 @@
 import { IconArrowUpRight } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowUpRight"
 import Link from "next/link"
-import type { ReactNode } from "react"
 
 import {
   Breadcrumb,
@@ -50,18 +49,9 @@ import { SljedeciPolasci } from "./sljedeci-polasci"
  * the editorial kit; only line-specific copy + layout lives here.
  */
 
-// ── Naslov (breadcrumb + title + lede) ──────────────────────────────────────
+// ── Naslov (breadcrumb + title) ──────────────────────────────────────
 
-export function Naslov({
-  data,
-  jumps,
-  children,
-}: {
-  data: LinePageData
-  jumps: Array<{ href: string; label: string }>
-  /** Next departures, between the title and the lede. */
-  children: ReactNode
-}) {
+export function Naslov({ data }: { data: LinePageData }) {
   const modeAdj = MODE_ADJ[data.mode]
   return (
     <>
@@ -81,15 +71,28 @@ export function Naslov({
         {data.via.length > 0 && ` preko ${data.via.join(" i ")}`}
         {data.oneWay && " · kružna linija"}
       </Body>
-      <div className="mt-7">{children}</div>
-      <Body className="mt-7 max-w-[520px]">
+    </>
+  )
+}
+
+/** Lede and links to what follows it, below the timetable. */
+export function Uvod({
+  data,
+  jumps,
+}: {
+  data: LinePageData
+  jumps: Array<{ href: string; label: string }>
+}) {
+  return (
+    <>
+      <Body className="max-w-[520px]">
         {introText(data)}
         {data.terminals.includes("Hrelić") &&
           data.directions[1]?.stops[0].name === "Kamenarka" &&
           " Na terminalu Hrelić tramvaj polazi sa stanice Kamenarka."}
         {depotNote(data)}
       </Body>
-      <JumpLinks links={jumps} />
+      {jumps.length > 0 && <JumpLinks links={jumps} />}
     </>
   )
 }
@@ -116,7 +119,16 @@ export function Polasci({
     )
   }
   return (
-    <SljedeciPolasci schedule={schedule} terminals={departureTerminals(data)} />
+    <SljedeciPolasci
+      schedule={schedule}
+      terminals={departureTerminals(data)}
+      places={[
+        ...data.directions.flatMap(({ stops }) =>
+          stops.map(({ name, lat, lon }) => ({ name, lat, lon }))
+        ),
+        ...data.stopTimes.extraStops.map((s) => ({ ...s, extra: true })),
+      ]}
+    />
   )
 }
 

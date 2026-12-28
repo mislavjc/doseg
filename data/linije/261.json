@@ -2254,6 +2254,139 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Dubec",
+      "Ninska",
+      "Sesvete-izlaz",
+      "Sesvete-ukrcaj",
+      "Bistrička-Zagrebačka",
+      "Kašinska-rasadnik",
+      "Vugrovečka 21",
+      "Vugrovečka 42",
+      "Vugrovečka 70",
+      "Aleja mira",
+      "Mark.polje-raskrižje",
+      "Škola Vugrovec",
+      "Vugrovec kod crkve",
+      "Vugrovec D.-groblje",
+      "Vugrovečka-Grljakova",
+      "Vugrovečka-Vukasi",
+      "Gornji Vugrovec 58",
+      "Židaki",
+      "Rožići",
+      "Goranec",
+      "Vugrovečka 73",
+      "Bistrička - O.Š.",
+      "Đurđekovec",
+      "Reber, Habeki",
+      "Brod-Kuntićeva",
+      "Poljaki",
+      "Prekvršje-škola",
+      "Gor Prekvršje P.i T.",
+      "Kašinska Sopnica",
+      "Kučilovina 16",
+      "Kučilovina 38",
+      "Planina Donja 19",
+      "Planinarska 16",
+      "Vatrogasni dom",
+      "Planinska 20",
+      "Planina Donja"
+    ],
+    "extraStops": [
+      {
+        "name": "Đurđekovec",
+        "lat": 45.87804,
+        "lon": 16.11521
+      },
+      {
+        "name": "Reber, Habeki",
+        "lat": 45.88497,
+        "lon": 16.11544
+      },
+      {
+        "name": "Brod-Kuntićeva",
+        "lat": 45.89051,
+        "lon": 16.11443
+      },
+      {
+        "name": "Poljaki",
+        "lat": 45.89348,
+        "lon": 16.11363
+      },
+      {
+        "name": "Prekvršje-škola",
+        "lat": 45.89914,
+        "lon": 16.11136
+      },
+      {
+        "name": "Gor Prekvršje P.i T.",
+        "lat": 45.90398,
+        "lon": 16.11006
+      },
+      {
+        "name": "Kašinska Sopnica",
+        "lat": 45.90862,
+        "lon": 16.10728
+      },
+      {
+        "name": "Kučilovina 16",
+        "lat": 45.91019,
+        "lon": 16.09902
+      },
+      {
+        "name": "Kučilovina 38",
+        "lat": 45.91077,
+        "lon": 16.09353
+      },
+      {
+        "name": "Planina Donja 19",
+        "lat": 45.92305,
+        "lon": 16.08721
+      },
+      {
+        "name": "Planinarska 16",
+        "lat": 45.92736,
+        "lon": 16.08728
+      },
+      {
+        "name": "Vatrogasni dom",
+        "lat": 45.92689,
+        "lon": 16.09135
+      },
+      {
+        "name": "Planinska 20",
+        "lat": 45.92822,
+        "lon": 16.09561
+      },
+      {
+        "name": "Planina Donja",
+        "lat": 45.92708,
+        "lon": 16.10044
+      }
+    ],
+    "patterns": [
+      "0:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19",
+      "0:4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19",
+      "1:19 18 17 16 15 14 13 12 11 22 23 24 25 26 27 28 29 30 31 32 33 34 35",
+      "1:19 18 17 16 15 14 13 12 11 10 9 20 7 6 5 21 1 2 3 0"
+    ],
+    "runs": [
+      "0:4 1 1 1 2 1 1 1 1 1 1 2 1 1 1 0 1 1 2",
+      "0:7 1 1 1 3 1 1 0 2 1 1 2 1 1 1 1 1 1 1",
+      "1:3 1 0 1 1 2 1 1 1 2 1 0 1 2 1",
+      "2:0 1 0 1 0 1 0 1 2 1 1 0 1 1 1 1 1 1 1 0 1 1",
+      "3:1 1 1 1 0 2 1 1 1 1 1 1 1 1 2 5 1 1 6",
+      "3:1 1 1 1 0 2 1 1 1 2 1 0 1 1 2 5 1 1 6",
+      "3:1 1 1 1 0 2 1 1 2 2 3 1 0 2 3 1 1 1 6"
+    ],
+    "tables": [
+      "0:250;1:290 40 70 55 60 70 55 70 25 45 50 25 65 50 50 50 60 80 40 35 60 35;3:1410;4:370 305 70 145;5:275 50 115 55 55 70 160 35 55 85 65 40 50 60 75 35 45;6:1380",
+      "1:395 70 180 95 110 80 75 250 85;2:310;3:1370;5:330 100 70 180 100 105 80 80 250",
+      "1:290 50 60 55 95 90 60 35 45 80 60 50 45 55 60 80 40 35 50 45;2:250;3:1410;5:275 50 55 115 95 80 70 40 40 80 50 105 55 60 75 80;6:440 570 270 90"
+    ],
+    "days": "00001110000121001002100000210000021000002100000210000021000002100000210000021000002100000210000021100"
+  },
   "related": {
     "sharedTerminal": [
       {

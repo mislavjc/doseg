@@ -3,14 +3,23 @@ import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import type { SpecialDays } from "@/lib/generated/SpecialDays"
 
+/** One hour of departures. `ends` names the last stop of the trips, by minute,
+ *  that do not run to the end of the line. */
+export interface TimetableRow extends HourRow {
+  ends?: Record<number, string>
+}
+
 /** Everything needed to tell what a line runs on a given date. */
 export interface LineSchedule {
-  timetable: LineTimetable
-  specialDays: SpecialDays
+  timetable: Record<keyof LineTimetable, Array<Array<TimetableRow>>>
+  specialDays: {
+    dates: SpecialDays["dates"]
+    variants: Array<Array<Array<TimetableRow>>>
+  }
   feedDates: FeedDates
 }
 
-type OrdinaryKey = keyof LineTimetable
+export type OrdinaryKey = keyof LineTimetable
 /** A table: one of the ordinary three, or an index into the variants. */
 export type TableKey = string
 
@@ -25,7 +34,7 @@ export function weekdayOf(date: string): number {
   return new Date(`${date}T00:00:00Z`).getUTCDay()
 }
 
-function ordinaryKey(date: string): OrdinaryKey {
+export function ordinaryKey(date: string): OrdinaryKey {
   const weekday = weekdayOf(date)
   return weekday === 0 ? "nedjelja" : weekday === 6 ? "subota" : "radniDan"
 }
@@ -42,7 +51,7 @@ export function tableKeyOn(schedule: LineSchedule, date: string): TableKey {
 export function tableRows(
   { timetable, specialDays }: LineSchedule,
   key: TableKey
-): Array<Array<HourRow>> {
+): Array<Array<TimetableRow>> {
   return isOrdinary(key)
     ? timetable[key]
     : (specialDays.variants[Number(key)] ?? [])
@@ -164,7 +173,19 @@ export function serviceDayNote(
     return `Noćas još vozi po ${name} za ${WEEKDAY_ACC[weekdayOf(date)]} ${dayMonth(date)}.`
   }
   const until = lastDateLike(schedule, date)
-  return until === date
-    ? `Samo danas vozi po ${name}.`
-    : `Danas vozi po ${name}, do ${WEEKDAY_GEN[weekdayOf(until)]} ${dayMonth(until)}.`
+  if (until === date) {
+    return `Samo danas vozi po ${name}.`
+  }
+  // On a weekend "do nedjelje 3. siječnja" would read as every day until then.
+  const weekend = { subota: "subotom", nedjelja: "nedjeljom", radniDan: null }[
+    ordinaryKey(date)
+  ]
+  if (weekend) {
+    const next =
+      until === addDays(date, 7)
+        ? `u ${WEEKDAY_ACC[weekdayOf(until)]} ${dayMonth(until)}`
+        : `${weekend} do ${dayMonth(until)}`
+    return `Danas i ${next} vozi po ${name}.`
+  }
+  return `Danas vozi po ${name}, do ${WEEKDAY_GEN[weekdayOf(until)]} ${dayMonth(until)}.`
 }

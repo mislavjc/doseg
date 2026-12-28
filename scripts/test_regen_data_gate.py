@@ -113,6 +113,31 @@ class ServiceDateTests(unittest.TestCase):
         self.refuses_special("unknown table", dates={"2026-12-29": "9"})
         self.refuses_special("no line page has departures on 2026-12-24", variants=[[[]]] * 5)
 
+    def check_times(self, days=101, trips=1, digits=None, **changed):
+        times = {"stops": ["A", "B", "C"], "patterns": ["0:0 1 2"], "runs": ["0:3 4"],
+                 "tables": ["0:300" + " 0" * (trips - 1)], "days": digits or "0" * days} | changed
+        rows = [[{"hour": 5, "minutes": [0]}]]
+        Path("data/linije/index.json").write_text(json.dumps({"lines": [{"broj": "31"}]}))
+        Path("data/linije/31.json").write_text(json.dumps({
+            "timetable": {"radniDan": rows, "subota": rows, "nedjelja": rows},
+            "specialDays": {"dates": {}, "variants": []}, "stopTimes": times}))
+        gate.check_stop_times()
+
+    def refuses_times(self, message, **kwargs):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            self.check_times(**kwargs)
+        self.assertIn(message, err.getvalue())
+
+    def test_stop_times_must_cover_the_feed(self):
+        self.check_times()
+        self.refuses_times("cover 100 days, the feed 101", days=100)
+        self.refuses_times("unknown stopTimes table 1", digits="0" * 100 + "1")
+        self.refuses_times("does not reach every stop", runs=["0:3"])
+        self.refuses_times("cannot be read", patterns=["0:0 1 7"])
+        self.refuses_times("lack terminal departures", tables=["0:301"])
+        self.refuses_times("hold 2 trips on 2026-12-21, the feed 1", trips=2)
+
 
 if __name__ == "__main__":
     unittest.main()

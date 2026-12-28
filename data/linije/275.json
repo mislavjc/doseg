@@ -586,6 +586,38 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Sesvete-ukrcaj",
+      "Bistrička-Zagrebačka",
+      "Ante Starčevića 45 A",
+      "Sopnička - škola",
+      "Sopnička 37",
+      "Sopnička-kod 10D",
+      "Lj.Posavsk.-Kelekova",
+      "Ljudevita Posavskog",
+      "Ninska",
+      "Sesvete-izlaz"
+    ],
+    "extraStops": [],
+    "patterns": [
+      "0:0 1 2 3",
+      "0:2 3",
+      "1:3 4 5 6 7 1 8 9"
+    ],
+    "runs": [
+      "0:0 3 1",
+      "1:1",
+      "2:1 1 0 1 4 1 1",
+      "2:1 1 0 1 4 2 1",
+      "2:1 1 1 2 4 2 1"
+    ],
+    "tables": [
+      "0:375 20 35 325 40 55 40 90;1:320;2:385 20 365 35 55 65;3:440 550;4:325",
+      ""
+    ],
+    "days": "00001110000111001001100000110000011000001100000110000011000001100000110000011000001100000110000011100"
+  },
   "related": {
     "sharedTerminal": [
       {

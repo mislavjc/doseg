@@ -1,0 +1,214 @@
+{
+  "checkedAt": "2026-12-28",
+  "hzzoContracts": "https://hzzo.hr/zdravstvena-zastita/zdravstvena-zastita-pokrivena-obveznim-zdravstvenim-osiguranjem/ugovoreni",
+  "cityEmergencyList": "https://zagreb.hr/hitni-bolnicki-prijem/463",
+  "hospitals": [
+    {
+      "osmId": 29258328,
+      "name": "KBC Zagreb, Rebro",
+      "lat": 45.8245772,
+      "lon": 16.0062981,
+      "general": true,
+      "reason": "HZZO postelje 02/2026: interna i kirurgija; hitni prijam 0-24 (OHBP)",
+      "source": "https://www.kbc-zagreb.hr/objedinjeni-hitni-bolnicki-prijam.aspx"
+    },
+    {
+      "osmId": 80201371,
+      "name": "KBC Sestre milosrdnice, Vinogradska",
+      "lat": 45.8160096,
+      "lon": 15.9515401,
+      "general": true,
+      "reason": "HZZO postelje 02/2026: interna i kirurgija; hitni prijam na Vinogradskoj 29",
+      "source": "https://www.kbcsm.hr/za-pacijente/vodici-za-pacijente/"
+    },
+    {
+      "osmId": 29273986,
+      "name": "KB Sveti Duh",
+      "lat": 45.8204226,
+      "lon": 15.9393017,
+      "general": true,
+      "reason": "HZZO postelje 02/2026: interna i kirurgija; središnji hitni prijam 0-24",
+      "source": "https://www.kbsd.hr/"
+    },
+    {
+      "osmId": 78326996,
+      "name": "KB Dubrava",
+      "lat": 45.834625,
+      "lon": 16.0354094,
+      "general": true,
+      "reason": "HZZO postelje 02/2026: interna i kirurgija; hitni prijam (OHBP)",
+      "source": "https://www.kbd.hr/odjeli-zavodi-klinike/hitni-prijam/o-ohbp-u/"
+    },
+    {
+      "osmId": 589021801,
+      "name": "KB Merkur",
+      "lat": 45.8204417,
+      "lon": 15.9970194,
+      "general": true,
+      "reason": "HZZO postelje 02/2026: interna i kirurgija; hitna internistička i kirurška ambulanta 0-24",
+      "source": "https://www.kb-merkur.hr/merkur-odjeli/klinika-za-kirurgiju/"
+    },
+    {
+      "osmId": 1253297761,
+      "name": "Akromion",
+      "lat": 45.7604884,
+      "lon": 15.9940061,
+      "general": false,
+      "reason": "privatna, bez ugovora s HZZO-om od 1. 4. 2013.",
+      "source": "https://www.akromion.hr/portal/cesta-pitanja/"
+    },
+    {
+      "osmId": 10699812393,
+      "name": "Specijalna bolnica Sveta Katarina",
+      "lat": 45.8092967,
+      "lon": 16.0025755,
+      "general": false,
+      "reason": "privatna; nije na HZZO popisu bolničkih postelja, ugovoren samo dio ambulantne ortopedije",
+      "source": "https://www.svkatarina.hr/bolesti-kraljeznice/nastavak-stacionarne-rehabilitacije-na-teret-hzzo-a"
+    },
+    {
+      "osmId": 10006164916,
+      "name": "Specijalna bolnica Primamed",
+      "lat": 45.8000303,
+      "lon": 16.0081796,
+      "general": false,
+      "reason": "privatna; nije na HZZO popisu bolničkih postelja, ugovorene samo određene usluge",
+      "source": "https://primamed.hr/cesta-pitanja"
+    },
+    {
+      "osmId": 402908007,
+      "name": "Zatvorska bolnica",
+      "lat": 45.8398872,
+      "lon": 16.0276519,
+      "general": false,
+      "reason": "zatvorska, liječi zatvorenike",
+      "source": "https://mpudt.gov.hr/zatvorski-sustav/tijela-zatvorskog-sustava/kaznionice/zatvorska-bolnica-u-zagrebu/o-zatvorskoj-bolnici/7526"
+    },
+    {
+      "osmId": 77937975,
+      "name": "Klinika za dječje bolesti",
+      "lat": 45.8098095,
+      "lon": 15.9647245,
+      "general": false,
+      "reason": "javna, dječja",
+      "source": "https://www.kdb.hr/"
+    },
+    {
+      "osmId": 1263186209,
+      "name": "Dječja bolnica Srebrnjak",
+      "lat": 45.8253625,
+      "lon": 15.993638,
+      "general": false,
+      "reason": "javna, dječja",
+      "source": "https://bolnica-srebrnjak.hr/"
+    },
+    {
+      "osmId": 804602582,
+      "name": "Specijalna bolnica za zaštitu djece s neurorazvojnim i motoričkim smetnjama",
+      "lat": 45.8191337,
+      "lon": 15.9642426,
+      "general": false,
+      "reason": "javna, dječja",
+      "source": "https://www.sbgoljak.hr/o-nama/"
+    },
+    {
+      "osmId": 1036382324,
+      "name": "Specijalna bolnica za zaštitu djece s neurorazvojnim i motoričkim smetnjama",
+      "lat": 45.8255912,
+      "lon": 15.9658573,
+      "general": false,
+      "reason": "javna, dječja",
+      "source": "https://www.sbgoljak.hr/o-nama/"
+    },
+    {
+      "osmId": 898576918,
+      "name": "Psihijatrijska bolnica za djecu i mladež",
+      "lat": 45.8149201,
+      "lon": 15.9630461,
+      "general": false,
+      "reason": "javna, dječja psihijatrija",
+      "source": "https://www.djecja-psihijatrija.hr/"
+    },
+    {
+      "osmId": 77485340,
+      "name": "Klinika za psihijatriju Vrapče",
+      "lat": 45.8168285,
+      "lon": 15.897714,
+      "general": false,
+      "reason": "javna, samo psihijatrija",
+      "source": "https://www.bolnica-vrapce.hr/"
+    },
+    {
+      "osmId": 5551496,
+      "name": "Klinika za psihijatriju Sveti Ivan",
+      "lat": 45.8059738,
+      "lon": 15.8763183,
+      "general": false,
+      "reason": "javna, samo psihijatrija",
+      "source": "https://www.pbsvi.hr/"
+    },
+    {
+      "osmId": 171840875,
+      "name": "Klinika za traumatologiju",
+      "lat": 45.810375,
+      "lon": 15.9844984,
+      "general": false,
+      "reason": "javna, dio KBC-a Sestre milosrdnice, samo ozljede",
+      "source": "https://www.kbcsm.hr/klinike/klinika-za-traumatologiju/"
+    },
+    {
+      "osmId": 219786475,
+      "name": "Klinika za tumore",
+      "lat": 45.8123702,
+      "lon": 15.9440731,
+      "general": false,
+      "reason": "javna, dio KBC-a Sestre milosrdnice, samo onkologija",
+      "source": "https://www.kbcsm.hr/klinike/klinika-za-tumore/"
+    },
+    {
+      "osmId": 82900662,
+      "name": "Klinika za plućne bolesti",
+      "lat": 45.8257388,
+      "lon": 16.0034202,
+      "general": false,
+      "reason": "javna, dio KBC-a Zagreb, samo plućne bolesti",
+      "source": "https://www.kbc-zagreb.hr/klinika-za-plucne-bolesti.aspx"
+    },
+    {
+      "osmId": 417002399,
+      "name": "Klinika za ženske bolesti i porode",
+      "lat": 45.8159178,
+      "lon": 15.9928688,
+      "general": false,
+      "reason": "javna, dio KBC-a Zagreb, samo ginekologija i porodništvo",
+      "source": "https://www.kbc-zagreb.hr/klinika-za-zenske-bolesti-i-porode.aspx"
+    },
+    {
+      "osmId": 82905246,
+      "name": "Klinika za infektivne bolesti Dr. Fran Mihaljević",
+      "lat": 45.8302387,
+      "lon": 15.981376,
+      "general": false,
+      "reason": "javna, samo infektologija",
+      "source": "https://hzzo.hr/zdravstvena-zastita/zdravstvena-zastita-pokrivena-obveznim-zdravstvenim-osiguranjem/ugovoreni"
+    },
+    {
+      "osmId": 297115568,
+      "name": "Specijalna bolnica za plućne bolesti",
+      "lat": 45.8296127,
+      "lon": 15.9821337,
+      "general": false,
+      "reason": "javna, plućne bolesti i palijativna skrb",
+      "source": "https://pulmologija.hr/opci-podaci/"
+    },
+    {
+      "osmId": 2624410045,
+      "name": "Specijalna bolnica za plućne bolesti",
+      "lat": 45.8421942,
+      "lon": 15.9715482,
+      "general": false,
+      "reason": "zamjenska lokacija bolnice za plućne bolesti, napuštena u lipnju 2026.",
+      "source": "https://pulmologija.hr/"
+    }
+  ]
+}

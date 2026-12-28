@@ -77,7 +77,7 @@ jobs:
           python3 scripts/gtfs_roll.py select "$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)" "$RAIL_SHA"
           echo "RAIL_SHA=$RAIL_SHA" >> "$GITHUB_ENV"
 
-      - name: Sync live routing every day regardless of page generation
+      - name: Store the feeds and roll the service day, regardless of page generation
         id: sync
         uses: appleboy/ssh-action@v1
         env:
@@ -129,7 +129,7 @@ jobs:
 
       - name: Defer weekday reach regeneration until Monday
         if: steps.diff.outputs.regenerate == 'true' && steps.diff.outputs.weekday == 'false'
-        run: echo "::warning::Live routing synced. Pages still pending; Monday will compare eligible feeds with main and generate a review."
+        run: echo "::warning::New feeds stored. Routing and pages still pending; Monday will compare eligible feeds with main and generate a review."
 
       - name: Regenerate page data on server
         id: regen
@@ -203,7 +203,7 @@ jobs:
           PREVIOUS: ${{ steps.merge.outputs.previous }}
         run: |
           TITLE="GTFS refresh needs attention"
-          BODY="Refresh failed or was cancelled: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check the ZET download, feed validation, graph sync, generation, refresh PR CI and publication. Graph and pages may differ."
+          BODY="Refresh failed or was cancelled: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check the ZET download, feed validation, graph sync, generation, refresh PR CI and publication. Until the new pages are live, routing stays on their old timetable, unless that one is about to run out."
           if [ -n "$HELD" ]; then
             BODY="$BODY The data PR is held for a person. Compared with main, $HELD. If this is right, merge it by hand."
           fi

@@ -81,7 +81,14 @@ jobs:
             manifest=$(git show "$deployed:data/gtfs/checksums.sha256")
             zet=$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)
             rail=$(python3 scripts/gtfs-content.py data/gtfs/hzpp-zagreb.zip)
-            echo "GTFS $zet $rail $(echo "$manifest" | grep '  zet.zip$' | cut -d' ' -f1) $(echo "$manifest" | grep '  hzpp-zagreb.zip$' | cut -d' ' -f1) $(stat -c %Y data/gtfs/zet.zip) $(stat -c %Y data/gtfs/hzpp-zagreb.zip)"
+            echo "ROUTING $zet $rail"
+            # The newest accepted feeds: routing moves to them when their pages are deployed.
+            since="$(stat -c %Y data/gtfs/zet.zip) $(stat -c %Y data/gtfs/hzpp-zagreb.zip)"
+            if [ -f data/gtfs/next ]; then
+              read -r zet rail < data/gtfs/next
+              since="$(stat -c %Y "data/gtfs/feeds/zet-$zet.zip") $(stat -c %Y "data/gtfs/feeds/rail-$rail.zip")"
+            fi
+            echo "GTFS $zet $rail $(echo "$manifest" | grep '  zet.zip$' | cut -d' ' -f1) $(echo "$manifest" | grep '  hzpp-zagreb.zip$' | cut -d' ' -f1) $since"
 
       - name: Check GTFS publication and pending review CI
         if: "!cancelled() && steps.publication.outcome == 'success'"

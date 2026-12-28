@@ -20,7 +20,7 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           # Longer than the lock wait below plus a build, or a deploy that waits for
           # page generation is cut off and the server stays on the old commit.
-          command_timeout: 100m
+          command_timeout: 130m
           script: |
             set -e
 
@@ -45,12 +45,19 @@ jobs:
             # health gate below can tell the new build from the old one.
             export GIT_SHA=$(git rev-parse HEAD)
 
-            DOCKER_BUILDKIT=1 docker compose up -d --build --remove-orphans
-            docker compose up -d --force-recreate caddy
+            # Routing moves to the feeds these pages were made from just before the
+            # app is replaced. Usually they are the same and nothing restarts.
+            docker rm -f doseg-regen-otp doseg-regen-reach >/dev/null 2>&1 || true # left by a killed run
+            shipped=1
+            DOCKER_BUILDKIT=1 docker compose build &&
+              bash scripts/refresh-gtfs.sh --activate "$GIT_SHA" &&
+              docker compose up -d --remove-orphans &&
+              docker compose up -d --force-recreate caddy || shipped=0
             docker image prune -f
 
             # Poll health checks (up to 2 minutes)
             for i in $(seq 1 24); do
+              [ "$shipped" = 1 ] || break
               # Ask the app container itself: http://localhost goes through
               # Caddy, whose only site is $DOMAIN, so it never reaches the app.
               if docker compose exec -T app node -e "fetch('http://localhost:3000/api/health').then(r=>r.text()).then(t=>process.stdout.write(t))" 2>/dev/null | grep -qF "{\"status\":\"ok\",\"commit\":\"$GIT_SHA\"}"; then
@@ -64,6 +71,7 @@ jobs:
 
             # Rollback on failure
             echo "Health check failed — rolling back to $PREV_SHA"
+            bash scripts/refresh-gtfs.sh --activate "$PREV_SHA" || true
             git reset --hard "$PREV_SHA"
             export GIT_SHA="$PREV_SHA"
             docker compose up -d --build --remove-orphans

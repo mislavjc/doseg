@@ -230,6 +230,24 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "24h"):
                 roll.watch(live, deployed, (now - 86401, now))
 
+    def test_routing_must_agree_once_the_pages_are_published(self):
+        roll.check_routing(self.feeds, self.feeds, self.feeds)
+        roll.check_routing(self.feeds, self.next, self.feeds)
+        roll.check_routing(self.next, self.next, self.feeds)
+        with self.assertRaisesRegex(SystemExit, "routing serves"):
+            roll.check_routing(self.next, self.feeds, self.feeds)
+
+    def test_watch_reads_both_probe_lines(self):
+        zet, rail = self.feeds
+        archive = next(row.split()[0] for row in roll.committed("checksums.sha256").splitlines()
+                       if row.endswith("  hzpp-zagreb.zip"))
+        def watch(live):
+            probe = f"ROUTING {live} {rail}\nGTFS {zet} {rail} {zet} {archive} 0 0"
+            return subprocess.run(["python3", "scripts/gtfs_roll.py", "watch"], env={**os.environ, "PROBE": probe},
+                                  cwd=Path(__file__).parents[1], capture_output=True).returncode
+        self.assertEqual(watch(zet), 0)
+        self.assertNotEqual(watch("older"), 0)
+
     @patch("gtfs_roll.subprocess.check_output", return_value=b"")
     @patch("gtfs_roll.gh", return_value="[]")
     def test_weekend_rail_then_monday_review(self, gh, git):

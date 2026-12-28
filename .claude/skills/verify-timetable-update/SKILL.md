@@ -14,7 +14,7 @@ halfway. Tests check the orders someone thought of; the model tries all of them.
 
 ```sh
 bun run verify:update                                                 # the model, about 40 s
-python3 -m unittest discover -s scripts -p 'test_update_path.py'      # the real scripts, about 15 s
+python3 -m unittest discover -s scripts -p 'test_update_path.py'      # the real scripts, about 25 s
 python3 -m unittest discover -s scripts -p 'test_publish_data.py'
 python3 -m unittest discover -s scripts -p 'test_gtfs_roll.py'
 ```
@@ -29,8 +29,6 @@ the tool would hold back a timetable.
 - `PASS every rule holds`: no order of steps in the model breaks a rule.
 - `PASS without "<safeguard>", <rule>`: with that safeguard removed, that rule
   breaks, so the rule can fail. The line below is the shortest way there.
-- `KNOWN FINDING pagesMatchRouting`: the gap described below is still there.
-  `CHANGED` means it is gone: make it an ordinary rule.
 
 For the state after every step, run
 `bunx tla .claude/skills/verify-timetable-update/model.tla.ts -difftrace`. If the
@@ -43,7 +41,9 @@ pstack `/statechart` skill is installed, read the result with it.
 | refusedPagesNeverLive | Pages that failed a check are never where the live site reads or builds from | separate checkout in regen-data.sh, `git clean` in deploy.yml | RegenTests, DeployTests |
 | mergedIsWhatWasChecked | The bot puts on main exactly the commit that passed | fast-forward push in publish_data.py | test_main_moving_after_the_last_check |
 | neverOlder | An older timetable never replaces a newer one | `--replaces` in refresh-gtfs.sh; two refresh PRs conflict in checksums.sha256 | test_an_older_or_unnumbered_feed, test_an_older_refresh_cannot_merge |
-| pagesComeFromTheirFeed | All pages of one refresh come from one feed | `/opt/doseg.lock` in every mode of refresh-gtfs.sh | test_a_manual_refresh_waits, test_the_gate_reads_the_feed |
+| pagesComeFromTheirFeed | All pages of one refresh come from the feed they are recorded as | second OTP on stored feeds in regen-data.sh | test_the_live_folder_never_sees, test_the_gate_reads_the_feed |
+| pagesMatchRouting | Pages and routing come from the same feed once a deploy ends, unless routing had to move on alone | `--activate` in deploy.yml, for the new commit and for a rollback | test_routing_moves_with_the_pages, test_routing_keeps_its_feeds |
+| routingIsNeverLeftToRunOut | A held PR never leaves routing on a feed that runs out, and no deploy moves it onto one | `--running-out` in refresh-gtfs.sh | test_a_held_refresh_never_lets_routing_run_past |
 | routingMatchesDisk | Routing serves the feed on disk, or the server knows it may not | `data/gtfs/applying` in refresh-gtfs.sh | test_a_rebuild_cut_off_midway |
 | rollbackIsHealthy | A failed deploy goes back to a commit that was healthy | `refs/deployed/healthy` in deploy.yml | test_a_failed_deploy_returns |
 | offSwitchHolds | Nothing is published if the switch was off at the run's last look | `stopped()` in publish_data.py | test_a_stop_issue_opened |
@@ -52,19 +52,19 @@ pstack `/statechart` skill is installed, read the result with it.
 The alert before a timetable runs out is a calculation, not an order of events:
 RunwayTests runs the real watchdog check for 0 to 39 days left.
 
-## Known finding: pages and routing can differ
+## When pages and routing may differ
 
-`refresh-gtfs.sh --sync` switches live routing to a new feed after checking its
-calendar only. Pages follow after generation, the gate, CI, the push and the
-deploy, or do not follow when any of those stops. `pagesMatchRouting` shows it.
-Do not weaken the rule to make this go away.
+`pagesMatchRouting` allows exactly these: a deploy or feed switch under way, an
+interrupted one that `data/gtfs/applying` marks, routing that moved on alone because
+its feed was running out or a person ran `--download`, and pages whose feed is about
+to run out. Anything else is a bug.
 
 ## Bounds and what is left out
 
 Three timetables, two update runs, one code merge, any number of deploys and
 cancellations. Not modelled: the train feed as a separate file (the tests cover
 it), future-dated feeds, weekends, two changes to the workflows themselves, GitHub
-not starting a scheduled run, the server losing power, and whether the timetable
+not starting a scheduled run, the few seconds between OTP and the app in one deploy, the server losing power, and whether the timetable
 is right. One model step is one step under the lock, one GitHub request, or one
 `mv` with its marker. `lastLook` reads main and the stop issue together; in the
 code they are two requests, a moment before the push.

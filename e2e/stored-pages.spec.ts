@@ -131,6 +131,15 @@ async function visitOnce(page: Page, url: string) {
     .toBeGreaterThanOrEqual(2)
 }
 
+/** Publishes a build whose line pages read differently. */
+function publish(site: Site) {
+  site.live.build = { build: "the-next-build", storedPages: true }
+  site.live.edit = (html) =>
+    html
+      .replaceAll("Svi polasci, oba smjera.", "Novi vozni red.")
+      .replaceAll(/(\\"b\\":\\")[\w-]+/gu, "$1the-next-build")
+}
+
 test("the title shows at once, the departures once the server confirms", async ({
   page,
   site,
@@ -187,11 +196,7 @@ test("after a new timetable the old one is never on the screen", async ({
   site,
 }) => {
   await visitOnce(page, `${site.url}/linije/109`)
-  site.live.build = { build: "the-next-build", storedPages: true }
-  site.live.edit = (html) =>
-    html
-      .replaceAll("Svi polasci, oba smjera.", "Novi vozni red.")
-      .replaceAll(/(\\"b\\":\\")[\w-]+/gu, "$1the-next-build")
+  publish(site)
   await page.addInitScript(() => {
     new MutationObserver(() => {
       if (document.body?.innerText.includes("Svi polasci")) {
@@ -204,6 +209,43 @@ test("after a new timetable the old one is never on the screen", async ({
   await page.goto(`${site.url}/linije/109`)
   await expect(page.getByText("Novi vozni red.")).toBeVisible()
   expect(seen).not.toContain("old timetable on screen")
+})
+
+const comeBack = (page: Page) =>
+  page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")))
+
+test("a tab left open moves to the new timetable when the rider returns", async ({
+  page,
+  site,
+}) => {
+  await visitOnce(page, `${site.url}/linije/109`)
+  await hydrated(page)
+  await expect(page.getByText("Svi polasci, oba smjera.")).toBeVisible()
+
+  // Nothing new: the tab is left alone.
+  await page.evaluate(() => Object.assign(window, { sameTab: true }))
+  const answered = page.waitForResponse("**/api/build")
+  await comeBack(page)
+  await answered
+  await page.waitForTimeout(300)
+  expect(await page.evaluate(() => "sameTab" in window)).toBe(true)
+
+  publish(site)
+  await comeBack(page)
+  await expect(page.getByText("Novi vozni red.")).toBeVisible()
+  await expect(page.getByText("Svi polasci, oba smjera.")).toHaveCount(0)
+})
+
+test("a tap in an open tab ends on the new timetable", async ({
+  page,
+  site,
+}) => {
+  await visitOnce(page, `${site.url}/linije`)
+  await hydrated(page)
+  publish(site)
+  await page.locator('a[href="/linije/109"]:visible').first().click()
+  await expect(page).toHaveURL(/\/linije\/109$/u)
+  await expect(page.getByText("Novi vozni red.")).toBeVisible()
 })
 
 test("without a signal it says so, and loads when the signal is back", async ({

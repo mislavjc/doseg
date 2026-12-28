@@ -36,6 +36,12 @@ without asking.
 | a deploy in progress (521), no signal, a hotel login page | The title, and a note that the timetable cannot be checked, with a retry. It reloads by itself when the signal is back. |
 | a rollback | The same as a deploy. |
 
+A tab that stays open is not opened again, so `components/open-tab-check.tsx`
+asks `/api/build` when the rider comes back to it, when the signal returns, and
+after every tap. On another build it deletes the stored pages and reloads. Until
+the answer arrives, one round trip, the tab shows what it showed before; without
+an answer it stays as it is.
+
 A title above the cut can be from the previous build until the answer arrives:
 one round trip.
 

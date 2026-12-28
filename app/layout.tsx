@@ -3,6 +3,7 @@ import { geistMono, heros } from "@/app/fonts/root"
 import { JsonLd } from "@/app/statistika/editorial/json-ld"
 import { PlausibleProvider } from "@/components/plausible-provider"
 import { Agentation } from "@/components/agentation"
+import { OpenTabCheck } from "@/components/open-tab-check"
 import { PrefetchOnTouch } from "@/components/prefetch-on-touch"
 import { StoredPages } from "@/components/stored-pages"
 import { color } from "@/lib/design-tokens"
@@ -62,6 +63,7 @@ export default function RootLayout({
         <JsonLd data={websiteJsonLd} />
         <PlausibleProvider />
         <StoredPages />
+        <OpenTabCheck />
         <PrefetchOnTouch />
         <a
           href="#main-content"

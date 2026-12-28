@@ -172,7 +172,7 @@ async function fetchLive() {
     try {
       return await fetchRelay()
     } catch {
-      directPausedUntil = 0
+      // Ask ZET this once, and the relay first again next time.
     }
   }
   try {

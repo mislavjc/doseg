@@ -113,7 +113,7 @@ const routes = await tools.cloudflare.execute({ account_id: "4b193c5e8516cbd4481
     .map((r) => [r.pattern, r.script ?? "none", r.request_limit_fail_open])` })
 const check = await tools.capy.bash({ timeout: 200, yield_seconds: 60, command: `
 w=$(curl -s -m 20 https://doseg.hr/__doseg-fallback | grep -o '"commit":"[0-9a-f]*"'); h=$(curl -s -m 20 https://doseg.hr/api/health | grep -o '"commit":"[0-9a-f]*"')
-echo "worker ${w:-NOT ATTACHED}"; echo "server ${h:-NO ANSWER}"
+echo "worker \${w:-NOT ATTACHED}"; echo "server \${h:-NO ANSWER}"
 [ -n "$h" ] && [ -n "$w" ] && { [ "$w" = "$h" ] && echo "copies current" || echo "copies stale: run block 1"; }
 for p in / /linije /linije/109 /linije/8 /stanice/kvaternikov-trg /karta /robots.txt /doseg-mark.png; do
   curl -s -m 30 -o /dev/null -D /tmp/h -H 'Accept: text/html' -w "$p %{http_code} %{time_total}s " "https://doseg.hr$p"

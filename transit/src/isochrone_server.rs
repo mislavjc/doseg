@@ -1678,15 +1678,20 @@ async fn handle_health(State(state): State<Arc<AppState>>) -> Response {
         Some(sec) => sec.to_string(),
         None => "null".to_string(),
     };
+    let source = match health.source {
+        Some(source) => format!("\"{}\"", source.as_str()),
+        None => "null".to_string(),
+    };
     let runway = match state.feed_runway_days {
         Some(d) => d.to_string(),
         None => "null".to_string(),
     };
     let body = format!(
-        r#"{{"status":"ok","upSec":{},"gtfsRt":{{"tripCount":{},"staleSec":{}}},"feed":{{"serviceDate":"{}","fallback":{},"runwayDays":{}}}}}"#,
+        r#"{{"status":"ok","upSec":{},"gtfsRt":{{"tripCount":{},"staleSec":{},"source":{}}},"feed":{{"serviceDate":"{}","fallback":{},"runwayDays":{}}}}}"#,
         state.started.elapsed().as_secs(),
         health.trip_count,
         stale,
+        source,
         state.feed_service_date,
         state.feed_fallback,
         runway

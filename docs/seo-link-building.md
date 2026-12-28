@@ -62,11 +62,8 @@ The single real link, bug.hr, produced a 7.5x month. That is the proof of concep
       renders, so it cannot drift again.
 - [ ] **DEPLOY the two fixes above before sending anything.** They are committed to the working
       tree, not yet live. Pitching a page that contradicts itself is worse than not pitching.
-- [ ] **Open risk: the `rezultati.json` download does not match the page.** The page ranks
-      Podsljeme 15th / Sesvete 16th / Brezovica 17th; raw `district-scores.json` ranks Brezovica
-      15th / Podsljeme 16th / Sesvete 17th (the page serves a day-filtered build, the file pools
-      7 days). A journalist who downloads the data and checks it will find a discrepancy.
-      Reconcile, or label the download so the difference is explicit, before pitching data desks.
+- [x] **The `rezultati.json` download matches the page.** `/api/open-data` serves the same
+      day-filtered build as the page (`loadScores()`), not the pooled `district-scores.json`.
 - [ ] **Re-verify the numbers again immediately before each send.** They are build-time computed
       and moved substantially on the last feed roll. This checklist item is not a formality: it
       caught an inverted claim once already.

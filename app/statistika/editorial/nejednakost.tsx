@@ -23,13 +23,14 @@ export function Nejednakost({ facts }: { facts: EditorialFacts }) {
         <Eyebrow>nejednakost</Eyebrow>
         <Hook>Pola sata. I nigdje.</Hook>
         <Body>
-          Za 0,53 € dobiješ 30 minuta vožnje. Iz centra je to skoro cijeli grad,{" "}
-          {facts.bestKm2} km². S ruba te tih istih 30 minuta jedva izvuče iz
-          kvarta: {facts.worstKm2} km². {facts.ratio}× manje, za istu kartu.
+          Za 0,53 € dobiješ 30 minuta vožnje. Iz centra je to {facts.bestKm2}{" "}
+          km² grada. S ruba te tih istih 30 minuta jedva izvuče iz kvarta:{" "}
+          {facts.worstKm2} km². {facts.ratio}× manje, za istu kartu.
         </Body>
         <BodyMuted>
-          I najslabije povezan dio Donjeg grada doseže više od prosjeka svakog
-          drugog kvarta, a u njemu živi tek {facts.bestPopPct}% Zagrepčana.
+          I najslabije povezan dio Donjeg grada doseže više od prosjeka{" "}
+          {facts.belowBestMin} od ostalih {facts.districtCount - 1} kvartova, a
+          u njemu živi tek {facts.bestPopPct}% Zagrepčana.
         </BodyMuted>
       </div>
     </Section>

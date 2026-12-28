@@ -119,8 +119,9 @@ function DensityInterpretation({ scatter }: { scatter: ScatterData }) {
       <SectionIcon icon="venn" title="Što graf otkriva?" />
       <div className="space-y-4 text-body text-ink-2">
         <p>
-          Kvartovi s tramvajem (plavi) grupiraju se iznad rezultata 30, dok
-          kvartovi bez tramvaja (tamni) konzistentno zaostaju.
+          Kvartovi s tramvajem (plavi) u prosjeku imaju rezultat{" "}
+          {scatter.tramScores.withTram}, a kvartovi bez tramvaja (tamni){" "}
+          {scatter.tramScores.without}.
         </p>
         <DensitySesveteInsight scatter={scatter} />
         <DensityDonjiGradInsight scatter={scatter} />

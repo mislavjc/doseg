@@ -1,6 +1,7 @@
 import { join } from "node:path"
 
 import { getDataDir } from "@/lib/data-dir"
+import { fmtHR } from "@/lib/format"
 import { KM_PER_DEG_LAT, KM_PER_DEG_LON } from "@/lib/geo"
 import type { DistrictScoresOutput as ScoreData } from "@/lib/generated"
 import { readJsonCached } from "@/lib/page-data"
@@ -31,10 +32,26 @@ export function reachKm2(cells: number): number {
   return Math.round(cells * REACH_CELL_KM2)
 }
 
+/** The same area to one decimal, for prose: "38,5". */
+export function reachKm2Label(cells: number): string {
+  return fmtHR(cells * REACH_CELL_KM2, 1)
+}
+
+/** City score: the mean kvart score weighted by residents. */
+export function cityScore(districts: ScoreData["districts"]): number {
+  const people = districts.reduce((s, d) => s + (d.population ?? 0), 0)
+  return people > 0
+    ? Math.round(
+        districts.reduce((s, d) => s + d.score * (d.population ?? 0), 0) /
+          people
+      )
+    : 0
+}
+
 /**
  * Canonical weekday district-scores loader, shared by /statistika, /kvartovi,
- * the OG cards, and /api/district-context so every surface shows the SAME
- * numbers.
+ * the block map, district-map.svg, /api/open-data, the OG cards, and
+ * /api/district-context so every surface shows the SAME numbers.
  *
  * The legacy `district-scores.json` is built WITHOUT a --day filter, so ~7
  * service days pile up at the same clock time: the median headway collapses to a

@@ -18,8 +18,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:13",
-  "lastDeparture": "1:06",
+  "firstDeparture": "4:12",
+  "lastDeparture": "0:54",
   "directionGroups": 3,
   "lines": [
     {
@@ -43,12 +43,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.9,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "5",
@@ -62,7 +62,7 @@
         10,
         10
       ],
-      "allDayHeadwayMin": 11.5
+      "allDayHeadwayMin": 11.2
     },
     {
       "broj": "13",
@@ -76,7 +76,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "14",
@@ -90,7 +90,7 @@
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -115,7 +115,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 47.8
     },
     {
       "broj": "33",
@@ -126,7 +126,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [

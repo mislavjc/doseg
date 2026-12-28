@@ -1,3 +1,10 @@
+# A deploy replaces a container while riders keep asking: hold their requests
+# until the new one listens instead of answering 502.
+(hold) {
+	lb_try_duration 20s
+	lb_try_interval 100ms
+}
+
 {$DOMAIN:localhost} {
 	tls /etc/caddy/certs/cert.pem /etc/caddy/certs/key.pem
 
@@ -22,7 +29,11 @@
 	}
 
 	@isochrone path /api/isochrone /api/rt/*
-	reverse_proxy @isochrone isochrone:3001
+	reverse_proxy @isochrone isochrone:3001 {
+		import hold
+	}
 
-	reverse_proxy app:3000
+	reverse_proxy app:3000 {
+		import hold
+	}
 }

@@ -18,8 +18,8 @@
     "117",
     "134"
   ],
-  "firstDeparture": "4:40",
-  "lastDeparture": "1:07",
+  "firstDeparture": "4:32",
+  "lastDeparture": "0:20",
   "directionGroups": 2,
   "lines": [
     {
@@ -82,7 +82,7 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 7.5,
+      "peakHeadwayMin": 7.6,
       "peakRangeMin": [
         7,
         8
@@ -101,7 +101,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 41.1
+      "allDayHeadwayMin": 44.2
     },
     {
       "broj": "134",

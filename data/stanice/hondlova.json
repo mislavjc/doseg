@@ -26,12 +26,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.3,
+      "peakHeadwayMin": 9.4,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "7",
@@ -59,7 +59,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.3
     },
     {
       "broj": "12",

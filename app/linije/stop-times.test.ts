@@ -4,7 +4,12 @@ import { currentNow, hhmm, upcomingDepartures } from "./departures"
 import { distanceLabel, nearestStop } from "./nearest-stop"
 import { pinnedLine } from "./pinned-line"
 import { tableKeyOn, tableRows } from "./service-day"
-import { boardingAt, boardingLabel, stopBoard } from "./stop-times"
+import {
+  boardingAt,
+  boardingLabel,
+  stopBoard,
+  terminalSchedule,
+} from "./stop-times"
 import type { LineCalls } from "./stop-times"
 
 /**
@@ -112,6 +117,31 @@ describe("stopBoard()", () => {
     const { schedule } = stopBoard(line2, "C")!
     const up = upcomingDepartures(schedule, 0, at("2027-01-08T00:01:00"))
     expect(up).toMatchObject({ times: [4], ahead: 3, serviceMinute: 1444 })
+  })
+})
+
+describe("terminalSchedule()", () => {
+  const starting = {
+    ...board("A").schedule,
+    timetable: {
+      radniDan: [[{ hour: 23, minutes: [59], dubravaDepot: [59] }], []],
+      subota: [],
+      nedjelja: [],
+    },
+  }
+
+  // Line 284 from Ivanja Reka, 7:09 on a weekday: the trip starts in Dumovec.
+  it("includes trips that start before the terminal and pass through it", () => {
+    const { timetable } = terminalSchedule(line, ["B", "C"], starting)
+    expect(timetable.radniDan).toEqual([
+      [
+        { hour: 5, minutes: [5] },
+        { hour: 6, minutes: [5] },
+        { hour: 8, minutes: [6] },
+        { hour: 23, minutes: [59], dubravaDepot: [59] },
+      ],
+      [{ hour: 5, minutes: [14] }],
+    ])
   })
 })
 

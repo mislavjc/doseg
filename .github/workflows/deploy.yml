@@ -45,14 +45,21 @@ jobs:
             # health gate below can tell the new build from the old one.
             export GIT_SHA=$(git rev-parse HEAD)
 
+            # Reload Caddy in place, so it never stops answering. The file goes in
+            # through stdin: the container's mount still shows the one from before
+            # `git reset`. Before the app is replaced, so Caddy holds requests meanwhile.
+            reload_caddy() {
+              docker compose exec -T caddy caddy reload --force --adapter caddyfile --config - < Caddyfile
+            }
+            docker rm -f doseg-regen-otp doseg-regen-reach >/dev/null 2>&1 || true # left by a killed run
+
             # Routing moves to the feeds these pages were made from just before the
             # app is replaced. Usually they are the same and nothing restarts.
-            docker rm -f doseg-regen-otp doseg-regen-reach >/dev/null 2>&1 || true # left by a killed run
             shipped=1
             DOCKER_BUILDKIT=1 docker compose build &&
+              reload_caddy &&
               bash scripts/refresh-gtfs.sh --activate "$GIT_SHA" &&
-              docker compose up -d --remove-orphans &&
-              docker compose up -d --force-recreate caddy || shipped=0
+              docker compose up -d --remove-orphans || shipped=0
             docker image prune -f
 
             # Poll health checks (up to 2 minutes)
@@ -74,5 +81,6 @@ jobs:
             bash scripts/refresh-gtfs.sh --activate "$PREV_SHA" || true
             git reset --hard "$PREV_SHA"
             export GIT_SHA="$PREV_SHA"
+            reload_caddy || true
             docker compose up -d --build --remove-orphans
             exit 1

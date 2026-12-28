@@ -12,7 +12,7 @@
     "227"
   ],
   "firstDeparture": "4:42",
-  "lastDeparture": "0:07",
+  "lastDeparture": "0:08",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,7 +22,7 @@
       "headsign": "Svetice",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 13.1,
+      "peakHeadwayMin": 13.3,
       "peakRangeMin": [
         13,
         13

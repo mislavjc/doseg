@@ -12,7 +12,7 @@
     "242",
     "268"
   ],
-  "firstDeparture": "0:41",
+  "firstDeparture": "4:10",
   "lastDeparture": "0:56",
   "directionGroups": 3,
   "lines": [
@@ -39,7 +39,7 @@
         11,
         11
       ],
-      "allDayHeadwayMin": 14.0
+      "allDayHeadwayMin": 12.4
     }
   ],
   "neighbors": [

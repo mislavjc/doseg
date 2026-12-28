@@ -15,8 +15,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:47",
-  "lastDeparture": "0:41",
+  "firstDeparture": "4:39",
+  "lastDeparture": "0:09",
   "directionGroups": 2,
   "lines": [
     {
@@ -26,7 +26,7 @@
       "headsign": "Hrelić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.6,
+      "peakHeadwayMin": 10.7,
       "peakRangeMin": [
         11,
         11

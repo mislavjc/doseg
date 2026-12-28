@@ -11,8 +11,8 @@
   "busLines": [
     "176"
   ],
-  "firstDeparture": "4:44",
-  "lastDeparture": "0:54",
+  "firstDeparture": "4:27",
+  "lastDeparture": "0:34",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "G. Bistra",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 20.0,
+      "peakHeadwayMin": 33.3,
       "peakRangeMin": [
-        15,
-        20
+        33,
+        35
       ],
-      "allDayHeadwayMin": 26.5
+      "allDayHeadwayMin": 27.8
     }
   ],
   "neighbors": [

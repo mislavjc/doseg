@@ -12,7 +12,7 @@
     "310"
   ],
   "firstDeparture": "5:42",
-  "lastDeparture": "23:07",
+  "lastDeparture": "23:00",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,9 +22,9 @@
       "headsign": "Petrovina",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 27.7,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 65.3
+      "allDayHeadwayMin": 64.9
     }
   ],
   "neighbors": [

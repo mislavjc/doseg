@@ -14,8 +14,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:36",
-  "lastDeparture": "1:05",
+  "firstDeparture": "4:31",
+  "lastDeparture": "0:22",
   "directionGroups": 2,
   "lines": [
     {
@@ -30,7 +30,7 @@
         12,
         13
       ],
-      "allDayHeadwayMin": 14.5
+      "allDayHeadwayMin": 14.6
     },
     {
       "broj": "9",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.4
     }
   ],
   "neighbors": [

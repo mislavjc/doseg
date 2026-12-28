@@ -13,8 +13,8 @@
     "34"
   ],
   "busLines": [],
-  "firstDeparture": "4:40",
-  "lastDeparture": "1:06",
+  "firstDeparture": "4:31",
+  "lastDeparture": "0:25",
   "directionGroups": 2,
   "lines": [
     {
@@ -38,12 +38,12 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.3,
+      "peakHeadwayMin": 6.2,
       "peakRangeMin": [
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.2
     },
     {
       "broj": "34",

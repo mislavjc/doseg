@@ -17,8 +17,8 @@
     "229",
     "241"
   ],
-  "firstDeparture": "4:28",
-  "lastDeparture": "1:48",
+  "firstDeparture": "4:16",
+  "lastDeparture": "1:50",
   "directionGroups": 4,
   "lines": [
     {
@@ -28,7 +28,7 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.0,
+      "peakHeadwayMin": 8.2,
       "peakRangeMin": [
         8,
         8
@@ -44,7 +44,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 126.6
     },
     {
       "broj": "219",
@@ -58,7 +58,7 @@
         46,
         49
       ],
-      "allDayHeadwayMin": 45.2
+      "allDayHeadwayMin": 45.3
     },
     {
       "broj": "220",
@@ -72,7 +72,7 @@
         12,
         15
       ],
-      "allDayHeadwayMin": 15.2
+      "allDayHeadwayMin": 15.3
     },
     {
       "broj": "221",
@@ -108,7 +108,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 67.9
+      "allDayHeadwayMin": 68.0
     }
   ],
   "neighbors": [

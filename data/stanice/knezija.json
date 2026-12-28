@@ -15,8 +15,8 @@
   "busLines": [
     "109"
   ],
-  "firstDeparture": "5:04",
-  "lastDeparture": "1:03",
+  "firstDeparture": "4:27",
+  "lastDeparture": "0:35",
   "directionGroups": 3,
   "lines": [
     {
@@ -40,7 +40,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.3,
+      "peakHeadwayMin": 7.2,
       "peakRangeMin": [
         7,
         7
@@ -65,9 +65,9 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.6,
+      "peakHeadwayMin": 8.2,
       "peakRangeMin": [
-        7,
+        8,
         8
       ],
       "allDayHeadwayMin": 10.5

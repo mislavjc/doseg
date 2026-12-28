@@ -11,7 +11,7 @@
   "busLines": [
     "271"
   ],
-  "firstDeparture": "4:25",
+  "firstDeparture": "4:10",
   "lastDeparture": "0:10",
   "directionGroups": 2,
   "lines": [
@@ -24,7 +24,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 59.5
+      "allDayHeadwayMin": 56.0
     }
   ],
   "neighbors": [

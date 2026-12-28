@@ -11,7 +11,7 @@
   "busLines": [
     "135"
   ],
-  "firstDeparture": "4:43",
+  "firstDeparture": "4:41",
   "lastDeparture": "23:31",
   "directionGroups": 2,
   "lines": [
@@ -22,12 +22,12 @@
       "headsign": "Graberje",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 47.5,
+      "peakHeadwayMin": 48.3,
       "peakRangeMin": [
-        46,
-        49
+        47,
+        50
       ],
-      "allDayHeadwayMin": 33.9
+      "allDayHeadwayMin": 34.0
     }
   ],
   "neighbors": [

@@ -23,7 +23,7 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.5,
+      "peakHeadwayMin": 7.8,
       "peakRangeMin": [
         7,
         8

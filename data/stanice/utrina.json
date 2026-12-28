@@ -16,8 +16,8 @@
   "busLines": [
     "222"
   ],
-  "firstDeparture": "4:29",
-  "lastDeparture": "1:10",
+  "firstDeparture": "4:28",
+  "lastDeparture": "0:30",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.3,
+      "peakHeadwayMin": 6.2,
       "peakRangeMin": [
         6,
         6
@@ -55,12 +55,12 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.7,
+      "peakHeadwayMin": 8.1,
       "peakRangeMin": [
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "31",
@@ -71,7 +71,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.2
     },
     {
       "broj": "222",
@@ -85,7 +85,7 @@
         30,
         38
       ],
-      "allDayHeadwayMin": 56.8
+      "allDayHeadwayMin": 56.9
     }
   ],
   "neighbors": [

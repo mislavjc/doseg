@@ -15,8 +15,8 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:24",
-  "lastDeparture": "0:45",
+  "firstDeparture": "4:23",
+  "lastDeparture": "0:35",
   "directionGroups": 2,
   "lines": [
     {
@@ -70,7 +70,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.1
     },
     {
       "broj": "35",

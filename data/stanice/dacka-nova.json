@@ -12,8 +12,8 @@
     "166",
     "229"
   ],
-  "firstDeparture": "4:47",
-  "lastDeparture": "0:07",
+  "firstDeparture": "4:25",
+  "lastDeparture": "0:06",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 126.6
     },
     {
       "broj": "229",

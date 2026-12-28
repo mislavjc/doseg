@@ -28,7 +28,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 78.9
     },
     {
       "broj": "217",
@@ -37,12 +37,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 15.3,
       "peakRangeMin": [
-        30,
-        30
+        13,
+        17
       ],
-      "allDayHeadwayMin": 32.6
+      "allDayHeadwayMin": 16.5
     },
     {
       "broj": "237",

@@ -107,11 +107,21 @@ function ResultRow({
   )
 }
 
+function emptyLabel(loading: boolean, failed: boolean): string {
+  if (loading) {
+    return "tražim…"
+  }
+  return failed
+    ? "pretraga trenutno ne radi, pokušaj ponovno"
+    : "nema rezultata"
+}
+
 function Dropdown({
   results,
   recents,
   query,
   loading,
+  failed,
   showMyLocation,
   activeIndex,
   onRemoveOrigin,
@@ -122,6 +132,7 @@ function Dropdown({
   recents: Array<Recent>
   query: string
   loading: boolean
+  failed: boolean
   showMyLocation: boolean
   /** Keyboard highlight — indices follow dropdownItems() order. */
   activeIndex: number
@@ -157,7 +168,7 @@ function Dropdown({
         />
       )}
       {query.length >= 2 && results.length === 0 && (
-        <DropdownSection label={loading ? "tražim…" : "nema rezultata"} />
+        <DropdownSection label={emptyLabel(loading, failed)} />
       )}
       {results.length > 0 && (
         <>
@@ -361,7 +372,8 @@ function useRowWiring(args: {
   onSelectOrigin: (p: LatLon, label?: string) => void
   onSelectDest: (p: LatLon, label?: string) => void
 }) {
-  const { query, setQuery, results, loading, clear } = useAddressSearch()
+  const { query, setQuery, results, loading, failed, clear } =
+    useAddressSearch()
   const [activeRow, setActiveRow] = useState<RowKind | null>(null)
   const [highlight, setHighlight] = useState(-1)
   const { recents, add: addRecent } = useRecents()
@@ -417,6 +429,7 @@ function useRowWiring(args: {
     recents,
     query,
     loading,
+    failed,
     pick,
     rowProps,
     highlight,
@@ -470,6 +483,7 @@ export function SearchFields({
     recents,
     query,
     loading,
+    failed,
     pick,
     rowProps,
     highlight,
@@ -523,6 +537,7 @@ export function SearchFields({
           {...itemArgs}
           query={query}
           loading={loading}
+          failed={failed}
           activeIndex={activeIndex}
         />
       )}

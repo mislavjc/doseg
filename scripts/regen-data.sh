@@ -15,10 +15,10 @@
 # deploy. The gate (regen-data-gate.py) is fail-closed: a degraded run (collapsed
 # counts or walk-only reach) aborts before anything is committed.
 #
-# GitOps: we commit from the live /opt/doseg tree but immediately reset it back
-# to origin/main (the regen rides safely on the pushed branch). The whole run
-# holds a flock shared with deploy.yml so a deploy's `git reset --hard` can never
-# wipe a mid-regen working tree.
+# Everything is generated in a separate checkout (/opt/doseg-regen). The app reads
+# /opt/doseg/data while it runs and deploys build from that folder, so files the
+# gate has not passed must never be there. The run holds a flock shared with
+# deploy.yml and refresh-gtfs.sh, so routing cannot change underneath it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -43,11 +43,34 @@ if ! flock -w 1800 9; then
   exit 1
 fi
 
-echo "==> Resetting working tree to origin/main (gitignored feed/graph survive)"
+if [ -e data/gtfs/applying ]; then
+  echo "regen: the last routing refresh was interrupted, so OTP may not match the feeds on disk" >&2
+  exit 1
+fi
+
 git fetch origin main
 test "$(git rev-parse origin/main)" = "${GITHUB_SHA:-$(git rev-parse origin/main)}"
-git reset --hard origin/main
-trap 'git reset --hard origin/main' EXIT
+LIVE="$PWD"
+WORK="${REGEN_WORK:-$LIVE-regen}"
+echo "==> Checking out origin/main in $WORK"
+clean() {
+  cd "$LIVE"
+  docker rm -f "$REACH" >/dev/null 2>&1 || true
+  rm -rf "$WORK"
+  git worktree prune
+}
+REACH=doseg-regen-reach
+trap clean EXIT
+clean
+git worktree add --force --detach "$WORK" origin/main
+# Hard links: the same feeds for the whole run, whatever happens to the live files.
+ln "$LIVE"/data/gtfs/{zet,hzpp-zagreb}.zip "$WORK/data/gtfs/"
+ln "$LIVE/data/walk-graph.bin" "$WORK/data/"
+ln "$LIVE/data/osm/croatia.osm.pbf" "$WORK/data/osm/"
+mkdir -p "$LIVE/.cache" "$LIVE/node_modules"
+cd "$WORK"
+# Same project, so the scorer joins the network of the running otp and isochrone.
+export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-doseg}"
 if [ -n "${RAIL_SHA:-}" ]; then
   echo "$ZET_SHA  data/gtfs/zet.zip" | sha256sum -c -
   test "$(python3 scripts/gtfs-content.py data/gtfs/hzpp-zagreb.zip)" = "$RAIL_SHA"
@@ -69,7 +92,6 @@ docker compose --profile tools build scorer
 # granularity: a regen for a given feed change is internally consistent; the gate
 # reverts any residual timestamp-only diff.
 export GENERATED_AT="$(date -u +%Y-%m-%dT00:00:00.000Z)"
-REACH=doseg-regen-reach
 scorer() {
   docker compose --profile tools run --rm -e "GENERATED_AT=$GENERATED_AT" \
     -e "ISOCHRONE_URL=http://$REACH:3001" scorer "$@"
@@ -79,8 +101,6 @@ scorer() {
 # one's realtime observations out of the production database.
 WEEKDAY="$(docker compose --profile tools run --rm -T scorer --ordinary-weekday)"
 echo "==> Starting a reach server for the ordinary weekday $WEEKDAY"
-docker rm -f "$REACH" >/dev/null 2>&1 || true
-trap 'docker rm -f "$REACH" >/dev/null 2>&1 || true; git reset --hard origin/main' EXIT
 docker compose --profile tools run -d --name "$REACH" --entrypoint isochrone-server \
   -e "SERVICE_DATE=$WEEKDAY" -e DATA_DIR=/app/data -e RT_DB_DIR=/tmp -e PORT=3001 scorer
 for _ in $(seq 60); do
@@ -111,7 +131,7 @@ echo "==> Baking heroes (geometry-gated → near no-op unless a route/stop moved
 # postinstall (better-sqlite3 → node-gyp) would abort the install. The hero
 # scripts only need JS + sharp's prebuilt binary (no build step), so skipping
 # lifecycle scripts is safe and avoids the gyp failure.
-docker run --rm -v "$PWD:/app" -w /app oven/bun:latest \
+docker run --rm -v "$PWD:/app" -v "$LIVE/.cache:/app/.cache" -v "$LIVE/node_modules:/app/node_modules" -w /app oven/bun:latest \
   sh -c "bun install --frozen-lockfile --ignore-scripts && bun scripts/build-line-heroes.ts && bun scripts/build-stop-heroes.ts && bun scripts/build-kvart-heroes.ts"
 
 # Record the feed checksum the runner computed (audit trail), if it was passed in.
@@ -150,9 +170,9 @@ if [ -n "${GH_TOKEN:-}" ]; then
   # fall back to deriving it from origin (handles https or git@ remotes) for
   # manual server runs.
   slug="${GITHUB_REPOSITORY:-$(git remote get-url origin | sed -E 's#^git@github.com:#https://github.com/#; s#^https://[^/]*@#https://#; s#\.git$##; s#^https://github.com/##')}"
-  git push "https://x-access-token:${GH_TOKEN}@github.com/${slug}.git" "HEAD:${BRANCH}"
+  git push "https://x-access-token:${GH_TOKEN}@github.com/${slug}.git" "HEAD:refs/heads/${BRANCH}"
 else
-  git push origin "HEAD:${BRANCH}"
+  git push origin "HEAD:refs/heads/${BRANCH}"
 fi
 
 echo "==> Done. Open/merge the '$BRANCH' PR to deploy the refreshed pages."

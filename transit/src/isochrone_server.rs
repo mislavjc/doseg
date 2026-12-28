@@ -92,6 +92,7 @@ struct AppState {
     rt_store: gtfs_rt::RtStore,
     vehicle_store: gtfs_rt::VehicleStore,
     rt_last_refresh: gtfs_rt::RtLastRefresh,
+    started: std::time::Instant,
     /// Pre-snapped polyline segments: [pattern][stop_pair] → coords
     snapped_segments: Vec<Vec<Vec<[f64; 2]>>>,
     /// Pre-built BAJS adjacency for the idealized stations
@@ -1677,13 +1678,23 @@ async fn handle_health(State(state): State<Arc<AppState>>) -> Response {
         Some(sec) => sec.to_string(),
         None => "null".to_string(),
     };
+    let source = match health.source {
+        Some(source) => format!("\"{}\"", source.as_str()),
+        None => "null".to_string(),
+    };
     let runway = match state.feed_runway_days {
         Some(d) => d.to_string(),
         None => "null".to_string(),
     };
     let body = format!(
-        r#"{{"status":"ok","gtfsRt":{{"tripCount":{},"staleSec":{}}},"feed":{{"serviceDate":"{}","fallback":{},"runwayDays":{}}}}}"#,
-        health.trip_count, stale, state.feed_service_date, state.feed_fallback, runway
+        r#"{{"status":"ok","upSec":{},"gtfsRt":{{"tripCount":{},"staleSec":{},"source":{}}},"feed":{{"serviceDate":"{}","fallback":{},"runwayDays":{}}}}}"#,
+        state.started.elapsed().as_secs(),
+        health.trip_count,
+        stale,
+        source,
+        state.feed_service_date,
+        state.feed_fallback,
+        runway
     );
     ([(header::CONTENT_TYPE, "application/json")], body).into_response()
 }
@@ -3815,6 +3826,7 @@ async fn main() {
         rt_store,
         vehicle_store,
         rt_last_refresh,
+        started: std::time::Instant::now(),
         snapped_segments,
         bajs_adjacency,
         rt_db_reader,

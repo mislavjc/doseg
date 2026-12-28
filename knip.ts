@@ -9,6 +9,8 @@ const config: KnipConfig = {
     "scripts/proto/*.ts",
     // Loaded by e2e/serve.ts through NODE_OPTIONS=--import, which knip cannot follow.
     "e2e/upstream/preload.ts",
+    // Named by its wrangler.jsonc.
+    "workers/zet-relay/index.ts",
   ],
   project: ["**/*.{ts,tsx,mjs,css}"],
   includeEntryExports: true,

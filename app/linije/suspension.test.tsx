@@ -5,7 +5,7 @@ import { currentNow, upcomingDepartures, whenLabel } from "./departures"
 import { NextDepartures } from "./next-departures"
 import { tableKeyOn, tableRows } from "./service-day"
 import type { LineSchedule } from "./service-day"
-import { stopBoard } from "./stop-times"
+import { shortenedAt, stopBoard } from "./stop-times"
 import type { LineCalls } from "./stop-times"
 
 /** A weekday line like 236 that the feed runs every weekday but Jan 6, and
@@ -105,4 +105,70 @@ describe("a line ZET has suspended", () => {
     expect(epiphany).toContain("Linija danas ne vozi.")
     expect(page("2027-01-07T06:30:00")).toContain("za 30 min")
   })
+})
+
+describe("a line ZET has shortened", () => {
+  // A-B-C and back, with the bus turning at B.
+  const unserved = ["C"]
+  const both: LineCalls = {
+    ...line,
+    stopTimes: {
+      ...line.stopTimes,
+      patterns: ["0:0 1 2", "1:2 1 0"],
+      runs: ["0:2 3", "1:3 2"],
+      tables: ["0:420 20;1:430", ""],
+    },
+    directions: [
+      { headsign: "C", end: "C" },
+      { headsign: "A", end: "A" },
+    ],
+    suspensions: [
+      {
+        broj: "128",
+        first: "2026-12-05",
+        last: null,
+        review: "2027-01-07",
+        source: "https://www.example.hr/objava",
+        partial: {
+          note: "128 vozi samo A - B.",
+          timetable: "https://www.example.hr/128.pdf",
+          unserved,
+        },
+      },
+    ],
+  }
+
+  const shown = (dir: number, stop: string) =>
+    shortenedAt(both, unserved, dir, stop)
+
+  it("says per direction what the bus does at a stop", () => {
+    expect(shown(0, "A")).toBe("nemamo potvrđena vremena")
+    expect(shown(0, "B")).toBe("ovdje je zadnja stanica")
+    expect(shown(1, "B")).toBe("nemamo potvrđena vremena")
+    expect(shown(0, "C")).toBe("privremeno ne staje ovdje")
+    expect(shown(1, "C")).toBe("privremeno ne staje ovdje")
+  })
+
+  it.each([null, ...["A", "B", "C"].map((stop) => stopBoard(both, stop))])(
+    "shows the note and no times, after the review date too (%#)",
+    (board) => {
+      for (const iso of ["2026-12-28T06:30:00", "2027-02-01T06:30:00"]) {
+        const html = renderToStaticMarkup(
+          <NextDepartures
+            schedule={{ ...schedule, suspensions: both.suspensions }}
+            terminals={["A", "C"]}
+            line={both}
+            board={board}
+            clock={at(iso)}
+            picker={null}
+          />
+        )
+        expect(html).toContain("128 vozi samo A - B.")
+        expect(html).toContain('href="https://www.example.hr/128.pdf"')
+        expect(html.replace("06:30</time>", "")).not.toMatch(
+          /\d\d:\d\d<\/span>/u
+        )
+      }
+    }
+  )
 })

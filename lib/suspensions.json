@@ -1,0 +1,29 @@
+[
+  {
+    "broj": "236",
+    "first": "2026-12-24",
+    "last": "2027-01-05",
+    "source": "https://www.tportal.hr/vijesti/clanak/zet-otkrio-raspored-tramvaja-tijekom-bozica-20261223"
+  },
+  {
+    "broj": "128",
+    "first": "2026-12-05",
+    "last": null,
+    "review": "2027-01-07",
+    "source": "https://www.zgh.hr/usluge/zona-za-korisnike/holding-centar/104",
+    "partial": {
+      "note": "Zbog klizišta u Ulici Bijenik ZET je podijelio liniju: 128 vozi samo Črnomerec - Trsje, a 128A Lukšić - Prevoj. Stanice Bijenik - crkva i Čičkovina su zatvorene. Nemamo potvrđena vremena ni za 128 ni za 128A.",
+      "timetable": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/128.pdf",
+      "unserved": [
+        "Bijenik - crkva",
+        "Čičkovina",
+        "Viktora Vide",
+        "Treščak",
+        "Selišće",
+        "Trpučev breg",
+        "Lukšić",
+        "Lukšić-okretište"
+      ]
+    }
+  }
+]

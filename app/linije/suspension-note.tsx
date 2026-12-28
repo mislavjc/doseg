@@ -2,31 +2,60 @@ import type { Suspension } from "@/lib/suspensions"
 
 import { dayMonth, WEEKDAY_GEN, weekdayOf } from "./service-day"
 
-/** "ne vozi do 5. siječnja", for a row in a list of lines. */
-export function suspendedLabel({ last }: Suspension, date: string): string {
+/** For a row in a list of lines: "ne vozi do 5. siječnja". `stop` is the stop
+ *  whose lines are listed. */
+export function suspendedLabel(
+  { last, partial }: Suspension,
+  date: string,
+  stop?: string
+): string {
+  if (partial) {
+    return stop !== undefined && partial.unserved.includes(stop)
+      ? "privremeno ne staje"
+      : "skraćena trasa"
+  }
+  if (last === null) {
+    return "privremeno ne vozi"
+  }
   return date === last ? "danas ne vozi" : `ne vozi do ${dayMonth(last)}`
 }
 
-/** Says that ZET, not the timetable, stopped the line, and where that is
- *  written. No hooks: see NextDepartures. */
+function sentence({ last }: Suspension, date: string): string {
+  const until =
+    last === null
+      ? "privremeno ne vozi"
+      : date === last
+        ? "danas ne vozi"
+        : `ne vozi do ${WEEKDAY_GEN[weekdayOf(last)]} ${dayMonth(last).replace(" ", "\u00A0")}`
+  return `Prema objavi ZET-a linija ${until}.`
+}
+
+const LINK =
+  "text-zg-blue underline underline-offset-2 transition-colors hover:text-navy"
+
+/** Says that ZET, not the timetable, stopped or shortened the line, and where
+ *  that is written. No hooks: see NextDepartures. */
 export function SuspensionNote({
-  suspension: { last, source },
+  suspension,
   date,
 }: {
   suspension: Suspension
   date: string
 }) {
-  const until =
-    date === last
-      ? "danas ne vozi"
-      : `ne vozi do ${WEEKDAY_GEN[weekdayOf(last)]} ${dayMonth(last).replace(" ", "\u00A0")}`
+  const { broj, source, partial } = suspension
   return (
     <p className="font-heros text-body text-ink-2">
-      {`Prema objavi ZET-a linija ${until}. Izvor: `}
-      <a
-        href={source}
-        className="text-zg-blue underline underline-offset-2 transition-colors hover:text-navy"
-      >
+      {`${partial?.note ?? sentence(suspension, date)} `}
+      {partial && (
+        <>
+          <a href={partial.timetable} className={LINK}>
+            {`ZET-ov vozni red ${broj}`}
+          </a>
+          {". "}
+        </>
+      )}
+      {"Izvor: "}
+      <a href={source} className={LINK}>
         {new URL(source).hostname.replace("www.", "")}
       </a>
     </p>

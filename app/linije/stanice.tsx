@@ -6,6 +6,7 @@ import type { KeyboardEvent, MouseEvent, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 import type { LineStop } from "@/lib/generated/LineStop"
+import { suspensionOn } from "@/lib/suspensions"
 
 import { currentNow, serviceDateAt, upcomingDepartures } from "./departures"
 import { useMyStop } from "./my-stop"
@@ -13,7 +14,7 @@ import { EndsNote, NextTimes } from "./next-times"
 import { suspensionOf } from "./service-day"
 import { SmjerToggle } from "./smjer-toggle"
 import { canPickStop } from "./stop-choice"
-import { boardingAt, boardingLabel } from "./stop-times"
+import { boardingAt, boardingLabel, shortenedAt } from "./stop-times"
 import { suspendedLabel } from "./suspension-note"
 
 /**
@@ -33,11 +34,23 @@ export interface ListedDirection {
 
 /** Next departures at one boarding of the picked stop. */
 function Departures({ boarding }: { boarding: number }) {
-  const { board, clock } = useMyStop()
+  const { line, board, clock } = useMyStop()
   const now = clock && currentNow(clock)
   const up = now && board && upcomingDepartures(board.schedule, boarding, now)
   const date = now && board && serviceDateAt(board.schedule, now)
   const suspension = board ? suspensionOf(board.schedule, date) : undefined
+  if (board && suspension?.partial) {
+    return (
+      <p className="font-heros text-body text-ink-muted">
+        {shortenedAt(
+          line,
+          suspension.partial.unserved,
+          board.boardings[boarding].dir,
+          board.stop
+        )}
+      </p>
+    )
+  }
   return (
     <>
       {suspension && date !== null && (
@@ -213,10 +226,17 @@ function DirectionColumn({
   className?: string
   stopSlugs: Record<string, string>
 }) {
-  const { stop: picked, board } = useMyStop()
+  const { line, stop: picked, board, clock } = useMyStop()
+  const unserved = suspensionOn(
+    line.suspensions ?? [],
+    clock && currentNow(clock).date
+  )?.partial?.unserved
   const { stops } = direction
   const total = stops.at(-1)?.offsetMin ?? 0
-  const transfers = stops.map(({ tramInterchange }, i) => {
+  const transfers = stops.map(({ name, tramInterchange }, i) => {
+    if (unserved?.includes(name)) {
+      return name === picked ? undefined : "privremeno ne staje"
+    }
     const trams = tramInterchange.filter(
       (t) => !stops[i - 1]?.tramInterchange.includes(t)
     )

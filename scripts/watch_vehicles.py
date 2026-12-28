@@ -1,0 +1,480 @@
+"""Compare what we show riders with what ZET's vehicles did, and keep one GitHub
+issue with a line per mismatch. Nothing here changes a page.
+
+What the live data can prove, measured on 155 lines from Oct 30 to Dec 28 2026:
+a vehicle seen moving along a line's stops is running. A line without vehicles
+may still run: single buses drop out of ZET's data for hours or a day, and some
+lines (150, 237, 268) do so again and again. So a line counts as dark only when
+it stayed dark much longer than such gaps last and was seen reliably before, and
+the issue asks a person to check ZET; it never says the line does not run.
+"""
+
+import argparse
+import csv
+import io
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import NamedTuple
+from zipfile import ZipFile
+from zoneinfo import ZoneInfo
+
+from zet_service import calendar
+
+ZAGREB = ZoneInfo("Europe/Zagreb")
+SITE = "https://doseg.hr"
+LIST = Path(__file__).resolve().parent.parent / "lib" / "suspensions.json"
+TITLE = "Live vehicles do not match the timetable"
+
+HOUR = 3600
+SLOT = 1800
+SNAPSHOT = 300
+# ZET sends delays of many hours for a bus logged on to the wrong trip.
+PLAUSIBLE_DELAY = 1800
+# Lines with this many scheduled vehicles are judged on one day, others on two.
+MANY_VEHICLES = 4
+LONG, SHORT = 48, 24
+MIN_SLOTS = {LONG: 24, SHORT: 14}
+ALMOST_NONE = 0.1
+# A vehicle this far from every route of its line is somewhere else; ZET's
+# positions are within 3 m of the route half the time and 30 m nearly always.
+ASTRAY = 250
+NEAR = 150
+MIN_ASTRAY_TRIPS, ASTRAY_SHARE = 3, 0.3
+MIN_EXPECTED, MIN_STRETCH = 8, 3
+# Share of the scheduled trips that should have a position right now.
+MIN_LIVE_SHARE, MIN_RUNNING = 0.5, 40
+# How reliably a line was seen on its worst quarter of the previous 28 days.
+BASELINE_DAYS, BASELINE_SHARE = 28, 0.8
+
+
+class Trip(NamedTuple):
+    line: str
+    direction: str
+    block: str
+    shape: str
+    stops: tuple  # (stop id, seconds after midnight)
+
+
+class Timetable:
+    def __init__(self, path, today):
+        days, _, _ = calendar(path)
+        self.services = defaultdict(set)
+        for service, dates in days.items():
+            for day in dates:
+                self.services[day].add(service)
+        first = min(self.services)
+        self.like = {}
+        for back in range(-1, BASELINE_DAYS + 4):
+            day = today - timedelta(back)
+            self.like[day] = day if day >= first else self.ordinary(day)
+        wanted = set().union(*(self.services[day] for day in self.like.values()))
+        with ZipFile(path) as archive:
+            def rows(name):
+                with archive.open(name) as source:
+                    yield from csv.DictReader(io.TextIOWrapper(source, "utf-8-sig"))
+
+            self.lines = {row["route_id"] for row in rows("routes.txt") if row["route_type"] in ("0", "3")}
+            meta = {row["trip_id"]: row for row in rows("trips.txt")
+                    if row["service_id"] in wanted and row["route_id"] in self.lines}
+            times = defaultdict(list)
+            for row in rows("stop_times.txt"):
+                if row["trip_id"] in meta:
+                    hours, minutes, seconds = map(int, row["arrival_time"].split(":"))
+                    times[row["trip_id"]].append((int(row["stop_sequence"]), row["stop_id"],
+                                                  hours * 3600 + minutes * 60 + seconds))
+            self.stops = {row["stop_id"]: (row["stop_name"], float(row["stop_lat"]), float(row["stop_lon"]))
+                          for row in rows("stops.txt")}
+            shapes = defaultdict(list)
+            used = {row["shape_id"] for row in meta.values()}
+            for row in rows("shapes.txt"):
+                if row["shape_id"] in used:
+                    shapes[row["shape_id"]].append((int(row["shape_pt_sequence"]), float(row["shape_pt_lat"]),
+                                                    float(row["shape_pt_lon"])))
+        self.shapes = {name: [point[1:] for point in sorted(points)] for name, points in shapes.items()}
+        self.trips = {}
+        self.of_service = defaultdict(list)
+        self.routes = defaultdict(set)
+        for trip, row in meta.items():
+            stops = tuple((stop, at) for _, stop, at in sorted(times[trip]))
+            if len(stops) > 1:
+                self.trips[trip] = Trip(row["route_id"], row["direction_id"], row["block_id"], row["shape_id"], stops)
+                self.of_service[row["service_id"]].append(trip)
+                self.routes[row["route_id"]].add(row["shape_id"])
+
+    def ordinary(self, day):
+        """The timetable days before this feed most likely had: the same weekday's usual one."""
+        same = [frozenset(services) for other, services in self.services.items() if other.weekday() == day.weekday()]
+        usual = Counter(same).most_common(1)[0][0]
+        return next(other for other in sorted(self.services) if self.services[other] == usual)
+
+    def on(self, day):
+        """(trip id, departure, arrival) in Unix time."""
+        midnight = datetime(day.year, day.month, day.day, tzinfo=ZAGREB).timestamp()
+        for service in self.services[self.like[day]]:
+            for trip in self.of_service[service]:
+                stops = self.trips[trip].stops
+                yield trip, midnight + stops[0][1], midnight + stops[-1][1]
+
+
+def local(at):
+    return datetime.fromtimestamp(at, ZAGREB)
+
+
+def moving(sequence, delay):
+    """The next trip of a bus is announced as stop 1 without delay long before it starts."""
+    return abs(delay) <= PLAUSIBLE_DELAY and (sequence > 1 or delay != 0)
+
+
+class Seen:
+    """What ZET's live data said about each trip between `start` and `end`."""
+
+    def __init__(self, answers, start, end):
+        self.start, self.end = start, end
+        self.snapshots = set()
+        self.trips = {}
+        for answer in answers:
+            self.snapshots.update(answer["snapshots"])
+            for trip, data in answer["trips"].items():
+                known = self.trips.setdefault(trip, {"line": data["routeId"], "passed": [], "positions": []})
+                known["passed"] += data["passed"]
+                known["positions"] += data["positions"]
+        found = Counter(at // SLOT for at in self.snapshots)
+        # An outage or restart is a gap in our data, not in ZET's service.
+        self.covered = {slot for slot, count in found.items() if count >= SLOT // SNAPSHOT - 2}
+        self.moved = defaultdict(set)
+        for data in self.trips.values():
+            for at, sequence, delay in data["passed"]:
+                if moving(sequence, delay):
+                    self.moved[data["line"]].add(at)
+
+
+class Finding(NamedTuple):
+    line: str
+    kind: str
+    text: str
+
+
+def departures(table, start, end):
+    """Scheduled trips leaving in the window, as (line, trip, slot, day)."""
+    day = local(start).date() - timedelta(1)
+    while day <= local(end).date():
+        for trip, leaves, _ in table.on(day):
+            if start <= leaves < end:
+                yield table.trips[trip].line, trip, int(leaves // SLOT), day
+        day += timedelta(1)
+
+
+def share(slots, moved):
+    """How many of the half-hours with a departure had the line moving then or in the next one."""
+    return sum(slot in moved or slot + 1 in moved for slot in slots) / len(slots)
+
+
+def dark_lines(table, seen, away):
+    """Lines with departures and no moving vehicle: (line, kind, hours, share, slots, trips)."""
+    found = {}
+    for hours, minimum in MIN_SLOTS.items():
+        slots, vehicles, trips = defaultdict(set), defaultdict(set), Counter()
+        for line, trip, slot, day in departures(table, seen.end - hours * HOUR, seen.end - HOUR):
+            if slot in seen.covered and slot + 1 in seen.covered and not away(line, day):
+                slots[line].add(slot)
+                vehicles[line].add((day, table.trips[trip].block))
+                trips[line] += 1
+        for line, wanted in slots.items():
+            if len(wanted) < minimum:
+                continue
+            moved = {at // SLOT for at in seen.moved[line]}
+            part = share(wanted, moved)
+            many = len(vehicles[line]) >= MANY_VEHICLES
+            if part == 0 and (hours == LONG or many) or part <= ALMOST_NONE and hours == LONG and many:
+                found[line] = ("none" if part == 0 else "few", hours, part, len(wanted), trips[line])
+    return found
+
+
+def baseline(table, history, busy, line, now):
+    """The line's share on its worst quarter of recent days, and how many days that rests on."""
+    covered = {at // SLOT for points in busy for at, _ in points}
+    moved = {at // SLOT for at, delay in history if delay != 0 and abs(delay) <= PLAUSIBLE_DELAY}
+    until = local(now - LONG * HOUR).date()
+    shares = []
+    for back in range(1, BASELINE_DAYS + 1):
+        slots = {int(leaves // SLOT) for trip, leaves, _ in table.on(until - timedelta(back))
+                 if table.trips[trip].line == line}
+        slots = {slot for slot in slots if slot in covered}
+        if len(slots) >= 4:
+            shares.append(share(slots, moved))
+    if len(shares) < 5:
+        return 0, len(shares)
+    return sorted(shares)[len(shares) // 4], len(shares)
+
+
+def suspended_but_running(table, seen, entries, today):
+    """Lines we show as not running, or as cut short, whose vehicles say otherwise."""
+    for entry in entries:
+        if not (entry["first"] <= today.isoformat() and (entry["last"] is None or today.isoformat() <= entry["last"])):
+            continue
+        since = max(seen.end - SHORT * HOUR,
+                    datetime.fromisoformat(entry["first"]).replace(tzinfo=ZAGREB).timestamp())
+        closed = set(entry.get("partial", {}).get("unserved", []))
+        trips, stops = set(), Counter()
+        for trip, data in seen.trips.items():
+            if data["line"] != entry["broj"] or trip not in table.trips:
+                continue
+            route = table.trips[trip].stops
+            passed = {sequence for at, sequence, delay in data["passed"]
+                      if at >= since and moving(sequence, delay) and 1 < sequence <= len(route)}
+            names = {table.stops[route[sequence - 1][0]][0] for sequence in passed}
+            if closed:
+                names &= closed
+            if names and (closed or len(passed) > 1):
+                trips.add(trip)
+                stops.update(names)
+        # A bus turning round can be placed at the first closed stop.
+        if len(trips) >= 2 and (not closed or len(stops) >= 3):
+            where = ", ".join(name for name, _ in stops.most_common(3))
+            shown = "as not stopping there" if closed else "as not running"
+            yield Finding(entry["broj"], "running", f"{len(trips)} trips passed {where} in the last {SHORT} h, but we "
+                          f"show the line {shown} (lib/suspensions.json, {entry['source']}).")
+
+
+def metres(a, b):
+    east = (b[1] - a[1]) * 111_320 * math.cos(math.radians(45.8))
+    return east, (b[0] - a[0]) * 111_320
+
+
+def distance(point, path):
+    """Metres from a point to a path of (latitude, longitude)."""
+    best = math.inf
+    here = [metres(point, corner) for corner in path]
+    for (x1, y1), (x2, y2) in zip(here, here[1:]):
+        dx, dy = x2 - x1, y2 - y1
+        length = dx * dx + dy * dy
+        along = 0 if length == 0 else max(0, min(1, -(x1 * dx + y1 * dy) / length))
+        best = min(best, math.hypot(x1 + along * dx, y1 + along * dy))
+    return best
+
+
+def underway(table, seen):
+    """Positions of vehicles between the first and the last stop, by line and trip."""
+    found = defaultdict(lambda: defaultdict(list))
+    for trip, data in seen.trips.items():
+        if trip not in table.trips:
+            continue
+        last = len(table.trips[trip].stops)
+        at_stop = {at: sequence for at, sequence, delay in data["passed"]
+                   if moving(sequence, delay) and 1 < sequence < last}
+        for at, lat, lon in data["positions"]:
+            if at in at_stop:
+                found[data["line"]][trip].append((lat, lon))
+    return found
+
+
+def astray(table, positions):
+    """Lines whose vehicles are regularly away from every route we show for them."""
+    for line, trips in positions.items():
+        paths = [table.shapes[shape] for shape in table.routes[line] if shape in table.shapes]
+        if not paths:
+            continue
+        off = {}
+        for trip, points in trips.items():
+            far = [point for point in points if all(distance(point, path) > ASTRAY for path in paths)]
+            if far:
+                off[trip] = far
+        if len(off) >= MIN_ASTRAY_TRIPS and len(off) / len(trips) >= ASTRAY_SHARE:
+            lat, lon = off[next(reversed(off))][0]
+            yield Finding(line, "elsewhere", f"{len(off)} of {len(trips)} trips with positions were more than "
+                          f"{ASTRAY} m from the route we show, for example at {lat}, {lon}.")
+
+
+def unvisited(table, positions):
+    """Stretches of a line's route where its vehicles should have been seen and never were."""
+    for line, trips in positions.items():
+        patterns = defaultdict(list)
+        for trip, points in trips.items():
+            patterns[(table.trips[trip].direction, tuple(stop for stop, _ in table.trips[trip].stops))].append(trip)
+        for (_, stops), runs in patterns.items():
+            points = [point for trip in runs for point in trips[trip]]
+            times = [at for _, at in table.trips[runs[0]].stops]
+            total = times[-1] - times[0]
+            if total <= 0:
+                continue
+            expected = [len(points) * (after - at) / total for at, after in zip(times, times[1:])] + [0]
+            empty = []
+            for index, stop in enumerate(stops):
+                _, *place = table.stops[stop]
+                seen_here = any(math.hypot(*metres(place, point)) <= NEAR for point in points)
+                empty.append(not seen_here)
+            index = 0
+            while index < len(stops):
+                end = index
+                while end < len(stops) and empty[end]:
+                    end += 1
+                hoped = sum(expected[index:end - 1])
+                if end - index >= MIN_STRETCH and hoped >= MIN_EXPECTED:
+                    names = [table.stops[stop][0] for stop in stops[index:end]]
+                    yield Finding(line, "unvisited", f"no vehicle near {names[0]} to {names[-1]} ({len(names)} stops, "
+                                  f"direction {table.stops[stops[-1]][0]}) among {len(points)} positions of "
+                                  f"{len(runs)} trips; about {hoped:.0f} were expected there.")
+                index = max(end, index + 1)
+
+
+def fetch(path):
+    # Cloudflare refuses Python's default agent on this site.
+    request = urllib.request.Request(SITE + path, headers={"User-Agent": "doseg-watchdog"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.load(response)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            if attempt == 2:
+                raise
+            time.sleep(20)  # a deploy answers 502 for some seconds
+
+
+def live_problems(running, now, latest, polls):
+    """What is wrong with live vehicles as a whole. The time of the last fetch is
+    watch_health.py's to judge; this looks at what the fetches brought."""
+    if running < MIN_RUNNING:
+        return []
+    found = []
+    if latest is None or now - latest > SLOT:
+        found.append("no live vehicle data stored since "
+                     + (f"{local(latest):%b %-d %H:%M}" if latest else "the last two days"))
+    most = max(len(poll) for poll in polls)
+    if most < running * MIN_LIVE_SHARE:
+        found.append(f"doseg.hr/api/vehicles shows {most} vehicles while {running} trips are scheduled right now")
+    first, last = polls[0], polls[-1]
+    both = first.keys() & last.keys()
+    if len(both) >= MIN_RUNNING // 2 and all(first[trip] == last[trip] for trip in both):
+        found.append(f"none of {len(both)} live vehicles moved between two looks, so positions are frozen")
+    return found
+
+
+def poll_vehicles(times=3, pause=45):
+    # The first answer after a deploy is empty, and each answer is what the previous request fetched.
+    polls = []
+    for index in range(times):
+        if index:
+            time.sleep(pause)
+        polls.append({vehicle["tripId"]: (vehicle["lat"], vehicle["lon"]) for vehicle in fetch("/api/vehicles")})
+    return [poll for poll in polls if poll] or [{}]
+
+
+def compare(table, now, entries):
+    """Every mismatch by line, and the lines too unreliable to judge."""
+    seen = Seen([fetch(f"/api/rt/trips-seen?from={start}&to={start + LONG * HOUR // 2}")
+                 for start in (now - LONG * HOUR, now - LONG * HOUR // 2)], now - LONG * HOUR, now)
+    known = sum(trip in table.trips for trip in seen.trips)
+    if seen.trips and known < len(seen.trips) / 2:
+        sys.exit("::error::Most live trips are not in this timetable; nothing was compared")
+
+    def away(line, day):
+        return any(entry["broj"] == line and entry["first"] <= day.isoformat()
+                   and (entry["last"] is None or day.isoformat() <= entry["last"]) for entry in entries)
+
+    found, unsure = [], []
+    suspects = dark_lines(table, seen, away)
+    since = now - (BASELINE_DAYS + LONG // 24 + 1) * 24 * HOUR
+
+    def history(line):
+        points = fetch(f"/api/rt/history?route={line}&from={since}&to={now}")["points"]
+        time.sleep(1)
+        return [(point["ts"], point["maxDelay"]) for point in points]
+    if suspects:
+        departing = Counter(table.trips[trip].line for trip, _, _ in table.on(local(now).date()))
+        busy = [history(line) for line, _ in departing.most_common(4)]
+    for line, (kind, hours, part, slots, trips) in sorted(suspects.items()):
+        usual, days = baseline(table, history(line), busy, line, now)
+        if usual < BASELINE_SHARE:
+            unsure.append(line)
+            continue
+        last = max(seen.moved[line], default=None)
+        text = (f"{trips} departures in the last {hours} h, but a moving vehicle in {part:.0%} of the {slots} half-hours "
+                f"with one. Usually at least {usual:.0%} (previous {days} days). "
+                + (f"Last seen {local(last):%b %-d %H:%M}." if last else f"Not seen for {LONG} h or longer."))
+        found.append(Finding(line, kind, text))
+    today = local(now).date()
+    found += suspended_but_running(table, seen, entries, today)
+    positions = {line: trips for line, trips in underway(table, seen).items() if not away(line, today)}
+    found += astray(table, positions)
+    found += unvisited(table, positions)
+    return seen, found, unsure
+
+
+KINDS = {
+    "none": "No vehicle seen. Unconfirmed: ZET may have stopped the line, or its buses send no data.",
+    "few": "Almost no vehicles seen. Unconfirmed: the line may run differently, or its buses send wrong data.",
+    "running": "Vehicles run where we say none do.",
+    "elsewhere": "Vehicles away from the route we show. Probably a detour.",
+    "unvisited": "Vehicles stay away from part of the route we show. Probably shortened, split or detoured.",
+}
+
+
+def report(found, unsure, now, run):
+    rows = [f"Checked {local(now):%b %-d, %Y %H:%M} Zagreb time. [Run]({run}). Riders see none of this. Check each "
+            "line with ZET before changing `lib/suspensions.json`.", ""]
+    for kind, meaning in KINDS.items():
+        lines = [item for item in found if item.kind == kind]
+        if lines:
+            rows += [f"### {meaning}", ""]
+            rows += [f"- **[{item.line}]({SITE}/linije/{item.line})**: {item.text}" for item in lines] + [""]
+    if unsure:
+        rows += [f"Also dark, but these lines often drop out of ZET's data, so this says nothing: {', '.join(unsure)}.", ""]
+    keys = " ".join(sorted({f"{item.line}:{item.kind}" for item in found}))
+    return "\n".join(rows + [f"<!-- found: {keys} -->"])
+
+
+def gh(*args, **options):
+    return subprocess.run(["gh", *args], check=True, text=True, capture_output=True, **options).stdout
+
+
+def publish(found, body):
+    """One issue, rewritten each run. A comment, which notifies, only for something new."""
+    issues = json.loads(gh("issue", "list", "--state", "open", "--search", f'"{TITLE}" in:title',
+                           "--json", "number,title,body"))
+    issue = next((issue for issue in issues if issue["title"] == TITLE), None)
+    if issue is None:
+        if found:
+            gh("issue", "create", "--title", TITLE, "--body-file", "-", input=body)
+        return
+    number = str(issue["number"])
+    before = set(issue["body"].rpartition("<!-- found: ")[2].partition(" -->")[0].split())
+    gh("issue", "edit", number, "--body-file", "-", input=body)
+    new = [item for item in found if f"{item.line}:{item.kind}" not in before]
+    if new:
+        gh("issue", "comment", number, "--body-file", "-",
+           input="New:\n" + "\n".join(f"- **{item.line}**: {item.text}" for item in new))
+    if not found:
+        gh("issue", "close", number, "--comment", "Every line matches again.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("timetable", help="ZET's GTFS zip")
+    parser.add_argument("--publish", action="store_true", help="update the GitHub issue")
+    args = parser.parse_args()
+    now = int(time.time()) // SNAPSHOT * SNAPSHOT
+    table = Timetable(args.timetable, local(now).date())
+    seen, found, unsure = compare(table, now, json.loads(LIST.read_text()))
+    run = "{GITHUB_SERVER_URL}/{GITHUB_REPOSITORY}/actions/runs/{GITHUB_RUN_ID}".format_map(
+        defaultdict(str, os.environ))
+    body = report(found, unsure, now, run)
+    print(body)
+    if args.publish:
+        publish(found, body)
+    clock = time.time()
+    running = sum(leaves <= clock <= arrives for back in (0, 1)
+                  for _, leaves, arrives in table.on(local(clock).date() - timedelta(back)))
+    broken = "; ".join(live_problems(running, clock, max(seen.snapshots, default=None), poll_vehicles()))
+    if broken:
+        with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as out:
+            print(f"problems={broken}", file=out)
+        sys.exit(f"::error::{broken}")

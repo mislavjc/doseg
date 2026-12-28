@@ -13,6 +13,7 @@ import time
 from gtfs_roll import branch, gh, main_feeds, output
 
 REPO = "mislavjc/doseg"
+STOP = "Stop data publishing"
 HEALTH = "https://doseg.hr/api/health"
 FIELDS = "number,url,state,isDraft,isCrossRepository,author,headRefName,headRefOid"
 PAGES = re.compile(r"data/(?:linije|stanice)/(?!(?:index|hero-meta)\.json$)[\w-]+\.json|"
@@ -80,6 +81,17 @@ def inspect(sha, feeds, base):
             refuse(f"{path} ({status}, mode {mode}) is not generated timetable data")
     if main_feeds(lambda name: git("show", f"{sha}:data/gtfs/{name}")) != feeds:
         refuse(f"{sha} was not generated from the selected feeds")
+
+
+def stopped():
+    """A live off switch: DATA_AUTO_PUBLISH keeps the value it had when the run started."""
+    issues = json.loads(gh("api", f"repos/{REPO}/issues?state=open&per_page=100"))
+    return any(issue["title"].strip().lower() == STOP.lower()
+               and issue["author_association"] in ("OWNER", "MEMBER", "COLLABORATOR") for issue in issues)
+
+
+def main_head():
+    return git("ls-remote", "origin", "refs/heads/main").split()[0]
 
 
 def timetable(sha):
@@ -168,16 +180,20 @@ def merge(feeds, sync, regen, base):
     summary(f"Previous published commit: {previous} (main was {base})")
     if review(head) != pr:
         refuse(f"{pr['url']} changed while CI ran")
-    if git("ls-remote", "origin", "refs/heads/main").split()[:1] != [base]:
+    if main_head() != base:
         refuse(f"main moved past {base}, so CI did not test what would be published")
+    if stopped():
+        refuse(f'the open issue "{STOP}" stops publishing')
+    # Main moves to the tested commit itself, and only from its parent: GitHub rejects
+    # this push if main has moved since the check above.
     try:
-        merged = json.loads(gh("api", "-X", "PUT", f"repos/{REPO}/pulls/{pr['number']}/merge",
-                               "-f", f"sha={sha}", "-f", "merge_method=squash"))["sha"]
+        git("push", "--quiet", "origin", f"{sha}:refs/heads/main")
     except subprocess.CalledProcessError:
-        refuse(f"GitHub did not confirm the merge of {pr['url']} at {sha}. "
-               "If it did merge, run the Deploy workflow on main")
-    output(merged=merged)
-    summary(f"Merged {pr['url']} at {sha} as {merged}")
+        if main_head() != sha:
+            refuse(f"GitHub did not confirm the merge of {pr['url']} at {sha}. "
+                   "If it did merge, run the Deploy workflow on main")
+    output(merged=sha)
+    summary(f"Merged {pr['url']}: main is now {sha}")
 
 
 def contains(merged, live):

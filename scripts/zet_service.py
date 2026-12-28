@@ -98,6 +98,27 @@ def coverage(path, today, until=None):
     return last, trips
 
 
+def version(path):
+    """ZET numbers its timetables ("000400"); None when the feed has no such number."""
+    with ZipFile(path) as archive:
+        if "feed_info.txt" not in archive.namelist():
+            return None
+        with archive.open("feed_info.txt") as source:
+            value = next(csv.DictReader(io.TextIOWrapper(source, "utf-8-sig")), {}).get("feed_version") or ""
+    return int(value) if value.strip().isdecimal() else None
+
+
+def replaces(new, old):
+    """Refuse a feed older than the one it would replace. A person can overrule with ALLOW_OLDER_FEED=1."""
+    ours, theirs = version(old), version(new)
+    if os.environ.get("ALLOW_OLDER_FEED") == "1" or ours is None:
+        return
+    if theirs is None:
+        sys.exit(f"::error::The new ZET feed has no version number, so it may be older than {ours}")
+    if theirs < ours:
+        sys.exit(f"::error::ZET feed {theirs} is older than {ours}, which is already in use")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path")
@@ -105,7 +126,11 @@ if __name__ == "__main__":
     mode.add_argument("--until", type=date)
     mode.add_argument("--candidate", action="store_true")
     mode.add_argument("--watch", action="store_true")
+    mode.add_argument("--replaces")
     args = parser.parse_args()
+    if args.replaces:
+        replaces(args.path, args.replaces)
+        sys.exit()
     today = datetime.now(ZoneInfo("Europe/Zagreb")).date()
     if args.until:
         last, trips = coverage(args.path, today, args.until)

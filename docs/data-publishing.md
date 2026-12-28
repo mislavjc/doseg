@@ -10,8 +10,10 @@ gh variable set DATA_AUTO_PUBLISH --body off
 ```
 
 Unset or `on` publishes; any other value leaves data PRs open for a manual merge.
-A run already in progress keeps the value it started with, so cancel that run too.
-Converting a data PR to draft holds that one PR.
+A run already in progress keeps the value it started with. To stop that one too, open
+an issue titled `Stop data publishing` (works from a phone; only the owner's or a
+collaborator's counts). Every run looks for it right before merging, so nothing is
+published until it is closed. Converting a data PR to draft holds that one PR.
 
 ## What has to be true
 
@@ -26,7 +28,8 @@ Converting a data PR to draft holds that one PR.
   its recorded checksums are the selected feeds, and it touches only generated
   data and hero images.
 - Every started `ci.yml` run on that head SHA succeeded, main has not moved, and
-  the public site is healthy. The merge is pinned to the head SHA.
+  the public site is healthy. The merge moves main to that tested commit itself, and
+  GitHub rejects it if main moved in the last second.
 
 - It does not lose too much compared with main's committed data (below).
 
@@ -39,6 +42,29 @@ GitHub starts no `push` workflows for a merge made with `GITHUB_TOKEN`, so the r
 dispatches `deploy.yml` and `ci.yml` on main itself. It then waits up to 25 minutes
 for `https://doseg.hr/api/health` to report the merge commit, or a newer main commit
 that contains it, and alerts if it does not.
+
+## On the server
+
+`refresh-gtfs.sh`, `regen-data.sh` and the deploy share `/opt/doseg.lock`.
+
+- Pages are generated in `/opt/doseg-regen`, never in `/opt/doseg`, which the live
+  app reads. It is removed at the end of every run.
+- A ZET feed with a lower `feed_version` than the one in use, or without one, is
+  refused. If ZET really did go back, run
+  `ALLOW_OLDER_FEED=1 bash scripts/refresh-gtfs.sh --download` on the server; the next
+  run then publishes its pages.
+- `data/gtfs/applying` exists while new feeds are being applied. If a run is cut off,
+  the next refresh goes back to the previous feeds before doing anything else.
+- When ZET or HŽPP cannot be fetched or fails a check, the server still moves to
+  today's service day on the feeds it has, and the run fails and alerts.
+- A failed deploy returns to `refs/deployed/healthy`, the last commit that passed its
+  health check there.
+
+Routing switches to a new feed before its pages are generated and checked. Pages follow
+in under an hour on a weekday, on Monday after a weekend, and not at all while a data PR
+is held or failed.
+
+After changing any of this, use the `verify-timetable-update` skill.
 
 ## Held for a person
 

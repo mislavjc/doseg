@@ -51,8 +51,8 @@ class PublishTests(unittest.TestCase):
         self.runs = [[GREEN, WAITING]]
         self.live = [LIVE]
         self.calls = []
-        self.merge_error = False
-        self.during_ci = lambda: None
+        self.issues = [{"title": "Something else", "author_association": "OWNER"}]
+        self.during_ci = self.before_push = lambda: None
         self.out, self.summary = self.root / "output", self.root / "summary"
         for target, value in (("gh", self.gh), ("served", self.served), ("time.sleep", lambda _: None)):
             patcher = patch(f"publish_data.{target}", value)
@@ -112,10 +112,9 @@ class PublishTests(unittest.TestCase):
             if runs is None:
                 raise subprocess.CalledProcessError(1, "gh")
             return json.dumps([{"headSha": sha, "url": "run", **run} for run in runs])
-        if args[0] == "api" and "PUT" in args:
-            if self.merge_error:
-                raise subprocess.CalledProcessError(1, "gh")
-            return json.dumps({"sha": MERGED, "merged": True})
+        if args[0] == "api" and "/issues?state=open" in args[1]:
+            self.before_push()
+            return json.dumps(self.issues)
         if args[0] == "api" and "compare" in args[1]:
             return self.compare
         raise AssertionError(args)
@@ -126,21 +125,32 @@ class PublishTests(unittest.TestCase):
     def merge(self, sync="success", regen="success", feeds=FEEDS):
         publish.merge(feeds, sync, regen, self.base)
 
-    def merges(self):
-        return [call for call in self.calls if "PUT" in call]
+    def main(self):
+        return self.git("ls-remote", "origin", "refs/heads/main").split()[0]
+
+    def main_moves(self):
+        self.git("switch", "-q", "main")
+        self.write("app.ts", "code")
+        self.moved = self.commit("code", "person@example.com")
+        self.git("push", "-q", "origin", "main")
+        self.during_ci = self.before_push = lambda: None
+
+    def hook(self, script):
+        path = self.root / "origin.git/hooks/pre-receive"
+        path.write_text("#!/bin/sh\n" + script)
+        path.chmod(0o755)
 
     def refuses(self, reason, **kwargs):
         with self.assertRaisesRegex(SystemExit, "::error::.*" + reason):
             self.merge(**kwargs)
-        self.assertEqual(self.merges(), [])
+        self.assertNotEqual(self.main(), self.sha)
         self.assertNotIn("merged=", self.out.read_text() if self.out.exists() else "")
 
     def test_publishes_pinned_to_the_tested_head_and_records_the_previous_commit(self):
         self.runs = [None, [WAITING], [{"status": "in_progress", "conclusion": ""}, WAITING], [GREEN, WAITING]]
         self.merge()
-        self.assertEqual(self.merges(), [("api", "-X", "PUT", "repos/mislavjc/doseg/pulls/7/merge",
-                                          "-f", f"sha={self.sha}", "-f", "merge_method=squash")])
-        self.assertEqual(self.out.read_text(), f"previous={LIVE}\nmerged={MERGED}\n")
+        self.assertEqual(self.main(), self.sha)
+        self.assertEqual(self.out.read_text(), f"previous={LIVE}\nmerged={self.sha}\n")
         self.assertIn(f"Previous published commit: {LIVE} (main was {self.base})", self.summary.read_text())
 
     def test_refuses_without_a_sync_and_gate_in_this_run(self):
@@ -235,26 +245,52 @@ class PublishTests(unittest.TestCase):
         self.during_ci = pushed
         self.refuses("changed while CI ran")
         self.prs = [self.pr()]
-
-        def main_moves():
-            self.git("switch", "-q", "main")
-            self.write("app.ts", "code")
-            self.commit("code", "person@example.com")
-            self.git("push", "-q", "origin", "main")
-            self.during_ci = lambda: None
-        self.during_ci = main_moves
+        self.during_ci = self.main_moves
         self.refuses("main moved")
+
+    def test_main_moving_after_the_last_check_is_rejected_by_the_push_itself(self):
+        self.before_push = self.main_moves
+        self.refuses("did not confirm the merge")
+        self.assertEqual(self.main(), self.moved)
+
+    def test_a_stop_issue_opened_during_the_run_stops_it(self):
+        def opened():
+            self.issues = [{"title": "stop data publishing ", "author_association": "OWNER"}]
+        self.during_ci = opened
+        self.refuses("stops publishing")
+        self.during_ci = lambda: None
+        self.issues[0]["author_association"] = "NONE"
+        self.merge()
+
+    def test_an_older_refresh_cannot_merge_over_a_newer_one(self):
+        self.merge()
+        self.git("switch", "-q", "-c", "older", self.base)
+        self.manifest("zet-older", "rail-new")
+        self.commit("older data")
+        self.git("fetch", "-q", "origin", "main")
+        merged = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "merge", "FETCH_HEAD"],
+                                cwd=self.seed, capture_output=True, text=True)
+        self.assertIn("CONFLICT (content): Merge conflict in data/gtfs/checksums.sha256", merged.stdout)
 
     def test_refuses_without_a_healthy_site_to_record(self):
         self.live = [None]
         self.refuses("no previous commit")
 
     def test_unconfirmed_merge_fails_without_reporting_a_merge(self):
-        self.merge_error = True
-        with self.assertRaisesRegex(SystemExit, "did not confirm the merge"):
+        self.hook("exit 1")
+        self.refuses("did not confirm the merge")
+
+    def test_a_merge_whose_answer_was_lost_still_counts(self):
+        real = publish.git
+
+        def lost(*args):
+            result = real(*args)
+            if args[0] == "push":
+                raise subprocess.CalledProcessError(1, "git")
+            return result
+        with patch("publish_data.git", lost):
             self.merge()
-        self.assertEqual(len(self.merges()), 1)
-        self.assertNotIn("merged=", self.out.read_text())
+        self.assertIn(f"merged={self.sha}", self.out.read_text())
 
     def test_verify_waits_for_the_merged_commit(self):
         self.live = [LIVE, None, MERGED]

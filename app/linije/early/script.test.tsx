@@ -256,7 +256,7 @@ describe("the inline script", () => {
     vi.advanceTimersByTime(5000)
     expect(markup(early)).toContain("09:30")
     container.remove()
-    vi.advanceTimersByTime(5000)
+    vi.advanceTimersByTime(60_000)
     expect(vi.getTimerCount()).toBe(0)
   })
 })

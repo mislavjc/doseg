@@ -17,6 +17,8 @@ const config: KnipConfig = {
     ".claude/skills/verify-departures/break.ts",
     // Named by its wrangler.jsonc.
     "workers/zet-relay/index.ts",
+    // Read and checked by path from check.ts, which the verify:update script runs.
+    ".claude/skills/verify-timetable-update/model.tla.ts",
   ],
   project: ["**/*.{ts,tsx,mjs,css}"],
   includeEntryExports: true,
@@ -27,6 +29,8 @@ const config: KnipConfig = {
     "app/linije/early/*": ["exports", "duplicates"],
     // tla calls what a model exports.
     "app/linije/every-minute.tla.ts": ["exports"],
+    // The model checker calls every export by name.
+    ".claude/skills/verify-timetable-update/model.tla.ts": ["exports"],
   },
   // portless is the dev-proxy CLI installed globally on dev machines (bun run dev), never a dependency.
   ignoreBinaries: ["portless"],

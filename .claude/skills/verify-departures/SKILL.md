@@ -55,7 +55,7 @@ show. Keep it slow and simple. Do not import anything else from the code it chec
   it has been seen.
 - `check_departures.py` lets up to 1 % of stop pages differ, with a warning, since
   which platforms make up a stop is a judgement. Line pages must match exactly.
-- The model covers 80 seconds before and after two minute changes, one page, and
+- The model covers one page for 80 seconds that hold two minute changes, with
   timers that stand still while the page is paused. It does not cover a browser
   that slows timers of a page in view.
 - Not covered: whether ZET keeps to its timetable, live delays, `/karta`, the

@@ -138,6 +138,7 @@ test.describe("on a phone set to another timezone", () => {
     await page.route("**/api/route?*", (route) =>
       route.fulfill({
         json: {
+          startTime: Date.parse("2026-11-24T08:00:00+01:00"),
           duration: 1080,
           walkDistance: 0,
           bikeDistance: 0,

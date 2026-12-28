@@ -9,7 +9,6 @@ import { fetchExactRoute, fetchIsochrone } from "@/lib/otp"
 import type { IsochroneResponse } from "@/lib/otp"
 import type { WalkAreaFeature } from "@/lib/generated"
 import { decodePolyline } from "@/lib/polyline"
-import { zagrebTimeToday } from "@/lib/zagreb-time"
 import {
   outerBand,
   outerRingsForApi,
@@ -260,7 +259,6 @@ export function useMapFlow(initial?: FlowInitial) {
   const [iso, setIso] = useState<IsochroneResponse | null>(null)
   const [originName, setOriginName] = useState<string | null>(null)
   const [destName, setDestName] = useState<string | null>(null)
-  const [departedAt, setDepartedAt] = useState<Date | null>(null)
   const [departTime, setDepartTime] = useState<string | null>(
     initial?.time ?? null
   )
@@ -310,7 +308,6 @@ export function useMapFlow(initial?: FlowInitial) {
     setOriginName,
     setDestName,
     setDistrictCtx,
-    setDepartedAt,
     setDepartTime,
   })
 
@@ -324,7 +321,6 @@ export function useMapFlow(initial?: FlowInitial) {
     dest,
     originName,
     destName,
-    departedAt,
     departTime,
     districtCtx,
     ...derived,
@@ -351,7 +347,6 @@ type FlowDeps = {
   setOriginName: (n: string | null) => void
   setDestName: (n: string | null) => void
   setDistrictCtx: (c: DistrictContext | null) => void
-  setDepartedAt: (d: Date | null) => void
   setDepartTime: (t: string | null) => void
 }
 
@@ -454,14 +449,10 @@ function useRouteActions(deps: FlowDeps) {
     routeAbortRef,
     setPanel,
     setDestName,
-    setDepartedAt,
   } = deps
 
   const startRoute = useCallback(
     (from: LatLon, to: LatLon, seq: number, knownName?: string) => {
-      setDepartedAt(
-        timeRef.current ? zagrebTimeToday(timeRef.current) : new Date()
-      )
       routeAbortRef.current?.abort()
       const abort = new AbortController()
       routeAbortRef.current = abort
@@ -491,7 +482,11 @@ function useRouteActions(deps: FlowDeps) {
           if (seqRef.current !== seq) {
             return
           }
-          setPanel({ mode: "route", origin: from, dest: to, itinerary })
+          setPanel(
+            itinerary
+              ? { mode: "route", origin: from, dest: to, itinerary }
+              : { mode: "no-route", origin: from, dest: to }
+          )
         })
         .catch((error: unknown) => {
           if (error instanceof Error && error.name === "AbortError") {
@@ -502,16 +497,7 @@ function useRouteActions(deps: FlowDeps) {
           }
         })
     },
-    [
-      routeAbortRef,
-      seqRef,
-      destKeyRef,
-      timeRef,
-      bajsRef,
-      setPanel,
-      setDestName,
-      setDepartedAt,
-    ]
+    [routeAbortRef, seqRef, destKeyRef, timeRef, bajsRef, setPanel, setDestName]
   )
 
   return { startRoute }

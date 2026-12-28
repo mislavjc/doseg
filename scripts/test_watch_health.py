@@ -1,0 +1,68 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from gtfs_roll import ZAGREB, datetime
+from watch_health import problems
+
+SCRIPT = Path(__file__).with_name("watch_health.py")
+
+
+def health(stale, up=90_000, trips=0, **feed):
+    return {"status": "ok", "upSec": up, "gtfsRt": {"tripCount": trips, "staleSec": stale},
+            "feed": {"serviceDate": datetime.now(ZAGREB).date().isoformat(),
+                     "fallback": False, "runwayDays": 93, **feed}}
+
+
+class LiveDataTests(unittest.TestCase):
+    def test_recent_fetches_pass_even_without_trips_at_night(self):
+        self.assertEqual(problems(health(12, trips=372), "0"), [])
+        self.assertEqual(problems(health(12, trips=0), "0"), [])
+        self.assertEqual(problems(health(3600), "0"), [])
+
+    def test_no_fetch_since_a_restart_alerts_after_startup(self):
+        self.assertEqual(problems(health(None, up=600), "28"), [])
+        self.assertEqual(problems(health(None, up=601), "28"),
+                         ["no live vehicle data fetched since isochrone started 10 min ago: ZET's live feed "
+                          "cannot be fetched from the server (curl 28); restarting will not help"])
+
+    def test_no_fetch_with_unknown_uptime_alerts(self):
+        old = health(None)
+        del old["upSec"]
+        self.assertIn("since isochrone started:", problems(old, "28")[0])
+
+    def test_fetches_that_stopped_alert_and_name_the_cause(self):
+        self.assertIn("for 60 min: ZET's live feed cannot be fetched", problems(health(3601, trips=372), "28")[0])
+        self.assertIn("restart isochrone", problems(health(13718, trips=372), "0")[0])
+
+    def test_other_breaches_are_still_reported(self):
+        found = problems({**health(None, fallback=True, runwayDays=None), "status": "bad"}, "28")
+        self.assertEqual(len(found), 4)
+
+    def run_script(self, body, zet):
+        with tempfile.NamedTemporaryFile() as output:
+            run = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True,
+                                 env={**os.environ, "GITHUB_OUTPUT": output.name,
+                                      "PROBE": f"ZET service through 2027-03-31\nHEALTH {json.dumps(body)}\nZET_RT {zet}"})
+            return run, output.read().decode()
+
+    def test_the_watchdog_step_fails_and_passes_the_reason_to_the_issue(self):
+        run, output = self.run_script(health(None), "28")
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("::error::no live vehicle data", run.stderr)
+        self.assertTrue(output.startswith("problems=no live vehicle data"))
+        run, output = self.run_script(health(5), "0")
+        self.assertEqual((run.returncode, output), (0, ""))
+
+    def test_missing_live_data_never_fails_the_service_check_refreshes_and_generation_use(self):
+        run = subprocess.run([sys.executable, str(SCRIPT.with_name("gtfs_roll.py")), "service"],
+                             input=json.dumps(health(None)), text=True)
+        self.assertEqual(run.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

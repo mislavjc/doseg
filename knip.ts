@@ -12,6 +12,8 @@ const config: KnipConfig = {
     // Bundled by scripts/lib/early-script.ts, by path.
     "app/linije/early/show.tsx",
     "app/linije/early/jsx-runtime.ts",
+    // Named by its wrangler.jsonc.
+    "workers/zet-relay/index.ts",
   ],
   project: ["**/*.{ts,tsx,mjs,css}"],
   includeEntryExports: true,

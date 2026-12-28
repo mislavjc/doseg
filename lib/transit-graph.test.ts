@@ -30,3 +30,26 @@ it("classifies both directions of 35 to Hrelić as tram without changing buses",
     "BUS",
   ])
 })
+
+const routesOn = async (date: string) =>
+  (await getGraph(date)).patterns.map((p) => p.route)
+
+it("routes on a suspended line only outside the suspension", async () => {
+  const stops = [
+    { name: "Kampus", lat: 45.81122, lon: 16.04206 },
+    { name: "Čavićeva", lat: 45.80153, lon: 16.03157 },
+  ]
+  const patterns = ["236", "215"].map((shortName) => ({
+    route: { mode: "BUS", shortName, longName: "" },
+    stops,
+    patternGeometry: { points: "????" },
+  }))
+  using fetchSpy = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(() =>
+      Promise.resolve(Response.json({ data: { patterns } }))
+    )
+  expect(await routesOn("2027-01-05")).toEqual(["215"])
+  expect(await routesOn("2027-01-07")).toEqual(["236", "215"])
+  expect(fetchSpy).toHaveBeenCalledTimes(2)
+})

@@ -62,8 +62,10 @@ function unavailable(saved: Saved, body: string, type: string): Response {
 /** Right after a deploy a location can miss a file it is about to have. */
 async function readAsset(env: Env, name: string): Promise<Response | null> {
   for (const pause of [0, 100, 300, 600]) {
-    // oxlint-disable-next-line no-await-in-loop -- retries
-    await sleep(pause)
+    if (pause > 0) {
+      // oxlint-disable-next-line no-await-in-loop -- retries
+      await sleep(pause)
+    }
     // oxlint-disable-next-line no-await-in-loop -- retries
     const asset = await env.ASSETS.fetch(`https://assets.local/${name}`).catch(
       () => null

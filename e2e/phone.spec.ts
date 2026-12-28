@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
 
+import { E2E_NOW } from "./env"
 import { expect, test } from "./test"
 
 // Runs on an Android phone (Chromium) and an iPhone (WebKit).
@@ -244,10 +245,23 @@ test("home: search works again after being offline", async ({ page }) => {
   await expect(page.getByText("Nema takve adrese")).toBeVisible()
 })
 
+/** Resolves once the menu answers a press outside it. The menu opens without
+ * JavaScript, so seeing it open does not mean the page is listening yet. */
+const menuIsListening = (page: Page) =>
+  page.waitForFunction(() => {
+    const menu = document.querySelector("details")!
+    menu.open = true
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+    const listening = !menu.open
+    menu.open = false
+    return listening
+  })
+
 test("the menu closes on Escape, on a tap outside and when focus leaves", async ({
   page,
 }) => {
   await page.goto("/")
+  await menuIsListening(page)
   const summary = page.locator("summary", { hasText: "izbornik" })
   const link = page.locator("details").getByRole("link", { name: "bajs" })
   const size = (await summary.boundingBox())!
@@ -265,6 +279,41 @@ test("the menu closes on Escape, on a tap outside and when focus leaves", async 
   await expect(link).toBeVisible()
   await page.getByLabel("Pretraži adrese, linije i stanice").focus()
   await expect(link).toBeHidden()
+})
+
+test("a menu opened before the scripts load closes like any other", async ({
+  page,
+}) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto("/", { waitUntil: "commit" })
+  const summary = page.locator("summary", { hasText: "izbornik" })
+  const link = page.locator("details").getByRole("link", { name: "bajs" })
+  await summary.tap()
+  await expect(link).toBeVisible()
+  release()
+  // Nothing can answer a tap until the page comes alive; after that one must.
+  await expect(async () => {
+    await page.getByRole("heading", { level: 1 }).tap()
+    await expect(link).toBeHidden({ timeout: 500 })
+  }).toPass()
+})
+
+test("the menu closes when focus leaves in the moment it opens", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await menuIsListening(page)
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>("details summary")!.click()
+    document.querySelector<HTMLElement>("input[type=search]")!.focus()
+  })
+  await expect(
+    page.locator("details").getByRole("link", { name: "bajs" })
+  ).toBeHidden()
 })
 
 for (const path of [
@@ -302,9 +351,9 @@ for (const path of [
   })
 }
 
-for (const [path, label] of [
-  ["/", "Pretraži adrese, linije i stanice"],
-  ["/karta", "Polazište"],
+for (const [path, label, search] of [
+  ["/", "Pretraži adrese, linije i stanice", "**/api/adrese?*"],
+  ["/karta", "Polazište", "**/api/geocode?*"],
 ]) {
   test(`${path} keeps what was typed before the page finished loading`, async ({
     page,
@@ -318,8 +367,70 @@ for (const [path, label] of [
     await page.goto(path, { waitUntil: "commit" })
     const input = page.getByLabel(label).filter({ visible: true })
     await input.fill("Ilica")
+    const searched = page.waitForResponse(search)
     start()
-    await page.waitForLoadState("networkidle")
+    await searched
     await expect(input).toHaveValue("Ilica")
   })
 }
+
+test("/karta: the minute turning during the load changes only the clock", async ({
+  page,
+  problems,
+}) => {
+  await page.route("**/api/geocode?*", (route) =>
+    route.fulfill({
+      json: [
+        {
+          display_name: "Ilica 5, Donji grad",
+          lat: JELACIC.latitude,
+          lon: JELACIC.longitude,
+          kind: "address",
+        },
+      ],
+    })
+  )
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await held
+    await route.fallback()
+  })
+  // The server wrote the page at E2E_NOW; this phone opens it a minute later.
+  await page.clock.setFixedTime(new Date(Date.parse(E2E_NOW) + 60_000))
+  await page.goto("/karta", { waitUntil: "commit" })
+
+  const time = page
+    .getByRole("button", { name: "Vrijeme polaska" })
+    .filter({ visible: true })
+  await expect(time).toHaveText("Sada · 08:00")
+  const input = page.getByRole("textbox", { name: "Polazište" })
+  await input.fill("Ilica 5")
+  const field = await input.elementHandle()
+  const before = await time.boundingBox()
+  await page.evaluate(() => {
+    // Every time shown from here on, frame by frame.
+    const seen = new Set<string>()
+    const sample = () => {
+      const shown = [
+        ...document.querySelectorAll('[aria-label="Vrijeme polaska"]'),
+      ].filter((el) => el.checkVisibility())
+      seen.add(shown.map((el) => el.textContent).join(" + ") || "nothing")
+      document.documentElement.dataset.times = [...seen].join(", ")
+      requestAnimationFrame(sample)
+    }
+    sample()
+  })
+  release()
+
+  await expect(time).toHaveText("Sada · 08:01")
+  await expect(page.getByRole("button", { name: /Ilica 5/u })).toBeVisible()
+  await expect(input).toHaveValue("Ilica 5")
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-times",
+    "Sada · 08:00, Sada · 08:01"
+  )
+  expect(await time.boundingBox()).toEqual(before)
+  // The rider's field is the one the server sent, not a redrawn copy.
+  expect(await field.evaluate((el) => el.isConnected)).toBe(true)
+  expect(problems).toEqual([])
+})

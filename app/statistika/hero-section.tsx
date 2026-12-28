@@ -3,6 +3,7 @@ import type {
   District as DistrictScore,
   DistrictScoresOutput as ScoreData,
 } from "@/lib/generated"
+import { cityTrainBoost } from "./stat-data"
 import type { computeBaseInsights, computeBajsInsights } from "./stat-data"
 import { EditorialStat } from "./stat-shared"
 import {
@@ -33,7 +34,7 @@ export function StatHero({
   bestPct: string
   departureTime: string
   maxMinutes: number
-  ratio: number
+  ratio: string
   worst: DistrictScore
 }) {
   return (
@@ -49,11 +50,7 @@ export function StatHero({
         <StatEmphasis>{best.name}</StatEmphasis> može doseći
         <StatEmphasis> {bestPct}% grada </StatEmphasis>u {maxMinutes} minuta. S
         druge strane, oni u kvartu <StatEmphasis>{worst.name}</StatEmphasis>{" "}
-        imaju{" "}
-        <StatEmphasis>
-          {ratio === Infinity ? "čak ∞" : `čak ${ratio}x`} slabiji
-        </StatEmphasis>{" "}
-        doseg.
+        imaju <StatEmphasis>čak {ratio}x slabiji</StatEmphasis> doseg.
       </StatBodyLarge>
     </section>
   )
@@ -108,7 +105,7 @@ function HzEditorialStat({ data }: { data: ScoreData }) {
   return (
     <EditorialStat
       value={String(districtsWithTrains)}
-      detail={`Od ${data.districts.length} kvartova imaju vlak, uz 0% doprinosa dosegu zbog rijetkih intervala.`}
+      detail={`Od ${data.districts.length} kvartova imaju vlak, uz ${cityTrainBoost(data)}% doprinosa dosegu zbog rijetkih intervala.`}
     />
   )
 }
@@ -123,7 +120,7 @@ function BajsEditorialStat({ bajs }: { bajs: BajsInsights }) {
   )
 }
 
-export function ChoroplethSection() {
+export function ChoroplethSection({ data }: { data: ScoreData }) {
   return (
     <section
       id="karta"
@@ -134,7 +131,7 @@ export function ChoroplethSection() {
         <ChoroplethLegend />
       </div>
       <div className="w-full">
-        <ZagrebBlockMap />
+        <ZagrebBlockMap districts={data.districts} />
       </div>
     </section>
   )

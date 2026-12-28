@@ -11,7 +11,7 @@ import {
 } from "@/app/statistika/editorial/blocks"
 import type { FaqItem } from "@/app/statistika/editorial/faq"
 import { Body, Hook, PageTitle } from "@/app/statistika/editorial/primitives"
-import { fmtHR } from "@/lib/format"
+import { fmtDist } from "@/lib/format"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadStopData, serviceWindow } from "@/lib/stop-data"
@@ -30,8 +30,9 @@ import {
   serviceScope,
   subtitle,
 } from "./copy"
+import { lineDays } from "./line-days"
+import { LineToday } from "./line-today"
 import { cap, numberWordF, plural } from "../linije/copy"
-import { UnlessSuspended } from "../linije/unless-suspended"
 
 /**
  * Server sections of the /stanice/[slug] page (Paper "Stanica Reljkovićeva —
@@ -132,9 +133,13 @@ function LinijaRow({
           <span
             className={`shrink-0 font-mono text-label ${hw ? "text-ink-muted" : "text-ink-faint"}`}
           >
-            <UnlessSuspended broj={line.broj} stop={stop}>
+            <LineToday
+              broj={line.broj}
+              stop={stop}
+              line={lineDays(line.broj, stop)}
+            >
               {hw ?? "bez podataka o intervalu"}
-            </UnlessSuspended>
+            </LineToday>
           </span>
         </span>
       </Link>
@@ -236,10 +241,6 @@ export function SusjedneStanice({ data }: { data: StopPageData }) {
 }
 
 // ── Istoimene stanice (same-name disambiguation) ────────────────────────────
-
-function fmtDist(m: number): string {
-  return m < 950 ? `${m} m` : `${fmtHR(m / 1000, 1)} km`
-}
 
 export function IstoimeneStanice({
   name,

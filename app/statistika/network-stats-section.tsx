@@ -2,7 +2,7 @@ import { join } from "node:path"
 import { getDataDir } from "@/lib/data-dir"
 import { readJsonCached } from "@/lib/page-data"
 import { fmtHR } from "@/lib/format"
-import { loadRouteStats } from "./stat-data"
+import { loadRouteStats, loadScores, tramScores } from "./stat-data"
 import { scaleLinear } from "@visx/scale"
 import type {
   NetworkStatsOutput,
@@ -217,6 +217,8 @@ function NetworkOverviewCards({ data }: { data: NetworkStatsOutput }) {
 
 function NetworkOverview({ data }: { data: NetworkStatsOutput }) {
   const { vehicleKm, deadEndStops } = data
+  const { withTram, without } = tramScores(loadScores()?.districts ?? [])
+  const tramLead = withTram - without
   const tramPct = Math.round(
     (vehicleKm.tram / Math.max(vehicleKm.total, 1)) * 100
   )
@@ -240,9 +242,11 @@ function NetworkOverview({ data }: { data: NetworkStatsOutput }) {
       <Insight>
         Tramvaji čine samo {tramPct}% prijeđenih kilometara, ali su srce mreže -
         kvartovi s tramvajskim linijama postižu u prosjeku{" "}
-        <strong>18 bodova više</strong> od onih bez. Od slijepih stanica,{" "}
-        {deadEndBusPct}% su autobusne - poremećaj na jednoj liniji ostavlja te
-        putnike bez alternative.
+        <strong>
+          {tramLead} {plural(tramLead, "bod", "boda", "bodova")} više
+        </strong>{" "}
+        od onih bez. Od slijepih stanica, {deadEndBusPct}% su autobusne -
+        poremećaj na jednoj liniji ostavlja te putnike bez alternative.
       </Insight>
     </div>
   )

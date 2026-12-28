@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { IconChevronDownSmall } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconChevronDownSmall"
 import { IconClock } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconClock"
 
@@ -200,6 +200,38 @@ function PanelBody({
   )
 }
 
+const noSubscription = () => () => {}
+
+/** False on the server and while React takes over its HTML, then true. */
+const useIsLive = () =>
+  useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false
+  )
+
+/** The chosen time, or the current one. The server's minute can be over by the
+ * time the page comes alive: its text stays put until then and the key swaps in
+ * the current minute, so a mismatch never makes React redraw the page. */
+function TimeLabel({
+  departTime,
+  now,
+}: {
+  departTime: string | null
+  now: string
+}) {
+  const live = useIsLive()
+  return (
+    <span
+      key={live ? "live" : "server"}
+      suppressHydrationWarning
+      className="font-heros text-head font-bold text-ink"
+    >
+      {departTime ?? `Sada · ${now}`}
+    </span>
+  )
+}
+
 export function PolazakControl({
   departTime,
   onChange,
@@ -232,9 +264,7 @@ export function PolazakControl({
                 polazak
               </span>
             )}
-            <span className="font-heros text-head font-bold text-ink">
-              {departTime ?? `Sada · ${now}`}
-            </span>
+            <TimeLabel departTime={departTime} now={now} />
           </span>
           <IconChevronDownSmall size={14} className="shrink-0 text-ink-faint" />
         </MapTileButton>

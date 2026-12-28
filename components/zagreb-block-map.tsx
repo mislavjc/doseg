@@ -5,7 +5,7 @@ import type { District as DistrictScore } from "@/lib/generated/District"
 const LABEL_DARK = "var(--ink)"
 const LABEL_LIGHT = "var(--ground)"
 
-/** Same grid positions as connectivity map; scores are static snapshot from district-scores. */
+/** Where each kvart sits on the grid. Scores come from the caller. */
 const ZAGREB_DISTRICTS_GRID = [
   {
     id: "podsljeme",
@@ -13,7 +13,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "POD",
     col: 2,
     row: 0,
-    score: 13,
   },
   {
     id: "podsused-vrapce",
@@ -21,7 +20,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "POV",
     col: 0,
     row: 1,
-    score: 31,
   },
   {
     id: "crnomerec",
@@ -29,7 +27,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "ČRN",
     col: 1,
     row: 1,
-    score: 31,
   },
   {
     id: "gornji-grad",
@@ -37,25 +34,22 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "GGM",
     col: 2,
     row: 1,
-    score: 52,
   },
-  { id: "maksimir", name: "Maksimir", short: "MAK", col: 3, row: 1, score: 40 },
+  { id: "maksimir", name: "Maksimir", short: "MAK", col: 3, row: 1 },
   {
     id: "gornja-dubrava",
     name: "Gornja Dubrava",
     short: "GDU",
     col: 4,
     row: 1,
-    score: 20,
   },
-  { id: "sesvete", name: "Sesvete", short: "SES", col: 5, row: 1, score: 17 },
+  { id: "sesvete", name: "Sesvete", short: "SES", col: 5, row: 1 },
   {
     id: "stenjevec",
     name: "Stenjevec",
     short: "STE",
     col: 0,
     row: 2,
-    score: 41,
   },
   {
     id: "tresnjevka-sjever",
@@ -63,7 +57,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "TSJ",
     col: 1,
     row: 2,
-    score: 62,
   },
   {
     id: "donji-grad",
@@ -71,7 +64,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "DGR",
     col: 2,
     row: 2,
-    score: 100,
   },
   {
     id: "pescenica",
@@ -79,7 +71,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "PŠČ",
     col: 3,
     row: 2,
-    score: 33,
   },
   {
     id: "donja-dubrava",
@@ -87,7 +78,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "DDU",
     col: 4,
     row: 2,
-    score: 42,
   },
   {
     id: "tresnjevka-jug",
@@ -95,16 +85,14 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "TJU",
     col: 1,
     row: 3,
-    score: 52,
   },
-  { id: "trnje", name: "Trnje", short: "TRN", col: 2, row: 3, score: 83 },
+  { id: "trnje", name: "Trnje", short: "TRN", col: 2, row: 3 },
   {
     id: "novi-zagreb-zapad",
     name: "Novi Zagreb - zapad",
     short: "NZZ",
     col: 1,
     row: 4,
-    score: 36,
   },
   {
     id: "novi-zagreb-istok",
@@ -112,7 +100,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "NZI",
     col: 2,
     row: 4,
-    score: 56,
   },
   {
     id: "brezovica",
@@ -120,7 +107,6 @@ const ZAGREB_DISTRICTS_GRID = [
     short: "BRZ",
     col: 1,
     row: 5,
-    score: 17,
   },
 ] as const
 
@@ -166,22 +152,30 @@ function labelForBajs(boostPct: number) {
   return boostPct >= 25 ? LABEL_LIGHT : LABEL_DARK
 }
 
-export function ZagrebBlockMap() {
-  return (
-    <ZagrebDistrictGrid
-      cells={ZAGREB_DISTRICTS_GRID.map((d) => ({
-        key: d.id,
-        short: d.short,
-        name: d.name,
-        col: d.col,
-        row: d.row,
-        bg: connectivityColor(d.score),
-        label: d.score >= 60 ? LABEL_LIGHT : LABEL_DARK,
-        title: `${d.name} - ${d.score}/100`,
-        tooltip: `${d.name}: ${d.score}/100`,
-      }))}
-    />
-  )
+export function ZagrebBlockMap({
+  districts,
+}: {
+  districts: ReadonlyArray<Pick<DistrictScore, "name" | "score">>
+}) {
+  const scores = new Map(districts.map((d) => [d.name, d.score]))
+  const cells = ZAGREB_DISTRICTS_GRID.flatMap((g) => {
+    const score = scores.get(g.name)
+    if (score === undefined) {
+      return []
+    }
+    return {
+      key: g.id,
+      short: g.short,
+      name: g.name,
+      col: g.col,
+      row: g.row,
+      bg: connectivityColor(score),
+      label: score >= 60 ? LABEL_LIGHT : LABEL_DARK,
+      title: `${g.name} - ${score}/100`,
+      tooltip: `${g.name}: ${score}/100`,
+    }
+  })
+  return <ZagrebDistrictGrid cells={cells} />
 }
 
 export function ZagrebBajsBlockMap({

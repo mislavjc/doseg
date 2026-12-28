@@ -61,6 +61,36 @@ pub fn snap_stops(
         .collect()
 }
 
+/// Walking seconds from a coordinate to every node within `max_seconds`
+/// (INFINITY beyond). The walk graph is undirected, so this is also the time back.
+#[allow(dead_code)]
+pub fn walk_seconds_from(graph: &WalkGraph, lat: f64, lon: f64, max_seconds: f64) -> Vec<f64> {
+    let mut best = vec![f64::INFINITY; graph.node_count as usize];
+    let mut heap = FlatHeap::new();
+    if let Some(start) = find_nearest_node(graph, lat, lon, 0.25) {
+        let snap_km = fast_dist_km(lat, lon, graph.lat(start), graph.lon(start));
+        best[start as usize] = (snap_km / WALK_SPEED) * 3600.0;
+        heap.push(best[start as usize], start);
+    }
+    while !heap.is_empty() {
+        let time = heap.peek_time();
+        let node = heap.peek_node() as usize;
+        heap.pop();
+        if time > best[node] {
+            continue;
+        }
+        for e in graph.offsets[node] as usize..graph.offsets[node + 1] as usize {
+            let to = graph.edge_targets[e];
+            let arrival = time + f64::from(graph.edge_dist_cm[e]) * CM_TO_SECONDS;
+            if arrival <= max_seconds && arrival < best[to as usize] {
+                best[to as usize] = arrival;
+                heap.push(arrival, to);
+            }
+        }
+    }
+    best
+}
+
 /// Thread-local state for walk Dijkstra. Allocated once per thread, reused across calls.
 #[allow(dead_code)]
 pub struct WalkExpandState {

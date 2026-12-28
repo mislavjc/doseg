@@ -9,6 +9,7 @@ mod centrality;
 mod districts;
 mod geo;
 mod heap;
+mod hospitals;
 mod line_pages;
 mod network_stats;
 mod osm;
@@ -34,6 +35,7 @@ use crate::districts::{
     SamplePoint, generate_sample_points, load_districts, point_in_polygon, polygon_area_km2,
 };
 use crate::geo::{WALK_SPEED, fast_dist_km};
+use crate::hospitals::HospitalTrip;
 use crate::osm::{POP_CELL, extract_populated_cells};
 use crate::transit_graph::{TransitGraphJson, TransitState, compute_avg_travel_times};
 use crate::walk_expand::{count_reachable_cells, snap_stops};
@@ -499,6 +501,9 @@ pub struct District {
     #[ts(type = "number")]
     pub avg_nearest_stop_m: i64,
     pub best_point: BestPoint,
+    /// Morning trips to the general public hospitals (data/hospitals.json).
+    #[ts(optional, as = "Option<_>")]
+    pub hospital_trips: Vec<HospitalTrip>,
     pub tram_lines: Vec<String>,
     pub bus_lines: Vec<String>,
     pub train_lines: Vec<String>,
@@ -564,6 +569,7 @@ struct DistrictResult {
     avg_nearest_stop_m: i64,
     best_lat: f64,
     best_lon: f64,
+    hospital_trips: Vec<HospitalTrip>,
     tram_lines: Vec<String>,
     bus_lines: Vec<String>,
     train_lines: Vec<String>,
@@ -946,6 +952,17 @@ fn main() {
         Some(&rail_modes),
     );
 
+    eprintln!("Timing trips to the general public hospitals...");
+    let hospital_trips = hospitals::trips_by_district(
+        &hospitals::load_general(&data_dir.join("hospitals.json")),
+        districts.len(),
+        &points,
+        &MORNING_DEPARTURES,
+        &graph,
+        &walk_graph,
+        &stop_snaps,
+    );
+
     // Aggregate per district
     let n_districts = districts.len();
 
@@ -1064,6 +1081,7 @@ fn main() {
             avg_nearest_stop_m,
             best_lat: best_lat_rounded,
             best_lon: best_lon_rounded,
+            hospital_trips: hospital_trips[i].clone(),
             tram_lines: transit.tram_lines.clone(),
             bus_lines: transit.bus_lines.clone(),
             train_lines: transit.train_lines.clone(),
@@ -1116,6 +1134,7 @@ fn main() {
                 lat: r.best_lat,
                 lon: r.best_lon,
             },
+            hospital_trips: r.hospital_trips.clone(),
             tram_lines: r.tram_lines.clone(),
             bus_lines: r.bus_lines.clone(),
             train_lines: r.train_lines.clone(),

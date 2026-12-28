@@ -12,6 +12,7 @@ data/*
 !data/network-stats.json
 !data/poi-photos.json
 !data/poi-snapshot.json
+!data/hospitals.json
 !data/districts.geojson
 # Imported at build time by the /bajs hero map, so it has to be in the context
 # rather than mounted at runtime like the rest of data/.

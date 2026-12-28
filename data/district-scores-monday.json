@@ -41,6 +41,33 @@
         "lat": 45.8044,
         "lon": 15.9794
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 2.8,
+          "minutes": 32
+        },
+        {
+          "osmId": 80201371,
+          "km": 2.4,
+          "minutes": 25
+        },
+        {
+          "osmId": 29273986,
+          "km": 3.5,
+          "minutes": 33
+        },
+        {
+          "osmId": 78326996,
+          "km": 5.2,
+          "minutes": 44
+        },
+        {
+          "osmId": 589021801,
+          "km": 2.0,
+          "minutes": 26
+        }
+      ],
       "tramLines": [
         "1",
         "2",
@@ -146,6 +173,33 @@
         "lat": 45.8008,
         "lon": 15.9794
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 3.8,
+          "minutes": 43
+        },
+        {
+          "osmId": 80201371,
+          "km": 3.5,
+          "minutes": 40
+        },
+        {
+          "osmId": 29273986,
+          "km": 4.5,
+          "minutes": 47
+        },
+        {
+          "osmId": 78326996,
+          "km": 5.9,
+          "minutes": 54
+        },
+        {
+          "osmId": 589021801,
+          "km": 3.1,
+          "minutes": 35
+        }
+      ],
       "tramLines": [
         "2",
         "3",
@@ -221,6 +275,33 @@
         "lat": 45.8026,
         "lon": 15.9639
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 5.7,
+          "minutes": 49
+        },
+        {
+          "osmId": 80201371,
+          "km": 2.0,
+          "minutes": 28
+        },
+        {
+          "osmId": 29273986,
+          "km": 2.4,
+          "minutes": 29
+        },
+        {
+          "osmId": 78326996,
+          "km": 8.3,
+          "minutes": 63
+        },
+        {
+          "osmId": 589021801,
+          "km": 4.9,
+          "minutes": 43
+        }
+      ],
       "tramLines": [
         "1",
         "2",
@@ -297,6 +378,33 @@
         "lat": 45.7865,
         "lon": 15.951
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 7.9,
+          "minutes": 66
+        },
+        {
+          "osmId": 80201371,
+          "km": 4.2,
+          "minutes": 45
+        },
+        {
+          "osmId": 29273986,
+          "km": 4.3,
+          "minutes": 42
+        },
+        {
+          "osmId": 78326996,
+          "km": 10.3,
+          "minutes": 79
+        },
+        {
+          "osmId": 589021801,
+          "km": 7.0,
+          "minutes": 60
+        }
+      ],
       "tramLines": [
         "4",
         "5",
@@ -366,6 +474,33 @@
         "lat": 45.8134,
         "lon": 15.9768
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 2.8,
+          "minutes": 36
+        },
+        {
+          "osmId": 80201371,
+          "km": 2.6,
+          "minutes": 34
+        },
+        {
+          "osmId": 29273986,
+          "km": 3.1,
+          "minutes": 42
+        },
+        {
+          "osmId": 78326996,
+          "km": 4.9,
+          "minutes": 54
+        },
+        {
+          "osmId": 589021801,
+          "km": 2.4,
+          "minutes": 33
+        }
+      ],
       "tramLines": [
         "1",
         "6",
@@ -435,6 +570,33 @@
         "lat": 45.8152,
         "lon": 15.9974
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 1.8,
+          "minutes": 26
+        },
+        {
+          "osmId": 80201371,
+          "km": 5.2,
+          "minutes": 51
+        },
+        {
+          "osmId": 29273986,
+          "km": 5.9,
+          "minutes": 58
+        },
+        {
+          "osmId": 78326996,
+          "km": 2.5,
+          "minutes": 32
+        },
+        {
+          "osmId": 589021801,
+          "km": 2.4,
+          "minutes": 32
+        }
+      ],
       "tramLines": [
         "1",
         "4",
@@ -510,6 +672,33 @@
         "lat": 45.7775,
         "lon": 15.9819
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 7.0,
+          "minutes": 59
+        },
+        {
+          "osmId": 80201371,
+          "km": 7.4,
+          "minutes": 54
+        },
+        {
+          "osmId": 29273986,
+          "km": 8.4,
+          "minutes": 57
+        },
+        {
+          "osmId": 78326996,
+          "km": 8.5,
+          "minutes": 71
+        },
+        {
+          "osmId": 589021801,
+          "km": 6.6,
+          "minutes": 53
+        }
+      ],
       "tramLines": [
         "6",
         "7",
@@ -581,6 +770,33 @@
         "lat": 45.8134,
         "lon": 15.8737
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 10.0,
+          "minutes": 71
+        },
+        {
+          "osmId": 80201371,
+          "km": 5.7,
+          "minutes": 45
+        },
+        {
+          "osmId": 29273986,
+          "km": 5.0,
+          "minutes": 40
+        },
+        {
+          "osmId": 78326996,
+          "km": 12.5,
+          "minutes": 83
+        },
+        {
+          "osmId": 589021801,
+          "km": 9.2,
+          "minutes": 65
+        }
+      ],
       "tramLines": [],
       "busLines": [
         "107",
@@ -648,6 +864,33 @@
         "lat": 45.8278,
         "lon": 16.0747
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 4.9,
+          "minutes": 44
+        },
+        {
+          "osmId": 80201371,
+          "km": 9.0,
+          "minutes": 55
+        },
+        {
+          "osmId": 29273986,
+          "km": 9.9,
+          "minutes": 65
+        },
+        {
+          "osmId": 78326996,
+          "km": 3.5,
+          "minutes": 45
+        },
+        {
+          "osmId": 589021801,
+          "km": 5.5,
+          "minutes": 43
+        }
+      ],
       "tramLines": [],
       "busLines": [
         "210",
@@ -714,6 +957,33 @@
         "lat": 45.8152,
         "lon": 15.933
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 6.2,
+          "minutes": 64
+        },
+        {
+          "osmId": 80201371,
+          "km": 2.7,
+          "minutes": 37
+        },
+        {
+          "osmId": 29273986,
+          "km": 1.9,
+          "minutes": 23
+        },
+        {
+          "osmId": 78326996,
+          "km": 8.2,
+          "minutes": 77
+        },
+        {
+          "osmId": 589021801,
+          "km": 5.6,
+          "minutes": 58
+        }
+      ],
       "tramLines": [
         "1",
         "2",
@@ -787,6 +1057,33 @@
         "lat": 45.8152,
         "lon": 15.8351
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 10.6,
+          "minutes": 76
+        },
+        {
+          "osmId": 80201371,
+          "km": 6.7,
+          "minutes": 50
+        },
+        {
+          "osmId": 29273986,
+          "km": 5.7,
+          "minutes": 45
+        },
+        {
+          "osmId": 78326996,
+          "km": 12.8,
+          "minutes": 89
+        },
+        {
+          "osmId": 589021801,
+          "km": 10.0,
+          "minutes": 70
+        }
+      ],
       "tramLines": [],
       "busLines": [
         "116",
@@ -856,6 +1153,33 @@
         "lat": 45.8278,
         "lon": 16.0773
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 6.4,
+          "minutes": 57
+        },
+        {
+          "osmId": 80201371,
+          "km": 10.2,
+          "minutes": 73
+        },
+        {
+          "osmId": 29273986,
+          "km": 10.9,
+          "minutes": 80
+        },
+        {
+          "osmId": 78326996,
+          "km": 4.2,
+          "minutes": 46
+        },
+        {
+          "osmId": 589021801,
+          "km": 7.2,
+          "minutes": 60
+        }
+      ],
       "tramLines": [
         "4",
         "6",
@@ -939,6 +1263,33 @@
         "lat": 45.8152,
         "lon": 16.0129
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 5.8,
+          "minutes": 58
+        },
+        {
+          "osmId": 80201371,
+          "km": 8.5,
+          "minutes": 65
+        },
+        {
+          "osmId": 29273986,
+          "km": 9.5,
+          "minutes": 73
+        },
+        {
+          "osmId": 78326996,
+          "km": 5.8,
+          "minutes": 68
+        },
+        {
+          "osmId": 589021801,
+          "km": 5.9,
+          "minutes": 48
+        }
+      ],
       "tramLines": [
         "2",
         "3",
@@ -1015,6 +1366,33 @@
         "lat": 45.7775,
         "lon": 15.9794
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 10.4,
+          "minutes": 84
+        },
+        {
+          "osmId": 80201371,
+          "km": 7.9,
+          "minutes": 67
+        },
+        {
+          "osmId": 29273986,
+          "km": 8.0,
+          "minutes": 65
+        },
+        {
+          "osmId": 78326996,
+          "km": 12.5,
+          "minutes": 96
+        },
+        {
+          "osmId": 589021801,
+          "km": 9.7,
+          "minutes": 78
+        }
+      ],
       "tramLines": [
         "7",
         "14",
@@ -1100,6 +1478,33 @@
         "lat": 45.8458,
         "lon": 15.9768
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 6.6,
+          "minutes": 66
+        },
+        {
+          "osmId": 80201371,
+          "km": 8.0,
+          "minutes": 74
+        },
+        {
+          "osmId": 29273986,
+          "km": 7.9,
+          "minutes": 81
+        },
+        {
+          "osmId": 78326996,
+          "km": 6.5,
+          "minutes": 53
+        },
+        {
+          "osmId": 589021801,
+          "km": 7.0,
+          "minutes": 66
+        }
+      ],
       "tramLines": [
         "15"
       ],
@@ -1147,6 +1552,33 @@
         "lat": 45.8278,
         "lon": 16.1056
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 11.7,
+          "minutes": 78
+        },
+        {
+          "osmId": 80201371,
+          "km": 15.7,
+          "minutes": 91
+        },
+        {
+          "osmId": 29273986,
+          "km": 16.4,
+          "minutes": 102
+        },
+        {
+          "osmId": 78326996,
+          "km": 9.4,
+          "minutes": 76
+        },
+        {
+          "osmId": 589021801,
+          "km": 12.5,
+          "minutes": 82
+        }
+      ],
       "tramLines": [],
       "busLines": [
         "212",
@@ -1227,6 +1659,33 @@
         "lat": 45.7326,
         "lon": 15.9304
       },
+      "hospitalTrips": [
+        {
+          "osmId": 29258328,
+          "km": 14.6,
+          "minutes": 94
+        },
+        {
+          "osmId": 80201371,
+          "km": 12.1,
+          "minutes": 77
+        },
+        {
+          "osmId": 29273986,
+          "km": 12.5,
+          "minutes": 74
+        },
+        {
+          "osmId": 78326996,
+          "km": 16.8,
+          "minutes": 105
+        },
+        {
+          "osmId": 589021801,
+          "km": 13.8,
+          "minutes": 87
+        }
+      ],
       "tramLines": [],
       "busLines": [
         "132",

@@ -5,12 +5,9 @@ import { useState } from "react"
 import { useMyStop } from "./my-stop"
 import { distanceLabel, nearestStop } from "./nearest-stop"
 import type { Nearest, Place } from "./nearest-stop"
+import { StopQuestion } from "./stop-question"
 
-/**
- * The rider's stop above the next departures: a question until they pick one,
- * its name after. Both states are the same height, so a remembered stop moves
- * nothing when it appears. Location is asked for only on tap.
- */
+/** StopQuestion wired to the rider's stop. Location is asked for only on tap. */
 
 const FAILED = {
   denied:
@@ -25,9 +22,6 @@ type Search =
   | { state: "searching" }
   | { state: "denied" | "unavailable"; stop: string | null }
   | { state: "found"; nearest: Nearest; stop: string | null }
-
-const ACTION =
-  "flex h-11 flex-1 items-center justify-center border border-hairline-strong px-2 font-mono text-label text-zg-blue transition-colors hover:border-zg-blue disabled:text-ink-muted"
 
 function SearchResult({
   search,
@@ -102,40 +96,13 @@ export function StopPicker({ places }: { places: Array<Place> }) {
   }
 
   return (
-    <div className="border-b border-hairline-strong pt-1.5 pb-3 noscript:hidden">
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <p
-          aria-live="polite"
-          className="font-heros text-head font-bold text-ink"
-        >
-          {stop ?? "Kad dolazi na tvoju stanicu?"}
-        </p>
-        {stop !== null && (
-          <button
-            type="button"
-            onClick={() => choose(null)}
-            className="-mr-3 h-11 shrink-0 px-3 font-mono text-label text-ink-muted transition-colors hover:text-ink"
-          >
-            ukloni
-          </button>
-        )}
-      </div>
-      <div className="flex gap-2.5">
-        <a href="#stanice" className={ACTION}>
-          {stop === null ? "odaberi s popisa" : "promijeni"}
-        </a>
-        <button
-          type="button"
-          onClick={locate}
-          disabled={search.state === "searching"}
-          className={ACTION}
-        >
-          {search.state === "searching" ? "tražim te" : "najbliža stanica"}
-        </button>
-      </div>
-      <div role="status" className="font-heros text-body text-ink-2">
-        <SearchResult search={search} stop={stop} onPick={choose} />
-      </div>
-    </div>
+    <StopQuestion
+      stop={stop}
+      searching={search.state === "searching"}
+      onClear={() => choose(null)}
+      onLocate={locate}
+    >
+      <SearchResult search={search} stop={stop} onPick={choose} />
+    </StopQuestion>
   )
 }

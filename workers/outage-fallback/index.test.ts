@@ -223,3 +223,13 @@ it("goes back to the server after its first good answer", async () => {
   server.mockResolvedValue(own)
   expect(await (await call("/linije/8", page)).answer).toBe(own)
 })
+
+it("reads a saved file again when Cloudflare misses it once", async () => {
+  server.mockImplementation(down)
+  const assets = vi
+    .spyOn(env.ASSETS, "fetch")
+    .mockResolvedValueOnce(new Response(null, { status: 404 }))
+  const answer = await (await call("/linije/8", page)).answer
+  expect(answer.status).toBe(200)
+  expect(assets).toHaveBeenCalledTimes(2)
+})

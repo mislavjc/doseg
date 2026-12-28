@@ -19,7 +19,7 @@ const STATE_PATH = "/__doseg-fallback/down"
 export type Patience = keyof typeof PATIENCE
 type Answer = Response | null
 
-const sleep = (ms: number) =>
+export const sleep = (ms: number) =>
   new Promise<void>((resolve) => {
     setTimeout(resolve, ms)
   })

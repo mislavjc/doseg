@@ -2,6 +2,7 @@
 import { runInThisContext } from "node:vm"
 
 import { act } from "react"
+import type { ReactNode } from "react"
 import { hydrateRoot } from "react-dom/client"
 import type { Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
@@ -13,6 +14,7 @@ import { suspensionsOf } from "@/lib/suspensions"
 import { bundleEarlyScript } from "@/scripts/lib/early-script"
 
 import { departureTerminals, everRuns } from "../copy"
+import { LineService } from "../line-service"
 import { MyStopProvider } from "../my-stop"
 import { SljedeciPolasci } from "../sljedeci-polasci"
 import { EARLY_SCRIPT } from "./script.generated"
@@ -70,11 +72,11 @@ function page(broj: string) {
   )
 }
 
-function serverHtml(broj: string): string {
+function serverHtml(broj: string, content = page(broj)): string {
   // oxlint-disable-next-line unicorn/no-useless-undefined -- typeof window must be "undefined", as on the server
   vi.stubGlobal("window", undefined)
   try {
-    return renderToString(page(broj))
+    return renderToString(content)
   } finally {
     vi.stubGlobal("window", globalThis)
   }
@@ -99,11 +101,11 @@ function open(html: string) {
 const markup = (element: Element) =>
   element.innerHTML.replaceAll("<!-- -->", "")
 
-function hydrate(broj: string, container: Element) {
+function hydrate(container: Element, content: ReactNode) {
   const problems: Array<unknown> = []
   let root: Root | undefined
   act(() => {
-    root = hydrateRoot(container, page(broj), {
+    root = hydrateRoot(container, content, {
       onRecoverableError: (error) => {
         problems.push(error)
       },
@@ -128,7 +130,7 @@ async function visit(broj: string) {
   const { container, early } = open(html)
   const first = markup(early)
   const copy = open(html)
-  const { unmount, problems } = hydrate(broj, container)
+  const { unmount, problems } = hydrate(container, page(broj))
   // Hydrated but without a clock: what the script wrote is still there.
   expect(early.isConnected).toBe(true)
   expect(markup(early)).toBe(first)
@@ -196,6 +198,37 @@ describe("the inline script and React show the same departures", () => {
     const shared = stopOf(broj, 0.7)
     window.history.replaceState(null, "", `/?stanica=${kvartSlug(shared)}`)
     expect(await visit(broj)).toContain(`>${shared}</p>`)
+  })
+})
+
+describe("ordinary copy while ZET has a line suspended or shortened", () => {
+  it.each([
+    ["236", "suspended", "2027-01-05T23:59", "2027-01-06T00:00", "ordinary"],
+    ["128", "shortened", "2026-12-28T08:00", "2027-02-01T08:00", "shortened"],
+  ])("linija %s is %s", async (broj, service, during, later, then) => {
+    const wrapped = () => <LineService broj={broj}>{page(broj)}</LineService>
+    vi.setSystemTime(new Date(`${during}:00+01:00`))
+    const html = serverHtml(broj, wrapped())
+    expect(html).toContain('data-service=""')
+    const { container } = open(html)
+    const root = container.querySelector<HTMLElement>("[data-service]")!
+    expect(root.dataset.service).toBe(service)
+    const { unmount, problems } = hydrate(container, wrapped())
+    expect(root.dataset.service).toBe(service)
+    await nextFrame()
+    expect(root.dataset.service).toBe(service)
+    vi.setSystemTime(new Date(`${later}:00+01:00`))
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"))
+    })
+    expect(root.dataset.service).toBe(then)
+    expect(problems).toEqual([])
+    unmount()
+    container.remove()
+  })
+
+  it("needs no wrapper on other lines", () => {
+    expect(serverHtml("109", <LineService broj="109">x</LineService>)).toBe("x")
   })
 })
 

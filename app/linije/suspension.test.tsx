@@ -1,8 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { loadLineData } from "@/lib/line-data"
+
 import { currentNow, upcomingDepartures, whenLabel } from "./departures"
 import { NextDepartures } from "./next-departures"
+import { buildFaq } from "./sections"
 import { tableKeyOn, tableRows } from "./service-day"
 import type { LineSchedule } from "./service-day"
 import { shortenedAt, stopBoard } from "./stop-times"
@@ -131,7 +134,10 @@ describe("a line ZET has shortened", () => {
         source: "https://www.example.hr/objava",
         partial: {
           note: "128 vozi samo A - B.",
-          timetable: "https://www.example.hr/128.pdf",
+          timetables: [
+            { broj: "128", url: "https://www.example.hr/128.pdf" },
+            { broj: "128A", url: "https://www.example.hr/128A.pdf" },
+          ],
           unserved,
         },
       },
@@ -142,9 +148,9 @@ describe("a line ZET has shortened", () => {
     shortenedAt(both, unserved, dir, stop)
 
   it("says per direction what the bus does at a stop", () => {
-    expect(shown(0, "A")).toBe("nemamo potvrđena vremena")
+    expect(shown(0, "A")).toBe("vremena su u ZET-ovu voznom redu")
     expect(shown(0, "B")).toBe("ovdje je zadnja stanica")
-    expect(shown(1, "B")).toBe("nemamo potvrđena vremena")
+    expect(shown(1, "B")).toBe("vremena su u ZET-ovu voznom redu")
     expect(shown(0, "C")).toBe("privremeno ne staje ovdje")
     expect(shown(1, "C")).toBe("privremeno ne staje ovdje")
   })
@@ -171,4 +177,24 @@ describe("a line ZET has shortened", () => {
       }
     }
   )
+})
+
+const hidden = (broj: string) =>
+  buildFaq(loadLineData(broj)!)
+    .filter((item) => item.className)
+    .map((item) => item.q)
+
+describe("copy that contradicts ZET", () => {
+  it("is marked in the questions of a suspended or shortened line only", () => {
+    expect(hidden("236")).toEqual([
+      "Koliko često vozi linija 236?",
+      "Vozi li 236 noću?",
+    ])
+    expect(hidden("128")).toEqual([
+      "Odakle kreće linija 128 u smjeru Črnomerec?",
+      "Koliko često vozi linija 128?",
+      "Vozi li 128 noću?",
+    ])
+    expect(hidden("109")).toEqual([])
+  })
 })

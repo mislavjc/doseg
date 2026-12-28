@@ -74,3 +74,29 @@ for (const { name, query, remembered, shows } of [
     expect(problems).toEqual([])
   })
 }
+
+test("copy that contradicts ZET is hidden before the scripts load", async ({
+  page,
+  problems,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-28T08:00:00+01:00"))
+  const release = await holdScripts(page)
+  await page.goto("/linije/128", { waitUntil: "commit" })
+  const copy = [
+    page.getByText(/^U špici polazi svakih/u),
+    page.getByText("prvi i zadnji polazak"),
+    page.getByText("Koliko često vozi linija 128?"),
+  ]
+  await expect(page.getByText("Gdje presjedam na tramvaj?")).toBeVisible()
+  for (const text of copy) {
+    // oxlint-disable-next-line no-await-in-loop -- one page, one check at a time
+    await expect(text).toBeHidden()
+  }
+  await release()
+  await expect(page.locator("div.peer")).toHaveCount(0)
+  for (const text of copy) {
+    // oxlint-disable-next-line no-await-in-loop -- one page, one check at a time
+    await expect(text).toBeHidden()
+  }
+  expect(problems).toEqual([])
+})

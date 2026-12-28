@@ -18,6 +18,7 @@ import {
 } from "@/app/statistika/editorial/primitives"
 import type { LinePageData } from "@/lib/generated/LinePageData"
 import { kvartSlug } from "@/lib/kvart-slug"
+import { suspensionsOf } from "@/lib/suspensions"
 import { cn } from "@/lib/utils"
 
 import {
@@ -39,6 +40,7 @@ import {
   stopCounts,
   weekendKind,
 } from "./copy"
+import { ordinaryCopy } from "./ordinary-copy"
 import type { LineSchedule } from "./service-day"
 import { SljedeciPolasci } from "./sljedeci-polasci"
 
@@ -81,11 +83,16 @@ export function Uvod({
   jumps,
 }: {
   data: LinePageData
-  jumps: Array<{ href: string; label: string }>
+  jumps: Array<{ href: string; label: string; className?: string }>
 }) {
   return (
     <>
-      <Body className="max-w-[520px]">
+      <Body
+        className={cn(
+          "max-w-[520px]",
+          ordinaryCopy("runs", suspensionsOf(data.broj))
+        )}
+      >
         {introText(data)}
         {data.terminals.includes("Hrelić") &&
           data.directions[1]?.stops[0].name === "Kamenarka" &&
@@ -159,20 +166,8 @@ export function KvartoviNaTrasi({ kvartovi }: { kvartovi: Array<string> }) {
 
 // ── Činjenice ───────────────────────────────────────────────────────────────
 
-function FactGroup({
-  label,
-  first = false,
-}: {
-  label: string
-  first?: boolean
-}) {
-  return (
-    <p
-      className={cn("pb-2 font-mono text-label text-zg-blue", !first && "pt-6")}
-    >
-      {label}
-    </p>
-  )
+function FactGroup({ label }: { label: string }) {
+  return <p className="pb-2 font-mono text-label text-zg-blue">{label}</p>
 }
 
 export function Cinjenice({ data }: { data: LinePageData }) {
@@ -183,36 +178,42 @@ export function Cinjenice({ data }: { data: LinePageData }) {
   })
   return (
     <div>
-      <FactGroup label="usluga" first />
-      {status === "weekday" ? (
-        <>
-          {range && (
+      <div
+        className={cn("pb-6", ordinaryCopy("runs", suspensionsOf(data.broj)))}
+      >
+        <FactGroup label="usluga" />
+        {status === "weekday" ? (
+          <>
+            {range && (
+              <FactRow
+                label="razmak u špici"
+                value={
+                  range[0] === range[1]
+                    ? `${range[0]} min`
+                    : `${range[0]}-${range[1]} min`
+                }
+              />
+            )}
             <FactRow
-              label="razmak u špici"
-              value={
-                range[0] === range[1]
-                  ? `${range[0]} min`
-                  : `${range[0]}-${range[1]} min`
-              }
+              label="polazaka radnim danom"
+              value={String(data.stats.dailyDepartures)}
             />
-          )}
+            <FactRow
+              label="prvi i zadnji polazak"
+              value={`${clockTime(data.stats.firstDeparture)} · ${clockTime(data.stats.lastDeparture)}`}
+            />
+          </>
+        ) : (
           <FactRow
-            label="polazaka radnim danom"
-            value={String(data.stats.dailyDepartures)}
+            label="status"
+            value={
+              status === "weekendOnly"
+                ? "vozi samo vikendom"
+                : "trenutno ne vozi"
+            }
           />
-          <FactRow
-            label="prvi i zadnji polazak"
-            value={`${clockTime(data.stats.firstDeparture)} · ${clockTime(data.stats.lastDeparture)}`}
-          />
-        </>
-      ) : (
-        <FactRow
-          label="status"
-          value={
-            status === "weekendOnly" ? "vozi samo vikendom" : "trenutno ne vozi"
-          }
-        />
-      )}
+        )}
+      </div>
       <FactGroup label="trasa" />
       <FactRow label="broj stanica" value={stopCounts(data)} />
       <FactRow label="duljina trase" value={`${km} km`} />
@@ -329,6 +330,7 @@ function suspendedFaq(
         status === "weekendOnly"
           ? `Linija ${data.broj} radnim danom ne vozi. ${weekendSentence}`
           : `Linija ${data.broj} trenutno ne prometuje. U aktualnom voznom redu nema polazaka.`,
+      className: ordinaryCopy("runs", suspensionsOf(data.broj)),
     },
   ]
   if (data.oneWay) {
@@ -340,23 +342,7 @@ function suspendedFaq(
   return items
 }
 
-export function buildFaq(data: LinePageData): Array<FaqItem> {
-  const status = serviceStatus(data)
-  if (status !== "weekday") {
-    return suspendedFaq(data, status)
-  }
-
-  const items: Array<FaqItem> = []
-  for (const [i, direction] of data.directions.entries()) {
-    const stop = downstreamTerminal(data, i)
-    if (stop) {
-      items.push({
-        q: `Odakle kreće linija ${data.broj} u smjeru ${direction.headsign}?`,
-        a: `Polasci u voznom redu su s terminala ${direction.stops[0].name}. Do stanice ${stop.name} vožnja traje oko ${stop.offsetMin} ${plural(stop.offsetMin, "minutu", "minute", "minuta")}.`,
-      })
-    }
-  }
-  const noun = MODE_NOUN[data.mode]
+function frequencyAnswer(data: LinePageData): string {
   const range = peakRange(data)
 
   const freqParts: Array<string> = []
@@ -382,9 +368,32 @@ export function buildFaq(data: LinePageData): Array<FaqItem> {
     sunday: "Nedjeljom vozi, subotom ne.",
     none: "Vikendom ne vozi.",
   }[weekendKind(data)]
+  return `${freqParts.join(", ")}. ${weekend}`
+}
+
+export function buildFaq(data: LinePageData): Array<FaqItem> {
+  const status = serviceStatus(data)
+  if (status !== "weekday") {
+    return suspendedFaq(data, status)
+  }
+
+  const items: Array<FaqItem> = []
+  const className = ordinaryCopy("runs", suspensionsOf(data.broj))
+  for (const [i, direction] of data.directions.entries()) {
+    const stop = downstreamTerminal(data, i)
+    if (stop) {
+      items.push({
+        q: `Odakle kreće linija ${data.broj} u smjeru ${direction.headsign}?`,
+        a: `Polasci u voznom redu su s terminala ${direction.stops[0].name}. Do stanice ${stop.name} vožnja traje oko ${stop.offsetMin} ${plural(stop.offsetMin, "minutu", "minute", "minuta")}.`,
+        className,
+      })
+    }
+  }
+  const noun = MODE_NOUN[data.mode]
   items.push({
     q: `Koliko često vozi linija ${data.broj}?`,
-    a: `${freqParts.join(", ")}. ${weekend}`,
+    a: frequencyAnswer(data),
+    className,
   })
 
   const [lastH] = data.stats.lastDeparture.split(":").map(Number)
@@ -394,6 +403,7 @@ export function buildFaq(data: LinePageData): Array<FaqItem> {
     a: night
       ? `Da, zadnji polazak s terminala ${data.terminals[0]} je u ${clockTime(data.stats.lastDeparture)}.`
       : `Ne. Zadnji polazak s terminala ${data.terminals[0]} je u ${clockTime(data.stats.lastDeparture)}, prvi sljedeći u ${clockTime(data.stats.firstDeparture)}.`,
+    className,
   })
 
   // Tram transfer — only when the line actually meets daytime trams (the

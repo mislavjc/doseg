@@ -12,8 +12,17 @@
     "review": "2027-01-07",
     "source": "https://www.zgh.hr/usluge/zona-za-korisnike/holding-centar/104",
     "partial": {
-      "note": "Zbog klizišta u Ulici Bijenik ZET je podijelio liniju: 128 vozi samo Črnomerec - Trsje, a 128A Lukšić - Prevoj. Stanice Bijenik - crkva i Čičkovina su zatvorene. Nemamo potvrđena vremena ni za 128 ni za 128A.",
-      "timetable": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/128.pdf",
+      "note": "Zbog klizišta u Ulici Bijenik ZET je podijelio liniju: 128 vozi samo Črnomerec - Trsje, a 128A Lukšić - Prevoj. Stanice Bijenik - crkva i Čičkovina su zatvorene. Vremena polazaka su u ZET-ovim voznim redovima:",
+      "timetables": [
+        {
+          "broj": "128",
+          "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/128.pdf"
+        },
+        {
+          "broj": "128A",
+          "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/128A.pdf"
+        }
+      ],
       "unserved": [
         "Bijenik - crkva",
         "Čičkovina",

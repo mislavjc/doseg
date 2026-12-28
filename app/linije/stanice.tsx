@@ -12,6 +12,7 @@ import { currentNow, serviceDateAt, upcomingDepartures } from "./departures"
 import { useMyStop } from "./my-stop"
 import { EndsNote, NextTimes } from "./next-times"
 import { suspensionOf } from "./service-day"
+import { ordinaryCopy } from "./ordinary-copy"
 import { SmjerToggle } from "./smjer-toggle"
 import { canPickStop } from "./stop-choice"
 import { boardingAt, boardingLabel, shortenedAt } from "./stop-times"
@@ -152,12 +153,15 @@ function StopRow({
   /** Which boarding of the picked stop this row is; undefined on other rows. */
   boarding?: number
 }) {
+  const { line } = useMyStop()
   const picked = boarding !== undefined
   const solid = isFirst || isLast || picked
   return (
     <li className={cn("flex", picked && "bg-blue-wash")}>
       <span className="w-10 shrink-0 pt-3 text-right font-mono text-body leading-5 text-ink-faint">
-        {stop.offsetMin}&apos;
+        <span className={ordinaryCopy("route", line.suspensions)}>
+          {stop.offsetMin}&apos;
+        </span>
       </span>
       <span className="relative w-8 shrink-0" aria-hidden>
         <span
@@ -252,7 +256,12 @@ function DirectionColumn({
         <span className="font-mono text-body leading-6 text-zg-blue">
           smjer {direction.headsign}
         </span>
-        <span className="font-mono text-body leading-6 text-ink-faint">
+        <span
+          className={cn(
+            "font-mono text-body leading-6 text-ink-faint",
+            ordinaryCopy("route", line.suspensions)
+          )}
+        >
           · {total} min ukupno
         </span>
       </p>

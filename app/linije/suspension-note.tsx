@@ -42,18 +42,18 @@ export function SuspensionNote({
   suspension: Suspension
   date: string
 }) {
-  const { broj, source, partial } = suspension
+  const { source, partial } = suspension
   return (
     <p className="font-heros text-body text-ink-2">
       {`${partial?.note ?? sentence(suspension, date)} `}
-      {partial && (
-        <>
-          <a href={partial.timetable} className={LINK}>
-            {`ZET-ov vozni red ${broj}`}
+      {partial?.timetables.map(({ broj, url }, i) => (
+        <span key={broj}>
+          <a href={url} className={LINK}>
+            {broj}
           </a>
-          {". "}
-        </>
-      )}
+          {i === partial.timetables.length - 1 ? ". " : ", "}
+        </span>
+      ))}
       {"Izvor: "}
       <a href={source} className={LINK}>
         {new URL(source).hostname.replace("www.", "")}

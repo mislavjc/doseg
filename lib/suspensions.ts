@@ -24,10 +24,10 @@ export interface Suspension {
   review?: string
   source: string
   partial?: {
-    /** What runs instead, in full sentences. */
+    /** What runs instead. Links to `timetables` follow it. */
     note: string
-    /** ZET's own timetable of the shortened line. */
-    timetable: string
+    /** ZET's own timetables of what runs instead. */
+    timetables: Array<{ broj: string; url: string }>
     /** Stops of the line, as the feed names them, that it does not reach. */
     unserved: Array<string>
   }
@@ -37,6 +37,20 @@ export const SUSPENSIONS: ReadonlyArray<Suspension> = list
 
 export function suspensionsOf(broj: string): Array<Suspension> {
   return SUSPENSIONS.filter((s) => s.broj === broj)
+}
+
+/** How a line runs on a date, as the data-service attribute that hides the
+ *  ordinary copy: see app/linije/ordinary-copy.tsx. */
+export function serviceOn(
+  suspensions: ReadonlyArray<Suspension>,
+  date: string
+): "ordinary" | "suspended" | "shortened" {
+  const suspension = suspensionOn(suspensions, date)
+  return suspension
+    ? suspension.partial
+      ? "shortened"
+      : "suspended"
+    : "ordinary"
 }
 
 /** The suspension in force on a service date, if any and if the date is known. */

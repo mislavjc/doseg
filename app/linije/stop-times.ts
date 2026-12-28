@@ -252,7 +252,7 @@ export function shortenedAt(
         .some((name) => name !== stop && !unserved.includes(name))
     )
   })
-  return goesOn ? "nemamo potvrđena vremena" : "ovdje je zadnja stanica"
+  return goesOn ? "vremena su u ZET-ovu voznom redu" : "ovdje je zadnja stanica"
 }
 
 /** The boarding a rider gets at position `i` of a direction's stop list. */

@@ -244,10 +244,23 @@ test("home: search works again after being offline", async ({ page }) => {
   await expect(page.getByText("Nema takve adrese")).toBeVisible()
 })
 
+/** Resolves once the menu answers a press outside it. The menu opens without
+ * JavaScript, so seeing it open does not mean the page is listening yet. */
+const menuIsListening = (page: Page) =>
+  page.waitForFunction(() => {
+    const menu = document.querySelector("details")!
+    menu.open = true
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+    const listening = !menu.open
+    menu.open = false
+    return listening
+  })
+
 test("the menu closes on Escape, on a tap outside and when focus leaves", async ({
   page,
 }) => {
   await page.goto("/")
+  await menuIsListening(page)
   const summary = page.locator("summary", { hasText: "izbornik" })
   const link = page.locator("details").getByRole("link", { name: "bajs" })
   const size = (await summary.boundingBox())!
@@ -265,6 +278,41 @@ test("the menu closes on Escape, on a tap outside and when focus leaves", async 
   await expect(link).toBeVisible()
   await page.getByLabel("Pretraži adrese, linije i stanice").focus()
   await expect(link).toBeHidden()
+})
+
+test("a menu opened before the scripts load closes like any other", async ({
+  page,
+}) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto("/", { waitUntil: "commit" })
+  const summary = page.locator("summary", { hasText: "izbornik" })
+  const link = page.locator("details").getByRole("link", { name: "bajs" })
+  await summary.tap()
+  await expect(link).toBeVisible()
+  release()
+  // Nothing can answer a tap until the page comes alive; after that one must.
+  await expect(async () => {
+    await page.getByRole("heading", { level: 1 }).tap()
+    await expect(link).toBeHidden({ timeout: 500 })
+  }).toPass()
+})
+
+test("the menu closes when focus leaves in the moment it opens", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await menuIsListening(page)
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>("details summary")!.click()
+    document.querySelector<HTMLElement>("input[type=search]")!.focus()
+  })
+  await expect(
+    page.locator("details").getByRole("link", { name: "bajs" })
+  ).toBeHidden()
 })
 
 for (const path of [

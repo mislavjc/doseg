@@ -2,106 +2,223 @@
 
 import Link from "next/link"
 import { useState } from "react"
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
-import type { LineDirection } from "@/lib/generated/LineDirection"
 import type { LineStop } from "@/lib/generated/LineStop"
 
+import { currentNow, upcomingDepartures } from "./departures"
+import { canPickStop, useMyStop } from "./my-stop"
+import { EndsNote, NextTimes } from "./next-times"
 import { SmjerToggle } from "./smjer-toggle"
+import { boardingAt, boardingLabel } from "./stop-times"
 
 /**
- * Stop lists per direction (Paper "Stanice — oba smjera"). Desktop shows both
- * directions side by side; mobile collapses to one column with a smjer toggle.
- * Rows form fixed lanes: 44px offset · 32px rail · name · interchange chip.
- * A tram chip marks where a connection FIRST appears along the route — the
- * tram running parallel for ten stops gets one chip, not ten.
+ * Stop lists per direction (Paper "Linija 109 · moja stanica", odabir), and the
+ * picker for the rider's stop: tapping a row shows its next departures in place
+ * and at the top of the page. Desktop shows both directions side by side;
+ * mobile collapses to one column with a smjer toggle.
+ * Rows form fixed lanes: 40px offset · 32px rail · name with transfers below.
+ * A tram is named where the connection FIRST appears along the route: one that
+ * runs parallel for ten stops is named once, not ten times.
  */
+
+export interface ListedDirection {
+  headsign: string
+  stops: Array<Pick<LineStop, "name" | "offsetMin" | "tramInterchange">>
+}
+
+/** Next departures at one boarding of the picked stop. */
+function Departures({ boarding }: { boarding: number }) {
+  const { board, clock } = useMyStop()
+  const now = clock && currentNow(clock)
+  const up = now && board && upcomingDepartures(board.schedule, boarding, now)
+  return (
+    <>
+      <NextTimes now={now} up={up} />
+      <EndsNote ends={Object.values(up?.ends ?? {})} />
+    </>
+  )
+}
+
+/**
+ * The stop's name. Without JS, and when opened in a new tab, it leads to the
+ * stop's own page; a plain tap picks the stop instead.
+ */
+function StopButton({
+  name,
+  slug,
+  children,
+}: {
+  name: string
+  slug?: string
+  children: ReactNode
+}) {
+  const { line, stop, choose, clock } = useMyStop()
+  const canPick = clock !== null && canPickStop(line)
+  const toggle = (target: Element) => {
+    choose(stop === name ? null : name)
+    // The times open below the name: keep them on screen at its lower edge.
+    const row = target.closest("li")
+    requestAnimationFrame(() => row?.scrollIntoView({ block: "nearest" }))
+  }
+  const className =
+    "flex min-h-11 w-full flex-col items-start py-3 text-left text-ink transition-colors hover:text-zg-blue"
+  if (!slug) {
+    return (
+      <button
+        type="button"
+        disabled={!canPick}
+        aria-pressed={stop === name}
+        onClick={(e) => toggle(e.currentTarget)}
+        className={className}
+      >
+        {children}
+      </button>
+    )
+  }
+  return (
+    <Link
+      href={`/stanice/${slug}`}
+      prefetch={false}
+      className={className}
+      {...(canPick && { role: "button", "aria-pressed": stop === name })}
+      onClick={(e: MouseEvent) => {
+        if (canPick && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault()
+          toggle(e.currentTarget)
+        }
+      }}
+      onKeyDown={(e: KeyboardEvent) => {
+        if (canPick && e.key === " ") {
+          e.preventDefault()
+          toggle(e.currentTarget)
+        }
+      }}
+    >
+      {children}
+    </Link>
+  )
+}
+
+function StopPageLink({ slug }: { slug?: string }) {
+  return slug ? (
+    <Link
+      href={`/stanice/${slug}`}
+      prefetch={false}
+      className="inline-flex h-11 items-center font-mono text-label text-zg-blue transition-colors hover:text-navy"
+    >
+      sve linije na ovoj stanici
+    </Link>
+  ) : null
+}
 
 function StopRow({
   stop,
-  newTrams,
+  transfers,
   isFirst,
   isLast,
-  fallbackChip,
   slug,
+  boarding,
 }: {
-  stop: LineStop
-  newTrams: Array<string>
+  stop: ListedDirection["stops"][number]
+  transfers?: string
   isFirst: boolean
   isLast: boolean
-  fallbackChip?: string
   slug?: string
+  /** Which boarding of the picked stop this row is; undefined on other rows. */
+  boarding?: number
 }) {
-  const terminal = isFirst || isLast
-  const chip =
-    newTrams.length > 0
-      ? `tram ${newTrams.join(" · ")}`
-      : terminal
-        ? fallbackChip
-        : undefined
-
-  const nameClass = cn(
-    "min-w-0 flex-1 truncate pl-3 font-heros text-body leading-5",
-    terminal ? "font-bold text-ink" : "text-ink"
-  )
-
+  const picked = boarding !== undefined
+  const solid = isFirst || isLast || picked
   return (
-    <li className="flex h-10 items-center">
-      <span className="w-11 shrink-0 text-right font-mono text-body leading-5 text-ink-faint">
+    <li className={cn("flex", picked && "bg-blue-wash")}>
+      <span className="w-10 shrink-0 pt-3 text-right font-mono text-body leading-5 text-ink-faint">
         {stop.offsetMin}&apos;
       </span>
-      <span className="relative h-10 w-8 shrink-0" aria-hidden>
+      <span className="relative w-8 shrink-0" aria-hidden>
         <span
           className={cn(
             "absolute left-3.5 w-1 bg-zg-blue",
-            isFirst ? "top-5 h-5" : isLast ? "top-0 h-5" : "top-0 h-10"
+            isFirst
+              ? "top-[22px] bottom-0"
+              : isLast
+                ? "top-0 h-[22px]"
+                : "inset-y-0"
           )}
         />
-        {terminal ? (
-          <span className="absolute top-[13px] left-[9px] size-3.5 rounded-full bg-zg-blue" />
-        ) : (
-          <span className="absolute top-[15px] left-[11px] size-2.5 rounded-full border-[3px] border-zg-blue bg-white" />
-        )}
+        <span
+          className={cn(
+            "absolute rounded-full",
+            solid
+              ? "top-[15px] left-[9px] size-3.5 bg-zg-blue"
+              : "top-[17px] left-[11px] size-2.5 border-[3px] border-zg-blue bg-white"
+          )}
+        />
       </span>
-      {slug ? (
-        <Link
-          href={`/stanice/${slug}`}
-          className={cn(nameClass, "transition-colors hover:text-zg-blue")}
-        >
-          {stop.name}
-        </Link>
-      ) : (
-        <span className={nameClass}>{stop.name}</span>
-      )}
-      {chip && (
-        <span className="ml-2 shrink-0 border border-hairline-strong px-2.5 py-[3px] font-mono text-label text-ink-muted">
-          {chip}
-        </span>
-      )}
+      <div className="min-w-0 flex-1 pr-3 pl-3">
+        <StopButton name={stop.name} slug={slug}>
+          <span
+            className={cn(
+              "font-heros text-body leading-5",
+              solid && "font-bold",
+              picked && "text-zg-blue"
+            )}
+          >
+            {stop.name}
+          </span>
+          {transfers && (
+            <span className="font-mono text-label text-ink-muted">
+              {transfers}
+            </span>
+          )}
+        </StopButton>
+        {picked && (
+          <>
+            {boarding === -1 ? (
+              <p className="font-heros text-body text-ink-muted">
+                ovdje je zadnja stanica
+              </p>
+            ) : (
+              <Departures boarding={boarding} />
+            )}
+            <StopPageLink slug={slug} />
+          </>
+        )}
+      </div>
     </li>
   )
 }
 
 function DirectionColumn({
   direction,
+  dir,
   terminalChip,
   className,
   stopSlugs,
 }: {
-  direction: LineDirection
+  direction: ListedDirection
+  dir: number
   terminalChip?: string
   className?: string
   stopSlugs: Record<string, string>
 }) {
-  const total = direction.stops.at(-1)?.offsetMin ?? 0
-  // Chip = trams that weren't reachable at the previous stop.
-  const tramSets = direction.stops.map((s) => s.tramInterchange)
-  const newTramsPerStop = tramSets.map((trams, i) =>
-    i === 0 ? trams : trams.filter((t) => !tramSets[i - 1].includes(t))
-  )
+  const { stop: picked, board } = useMyStop()
+  const { stops } = direction
+  const total = stops.at(-1)?.offsetMin ?? 0
+  const transfers = stops.map(({ tramInterchange }, i) => {
+    const trams = tramInterchange.filter(
+      (t) => !stops[i - 1]?.tramInterchange.includes(t)
+    )
+    return trams.length > 0
+      ? `tram ${trams.join(" · ")}`
+      : i === stops.length - 1
+        ? terminalChip
+        : undefined
+  })
   return (
     <div className={cn("min-w-0 flex-1", className)}>
-      <p className="flex items-center gap-2 pb-4">
+      <p className="flex flex-wrap items-center gap-x-2 pb-3">
         <span className="font-mono text-body leading-6 text-zg-blue">
           smjer {direction.headsign}
         </span>
@@ -110,18 +227,20 @@ function DirectionColumn({
         </span>
       </p>
       <ul>
-        {direction.stops.map((stop, i) => (
+        {stops.map((stop, i) => (
           <StopRow
             // oxlint-disable-next-line react/no-array-index-key -- stop names repeat on loop lines; position in the ordered route is the identity
             key={`${stop.name}-${i}`}
             stop={stop}
-            newTrams={newTramsPerStop[i]}
+            transfers={transfers[i]}
             isFirst={i === 0}
-            isLast={i === direction.stops.length - 1}
-            fallbackChip={
-              i === direction.stops.length - 1 ? terminalChip : undefined
-            }
+            isLast={i === stops.length - 1}
             slug={stopSlugs[stop.name]}
+            boarding={
+              board && picked === stop.name
+                ? boardingAt(board, dir, stops, i)
+                : undefined
+            }
           />
         ))}
       </ul>
@@ -129,18 +248,70 @@ function DirectionColumn({
   )
 }
 
-const NO_SLUGS: Record<string, string> = {}
+/** Stops that only short, depot and diverted trips call at. */
+function ExtraStops({ stopSlugs }: { stopSlugs: Record<string, string> }) {
+  const { line, stop, board } = useMyStop()
+  const { extraStops } = line.stopTimes
+  if (extraStops.length === 0) {
+    return null
+  }
+  return (
+    <details className="pt-4">
+      <summary className="flex min-h-11 cursor-pointer items-center font-mono text-label text-zg-blue transition-colors hover:text-navy">
+        stanice na kojima staju samo neke vožnje ({extraStops.length})
+      </summary>
+      <ul className="sm:columns-2 sm:gap-[60px]">
+        {extraStops.map(({ name }) => (
+          <li
+            key={name}
+            className={cn(
+              "break-inside-avoid px-3",
+              name === stop && "bg-blue-wash"
+            )}
+          >
+            <StopButton name={name} slug={stopSlugs[name]}>
+              <span
+                className={cn(
+                  "font-heros text-body leading-5",
+                  name === stop && "font-bold text-zg-blue"
+                )}
+              >
+                {name}
+              </span>
+            </StopButton>
+            {board && name === stop && (
+              <>
+                {board.boardings.map((boarding, i) => (
+                  <div
+                    key={boardingLabel(line, boarding)}
+                    className="flex flex-col gap-1.5 pb-3"
+                  >
+                    <p className="font-mono text-label text-ink-faint">
+                      {boardingLabel(line, boarding)}
+                    </p>
+                    <Departures boarding={i} />
+                  </div>
+                ))}
+                <StopPageLink slug={stopSlugs[name]} />
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
 
 export function Stanice({
   directions,
   terminalChips,
-  stopSlugs = NO_SLUGS,
+  stopSlugs,
 }: {
-  directions: Array<LineDirection>
-  /** Fallback chip per direction's end terminal (e.g. "bus 220 · 221"). */
+  directions: Array<ListedDirection>
+  /** Fallback transfers per direction's end terminal (e.g. "bus 220 · 221"). */
   terminalChips: Array<string | undefined>
   /** Stop name → /stanice/[slug] for names unique in the stop index. */
-  stopSlugs?: Record<string, string>
+  stopSlugs: Record<string, string>
 }) {
   const [active, setActive] = useState(0)
 
@@ -161,12 +332,14 @@ export function Stanice({
           <DirectionColumn
             key={d.headsign}
             direction={d}
+            dir={i}
             terminalChip={terminalChips[i]}
             className={cn(i !== active && "hidden sm:block")}
             stopSlugs={stopSlugs}
           />
         ))}
       </div>
+      <ExtraStops stopSlugs={stopSlugs} />
     </div>
   )
 }

@@ -8,6 +8,10 @@ const nextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   experimental: {
+    // Nine in ten visits land cold on a line page from search. The stylesheet
+    // is 16K compressed; in the HTML it saves those visits a render-blocking
+    // round trip (first paint about 0.35s sooner on slow 4G).
+    inlineCss: true,
     serverComponentsHmrCache: false,
     // Route handlers that read the request or uncached data bail out of
     // prerendering by throwing, and their own try/catch logs that bail-out as

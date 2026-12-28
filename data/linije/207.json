@@ -1190,6 +1190,41 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Kvaternikov trg",
+      "Srebrnjak 10",
+      "Bolnica Vuk Vrhovac",
+      "Bolnica Srebrnjak",
+      "Srebrnjak 132",
+      "Srebrnjak",
+      "Lašćinski Borovec",
+      "Vodosprema Lašćina",
+      "Lipovac I.",
+      "Bijenička 134",
+      "Veliki dol 30",
+      "Rim 14a",
+      "Rim 60",
+      "Gorice 69",
+      "Gorice 45",
+      "Gorice - Korito",
+      "Bijenička-bočalište",
+      "Srebrnjak 131"
+    ],
+    "extraStops": [],
+    "patterns": [
+      "0:0 1 2 3 4 5 6 7 8 6 9 10 11 12 13 14 15 16 6 7 8 6 5 17 3 2 1 0"
+    ],
+    "runs": [
+      "0:1 1 1 2 0 2 1 1 1 1 3 1 1 2 1 1 1 2 0 1 1 2 2 1 1 1 0",
+      "0:1 1 1 2 1 0 1 0 0 1 3 1 1 2 1 1 2 0 1 0 1 0 2 2 1 1 1"
+    ],
+    "tables": [
+      "0:400 40 45 35 40 75 40 40 35 45 35 45 35 45 40 40 40 70 40 40 40 35 35;1:370",
+      "0:425 40 40 40 40 80 40 40 40 40 40"
+    ],
+    "days": "00001110000111001001100000110000011000001100000110000011000001100000110000011000001100000110000011100"
+  },
   "related": {
     "sharedTerminal": [
       {

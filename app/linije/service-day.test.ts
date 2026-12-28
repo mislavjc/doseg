@@ -79,6 +79,26 @@ describe("serviceDayNote()", () => {
     expect(note(date)).toBe(expected)
   })
 
+  it.each([
+    [
+      { "2026-12-27": "0", "2027-01-03": "0" },
+      "Danas i u nedjelju 3. siječnja vozi po izmijenjenom voznom redu.",
+    ],
+    [
+      { "2026-12-27": "0", "2027-01-03": "0", "2027-01-10": "0" },
+      "Danas i nedjeljom do 10. siječnja vozi po izmijenjenom voznom redu.",
+    ],
+  ])(
+    "does not promise the days between two Sundays (%#)",
+    (dates, expected) => {
+      const sundays = {
+        ...schedule,
+        specialDays: { dates, variants: schedule.specialDays.variants },
+      }
+      expect(serviceDayNote(sundays, "2026-12-27", "2026-12-27")).toBe(expected)
+    }
+  )
+
   it("does not take Christmas for an ordinary Sunday", () => {
     expect(note("2026-12-25")).toBe(
       "Samo danas vozi po izmijenjenom voznom redu."

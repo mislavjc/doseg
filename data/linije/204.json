@@ -918,6 +918,33 @@
     },
     "variants": []
   },
+  "stopTimes": {
+    "stops": [
+      "Kvaternikov trg",
+      "Voćarska-Babonićeva",
+      "Horvatovac 40",
+      "Horvatovac-trgovina",
+      "Horvatovac-Zelenjak",
+      "Horvatovac - PMF",
+      "Bijenička",
+      "Voćarska-sjemenište",
+      "Voćarska-društveni d",
+      "Voćarska 47"
+    ],
+    "extraStops": [],
+    "patterns": [
+      "0:0 1 2 3 4 5 6 7 8 9 1 0"
+    ],
+    "runs": [
+      "0:2 1 1 1 1 1 1 2 1 1 6",
+      "0:2 1 1 1 2 1 1 2 2 1 6"
+    ],
+    "tables": [
+      "0:320 45 45 40 50 45 45 45 45 45 45 40 50 45 45 45 45 45 45 45 45 45 45 45;1:1400",
+      "0:510 60 60 60 60 60 60;1:930"
+    ],
+    "days": "00001110000111001001100000110000011000001100000110000011000001100000110000011000001100000110000011100"
+  },
   "related": {
     "sharedTerminal": [
       {

@@ -85,6 +85,7 @@ pub struct LinePageData {
     pub histogram: Vec<u32>,
     pub timetable: LineTimetable,
     pub special_days: SpecialDays,
+    pub stop_times: StopTimes,
     pub related: RelatedLines,
     pub prev_broj: Option<String>,
     pub next_broj: Option<String>,
@@ -176,6 +177,36 @@ pub struct SpecialDays {
     pub dates: BTreeMap<String, String>,
     /// Distinct departures no ordinary table has, per direction
     pub variants: Vec<Vec<Vec<HourRow>>>,
+}
+
+/// A stop only some trips call at: short, depot and diverted workings.
+#[derive(Serialize, Deserialize, TS, PartialEq, Debug)]
+#[ts(export, export_to = "../../lib/generated/")]
+pub struct ExtraStop {
+    pub name: String,
+    pub lat: f64,
+    pub lon: f64,
+}
+
+/// Every scheduled call of every trip on every date of the feed. The lists are
+/// packed into strings because the page ships them to the browser, which
+/// decodes them in `app/linije/stop-times.ts`.
+#[derive(Serialize, Deserialize, TS, PartialEq, Debug)]
+#[ts(export, export_to = "../../lib/generated/")]
+#[serde(rename_all = "camelCase")]
+pub struct StopTimes {
+    /// Stop names, each once: those of `directions` in order, then `extra_stops`
+    pub stops: Vec<String>,
+    pub extra_stops: Vec<ExtraStop>,
+    /// "direction:stop stop …", indexes into `directions` and `stops`
+    pub patterns: Vec<String>,
+    /// "pattern:gap gap …", minutes between consecutive stops
+    pub runs: Vec<String>,
+    /// "run:start gap gap …;run:…": first departure of the first trip in
+    /// service-day minutes, then the gap to each next trip
+    pub tables: Vec<String>,
+    /// Table of each date from the feed's first to its last, one base-36 digit
+    pub days: String,
 }
 
 #[derive(Serialize, Deserialize, TS)]
@@ -696,6 +727,128 @@ fn special_days(
         }
     }
     special
+}
+
+fn join<T: ToString>(items: impl IntoIterator<Item = T>, separator: &str) -> String {
+    let items: Vec<String> = items.into_iter().map(|i| i.to_string()).collect();
+    items.join(separator)
+}
+
+/// Differences between consecutive values.
+fn gaps(values: &[i64]) -> impl Iterator<Item = i64> {
+    values.windows(2).map(|w| w[1] - w[0])
+}
+
+/// A pattern id and the minutes between its stops, to the trips' departures.
+type RunTable = BTreeMap<(usize, Vec<i64>), Vec<i64>>;
+
+/// Pack every call of one line. `dominant` are the patterns that define the
+/// page's directions. Times are cut to the minute, as in the timetable.
+fn stop_times(groups: &[ServiceGroup], line: &LineBuild, dominant: &[&MergedPattern]) -> StopTimes {
+    let mut stops: indexmap::IndexSet<&str> = dominant
+        .iter()
+        .flat_map(|d| d.stops.iter().map(|s| s.name.as_str()))
+        .collect();
+    let direction_of = |p: &MergedPattern| {
+        (p.broj == line.broj && p.mode == line.mode && !p.trips[DAY_RADNI].is_empty())
+            .then(|| dominant.iter().position(|d| d.direction == p.direction))
+            .flatten()
+    };
+    let mut variants: Vec<&MergedPattern> = groups
+        .iter()
+        .flat_map(|g| g.patterns.values())
+        .filter(|p| direction_of(p).is_some())
+        .collect();
+    variants.sort_by_cached_key(|p| {
+        let names: Vec<String> = p.stops.iter().map(|s| s.name.clone()).collect();
+        (p.direction, std::cmp::Reverse(names.len()), names)
+    });
+    let mut extra_stops = Vec::new();
+    for stop in variants.iter().flat_map(|p| &p.stops) {
+        if stops.insert(&stop.name) {
+            extra_stops.push(ExtraStop {
+                name: stop.name.clone(),
+                lat: round5(stop.lat),
+                lon: round5(stop.lon),
+            });
+        }
+    }
+
+    // One table per distinct set of runs, keyed by pattern then by gaps, so
+    // the output does not depend on the order OTP returns patterns in.
+    let mut pattern_ids: indexmap::IndexSet<(usize, Vec<usize>)> = indexmap::IndexSet::new();
+    let mut key_of = |direction: usize, p: &MergedPattern| {
+        let calls = p
+            .stops
+            .iter()
+            .map(|s| stops.get_index_of(s.name.as_str()).expect("indexed above"))
+            .collect();
+        pattern_ids.insert_full((direction, calls)).0
+    };
+    for p in &variants {
+        key_of(direction_of(p).expect("filtered above"), p);
+    }
+    let mut runs: BTreeMap<(usize, Vec<i64>), usize> = BTreeMap::new();
+    let mut tables: indexmap::IndexSet<RunTable> = indexmap::IndexSet::new();
+    let mut days: BTreeMap<i64, usize> = BTreeMap::new();
+    for group in groups {
+        let mut table = RunTable::new();
+        for p in group.patterns.values() {
+            let Some(direction) = direction_of(p) else {
+                continue;
+            };
+            let pattern = key_of(direction, p);
+            for trip in &p.trips[DAY_RADNI] {
+                let minutes: Vec<i64> = trip.iter().flatten().map(|sec| sec / 60).collect();
+                assert_eq!(
+                    minutes.len(),
+                    p.stops.len(),
+                    "linija {}: a trip without a time at every stop",
+                    line.broj
+                );
+                let run = (pattern, gaps(&minutes).collect());
+                runs.insert(run.clone(), 0);
+                table.entry(run).or_default().push(minutes[0]);
+            }
+        }
+        for starts in table.values_mut() {
+            starts.sort_unstable();
+        }
+        let id = tables.insert_full(table).0;
+        days.extend(group.dates.iter().map(|&date| (date, id)));
+    }
+    for (id, slot) in runs.values_mut().enumerate() {
+        *slot = id;
+    }
+
+    StopTimes {
+        stops: stops.iter().map(|s| (*s).to_string()).collect(),
+        extra_stops,
+        patterns: pattern_ids
+            .iter()
+            .map(|(direction, calls)| format!("{direction}:{}", join(calls, " ")))
+            .collect(),
+        runs: runs
+            .keys()
+            .map(|(pattern, gaps)| format!("{pattern}:{}", join(gaps, " ")))
+            .collect(),
+        tables: tables
+            .iter()
+            .map(|table| {
+                join(
+                    table.iter().map(|(run, starts)| {
+                        let first = std::iter::once(starts[0]);
+                        format!("{}:{}", runs[run], join(first.chain(gaps(starts)), " "))
+                    }),
+                    ";",
+                )
+            })
+            .collect(),
+        days: days
+            .values()
+            .map(|&id| char::from_digit(id as u32, 36).expect("fewer than 36 timetables"))
+            .collect(),
+    }
 }
 
 /// Group patterns by line and pick the dominant (busiest) pattern per direction,
@@ -1356,6 +1509,7 @@ pub fn generate(
             bbox: bbox.iter().map(|v| round5(*v)).collect(),
             histogram,
             special_days: special_days(&groups, line, &dominant, &timetable),
+            stop_times: stop_times(&groups, line, &dominant),
             timetable,
             related: RelatedLines {
                 shared_terminal,
@@ -1496,6 +1650,66 @@ mod tests {
             ]
         );
         assert!(special.variants == [rows(&[5]), rows(&[])]);
+    }
+
+    #[test]
+    fn stop_times_pack_every_call_of_every_date() {
+        let stop = |name: &str| MergedStop {
+            name: name.into(),
+            lat: 45.0,
+            lon: 16.0,
+        };
+        let run = |names: &[&str], trips: &[&[i64]]| MergedPattern {
+            stops: names.iter().map(|n| stop(n)).collect(),
+            trips: [
+                trips
+                    .iter()
+                    .map(|t| t.iter().map(|&sec| Some(sec)).collect())
+                    .collect(),
+                Vec::new(),
+                Vec::new(),
+            ],
+            ..pattern(&[])
+        };
+        let full = || run(&["A", "B", "C"], &[&[660, 725, 840], &[60, 125, 240]]);
+        let depot = || run(&["B", "D"], &[&[86_400, 86_520]]);
+        let group = |dates: &[i64], patterns: Vec<MergedPattern>| ServiceGroup {
+            dates: dates.to_vec(),
+            patterns: patterns
+                .into_iter()
+                .enumerate()
+                .map(|(i, p)| (i.to_string(), p))
+                .collect(),
+        };
+        let groups = [
+            group(&[0, 2], vec![depot(), full()]),
+            group(&[1], vec![full()]),
+            group(&[3], Vec::new()),
+            group(&[4], vec![full(), depot()]),
+        ];
+        let line = LineBuild {
+            broj: "1".into(),
+            mode: "BUS".into(),
+            is_night: false,
+            dominant: vec![0],
+            pattern_idxs: vec![0],
+        };
+        let packed = |items: &[&str]| items.iter().map(|s| (*s).to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            stop_times(&groups, &line, &[&full()]),
+            StopTimes {
+                stops: packed(&["A", "B", "C", "D"]),
+                extra_stops: vec![ExtraStop {
+                    name: "D".into(),
+                    lat: 45.0,
+                    lon: 16.0,
+                }],
+                patterns: packed(&["0:0 1 2", "0:1 3"]),
+                runs: packed(&["0:1 2", "1:2"]),
+                tables: packed(&["0:1 10;1:1440", "0:1 10", ""]),
+                days: "01020".into(),
+            }
+        );
     }
 
     fn stops(names: &[&str]) -> Vec<String> {

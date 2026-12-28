@@ -1831,6 +1831,69 @@
       ]
     ]
   },
+  "stopTimes": {
+    "stops": [
+      "Velika Gorica",
+      "Zagrebačka 42",
+      "Odra-nadvožnjak",
+      "Hrašće, mljekara",
+      "Hrašće-centar",
+      "Arbanasova 44",
+      "Put za G. Lomnicu",
+      "Lukavec - Kanal",
+      "Lukavec-Dolens. d.d.",
+      "Lukavec-Buverke",
+      "Peršinovec",
+      "Peršinovec 72",
+      "Dubranec, spomenik",
+      "Vukomerić I",
+      "Vukomerić, okretište",
+      "Peršinovec 68",
+      "Galženica",
+      "Glavni kolodvor",
+      "Lisinski",
+      "Muzej suv.umjetnosti"
+    ],
+    "extraStops": [
+      {
+        "name": "Glavni kolodvor",
+        "lat": 45.80378,
+        "lon": 15.97941
+      },
+      {
+        "name": "Lisinski",
+        "lat": 45.79933,
+        "lon": 15.97857
+      },
+      {
+        "name": "Muzej suv.umjetnosti",
+        "lat": 45.77651,
+        "lon": 15.9798
+      }
+    ],
+    "patterns": [
+      "0:17 18 19 2 3 4 5 6 7 8 9 10 11 12 13 14",
+      "0:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14",
+      "0:8 9 10 11 12 13 14",
+      "1:14 13 12 15 10 9 8 7 6 5 4 3 2 19 18 17",
+      "1:14 13 12 15 10 9 8 7 6 5 4 3 2 16 0"
+    ],
+    "runs": [
+      "0:1 3 6 2 1 1 2 2 1 1 3 2 2 1 1",
+      "1:3 7 4 2 1 1 2 1 1 5 2 3 1 1",
+      "1:3 7 5 1 1 2 2 0 2 4 3 2 1 1",
+      "2:1 4 3 3 1 0",
+      "3:0 2 4 2 5 1 1 2 2 1 1 3 8 4 2",
+      "4:0 2 4 2 5 1 1 2 2 1 1 3 7 2"
+    ],
+    "tables": [
+      "1:810;2:900;3:315;4:330;5:845 95",
+      "",
+      "2:900;3:315;4:330;5:940",
+      "0:930;4:300"
+    ],
+    "days": "00001112222131221003100000310000031000003100000310000031000003100000310000031000003100000310000031100"
+  },
   "related": {
     "sharedTerminal": [
       {

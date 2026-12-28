@@ -1877,6 +1877,55 @@ async fn handle_rt_stops(
 }
 
 #[derive(Deserialize)]
+struct TripsSeenParams {
+    from: i64,
+    to: i64,
+}
+
+/// Longest window `/api/rt/trips-seen` answers for, about 300k rows.
+const TRIPS_SEEN_MAX_SEC: i64 = 86_400;
+
+/// Read by `scripts/watch_vehicles.py`.
+async fn handle_trips_seen(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<TripsSeenParams>,
+) -> Response {
+    let db = match require_db(&state) {
+        Ok(db) => db,
+        Err(resp) => return resp,
+    };
+    if params.to <= params.from || params.to - params.from > TRIPS_SEEN_MAX_SEC {
+        return (
+            axum::http::StatusCode::BAD_REQUEST,
+            [(header::CONTENT_TYPE, "application/json")],
+            r#"{"error":"the window must be positive and at most a day"}"#,
+        )
+            .into_response();
+    }
+
+    let conn = db.lock().await;
+    let result = rt_store::query_trips_seen(&conn, params.from, params.to);
+    drop(conn);
+
+    match result {
+        Ok(resp) => (
+            [
+                (header::CONTENT_TYPE, "application/json"),
+                (header::CACHE_CONTROL, "public, max-age=300"),
+            ],
+            serde_json::to_string(&resp).unwrap(),
+        )
+            .into_response(),
+        Err(e) => (
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            [(header::CONTENT_TYPE, "application/json")],
+            format!(r#"{{"error":"{e}"}}"#),
+        )
+            .into_response(),
+    }
+}
+
+#[derive(Deserialize)]
 struct RtAlertsParams {
     from: Option<i64>,
     to: Option<i64>,
@@ -3845,6 +3894,7 @@ async fn main() {
         .route("/isochrone", get(handle_isochrone))
         .route("/api/rt/history", get(handle_rt_history))
         .route("/api/rt/stops", get(handle_rt_stops))
+        .route("/api/rt/trips-seen", get(handle_trips_seen))
         .route("/api/rt/alerts", get(handle_rt_alerts))
         .route("/api/rt/summary", get(handle_rt_summary))
         .route("/api/rt/fleet-deployment", get(handle_fleet_deployment))

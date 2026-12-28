@@ -79,6 +79,9 @@ return await new Program("tools", "folder", "source", "targets", program)(
   tools, folder, source, [["doseg-fallback", null]])
 ```
 
+Do this at least 10 minutes before the server goes off: right after a publish,
+some files took up to a second or were missed.
+
 Good: `doseg-fallback` with `workersDev: false`. On an error the Worker keeps its
 old copies: run 1b again.
 

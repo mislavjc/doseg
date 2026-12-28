@@ -82,13 +82,8 @@ test("/karta: address search says when it is down, then recovers", async ({
   )
   await page.goto("/karta")
   const input = page.getByRole("textbox", { name: "Polazište" })
-  // Text typed while the page is still hydrating is lost, so type until it counts.
-  await expect(async () => {
-    await input.fill("Ilica")
-    await expect(page.getByText("pretraga trenutno ne radi")).toBeVisible({
-      timeout: 2000,
-    })
-  }).toPass({ timeout: 15_000 })
+  await input.fill("Ilica")
+  await expect(page.getByText("pretraga trenutno ne radi")).toBeVisible()
   await expect(page.getByText("nema rezultata")).toHaveCount(0)
   down = false
   await input.fill("Ilica 5")

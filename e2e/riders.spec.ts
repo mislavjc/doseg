@@ -321,11 +321,17 @@ test("/linije: a place also finds lines passing through it", async ({
 test("/linije: a failed stop list is retried on the next keystroke", async ({
   page,
 }) => {
-  await page.route("**/api/line-stops", (route) => route.abort(), { times: 1 })
+  // Down until told otherwise: focusing and typing while the page comes alive
+  // can each ask for the list.
+  let down = true
+  await page.route("**/api/line-stops", (route) =>
+    down ? route.abort() : route.fallback()
+  )
   await page.goto("/linije")
   const input = page.getByLabel("Broj linije ili mjesto")
   await input.fill("tehnicki")
   await expect(page.getByRole("status")).toContainText("nije učitao")
+  down = false
   await input.fill("tehnicki m")
   await expect(
     page

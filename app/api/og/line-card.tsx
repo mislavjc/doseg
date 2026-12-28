@@ -3,9 +3,10 @@ import { join } from "node:path"
 import type { ImageResponse } from "next/og"
 
 import { buildOverlay } from "@/app/linije/line-hero"
-import { serviceSpan } from "@/app/linije/copy"
+import { peakRange, serviceSpan } from "@/app/linije/copy"
 import type { LinePageData } from "@/lib/generated/LinePageData"
 import { loadHeroMeta } from "@/lib/line-data"
+import { suspensionsOf } from "@/lib/suspensions"
 
 import {
   GROUND,
@@ -73,15 +74,17 @@ export function renderLineOgCard(data: LinePageData): ImageResponse | null {
     return null
   }
   const routeSrc = overlaySvg(data)
-  const peak = data.stats.peakHeadwayMin
-  const facts = [
-    peak !== null && peak !== 0
-      ? `u špici svakih ${Math.round(peak)} min`
-      : null,
-    serviceSpan(data),
-  ]
-    .filter(Boolean)
-    .join(" · ")
+  const range = peakRange(data)
+  // Chats keep a card for weeks, so a line ZET has changed gets no times.
+  const facts =
+    suspensionsOf(data.broj).length > 0
+      ? "vozni red i stanice"
+      : [
+          range && `u špici svakih ${[...new Set(range)].join("-")} min`,
+          serviceSpan(data),
+        ]
+          .filter(Boolean)
+          .join(" · ")
 
   return renderHeroCard(
     <HeroMapWindow heroPath={heroPath} height={MAP_H} layer={MAP_LAYER}>

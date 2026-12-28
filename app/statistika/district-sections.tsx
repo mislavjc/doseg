@@ -169,10 +169,8 @@ function MethodologyGridItems({
         linije. Bez kašnjenja u voznom redu.
       </MethodologyItem>
       <MethodologyItem title="Zašto 30 minuta?">
-        30 minuta je međunarodni standard za mjerenje dostupnosti javnog
-        prijevoza (OECD, EU Sustainable Mobility). Obuhvaća jednu tramvajsku ili
-        autobusnu dionicu s presjedanjem - tipično svakodnevno putovanje u
-        Zagrebu.
+        Pola sata je naš izbor: toliko traje i osnovna ZET-ova karta. Obuhvaća
+        jednu tramvajsku ili autobusnu dionicu, a često i presjedanje.
       </MethodologyItem>
     </>
   )

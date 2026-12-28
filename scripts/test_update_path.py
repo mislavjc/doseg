@@ -58,6 +58,7 @@ class Server(unittest.TestCase):
             if path.suffix in (".py", ".sh"):
                 shutil.copy(path, self.live / "scripts")
         shutil.copy(SCRIPTS.parent / ".gitignore", self.live)
+        self.write("Caddyfile", "")
         self.write("data/linije/1.json", "main")
         self.write("data/stanice/trg.json", "main")
         self.write("data/district-scores.json", "main")

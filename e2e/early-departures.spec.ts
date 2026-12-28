@@ -88,6 +88,9 @@ test("copy that contradicts ZET is hidden before the scripts load", async ({
     page.getByText("Koliko često vozi linija 128?"),
   ]
   await expect(page.getByText("Gdje presjedam na tramvaj?")).toBeVisible()
+  await expect(
+    page.locator("div.peer").getByText("128A · s terminala Prevoj")
+  ).toBeVisible()
   for (const text of copy) {
     // oxlint-disable-next-line no-await-in-loop -- one page, one check at a time
     await expect(text).toBeHidden()

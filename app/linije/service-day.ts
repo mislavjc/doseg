@@ -3,7 +3,7 @@ import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import type { SpecialDays } from "@/lib/generated/SpecialDays"
 import { suspensionOn } from "@/lib/suspensions"
-import type { Suspension } from "@/lib/suspensions"
+import type { ShortTimetable, Suspension } from "@/lib/suspensions"
 
 /** One hour of departures. `ends` names the last stop of the trips, by minute,
  *  that do not run to the end of the line. */
@@ -133,6 +133,39 @@ function runsLikeSunday(schedule: LineSchedule, date: string): boolean {
     tableKeyOn(schedule, before),
     tableKeyOn(schedule, addDays(before, 7)),
   ].some((key) => departures(key) === own)
+}
+
+/** "4: 30 45; 5: 00 15" as hour rows. */
+function printedRows(table: string): Array<TimetableRow> {
+  return table.split("; ").map((row) => {
+    const [hour, minutes] = row.split(": ")
+    return { hour: Number(hour), minutes: minutes.split(" ").map(Number) }
+  })
+}
+
+/** The schedule of a ZET timetable that stands in for the line's own. Its
+ *  Sunday table runs on the weekdays on which `line` runs like on Sunday. */
+export function shortSchedule(
+  { tables }: ShortTimetable,
+  line: LineSchedule
+): LineSchedule {
+  const feed = { ...line, suspensions: undefined }
+  return {
+    timetable: {
+      radniDan: tables.radniDan.map((table) => printedRows(table)),
+      subota: tables.subota.map((table) => printedRows(table)),
+      nedjelja: tables.nedjelja.map((table) => printedRows(table)),
+    },
+    specialDays: {
+      dates: Object.fromEntries(
+        Object.keys(line.specialDays.dates)
+          .filter((date) => weekdayOf(date) !== 0 && runsLikeSunday(feed, date))
+          .map((date) => [date, "nedjelja"])
+      ),
+      variants: [],
+    },
+    feedDates: line.feedDates,
+  }
 }
 
 /** Last date in a row on which `date`'s kind of day keeps running its table.

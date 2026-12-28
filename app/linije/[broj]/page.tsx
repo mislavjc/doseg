@@ -143,13 +143,11 @@ function VozniRedSection({
         eyebrow="vozni red"
         hook={data.oneWay ? "Svi polasci." : "Svi polasci, oba smjera."}
       >
-        <span className={ordinaryCopy("route", suspensions)}>
-          Plavi čip je sljedeći polazak.
-          <span className={ordinaryCopy("runs", suspensions)}>
-            {vozniRedNote(data)}
-          </span>
-          {depotNote(data)}
+        Plavi čip je sljedeći polazak.
+        <span className={ordinaryCopy("days", suspensions)}>
+          {vozniRedNote(data)}
         </span>
+        {depotNote(data)}
       </SectionHeader>
       <VozniRed schedule={schedule} terminals={departureTerminals(data)} />
     </Section>

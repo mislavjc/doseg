@@ -1,7 +1,7 @@
 import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { ServiceDates } from "@/lib/generated/ServiceDates"
 import type { StopTimes } from "@/lib/generated/StopTimes"
-import type { Suspension } from "@/lib/suspensions"
+import type { ShortTimetable, Suspension } from "@/lib/suspensions"
 
 import { addDays, ordinaryKey } from "./service-day"
 import type { LineSchedule, OrdinaryKey, TimetableRow } from "./service-day"
@@ -232,16 +232,15 @@ export function stopBoard(line: LineCalls, name: string): StopBoard | null {
   }
 }
 
-/** What a shortened line does at one of its stops, in place of times. */
+/** What a rider finds at a stop of a shortened line: the ZET timetable and the
+ *  end of it that leaves from here, or a sentence in place of times. */
 export function shortenedAt(
   { stopTimes: { stops, patterns } }: LineCalls,
-  unserved: Array<string>,
+  { timetables, unserved }: NonNullable<Suspension["partial"]>,
   dir: number,
   stop: string
-): string {
-  if (unserved.includes(stop)) {
-    return "privremeno ne staje ovdje"
-  }
+): { timetable: ShortTimetable; end: number } | string {
+  const reached = !unserved.includes(stop)
   const goesOn = patterns.some((packed) => {
     const [d, calls] = keyed(packed)
     const names = calls.map((call) => stops[call])
@@ -252,7 +251,27 @@ export function shortenedAt(
         .some((name) => name !== stop && !unserved.includes(name))
     )
   })
-  return goesOn ? "vremena su u ZET-ovu voznom redu" : "ovdje je zadnja stanica"
+  if (reached && !goesOn) {
+    return "ovdje je zadnja stanica"
+  }
+  for (const timetable of timetables) {
+    const end = timetable.ends.findIndex((e) => (e.stop ?? e.name) === stop)
+    if (end !== -1) {
+      return { timetable, end }
+    }
+  }
+  if (reached) {
+    return "staje ovdje, vremena samo s terminala"
+  }
+  const other = timetables.find((t) => t.stops?.includes(stop))
+  return other
+    ? `ovdje vozi ${other.broj}, vremena samo s terminala`
+    : "privremeno ne staje ovdje"
+}
+
+/** "128A · smjer Prevoj" */
+export function shortLabel({ broj, ends }: ShortTimetable, end: number) {
+  return `${broj} · smjer ${ends[1 - end].name}`
 }
 
 /** The boarding a rider gets at position `i` of a direction's stop list. */

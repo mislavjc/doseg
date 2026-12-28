@@ -3,6 +3,8 @@ import type { Suspension } from "@/lib/suspensions"
 const HIDDEN = {
   /** What the bus does on ordinary days: how often, first and last. */
   runs: "group-data-[service=shortened]/line:hidden group-data-[service=suspended]/line:hidden",
+  /** Which days it runs. */
+  days: "group-data-[service=suspended]/line:hidden",
   /** What only holds for the whole route: length, trip time, reach. */
   route: "group-data-[service=shortened]/line:hidden",
 }

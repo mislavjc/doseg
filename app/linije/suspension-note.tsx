@@ -10,9 +10,11 @@ export function suspendedLabel(
   stop?: string
 ): string {
   if (partial) {
-    return stop !== undefined && partial.unserved.includes(stop)
-      ? "privremeno ne staje"
-      : "skraćena trasa"
+    if (stop === undefined || !partial.unserved.includes(stop)) {
+      return "skraćena trasa"
+    }
+    const other = partial.timetables.find((t) => t.stops?.includes(stop))
+    return other ? `vozi ${other.broj}` : "privremeno ne staje"
   }
   if (last === null) {
     return "privremeno ne vozi"

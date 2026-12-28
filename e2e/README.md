@@ -9,6 +9,7 @@ run by the `e2e` job in `.github/workflows/ci.yml` on every PR.
 | `behaviour.spec.ts`     | `/karta` map click paints an isochrone and fills the reach panel, the minutes toggle refetches, the `/bajs` station popup opens, the tram map legend and zoom work |
 | `mobile.spec.ts`        | the `/karta` bottom sheet opens and closes (Pixel 7)                                                                                                               |
 | `svg-text-size.spec.ts` | every SVG chart label on `/statistika/podaci` renders at 12 or 16px, at 390 and 1440 wide, with all sections expanded                                              |
+| `budget.spec.ts`        | a line page stays within its script and image weight on a phone, and nothing in its head blocks the first paint                                                     |
 | `visual.spec.ts`        | full-page screenshots of the editorial pages, the line directory and three line pages on a pinned timetable, desktop and Pixel 7                                   |
 
 ## Commands

@@ -282,10 +282,10 @@ for (const path of ["/", "/linije", "/stanice/trg-bana-j-jelacica", "/karta"]) {
     await visitOnce(page, site.url + path)
     await hydrated(page)
     // /karta prints the server's clock and React corrects it, stored or not.
-    const usual = problems.splice(0)
+    const usual = new Set(problems.splice(0))
     await page.goto(site.url + path)
     await hydrated(page)
     await expect(page.locator("template[data-timetable-cut]")).toHaveCount(1)
-    expect(problems).toEqual(usual)
+    expect(new Set(problems)).toEqual(usual)
   })
 }

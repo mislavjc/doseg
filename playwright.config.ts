@@ -56,7 +56,7 @@ export default defineConfig({
     {
       // About a quarter of phone visitors use an iPhone.
       name: "iphone",
-      testMatch: "phone.spec.ts",
+      testMatch: ["phone.spec.ts", "stored-pages.spec.ts"],
       use: { ...devices["iPhone 15"] },
     },
   ],

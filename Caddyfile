@@ -11,11 +11,15 @@
 		Permissions-Policy "geolocation=(self), microphone=(), camera=()"
 		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://gbfs.nextbike.net https://overpass-api.de https://*.maplibre.org https://*.maptiler.com wss://*.maplibre.org https://*.cartocdn.com https://*.basemaps.cartocdn.com https://plausible.io; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'self' https://mislavjc.com https://*.mislavjc.com"
 	}
-	@nextStatic path /_next/static/*
-	header @nextStatic Cache-Control "public, max-age=31536000, immutable"
-
-	@assets path *.svg *.png *.ico *.webp
-	header @assets Cache-Control "public, max-age=604800"
+	# The app sends the right Cache-Control with its own answers. Cloudflare keeps
+	# whatever a header allows, so an error must never carry a cacheable one: not
+	# the app's 5xx here, nor Caddy's own while the app is down below.
+	header Cache-Control no-store {
+		match status 5xx
+	}
+	handle_errors {
+		header Cache-Control no-store
+	}
 
 	@isochrone path /api/isochrone /api/rt/*
 	reverse_proxy @isochrone isochrone:3001

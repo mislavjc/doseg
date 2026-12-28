@@ -31,6 +31,10 @@ rebuild() {
 
 roll_service_day() {
   local status
+  if [ -e "$APPLYING" ]; then
+    rebuild
+    rm -f "$APPLYING"
+  fi
   status=$(health)
   if ! python3 scripts/gtfs_roll.py service <<< "$status"; then
     echo "Refreshing isochrone for today's Zagreb service without rebuilding OTP."
@@ -49,12 +53,11 @@ restore() {
   for path in "$GTFS" "$RAIL"; do
     if [ -f "$path.bak" ]; then mv -f "$path.bak" "$path"; fi
   done
-  rebuild && rm -f "$APPLYING"
 }
 
 # Also runs when the SSH session is cut, so it must not write to a closed stdout.
 undo() {
-  restore > /dev/null 2>&1 || true
+  { restore && rebuild && rm -f "$APPLYING"; } > /dev/null 2>&1 || true
 }
 
 apply() {
@@ -149,6 +152,7 @@ case "${1:-}" in
   *)
     validate "$GTFS" || { echo "On-disk feed invalid; aborting." >&2; exit 1; }
     rebuild
+    rm -f "$APPLYING"
     health
     ;;
 esac

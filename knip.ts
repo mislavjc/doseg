@@ -24,6 +24,8 @@ const config: KnipConfig = {
   ignoreIssues: {
     "lib/generated/**": ["exports", "types"],
     "app/linije/early/*": ["exports", "duplicates"],
+    // The model checker calls every export by name.
+    ".claude/skills/verify-timetable-update/model.tla.ts": ["exports"],
   },
   // portless is the dev-proxy CLI installed globally on dev machines (bun run dev), never a dependency.
   ignoreBinaries: ["portless"],

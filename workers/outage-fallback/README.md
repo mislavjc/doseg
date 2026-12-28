@@ -173,11 +173,10 @@ Cloudflare's error page until it is back.
 
 ### 6. After the restart, before detaching
 
-The Caddyfile puts long cache headers on scripts and images even when the app
-behind it is still starting, so Cloudflare can keep a 502 for them. Purge once
-the server answers, while the Worker still covers visitors. It has to be everything:
-pages ask for the icons with a query string (`/icon.png?icon.<hash>.png`), which
-Cloudflare caches apart from `/icon.png`.
+A precaution: errors are sent with `no-store`, so Cloudflare should not have kept
+any. Purge once the server answers, while the Worker still covers visitors. It has
+to be everything: pages ask for the icons with a query string
+(`/icon.png?icon.<hash>.png`), which Cloudflare caches apart from `/icon.png`.
 
 ```js
 const health = await tools.capy.bash({ timeout: 100, command: `for i in 1 2 3 4 5; do curl -s -m 10 -o /dev/null -w '%{http_code} ' https://doseg.hr/api/health; sleep 3; done` })

@@ -121,9 +121,23 @@ export function longDay(date: string): string {
   return `${WEEKDAY_NOM.format(new Date(`${date}T00:00:00Z`))} ${dayMonth(date)}`
 }
 
+/** Whether a line runs its Sunday timetable on `date`, the ordinary one or that
+ *  of the Sunday next to it: how ZET runs public holidays. Compares departures,
+ *  since equal tables share one key. */
+function runsLikeSunday(schedule: LineSchedule, date: string): boolean {
+  const departures = (key: TableKey) => JSON.stringify(tableRows(schedule, key))
+  const before = addDays(date, -weekdayOf(date))
+  const own = departures(tableKeyOn(schedule, date))
+  return [
+    "nedjelja",
+    tableKeyOn(schedule, before),
+    tableKeyOn(schedule, addDays(before, 7)),
+  ].some((key) => departures(key) === own)
+}
+
 /** Last date in a row on which `date`'s kind of day keeps running its table.
  *  Other kinds of day in between do not end it: a school holiday's weekday
- *  timetable carries on after the weekend. */
+ *  timetable carries on after the weekend, and after a public holiday. */
 function lastDateLike(schedule: LineSchedule, date: string): string {
   const key = tableKeyOn(schedule, date)
   let last = date
@@ -135,10 +149,11 @@ function lastDateLike(schedule: LineSchedule, date: string): string {
     if (ordinaryKey(next) !== ordinaryKey(date)) {
       continue
     }
-    if (tableKeyOn(schedule, next) !== key) {
+    if (tableKeyOn(schedule, next) === key) {
+      last = next
+    } else if (!isSpecial(schedule, next) || !runsLikeSunday(schedule, next)) {
       break
     }
-    last = next
   }
   return last
 }

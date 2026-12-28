@@ -44,8 +44,14 @@ jobs:
             # workflow (docs/stored-pages.md).
             export STORED_PAGES="${{ vars.STORED_PAGES || 'on' }}"
 
+            # Reload Caddy in place, so it never stops answering. The file goes in
+            # through stdin: the container's mount still shows the one from before
+            # `git reset`. First, so Caddy holds requests while the app is replaced.
+            reload_caddy() {
+              docker compose exec -T caddy caddy reload --force --adapter caddyfile --config - < Caddyfile
+            }
+            reload_caddy
             DOCKER_BUILDKIT=1 docker compose up -d --build --remove-orphans
-            docker compose up -d --force-recreate caddy
             docker image prune -f
 
             # Poll health checks (up to 2 minutes)
@@ -64,5 +70,6 @@ jobs:
             echo "Health check failed — rolling back to $PREV_SHA"
             git reset --hard "$PREV_SHA"
             export GIT_SHA="$PREV_SHA"
+            reload_caddy
             docker compose up -d --build --remove-orphans
             exit 1

@@ -373,7 +373,12 @@ function frequencyAnswer(data: LinePageData): string {
   return `${freqParts.join(", ")}. ${weekend}`
 }
 
-export function buildFaq(data: LinePageData): Array<FaqItem> {
+/** `timetable` is the one the page shows, with trips that pass through a
+ *  terminal; the line data alone has only those that start there. */
+export function buildFaq(
+  data: LinePageData,
+  timetable: Pick<LineSchedule["timetable"], "radniDan"> = data.timetable
+): Array<FaqItem> {
   const status = serviceStatus(data)
   if (status !== "weekday") {
     return suspendedFaq(data, status)
@@ -400,7 +405,7 @@ export function buildFaq(data: LinePageData): Array<FaqItem> {
     },
     {
       q: `Vozi li ${data.broj} noću?`,
-      a: nightAnswer(data),
+      a: nightAnswer(data, timetable.radniDan),
       className,
     }
   )

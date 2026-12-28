@@ -181,11 +181,11 @@ const DAY_START = 3 * 60
 /** First and last weekday departure of one direction, as minutes from
  *  midnight; past midnight counts on from 1440. Null when it does not run. */
 function weekdaySpan(
-  data: Pick<LinePageData, "timetable">,
+  weekday: Array<Array<HourRow>>,
   direction: number
 ): [number, number] | null {
-  const mins = flatDepartures(data.timetable.radniDan[direction] ?? []).map(
-    (t) => (t < DAY_START ? t + 1440 : t)
+  const mins = flatDepartures(weekday[direction] ?? []).map((t) =>
+    t < DAY_START ? t + 1440 : t
   )
   return mins.length > 0 ? [Math.min(...mins), Math.max(...mins)] : null
 }
@@ -193,7 +193,7 @@ function weekdaySpan(
 /** "4:01" and "23:20" for the first direction, the one the page describes. */
 export function firstAndLast(data: LinePageData): [string, string] {
   const { firstDeparture, lastDeparture } = data.stats
-  const span = weekdaySpan(data, 0)
+  const span = weekdaySpan(data.timetable.radniDan, 0)
   // The stats take a 0:30 run at the start of the service day for the first.
   return span && Number(firstDeparture.split(":")[0]) * 60 < DAY_START
     ? [clockFromMin(span[0]), clockFromMin(span[1])]
@@ -202,10 +202,13 @@ export function firstAndLast(data: LinePageData): [string, string] {
 
 /** Whether the line runs at night, from both ends: on a third of the lines the
  *  last departures of the two directions fall on different sides of midnight. */
-export function nightAnswer(data: LinePageData): string {
+export function nightAnswer(
+  data: LinePageData,
+  weekday: Array<Array<HourRow>> = data.timetable.radniDan
+): string {
   const terminals = departureTerminals(data)
   const ends = data.directions.flatMap((_, i) => {
-    const span = weekdaySpan(data, i)
+    const span = weekdaySpan(weekday, i)
     return span
       ? [{ terminal: terminals[i], first: span[0], last: span[1] }]
       : []

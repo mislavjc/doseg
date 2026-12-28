@@ -1,3 +1,10 @@
+// Chat apps and social posts can glue invisible characters to the end of a
+// shared link (doseg.hr/karta + U+2060 U+FFFC was the first one seen). As they
+// appear in a request path: space, U+00A0, U+200B-200F, U+202A-202E,
+// U+2060-206F, U+FEFF, U+FFFC.
+const INVISIBLE =
+  "(?:%20|%C2%A0|%E2%80%8[B-F]|%E2%80%A[A-E]|%E2%81%A[0-9A-F]|%EF%BB%BF|%EF%BF%BC)"
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
@@ -28,6 +35,14 @@ const nextConfig = {
     // ?lat (origin) or ?dlat (destination) — send both to the new home.
     // Unlisted query params pass through to the destination automatically.
     return [
+      // The lookarounds let a run match only from its start (or right after the
+      // leading slash), so a long run in the middle of a path costs linear time.
+      // Slashes before the run go too, or /karta/%20 would need a second redirect.
+      {
+        source: `/:path(.*?)((?:(?<=^/)|(?<!/|${INVISIBLE}))/*${INVISIBLE}(?:/|${INVISIBLE})*)`,
+        destination: "/:path",
+        permanent: true,
+      },
       ...["ukrajinska-novi-zagreb-istok", "sarajev-ukrajinska"].map((slug) => ({
         source: `/stanice/${slug}`,
         destination: "/stanice/ukrajinska",

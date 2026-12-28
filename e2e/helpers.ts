@@ -36,19 +36,21 @@ export async function settle(page: Page) {
   page.on("requestfinished", untrack)
   page.on("requestfailed", untrack)
   await page.evaluate(async () => {
-    // A viewport per step and two frames per stop: an IntersectionObserver
-    // only sees positions that survive into a rendered frame, and a loaded
-    // runner drops frames. Missing one leaves a MountWhenNear unmounted.
+    // A viewport per step. Lazy images and MountWhenNear only see positions
+    // that the browser rendered, and a loaded runner drops frames, so each stop
+    // waits for an observer of its own: all of them report in the same frame.
     const step = window.innerHeight
     for (let y = 0; y < document.body.scrollHeight; y += step) {
       window.scrollTo(0, y)
       // oxlint-disable-next-line no-await-in-loop -- each stop must render before the next
       await new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
+        const observer = new IntersectionObserver(() => {
+          observer.disconnect()
           requestAnimationFrame(() => {
             resolve()
           })
         })
+        observer.observe(document.body)
       })
     }
     window.scrollTo(0, 0)

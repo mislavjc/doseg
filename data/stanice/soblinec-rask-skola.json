@@ -16,8 +16,8 @@
     "273",
     "274"
   ],
-  "firstDeparture": "4:31",
-  "lastDeparture": "0:17",
+  "firstDeparture": "3:59",
+  "lastDeparture": "0:23",
   "directionGroups": 4,
   "lines": [
     {
@@ -27,9 +27,9 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 24.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 70.3
+      "allDayHeadwayMin": 70.5
     },
     {
       "broj": "270",
@@ -40,10 +40,10 @@
       "bothDirections": true,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": [
-        43,
-        58
+        44,
+        56
       ],
-      "allDayHeadwayMin": 44.0
+      "allDayHeadwayMin": 44.1
     },
     {
       "broj": "271",
@@ -54,7 +54,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 59.5
+      "allDayHeadwayMin": 58.8
     },
     {
       "broj": "272",
@@ -65,7 +65,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 45.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 60.5
+      "allDayHeadwayMin": 60.8
     },
     {
       "broj": "273",
@@ -90,7 +90,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 55.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 50.7
+      "allDayHeadwayMin": 50.8
     }
   ],
   "neighbors": [

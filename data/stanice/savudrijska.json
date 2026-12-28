@@ -11,7 +11,7 @@
   "busLines": [
     "215"
   ],
-  "firstDeparture": "4:34",
+  "firstDeparture": "4:12",
   "lastDeparture": "23:49",
   "directionGroups": 1,
   "lines": [
@@ -22,12 +22,12 @@
       "headsign": "Trnava",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 9.8,
       "peakRangeMin": [
         10,
         10
       ],
-      "allDayHeadwayMin": 11.9
+      "allDayHeadwayMin": 12.0
     }
   ],
   "neighbors": [

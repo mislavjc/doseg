@@ -11,7 +11,7 @@
   "busLines": [
     "174"
   ],
-  "firstDeparture": "4:59",
+  "firstDeparture": "4:32",
   "lastDeparture": "22:54",
   "directionGroups": 2,
   "lines": [
@@ -24,7 +24,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 67.2
+      "allDayHeadwayMin": 67.3
     }
   ],
   "neighbors": [

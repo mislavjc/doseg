@@ -12,8 +12,8 @@
     "176",
     "177"
   ],
-  "firstDeparture": "5:38",
-  "lastDeparture": "0:38",
+  "firstDeparture": "4:11",
+  "lastDeparture": "0:09",
   "directionGroups": 1,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "G. Bistra",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 17.5,
+      "peakHeadwayMin": 35.0,
       "peakRangeMin": [
-        15,
-        20
+        35,
+        35
       ],
-      "allDayHeadwayMin": 26.5
+      "allDayHeadwayMin": 27.9
     },
     {
       "broj": "177",
@@ -39,7 +39,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 171.7
+      "allDayHeadwayMin": 161.0
     }
   ],
   "neighbors": [

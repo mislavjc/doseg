@@ -1052,3 +1052,52 @@ fn format_clock(seconds: f64) -> String {
     let m = (total % 3600) / 60;
     format!("{h}:{m:02}")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pattern(names: &[&str], trips: &[&[i64]]) -> MergedPattern {
+        MergedPattern {
+            mode: "BUS".into(),
+            broj: "163".into(),
+            direction: 0,
+            headsign: None,
+            stops: names
+                .iter()
+                .map(|name| MergedStop {
+                    name: (*name).into(),
+                    lat: 45.0,
+                    lon: 16.0,
+                })
+                .collect(),
+            geometry: None,
+            trips: [
+                trips
+                    .iter()
+                    .map(|t| t.iter().map(|&s| Some(s)).collect())
+                    .collect(),
+                Vec::new(),
+                Vec::new(),
+            ],
+        }
+    }
+
+    #[test]
+    fn a_stops_times_are_those_of_trips_that_call_there() {
+        let whole = pattern(&["A", "B", "C"], &[&[100, 160, 200], &[300, 390, 400]]);
+        let short = pattern(&["A", "B"], &[&[900, 950]]);
+        let turns_early = pattern(&["A", "D"], &[&[1000, 1050]]);
+        let from_further = pattern(&["E", "B", "C"], &[&[10, 50, 90]]);
+        let twice = pattern(&["B", "F", "B", "C"], &[&[500, 550, 600, 650]]);
+        let calls = calls_at(
+            &[&whole, &short, &turns_early, &from_further, &twice],
+            0,
+            |s| s.name == "B",
+        );
+        assert_eq!(calls.trips, [50.0, 160.0, 390.0, 500.0]);
+        assert!(calls.departures.contains(&600.0));
+        assert_eq!(calls.departures.len(), 5);
+        assert_eq!(calls.arrivals, [950.0]);
+    }
+}

@@ -12,7 +12,7 @@
     "109",
     "146"
   ],
-  "firstDeparture": "4:58",
+  "firstDeparture": "4:57",
   "lastDeparture": "23:33",
   "directionGroups": 2,
   "lines": [
@@ -23,7 +23,7 @@
       "headsign": "Dugave",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 9.4,
+      "peakHeadwayMin": 9.7,
       "peakRangeMin": [
         8,
         12

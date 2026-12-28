@@ -11,7 +11,7 @@
   "busLines": [
     "107"
   ],
-  "firstDeparture": "4:57",
+  "firstDeparture": "4:30",
   "lastDeparture": "23:22",
   "directionGroups": 2,
   "lines": [
@@ -22,10 +22,10 @@
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.8,
+      "peakHeadwayMin": 17.7,
       "peakRangeMin": [
         15,
-        15
+        23
       ],
       "allDayHeadwayMin": 22.1
     }

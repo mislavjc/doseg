@@ -13,7 +13,7 @@
     "117"
   ],
   "firstDeparture": "4:40",
-  "lastDeparture": "0:06",
+  "lastDeparture": "23:50",
   "directionGroups": 3,
   "lines": [
     {
@@ -28,7 +28,7 @@
         30,
         33
       ],
-      "allDayHeadwayMin": 31.6
+      "allDayHeadwayMin": 30.9
     },
     {
       "broj": "117",

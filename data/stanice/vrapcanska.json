@@ -25,7 +25,7 @@
     "172"
   ],
   "firstDeparture": "4:13",
-  "lastDeparture": "1:26",
+  "lastDeparture": "1:25",
   "directionGroups": 4,
   "lines": [
     {
@@ -54,7 +54,7 @@
         36,
         39
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.5
     },
     {
       "broj": "121",
@@ -107,7 +107,7 @@
         30,
         33
       ],
-      "allDayHeadwayMin": 30.7
+      "allDayHeadwayMin": 31.8
     },
     {
       "broj": "125",
@@ -121,7 +121,7 @@
         20,
         25
       ],
-      "allDayHeadwayMin": 21.8
+      "allDayHeadwayMin": 21.9
     },
     {
       "broj": "130",
@@ -132,10 +132,10 @@
       "bothDirections": true,
       "peakHeadwayMin": 28.8,
       "peakRangeMin": [
-        28,
-        31
+        27,
+        32
       ],
-      "allDayHeadwayMin": 31.9
+      "allDayHeadwayMin": 32.3
     },
     {
       "broj": "131",
@@ -146,10 +146,10 @@
       "bothDirections": true,
       "peakHeadwayMin": 30.0,
       "peakRangeMin": [
-        30,
-        30
+        28,
+        32
       ],
-      "allDayHeadwayMin": 35.2
+      "allDayHeadwayMin": 35.8
     },
     {
       "broj": "136",
@@ -177,7 +177,7 @@
         50,
         50
       ],
-      "allDayHeadwayMin": 53.3
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "142",
@@ -214,7 +214,7 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 8.1,
+      "peakHeadwayMin": 8.2,
       "peakRangeMin": [
         7,
         9

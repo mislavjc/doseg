@@ -14,8 +14,8 @@
     "313",
     "315"
   ],
-  "firstDeparture": "4:40",
-  "lastDeparture": "0:00",
+  "firstDeparture": "3:45",
+  "lastDeparture": "23:26",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 117.5
     },
     {
       "broj": "311",
@@ -58,12 +58,9 @@
       "headsign": "Lukavec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 37.5,
-      "peakRangeMin": [
-        31,
-        44
-      ],
-      "allDayHeadwayMin": 69.0
+      "peakHeadwayMin": 75.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 80.4
     }
   ],
   "neighbors": [

@@ -81,10 +81,10 @@ code they are two requests, a moment before the push.
 
 ## In step with the code
 
-The model was last confirmed against commit `71243856`. See what changed since:
+The model was last confirmed against commit `247bab9a`. See what changed since:
 
 ```sh
-git diff 71243856 -- .github/workflows/update-data.yml .github/workflows/deploy.yml \
+git diff 247bab9a -- .github/workflows/update-data.yml .github/workflows/deploy.yml \
   scripts/refresh-gtfs.sh scripts/regen-data.sh scripts/publish_data.py \
   scripts/gtfs_roll.py scripts/zet_service.py scripts/fetch_zet.py
 ```

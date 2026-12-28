@@ -53,3 +53,25 @@ it("routes on a suspended line only outside the suspension", async () => {
   expect(await routesOn("2027-01-07")).toEqual(["236", "215"])
   expect(fetchSpy).toHaveBeenCalledTimes(2)
 })
+
+it("marks the stops a line skips under a ZET notice, by direction", async () => {
+  const stops = ["Glavni kolodvor", "Buzin", "Odra", "Dragonožec-škola"].map(
+    (name, i) => ({ name, lat: 45.8 - i / 50, lon: 15.98 })
+  )
+  const pattern = (direction: typeof stops) => ({
+    route: { mode: "BUS", shortName: "166", longName: "" },
+    stops: direction,
+    patternGeometry: { points: "????" },
+  })
+  using fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    Response.json({
+      data: { patterns: [pattern(stops), pattern(stops.toReversed())] },
+    })
+  )
+  const { patterns } = await getGraph("2026-12-29")
+  expect(fetchSpy).toHaveBeenCalledOnce()
+  expect(patterns.map((p) => p.skipped)).toEqual([
+    [false, true, true, false],
+    [false, true, false, false],
+  ])
+})

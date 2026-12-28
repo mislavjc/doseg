@@ -4,7 +4,7 @@ import type { TripRT } from "./gtfs-rt"
 import { decodePolyline } from "./polyline"
 import { KM_PER_DEG_LAT, fastDistKm } from "./geo"
 import { responseJson } from "./json"
-import { suspensionOn, suspensionsOf } from "./suspensions"
+import { noticeOn, passesBy, suspensionOn, suspensionsOf } from "./suspensions"
 import { modeSpeed } from "./transit"
 import type { TransitMode } from "./transit"
 
@@ -48,6 +48,8 @@ export interface PatternData {
   tripIds: Array<string>
   /** Cumulative travel seconds from first stop to each stop. */
   stopOffsets: Array<number>
+  /** Whether ZET's notice in force has the line skip each stop. */
+  skipped?: Array<boolean>
 }
 
 interface NearbyStop {
@@ -353,17 +355,17 @@ async function buildGraph(serviceDate?: string): Promise<TransitGraph> {
 
   for (const p of rawPatterns) {
     const points = p.patternGeometry?.points
+    const suspensions = suspensionsOf(p.route?.shortName ?? "")
     const suspended =
-      suspensionOn(
-        suspensionsOf(p.route?.shortName ?? ""),
-        serviceDate ?? null
-      ) !== undefined
+      suspensionOn(suspensions, serviceDate ?? null) !== undefined
     if (!points || p.stops.length < 2 || suspended) {
       continue
     }
 
     const patternIdx = patterns.length
     const stopKeys = extractPatternStopKeys(p, patternIdx, stops)
+    const notice = noticeOn(suspensions, serviceDate ?? null)
+    const end = p.stops[p.stops.length - 1].name ?? ""
     const { departures, tripIds } = extractTripDepartures(p)
     const mode =
       p.route?.shortName === "35" &&
@@ -384,6 +386,9 @@ async function buildGraph(serviceDate?: string): Promise<TransitGraph> {
       departures,
       tripIds,
       stopOffsets,
+      ...(notice && {
+        skipped: p.stops.map((s) => passesBy(notice, s.name ?? "", end)),
+      }),
     })
   }
 
@@ -665,11 +670,14 @@ function expandTransitStop(
   const isSameStopTransfer = s.predKind[nodeIdx] === PRED_TRANSIT
   const firstBoarding = time >= seedTimes[nodeIdx] - 1e-6
   for (const { patternIdx, stopIdx } of stop.patterns) {
-    if (isSameStopTransfer && s.predPattern[nodeIdx] === patternIdx) {
+    const pattern = graph.patterns[patternIdx]
+    if (
+      (isSameStopTransfer && s.predPattern[nodeIdx] === patternIdx) ||
+      pattern.skipped?.[stopIdx]
+    ) {
       continue
     }
 
-    const pattern = graph.patterns[patternIdx]
     const result = firstBoarding
       ? getFirstWait(
           pattern.departures,
@@ -692,6 +700,9 @@ function expandTransitStop(
     const boardDelay = tripRT ? getStopDelay(tripRT, stopIdx) : 0
 
     for (let i = stopIdx + 1; i < pattern.stopIndices.length; i++) {
+      if (pattern.skipped?.[i]) {
+        continue
+      }
       const alightDelay = tripRT ? getStopDelay(tripRT, i) : 0
       let travelTime = boardTime + (pattern.stopOffsets[i] - boardOffset)
       if (tripRT) {

@@ -87,7 +87,12 @@ const test = base.extend<{ site: Site; problems: Array<string> }>({
   },
   problems: async ({ page }, provide) => {
     const problems: Array<string> = []
-    page.on("pageerror", (error) => problems.push(error.message))
+    page.on("pageerror", (error) => {
+      // How WebKit reports the requests that these tests abort.
+      if (!error.message.endsWith("due to access control checks.")) {
+        problems.push(error.message)
+      }
+    })
     page.on("console", (message) => {
       if (/hydrat|Content Security Policy/iu.test(message.text())) {
         problems.push(message.text())
@@ -163,11 +168,21 @@ test("the title shows at once, the departures once the server confirms", async (
   expect(site.live.asked).toContain("/api/build")
   expect(site.live.asked).not.toContain("/linije/109")
   // React took the page over: the timetable tabs answer.
+  await hydrated(page)
   const sunday = page.getByRole("button", { name: "nedjelja", exact: true })
   await sunday.click()
   await expect(sunday).toHaveAttribute("aria-pressed", "true")
   expect(problems).toEqual([])
 })
+
+/** The timetable once React has added New Year's own tab; the departures above
+ *  it are on the screen before that. */
+async function holidayTimetable(page: Page) {
+  await expect(
+    page.getByRole("button", { name: "danas", exact: true })
+  ).toHaveAttribute("aria-pressed", "true")
+  return page.locator("#vozni-red").innerText()
+}
 
 test("a page stored before midnight opens on the new day", async ({
   page,
@@ -179,7 +194,7 @@ test("a page stored before midnight opens on the new day", async ({
   await page.goto(`${site.url}/linije/109`)
   await expect(top(page).getByText("petak 10:00")).toBeVisible()
   const stored = await top(page).innerText()
-  const timetable = await page.locator("#vozni-red").innerText()
+  const timetable = await holidayTimetable(page)
 
   await page.evaluate(async () => {
     const all = await navigator.serviceWorker.getRegistrations()
@@ -188,7 +203,7 @@ test("a page stored before midnight opens on the new day", async ({
   await page.goto(`${site.url}/linije/109`)
   await expect(top(page).getByText("petak 10:00")).toBeVisible()
   expect(stored).toBe(await top(page).innerText())
-  expect(timetable).toBe(await page.locator("#vozni-red").innerText())
+  expect(timetable).toBe(await holidayTimetable(page))
 })
 
 test("after a new timetable the old one is never on the screen", async ({

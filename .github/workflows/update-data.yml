@@ -20,17 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # An unreachable ZET still lets the server roll its service day on the feed
+      # ZET first, then the relay. With neither, the run still lets the server roll its service day on the feed
       # it already holds; the last ZET step then fails the run.
       - name: Download ZET GTFS
         id: zet
         continue-on-error: true
         run: |
           mkdir -p data/gtfs
-          curl -fSL --connect-timeout 10 --max-time 300 --retry 3 --retry-delay 5 \
-            -o data/gtfs/zet.zip \
-            "https://zet.hr/gtfs-scheduled/latest"
-          echo "ZET: $(du -h data/gtfs/zet.zip | cut -f1)"
+          python3 scripts/fetch_zet.py data/gtfs/zet.zip
 
       # Gate the update on the feed actually being usable. ZET publishes a
       # rolling window; refuse to ship one that's already expired or empty, and

@@ -53,7 +53,7 @@ if [ "${1:-}" = "--sync" ]; then
     echo "$ZET_SHA  $GTFS" | sha256sum -c -
     python3 scripts/zet_service.py "$GTFS" --until "$DEFER_UNTIL"
   elif ! echo "$ZET_SHA  $GTFS" | sha256sum -c --status; then
-    if ! curl -fsSL --connect-timeout 10 --max-time 300 --retry 3 -o "$GTFS.new" https://zet.hr/gtfs-scheduled/latest; then
+    if ! python3 scripts/fetch_zet.py "$GTFS.new"; then
       rm -f "$GTFS.new"
       roll_on_disk "the server"
       echo "::error::New ZET feed not applied; only the service day was rolled." >&2
@@ -104,7 +104,7 @@ fi
 
 if [ "$DOWNLOAD" = "1" ]; then
   echo "==> Downloading latest ZET GTFS..."
-  curl -fSL --retry 3 --retry-delay 5 -o "${GTFS}.new" "https://zet.hr/gtfs-scheduled/latest"
+  python3 scripts/fetch_zet.py "${GTFS}.new"
   echo "==> Validating new feed..."
   if ! validate "${GTFS}.new"; then
     echo "New feed failed validation — keeping current feed." >&2

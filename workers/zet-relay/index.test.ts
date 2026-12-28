@@ -8,10 +8,10 @@ const TIMETABLE = "/gtfs-scheduled/latest"
 const bytes = Uint8Array.from({ length: 1000 }, (_, i) => i % 256)
 
 const zet = vi.fn<typeof fetch>()
-let stored: Map<string, Response>
-let work: Array<Promise<unknown>>
+let stored: Map<string, { copy: Response; until: number }>
 
 async function call(path: string, init?: RequestInit) {
+  const work: Array<Promise<unknown>> = []
   const response = await relay.fetch(new Request(HOST + path, init), null, {
     waitUntil: (job) => {
       work.push(job)
@@ -19,79 +19,137 @@ async function call(path: string, init?: RequestInit) {
   })
   const body = new Uint8Array(await response.arrayBuffer())
   await Promise.all(work)
-  return { response, body }
+  return { status: response.status, headers: response.headers, body }
 }
 
+const later = (seconds: number) => vi.advanceTimersByTimeAsync(seconds * 1000)
+const refuse = (status: number) => () =>
+  Promise.resolve(new Response("slow down", { status }))
+const fetchedAgo = (headers: Headers) =>
+  Date.now() / 1000 - Number(headers.get("X-Fetched-At"))
+
 beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00Z") })
+  vi.spyOn(console, "log").mockReturnValue()
   stored = new Map()
-  work = []
   zet.mockReset()
   zet.mockImplementation(() => Promise.resolve(new Response(bytes.slice())))
   vi.stubGlobal("fetch", zet)
   vi.stubGlobal("caches", {
     open: () =>
       Promise.resolve({
-        match: (key: string) => Promise.resolve(stored.get(key)?.clone()),
+        match: (key: string) => {
+          const entry = stored.get(key)
+          return Promise.resolve(
+            entry && Date.now() < entry.until ? entry.copy.clone() : undefined
+          )
+        },
         put: async (key: string, response: Response) => {
-          const body = await response.arrayBuffer()
-          stored.set(key, new Response(body, response))
+          const copy = new Response(await response.arrayBuffer(), response)
+          const maxAge = /max-age=(\d+)/u.exec(
+            copy.headers.get("Cache-Control") ?? ""
+          )
+          const until = Date.now() + Number(maxAge?.[1]) * 1000
+          stored.set(key, { copy, until })
         },
       }),
   })
 })
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 it.each([
-  [LIVE, "https://www.zet.hr/gtfs-rt-protobuf", "max-age=25"],
-  [TIMETABLE, "https://zet.hr/gtfs-scheduled/latest", "max-age=300"],
-])("relays %s byte for byte with its fetch time", async (path, url, age) => {
-  const { response, body } = await call(path)
-  expect(response.status).toBe(200)
-  expect(body).toEqual(bytes)
+  [LIVE, "https://www.zet.hr/gtfs-rt-protobuf", 25],
+  [TIMETABLE, "https://zet.hr/gtfs-scheduled/latest", 300],
+])("relays %s byte for byte and keeps it fresh", async (path, url, fresh) => {
+  const first = await call(path)
+  expect(first.status).toBe(200)
+  expect(first.body).toEqual(bytes)
   expect(zet.mock.calls[0][0]).toBe(url)
-  expect(response.headers.get("Cache-Control")).toContain(age)
-  const fetched = Number(response.headers.get("X-Fetched-At"))
-  expect(Math.abs(Date.now() / 1000 - fetched)).toBeLessThan(5)
-})
+  expect(fetchedAgo(first.headers)).toBe(0)
 
-it("answers repeats from the cache, whatever the query or method", async () => {
-  await call(LIVE)
-  const query = await call(`${LIVE}?url=https://example.com`)
-  const head = await call(LIVE, { method: "HEAD" })
-  expect(query.body).toEqual(bytes)
-  expect(head.response.status).toBe(200)
-  expect(head.body).toHaveLength(0)
+  await later(fresh - 1)
+  expect(fetchedAgo((await call(path)).headers)).toBe(fresh - 1)
   expect(zet).toHaveBeenCalledTimes(1)
+  await later(1)
+  expect(fetchedAgo((await call(path)).headers)).toBe(0)
+  expect(zet).toHaveBeenCalledTimes(2)
 })
 
-it("caches the file when HEAD comes first", async () => {
-  expect((await call(TIMETABLE, { method: "HEAD" })).body).toHaveLength(0)
-  expect((await call(TIMETABLE)).body).toEqual(bytes)
+it("ignores the query, and HEAD shares the same copy", async () => {
+  const head = await call(LIVE, { method: "HEAD" })
+  expect(head.status).toBe(200)
+  expect(head.body).toHaveLength(0)
+  const query = await call(`${LIVE}?url=https://example.com`)
+  expect(query.body).toEqual(bytes)
   expect(zet).toHaveBeenCalledTimes(1)
 })
 
 it("refuses other paths and methods without asking ZET", async () => {
-  for (const path of ["/", "/https://example.com", `${LIVE}/x`]) {
-    // oxlint-disable-next-line no-await-in-loop -- one shared cache and log
-    expect((await call(path)).response.status).toBe(404)
-  }
-  const post = await call(LIVE, { method: "POST", body: "x" })
-  expect(post.response.status).toBe(405)
+  const answers = await Promise.all([
+    call("/"),
+    call("/https://example.com"),
+    call(`${LIVE}/asked`),
+    call(LIVE, { method: "POST", body: "x" }),
+  ])
+  expect(answers.map((a) => a.status)).toEqual([404, 404, 404, 405])
   expect(zet).not.toHaveBeenCalled()
 })
 
 it.each([
-  ["429", () => Promise.resolve(new Response("slow", { status: 429 })), 429],
-  ["503", () => Promise.resolve(new Response("down", { status: 503 })), 503],
-  ["204", () => Promise.resolve(new Response(null, { status: 204 })), 502],
-  ["no answer", () => Promise.reject(new Error("timed out")), 504],
-])("passes on %s as an error, once per 15s", async (_, answer, status) => {
+  ["429", refuse(429)],
+  ["503", refuse(503)],
+  ["no answer", () => Promise.reject(new Error("timed out"))],
+])("serves the last good copy with its real age on %s", async (_, answer) => {
+  await call(LIVE)
   zet.mockImplementation(answer)
-  const { response } = await call(LIVE)
-  expect(response.status).toBe(status)
-  expect(response.headers.get("X-Fetched-At")).toBeNull()
-  expect(response.headers.get("Cache-Control")).toBe("public, max-age=15")
-  expect((await call(LIVE)).response.status).toBe(status)
+  await later(60)
+  const held = await call(LIVE)
+  expect(held.status).toBe(200)
+  expect(held.body).toEqual(bytes)
+  expect(fetchedAgo(held.headers)).toBe(60)
+})
+
+it("leaves ZET alone for 10s after a refusal, then recovers", async () => {
+  await call(LIVE)
+  await later(30)
+  zet.mockImplementation(refuse(429))
+  await call(LIVE)
+  await later(9)
+  await call(LIVE)
+  expect(zet).toHaveBeenCalledTimes(2)
+  zet.mockImplementation(() => Promise.resolve(new Response(bytes.slice())))
+  await later(1)
+  expect(fetchedAgo((await call(LIVE)).headers)).toBe(0)
+  expect(zet).toHaveBeenCalledTimes(3)
+})
+
+it("stops serving a held copy after 5 minutes and passes the error on", async () => {
+  await call(LIVE)
+  zet.mockImplementation(refuse(429))
+  await later(300)
+  const refused = await call(LIVE)
+  expect(refused.status).toBe(429)
+  expect(refused.headers.get("X-Fetched-At")).toBeNull()
+})
+
+it("asks ZET once when a second caller comes while the first waits", async () => {
+  zet.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        setTimeout(() => resolve(new Response(bytes.slice())), 1000)
+      })
+  )
+  const first = call(LIVE)
+  await later(0.05)
+  const second = call(LIVE)
+  await later(3)
+  const answers = await Promise.all([first, second])
+  expect(answers.map((a) => a.status)).toEqual([200, 200])
+  expect(answers.map((a) => a.body)).toEqual([bytes, bytes])
   expect(zet).toHaveBeenCalledTimes(1)
 })

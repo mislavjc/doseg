@@ -801,6 +801,23 @@ impl Ctx<'_> {
                     .or_insert(oi);
             }
 
+            let here = |s: &MergedStop| {
+                slugify(&s.name) == *self_key
+                    && cluster.occ_idxs.iter().any(|&oi| {
+                        let known = &self.occs[oi];
+                        fast_dist_km(s.lat, s.lon, known.lat, known.lon) <= CLUSTER_KM
+                    })
+            };
+            // Both directions, also one whose usual route passes this stop by.
+            // Night lines (31–34) would stretch "first/last" across the small
+            // hours and make the daytime window look absurd — exclude them from
+            // the window fact (they still appear in `lines`).
+            if !line.is_night {
+                for direction in 0..2 {
+                    first_last.extend(calls_at(lp, direction, here).departures);
+                }
+            }
+
             // Per boarding direction: weekday passing times + a useful headsign.
             let mut per_dir: Vec<DirInfo> = Vec::new();
             let can_board = |oi: usize| {
@@ -813,19 +830,7 @@ impl Ctx<'_> {
             for &oi in by_dir.values() {
                 let o = &self.occs[oi];
                 let dom = self.patterns[o.pi];
-                let calls = calls_at(lp, o.direction, |s| {
-                    slugify(&s.name) == *self_key
-                        && cluster.occ_idxs.iter().any(|&oi| {
-                            let known = &self.occs[oi];
-                            fast_dist_km(s.lat, s.lon, known.lat, known.lon) <= CLUSTER_KM
-                        })
-                });
-                // Night lines (31–34) would stretch "first/last" across the small
-                // hours and make the daytime window look absurd — exclude them from
-                // the window fact (they still appear in `lines`).
-                if !line.is_night {
-                    first_last.extend(&calls.departures);
-                }
+                let calls = calls_at(lp, o.direction, here);
                 // At a line's last stop, arrivals say how often it comes.
                 let times = if calls.trips.is_empty() {
                     calls.arrivals

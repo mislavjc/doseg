@@ -271,11 +271,12 @@ export function frekvencijaCopy(data: LinePageData): {
   const hist = serviceHistogram(data)
   const peak = Math.max(...hist, 0)
   const hook = `${cap(numberWord(peak))} ${plural(peak, "polazak", "polaska", "polazaka")} na sat u špici.`
-  const maxHour = hist.indexOf(peak)
+  // Most lines keep one rhythm for hours, and then no hour is the busiest.
+  const busiest = hist.flatMap((count, hour) => (count === peak ? [hour] : []))
   const dayLabel = status === "weekendOnly" ? "vikendom" : "radnim danom"
   // Single busier direction (the number a rider experiences), not both summed —
   // so no "oba smjera" claim here.
-  const body = `Polasci ${dayLabel} po satu, u jednom smjeru. Najgušće vozi oko ${maxHour} h.`
+  const body = `Polasci ${dayLabel} po satu, u jednom smjeru.${busiest.length <= 2 ? ` Najgušće vozi oko ${busiest.join(" i ")} h.` : ""}`
   return { hook, body }
 }
 

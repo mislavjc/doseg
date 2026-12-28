@@ -268,7 +268,7 @@ describe("nightAnswer()", () => {
   it("sees the later end when only it runs past midnight", () => {
     const late = [...day, { hour: 24, minutes: [3] }]
     expect(nightOf([...day, { hour: 23, minutes: [20] }], late)).toBe(
-      "Samo kratko iza ponoći. Radnim danom zadnji polazak je s terminala A u 23:20, a s terminala B u 0:03. Prvi je s terminala A u 4:01, a s terminala B u 4:01."
+      "Ne cijelu noć. Radnim danom zadnji polazak je s terminala A u 23:20, a s terminala B u 0:03. Prvi je s terminala A u 4:01, a s terminala B u 4:01."
     )
   })
 

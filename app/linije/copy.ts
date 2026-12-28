@@ -217,7 +217,7 @@ export function nightAnswer(data: LinePageData): string {
   const lead = data.isNight
     ? "Da."
     : ends.some((end) => end.last >= 1440)
-      ? "Samo kratko iza ponoći."
+      ? "Ne cijelu noć."
       : "Ne."
   return `${lead} Radnim danom zadnji polazak je ${times("last")}. Prvi je ${times("first")}.`
 }

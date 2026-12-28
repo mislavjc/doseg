@@ -63,8 +63,6 @@ function computeHeatmapInsights(
       a.hourlyDepartures.reduce((s, v) => s + v, 0)
   )[0]
   const busiestPeakDep = busiestTram?.hourlyDepartures[peakHour] ?? 0
-  const busiestInterval =
-    busiestPeakDep > 0 ? Math.round((60 / busiestPeakDep) * 10) / 10 : 0
   const dayTotal = dayTrams.reduce(
     (s, r) => s + r.hourlyDepartures.reduce((a, b) => a + b, 0),
     0
@@ -78,7 +76,6 @@ function computeHeatmapInsights(
     peakDeps,
     busiestTram,
     busiestPeakDep,
-    busiestInterval,
     dayTotal,
     nightTotal,
   }
@@ -387,7 +384,7 @@ function HeatmapInsight({
         Satni polasci tramvaja
       </h3>
       <p className="text-body text-ink-2">
-        Broj polazaka po satu za svaku tramvajsku liniju. Svjetlija boja znači
+        Broj polazaka po satu za svaku tramvajsku liniju. Tamnija boja znači
         više polazaka. Vršni sat je <strong>{insights.peakHour}:00</strong> s{" "}
         {insights.peakDeps} tramvajskih polazaka.
         {insights.busiestTram !== undefined && (
@@ -396,8 +393,7 @@ function HeatmapInsight({
             Najfrekventnija linija {insights.busiestTram.name} ima{" "}
             {insights.busiestPeakDep}{" "}
             {plural(insights.busiestPeakDep, "polazak", "polaska", "polazaka")}{" "}
-            u vršnom satu - tramvaj svakih{" "}
-            <strong>{fmtHR(insights.busiestInterval, 1)} minuta</strong>.
+            u vršnom satu, oba smjera zajedno.
           </>
         )}{" "}
         Noćna mreža (linije 31-35) pruža samo {insights.nightTotal}{" "}

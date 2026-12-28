@@ -1,0 +1,9 @@
+{
+  // Nothing in CI deploys this. See README.md in this folder.
+  "name": "doseg-zet-relay",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

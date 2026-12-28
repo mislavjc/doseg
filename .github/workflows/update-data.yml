@@ -77,7 +77,7 @@ jobs:
           python3 scripts/gtfs_roll.py select "$(sha256sum data/gtfs/zet.zip | cut -d' ' -f1)" "$RAIL_SHA"
           echo "RAIL_SHA=$RAIL_SHA" >> "$GITHUB_ENV"
 
-      - name: Store the feeds and roll the service day, regardless of page generation
+      - name: Sync live routing every day regardless of page generation
         id: sync
         uses: appleboy/ssh-action@v1
         env:

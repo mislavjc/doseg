@@ -17,7 +17,7 @@
     "308"
   ],
   "firstDeparture": "4:46",
-  "lastDeparture": "0:16",
+  "lastDeparture": "0:08",
   "directionGroups": 1,
   "lines": [
     {
@@ -68,7 +68,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 106.4
+      "allDayHeadwayMin": 113.6
     },
     {
       "broj": "308",
@@ -77,9 +77,12 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 65.0,
-      "peakRangeMin": null,
-      "allDayHeadwayMin": 98.2
+      "peakHeadwayMin": 33.5,
+      "peakRangeMin": [
+        18,
+        49
+      ],
+      "allDayHeadwayMin": 105.0
     }
   ],
   "neighbors": [

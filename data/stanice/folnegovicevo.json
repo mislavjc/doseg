@@ -17,8 +17,8 @@
   "busLines": [
     "222"
   ],
-  "firstDeparture": "4:23",
-  "lastDeparture": "0:44",
+  "firstDeparture": "4:22",
+  "lastDeparture": "0:36",
   "directionGroups": 3,
   "lines": [
     {
@@ -72,7 +72,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.1
     },
     {
       "broj": "35",
@@ -97,7 +97,7 @@
         29,
         36
       ],
-      "allDayHeadwayMin": 56.8
+      "allDayHeadwayMin": 56.9
     }
   ],
   "neighbors": [

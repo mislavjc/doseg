@@ -22,10 +22,10 @@
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 15.8,
+      "peakHeadwayMin": 17.4,
       "peakRangeMin": [
         15,
-        15
+        22
       ],
       "allDayHeadwayMin": 22.1
     }

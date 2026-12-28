@@ -13,8 +13,8 @@
     "31"
   ],
   "busLines": [],
-  "firstDeparture": "4:41",
-  "lastDeparture": "0:59",
+  "firstDeparture": "4:40",
+  "lastDeparture": "0:18",
   "directionGroups": 2,
   "lines": [
     {
@@ -38,12 +38,12 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.7,
+      "peakHeadwayMin": 7.6,
       "peakRangeMin": [
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "31",
@@ -54,7 +54,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.3
     }
   ],
   "neighbors": [

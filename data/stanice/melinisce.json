@@ -13,7 +13,7 @@
     "232"
   ],
   "firstDeparture": "4:41",
-  "lastDeparture": "0:06",
+  "lastDeparture": "0:08",
   "directionGroups": 3,
   "lines": [
     {
@@ -23,7 +23,7 @@
       "headsign": "Svetice",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 13.1,
+      "peakHeadwayMin": 13.2,
       "peakRangeMin": [
         13,
         13
@@ -37,12 +37,12 @@
       "headsign": "Čret-Melinišće",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 25.0,
+      "peakHeadwayMin": 40.0,
       "peakRangeMin": [
-        20,
-        30
+        35,
+        45
       ],
-      "allDayHeadwayMin": 29.6
+      "allDayHeadwayMin": 34.1
     }
   ],
   "neighbors": [

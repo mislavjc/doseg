@@ -27,8 +27,8 @@
     "311",
     "330"
   ],
-  "firstDeparture": "0:39",
-  "lastDeparture": "1:52",
+  "firstDeparture": "0:36",
+  "lastDeparture": "1:54",
   "directionGroups": 4,
   "lines": [
     {
@@ -52,12 +52,12 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.7,
+      "peakHeadwayMin": 8.1,
       "peakRangeMin": [
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "31",
@@ -68,7 +68,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.3
     },
     {
       "broj": "109",
@@ -77,9 +77,9 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.6,
+      "peakHeadwayMin": 8.3,
       "peakRangeMin": [
-        7,
+        8,
         8
       ],
       "allDayHeadwayMin": 10.5
@@ -93,7 +93,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 126.6
     },
     {
       "broj": "219",
@@ -113,12 +113,12 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 13.3,
+      "peakHeadwayMin": 12.6,
       "peakRangeMin": [
         12,
-        15
+        14
       ],
-      "allDayHeadwayMin": 15.2
+      "allDayHeadwayMin": 15.3
     },
     {
       "broj": "221",
@@ -146,7 +146,7 @@
         30,
         38
       ],
-      "allDayHeadwayMin": 56.8
+      "allDayHeadwayMin": 54.0
     },
     {
       "broj": "229",
@@ -168,7 +168,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 67.9
+      "allDayHeadwayMin": 68.0
     },
     {
       "broj": "242",
@@ -191,9 +191,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.8,
+      "peakHeadwayMin": 10.7,
       "peakRangeMin": [
-        11,
+        10,
         11
       ],
       "allDayHeadwayMin": 14.0
@@ -205,12 +205,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 40.0,
-      "peakRangeMin": [
-        35,
-        45
-      ],
-      "allDayHeadwayMin": 55.5
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 61.7
     },
     {
       "broj": "311",
@@ -221,7 +218,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 174.2
+      "allDayHeadwayMin": 149.3
     },
     {
       "broj": "330",

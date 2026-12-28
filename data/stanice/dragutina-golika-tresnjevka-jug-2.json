@@ -14,7 +14,7 @@
     "115",
     "116"
   ],
-  "firstDeparture": "4:37",
+  "firstDeparture": "4:35",
   "lastDeparture": "1:07",
   "directionGroups": 1,
   "lines": [
@@ -30,7 +30,7 @@
         15,
         15
       ],
-      "allDayHeadwayMin": 22.7
+      "allDayHeadwayMin": 21.9
     },
     {
       "broj": "114",
@@ -67,7 +67,7 @@
       "headsign": "Podsus-most",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 36.7,
+      "peakHeadwayMin": 36.5,
       "peakRangeMin": [
         35,
         38

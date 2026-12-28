@@ -22,8 +22,8 @@
   "busLines": [
     "150"
   ],
-  "firstDeparture": "4:14",
-  "lastDeparture": "0:56",
+  "firstDeparture": "4:13",
+  "lastDeparture": "0:31",
   "directionGroups": 4,
   "lines": [
     {
@@ -33,12 +33,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.1,
+      "peakHeadwayMin": 13.0,
       "peakRangeMin": [
         12,
         13
       ],
-      "allDayHeadwayMin": 14.5
+      "allDayHeadwayMin": 14.6
     },
     {
       "broj": "6",
@@ -66,7 +66,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.3
     },
     {
       "broj": "12",
@@ -94,7 +94,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "14",
@@ -103,12 +103,12 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.4,
+      "peakHeadwayMin": 7.5,
       "peakRangeMin": [
         7,
-        7
+        8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -133,7 +133,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 53.0
     },
     {
       "broj": "32",
@@ -144,7 +144,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.5
     },
     {
       "broj": "34",

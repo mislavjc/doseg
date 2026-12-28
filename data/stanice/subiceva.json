@@ -19,7 +19,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:13",
-  "lastDeparture": "1:06",
+  "lastDeparture": "0:47",
   "directionGroups": 4,
   "lines": [
     {
@@ -34,7 +34,7 @@
         12,
         13
       ],
-      "allDayHeadwayMin": 14.5
+      "allDayHeadwayMin": 14.6
     },
     {
       "broj": "5",
@@ -57,7 +57,7 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 6.8,
       "peakRangeMin": [
         7,
         7
@@ -85,12 +85,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.9,
+      "peakHeadwayMin": 13.2,
       "peakRangeMin": [
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 14.6
     },
     {
       "broj": "17",
@@ -115,7 +115,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.4
     },
     {
       "broj": "35",

@@ -11,8 +11,8 @@
   "busLines": [
     "215"
   ],
-  "firstDeparture": "4:29",
-  "lastDeparture": "0:11",
+  "firstDeparture": "4:10",
+  "lastDeparture": "0:10",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         10,
         10
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 12.0
     }
   ],
   "neighbors": [

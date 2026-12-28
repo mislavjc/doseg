@@ -5,24 +5,31 @@ const { FeedMessage } = GtfsRealtimeBindings.transit_realtime
 
 const NOW = new Date("2026-12-28T12:00:00Z")
 
-function feed(tripId: string, ageSec = 5) {
-  const body = FeedMessage.encode({
-    header: {
-      gtfsRealtimeVersion: "2.0",
-      timestamp: Math.floor(Date.now() / 1000) - ageSec,
-    },
-    entity: [
-      {
-        id: "1",
-        vehicle: {
-          trip: { tripId, routeId: "6" },
-          position: { latitude: 45.8, longitude: 15.97 },
-        },
+/** Answers with a feed stamped `ageSec` before the moment it is asked. */
+const feed =
+  (tripId: string, ageSec = 5, delay = 240) =>
+  () => {
+    const body = FeedMessage.encode({
+      header: {
+        gtfsRealtimeVersion: "2.0",
+        timestamp: Math.floor(Date.now() / 1000) - ageSec,
       },
-    ],
-  }).finish()
-  return () => Promise.resolve(new Response(body.slice()))
-}
+      entity: [
+        {
+          id: "1",
+          vehicle: {
+            trip: { tripId, routeId: "6" },
+            position: { latitude: 45.8, longitude: 15.97 },
+          },
+          tripUpdate: {
+            trip: { tripId },
+            stopTimeUpdate: [{ stopSequence: 3, arrival: { delay } }],
+          },
+        },
+      ],
+    }).finish()
+    return Promise.resolve(new Response(body.slice()))
+  }
 
 const blocked = () => Promise.reject(new Error("timed out"))
 const status = (code: number) => () =>
@@ -126,4 +133,34 @@ it.each([
   await later(30_000)
   await visit()
   expect(calls()).toEqual([2, 2])
+})
+
+/** Trips with a delay after one visitor request. */
+async function delayed() {
+  const { getRealtimeData } = await import("./gtfs-rt")
+  getRealtimeData()
+  await vi.advanceTimersByTimeAsync(0)
+  return [...getRealtimeData().keys()]
+}
+
+it("drops delays and vehicles 5 min after the last good feed", async () => {
+  zet.mockImplementationOnce(feed("before"))
+  expect(await delayed()).toEqual(["before"])
+  await later(240_000)
+  expect(await delayed()).toEqual(["before"])
+  await later(60_000)
+  expect(await delayed()).toEqual([])
+  expect(await visit()).toEqual([])
+})
+
+it("refuses a frozen feed from ZET itself and asks the relay", async () => {
+  zet.mockImplementation(feed("frozen", 86_400))
+  relay.mockImplementation(feed("relay"))
+  expect(await delayed()).toEqual(["relay"])
+})
+
+it("does not take a delay of 0 for a trip that runs on time", async () => {
+  zet.mockImplementation(feed("unmeasured", 5, 0))
+  expect(await delayed()).toEqual([])
+  expect(await visit()).toEqual(["unmeasured"])
 })

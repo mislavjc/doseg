@@ -13,7 +13,7 @@
     "174",
     "182"
   ],
-  "firstDeparture": "4:33",
+  "firstDeparture": "4:22",
   "lastDeparture": "1:43",
   "directionGroups": 2,
   "lines": [
@@ -24,9 +24,9 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
-        7,
+        8,
         9
       ],
       "allDayHeadwayMin": 12.6

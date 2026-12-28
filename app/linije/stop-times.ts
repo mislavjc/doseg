@@ -24,6 +24,7 @@ export interface Boarding {
 }
 
 export interface StopBoard {
+  stop: string
   boardings: Array<Boarding>
   /** Whether each direction ends here, leaves from here or passes elsewhere. */
   service: Array<"boards" | "ends" | "skips">
@@ -213,6 +214,7 @@ export function stopBoard(line: LineCalls, name: string): StopBoard | null {
     }))
   })
   return {
+    stop: name,
     boardings,
     service: directions.map((_, dir) =>
       boardings.some((b) => b.dir === dir)
@@ -228,6 +230,29 @@ export function stopBoard(line: LineCalls, name: string): StopBoard | null {
       line
     ),
   }
+}
+
+/** What a shortened line does at one of its stops, in place of times. */
+export function shortenedAt(
+  { stopTimes: { stops, patterns } }: LineCalls,
+  unserved: Array<string>,
+  dir: number,
+  stop: string
+): string {
+  if (unserved.includes(stop)) {
+    return "privremeno ne staje ovdje"
+  }
+  const goesOn = patterns.some((packed) => {
+    const [d, calls] = keyed(packed)
+    const names = calls.map((call) => stops[call])
+    return (
+      d === dir &&
+      names
+        .slice(names.indexOf(stop) + 1)
+        .some((name) => name !== stop && !unserved.includes(name))
+    )
+  })
+  return goesOn ? "nemamo potvrđena vremena" : "ovdje je zadnja stanica"
 }
 
 /** The boarding a rider gets at position `i` of a direction's stop list. */

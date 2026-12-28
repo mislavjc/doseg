@@ -301,6 +301,9 @@ export function VozniRed({
     (_, i) => now && upcomingDepartures(schedule, i, now, 1)
   )
 
+  if (suspension?.partial && date !== null) {
+    return <SuspensionNote suspension={suspension} date={date} />
+  }
   return (
     <div>
       {toggles.length > 1 && (

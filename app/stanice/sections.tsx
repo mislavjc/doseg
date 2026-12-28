@@ -103,7 +103,13 @@ export function Cinjenice({ data }: { data: StopPageData }) {
 
 // ── Linije koje ovdje staju (rows) ──────────────────────────────────────────
 
-function LinijaRow({ line }: { line: StopPageData["lines"][number] }) {
+function LinijaRow({
+  line,
+  stop,
+}: {
+  line: StopPageData["lines"][number]
+  stop: string
+}) {
   const hw = lineHeadway(line)
   return (
     <li>
@@ -126,7 +132,7 @@ function LinijaRow({ line }: { line: StopPageData["lines"][number] }) {
           <span
             className={`shrink-0 font-mono text-label ${hw ? "text-ink-muted" : "text-ink-faint"}`}
           >
-            <UnlessSuspended broj={line.broj}>
+            <UnlessSuspended broj={line.broj} stop={stop}>
               {hw ?? "bez podataka o intervalu"}
             </UnlessSuspended>
           </span>
@@ -150,7 +156,11 @@ export function LinijeKojeStaju({ data }: { data: StopPageData }) {
       </SectionHeader>
       <ul>
         {data.lines.map((line) => (
-          <LinijaRow key={`${line.mode}-${line.broj}`} line={line} />
+          <LinijaRow
+            key={`${line.mode}-${line.broj}`}
+            line={line}
+            stop={data.name}
+          />
         ))}
       </ul>
     </div>

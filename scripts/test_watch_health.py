@@ -8,6 +8,7 @@ import unittest
 
 from gtfs_roll import ZAGREB, datetime
 from watch_health import problems
+from watch_suspensions import due
 
 SCRIPT = Path(__file__).with_name("watch_health.py")
 
@@ -16,6 +17,15 @@ def health(stale, up=90_000, trips=0, **feed):
     return {"status": "ok", "upSec": up, "gtfsRt": {"tripCount": trips, "staleSec": stale},
             "feed": {"serviceDate": datetime.now(ZAGREB).date().isoformat(),
                      "fallback": False, "runwayDays": 93, **feed}}
+
+
+class SuspensionTests(unittest.TestCase):
+    def test_open_ended_entries_are_due_from_their_review_date(self):
+        entries = [{"broj": "128", "first": "2026-12-05", "last": None, "review": "2027-01-07", "source": "https://x"},
+                   {"broj": "236", "first": "2026-12-24", "last": "2027-01-05", "source": "https://x"}]
+        self.assertEqual(due(entries, "2027-01-06"), [])
+        self.assertEqual(len(due(entries, "2027-01-07")), 1)
+        self.assertIn("line 128", due(entries, "2027-02-01")[0])
 
 
 class LiveDataTests(unittest.TestCase):

@@ -11,7 +11,7 @@ import type { Now } from "./departures"
 import { EndsNote, NextTimes } from "./next-times"
 import { serviceDayNote, suspensionOf } from "./service-day"
 import type { LineSchedule } from "./service-day"
-import { boardingLabel } from "./stop-times"
+import { boardingLabel, shortenedAt } from "./stop-times"
 import type { LineCalls, StopBoard } from "./stop-times"
 import { SuspensionNote } from "./suspension-note"
 
@@ -34,17 +34,24 @@ function DepartureRow({
   now,
   schedule,
   dir,
+  instead,
 }: {
   label: string
   now: Now | null
   schedule: LineSchedule
   dir: number
+  /** Shown in place of times on a shortened line. */
+  instead?: string
 }) {
   const up = now && upcomingDepartures(schedule, dir, now)
   return (
     <div className="flex min-w-0 flex-col gap-1.5 border-b border-hairline-strong py-3">
       <p className="font-mono text-label text-ink-faint">{label}</p>
-      <NextTimes now={now} up={up} />
+      {instead === undefined ? (
+        <NextTimes now={now} up={up} />
+      ) : (
+        <p className="h-6 font-heros text-body text-ink-muted">{instead}</p>
+      )}
       <EndsNote ends={Object.values(up?.ends ?? {})} />
     </div>
   )
@@ -56,10 +63,12 @@ function StopRows({
   line,
   board,
   now,
+  unserved,
 }: {
   line: LineCalls
   board: StopBoard
   now: Now | null
+  unserved?: Array<string>
 }) {
   return line.directions.map(({ headsign }, dir) =>
     board.service[dir] === "boards" ? (
@@ -71,6 +80,7 @@ function StopRows({
             now={now}
             schedule={board.schedule}
             dir={i}
+            instead={unserved && shortenedAt(line, unserved, dir, board.stop)}
           />
         ) : null
       )
@@ -109,6 +119,7 @@ export function NextDepartures({
   const now = clock ? currentNow(clock) : null
   const date = now && serviceDateAt(schedule, now)
   const suspension = suspensionOf(schedule, date)
+  const unserved = suspension?.partial?.unserved
   const note =
     now && date !== null && !suspension
       ? serviceDayNote(schedule, date, now.date)
@@ -136,7 +147,7 @@ export function NextDepartures({
       {picker}
       <div className="sm:grid sm:grid-cols-2 sm:gap-x-6 noscript:hidden">
         {board ? (
-          <StopRows line={line} board={board} now={now} />
+          <StopRows line={line} board={board} now={now} unserved={unserved} />
         ) : (
           terminals.map((t, i) => (
             <DepartureRow
@@ -145,6 +156,7 @@ export function NextDepartures({
               now={now}
               schedule={schedule}
               dir={i}
+              instead={unserved && shortenedAt(line, unserved, i, t)}
             />
           ))
         )}

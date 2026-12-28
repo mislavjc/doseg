@@ -1,30 +1,39 @@
+import list from "./suspensions.json"
+
 /**
- * Lines ZET says will not run on dates its GTFS feed still schedules them.
+ * What ZET says about its lines that its GTFS feed leaves out.
  *
- * To add one, append an entry: `first` and `last` are the first and last day
- * without service, `source` is a page quoting ZET's announcement. Line pages,
- * line lists and /karta directions follow it from `first` and go back to the
- * feed's timetable by themselves the day after `last`. Nothing here is
- * generated, so timetable refreshes neither read nor rewrite it. Entries in the
- * past have no effect and can go.
+ * To add a line, append an entry to suspensions.json: `first` and `last` are
+ * the first and last day it applies, `source` is a page quoting ZET. Line
+ * pages, line lists and /karta directions follow it from `first` and go back
+ * to the feed's timetable by themselves the day after `last`. When ZET gives no
+ * end, `last` is null and `review` is the day to check again: the health
+ * watchdog raises an alert from then on, until the entry goes or `review` moves.
+ *
+ * `partial` is for a line that still runs, on part of its route. The feed's
+ * times describe the whole route, so none are shown.
+ *
+ * Nothing here is generated, so timetable refreshes neither read nor rewrite
+ * it. Entries in the past have no effect and can go.
  */
 export interface Suspension {
   broj: string
   /** "2026-12-24" */
   first: string
-  last: string
+  last: string | null
+  review?: string
   source: string
+  partial?: {
+    /** What runs instead, in full sentences. */
+    note: string
+    /** ZET's own timetable of the shortened line. */
+    timetable: string
+    /** Stops of the line, as the feed names them, that it does not reach. */
+    unserved: Array<string>
+  }
 }
 
-export const SUSPENSIONS: ReadonlyArray<Suspension> = [
-  {
-    broj: "236",
-    first: "2026-12-24",
-    last: "2027-01-05",
-    source:
-      "https://www.tportal.hr/vijesti/clanak/zet-otkrio-raspored-tramvaja-tijekom-bozica-20261223",
-  },
-]
+export const SUSPENSIONS: ReadonlyArray<Suspension> = list
 
 export function suspensionsOf(broj: string): Array<Suspension> {
   return SUSPENSIONS.filter((s) => s.broj === broj)
@@ -37,5 +46,7 @@ export function suspensionOn(
 ): Suspension | undefined {
   return date === null
     ? undefined
-    : suspensions.find((s) => s.first <= date && date <= s.last)
+    : suspensions.find(
+        (s) => s.first <= date && (s.last === null || date <= s.last)
+      )
 }

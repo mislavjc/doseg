@@ -571,11 +571,8 @@ impl RtFetcher {
 
     fn fetch(&mut self) -> Option<(FeedParseResult, RtSource)> {
         let paused = self.direct_paused_until.is_some_and(|t| Instant::now() < t);
-        if paused {
-            if let Some(feed) = self.fetch_relay() {
-                return Some((feed, RtSource::Relay));
-            }
-            self.direct_paused_until = None;
+        if paused && let Some(feed) = self.fetch_relay() {
+            return Some((feed, RtSource::Relay));
         }
         if let Some(feed) = fetch_and_parse(&self.direct, self.timeout) {
             self.direct_paused_until = None;
@@ -627,7 +624,14 @@ pub fn spawn_refresh_task(
                     let vehicle_count = feed_result.vehicles.len();
                     *store.write().unwrap() = feed_result.trips;
                     *vehicle_store.write().unwrap() = feed_result.vehicles;
-                    *last_refresh.write().unwrap() = Some((Instant::now(), source));
+                    // The relay may hold a feed for minutes; report its real age.
+                    let age = match (source, feed_result.stamped) {
+                        (RtSource::Relay, Some(at)) => (unix_now() - at).max(0) as u64,
+                        _ => 0,
+                    };
+                    let live_at = Instant::now().checked_sub(Duration::from_secs(age));
+                    *last_refresh.write().unwrap() =
+                        Some((live_at.unwrap_or_else(Instant::now), source));
                     eprintln!(
                         "GTFS-RT: refreshed {trip_count} trip updates, {vehicle_count} vehicle positions ({})",
                         source.as_str()
@@ -802,6 +806,19 @@ mod tests {
         assert_eq!((zet.hits(), relay.hits()), (2, 2));
         zet.answer(200, feed_aged(2));
         assert_eq!(source(&mut fetcher), Some(RtSource::Direct));
+    }
+
+    #[test]
+    fn one_relay_failure_does_not_cost_the_next_poll_a_direct_timeout() {
+        let zet = Upstream::new(503, Vec::new());
+        let relay = Upstream::new(200, feed_aged(2));
+        let mut fetcher = fetcher(&zet, &relay);
+        assert_eq!(source(&mut fetcher), Some(RtSource::Relay));
+        relay.answer(429, Vec::new());
+        assert_eq!(source(&mut fetcher), None);
+        relay.answer(200, feed_aged(2));
+        assert_eq!(source(&mut fetcher), Some(RtSource::Relay));
+        assert_eq!((zet.hits(), relay.hits()), (2, 3));
     }
 
     #[test]

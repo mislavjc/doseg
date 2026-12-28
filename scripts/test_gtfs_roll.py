@@ -334,7 +334,7 @@ class OutageTests(unittest.TestCase):
         self.root = Path(tmp.name)
         (self.root / "scripts").mkdir()
         (self.root / "data/gtfs").mkdir(parents=True)
-        for name in ("refresh-gtfs.sh", "gtfs-content.py", "zet_service.py", "gtfs_roll.py"):
+        for name in ("refresh-gtfs.sh", "gtfs-content.py", "zet_service.py", "gtfs_roll.py", "fetch_zet.py"):
             shutil.copy(Path(__file__).with_name(name), self.root / "scripts")
         docker = 'if [ "$2" = exec ]; then cat health; else echo "$@" >> restarts; cp after health; fi'
         curl = 'echo "$@" >> downloads\necho partial > data/gtfs/zet.zip.new\nexit 28'

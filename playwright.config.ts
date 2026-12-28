@@ -39,7 +39,7 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testIgnore: "mobile.spec.ts",
+      testIgnore: ["mobile.spec.ts", "phone.spec.ts"],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },
@@ -47,8 +47,14 @@ export default defineConfig({
     },
     {
       name: "mobile",
-      testMatch: ["visual.spec.ts", "mobile.spec.ts"],
+      testMatch: ["visual.spec.ts", "mobile.spec.ts", "phone.spec.ts"],
       use: { ...devices["Pixel 7"] },
+    },
+    {
+      // About a quarter of phone visitors use an iPhone.
+      name: "iphone",
+      testMatch: "phone.spec.ts",
+      use: { ...devices["iPhone 15"] },
     },
   ],
   webServer: {

@@ -275,7 +275,7 @@ function RouteSelector({
       value={selectedRoute}
       onChange={(e) => onChange(e.target.value)}
       aria-label="Linija"
-      className="h-9 min-w-[160px] border border-hairline-strong bg-white px-3 font-mono text-label text-ink transition-colors focus-visible:ring-2 focus-visible:ring-zg-blue focus-visible:outline-none"
+      className="h-11 min-w-[160px] border border-hairline-strong bg-white px-3 font-mono text-body text-ink transition-colors focus-visible:ring-2 focus-visible:ring-zg-blue focus-visible:outline-none sm:h-9 sm:text-label"
     >
       {routes.map((r) => (
         <option key={r} value={r}>

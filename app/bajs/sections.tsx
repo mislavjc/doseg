@@ -326,7 +326,7 @@ function BalanceRowView({
 
   return (
     <div className="flex items-center gap-3 border-b border-hairline py-2 last:border-b-0">
-      <span className="w-[150px] shrink-0 truncate font-mono text-label text-ink sm:w-[190px]">
+      <span className="w-[150px] shrink-0 font-mono text-label text-ink sm:w-[190px] sm:truncate">
         {row.name}
       </span>
       <span className="hidden w-[150px] shrink-0 truncate font-mono text-label text-ink-faint sm:block">
@@ -492,7 +492,7 @@ function RankRow({
       <span className="w-6 shrink-0 font-mono text-label text-ink-faint tabular-nums">
         {String(index + 1).padStart(2, "0")}
       </span>
-      <span className="w-[150px] shrink-0 truncate font-heros text-body text-ink sm:w-[190px]">
+      <span className="w-[150px] shrink-0 font-heros text-body leading-5 text-ink sm:w-[190px] sm:truncate sm:leading-6">
         {station.name}
       </span>
       <span className="hidden h-3 min-w-0 flex-1 bg-surface sm:flex">
@@ -643,7 +643,7 @@ function SmjerRow({ row, max }: { row: KvartFlow; max: number }) {
 
   return (
     <div className="flex items-center gap-3 border-b border-hairline py-2 last:border-b-0">
-      <span className="w-[150px] shrink-0 truncate font-mono text-label text-ink sm:w-[190px]">
+      <span className="w-[150px] shrink-0 font-mono text-label text-ink sm:w-[190px] sm:truncate">
         {row.name}
       </span>
       <span className="flex h-3 min-w-0 flex-1 items-center">
@@ -759,11 +759,11 @@ function Rute({ corridors }: { corridors: BajsRelocations["corridors"] }) {
             key={`${c.from}-${c.to}`}
             className="flex items-baseline gap-3 border-b border-hairline py-2 last:border-b-0"
           >
-            <span className="min-w-0 flex-1 truncate font-mono text-label text-ink">
+            <span className="min-w-0 flex-1 font-mono text-label text-ink sm:truncate">
               {c.from}
             </span>
             <IconArrowRight size={14} className="shrink-0 text-zg-blue" />
-            <span className="min-w-0 flex-1 truncate font-mono text-label text-ink">
+            <span className="min-w-0 flex-1 font-mono text-label text-ink sm:truncate">
               {c.to}
             </span>
             <span className="w-16 shrink-0 text-right font-mono text-label text-ink-muted tabular-nums">

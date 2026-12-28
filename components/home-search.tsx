@@ -14,6 +14,7 @@ import { PlatformLabel } from "@/components/platform-label"
 import { responseJson } from "@/lib/json"
 import { norm } from "@/lib/normalize"
 import { STOP_ALIASES } from "@/lib/stop-aliases"
+import { useEarlyInput } from "@/lib/use-early-input"
 
 /**
  * Homepage search over lines + stops (Paper "Home v1.1 — Imenik") plus
@@ -146,11 +147,12 @@ function search(index: SearchIndex, rawQuery: string): Array<Result> {
 
 // ── Address lookup (baked DGU index, /api/adrese) ─────────────────────────────
 
-async function geocode(query: string): Promise<Array<Result>> {
+/** Null when the lookup itself failed, which is not the same as no matches. */
+async function geocode(query: string): Promise<Array<Result> | null> {
   try {
     const res = await fetch(`/api/adrese?${new URLSearchParams({ q: query })}`)
     if (!res.ok) {
-      return []
+      return null
     }
     const data = await responseJson<{ hits?: Array<AdresaHit> }>(res)
     return (data.hits ?? []).slice(0, ADDR_SLOTS).map((h) => ({
@@ -161,18 +163,77 @@ async function geocode(query: string): Promise<Array<Result>> {
       chip: h.kind,
     }))
   } catch {
-    return []
+    return null
   }
+}
+
+type Notice = "failed" | "none"
+
+const NOTICE: Record<Notice, string> = {
+  failed: "Pretraga se nije učitala. Provjeri vezu pa pokušaj ponovno.",
+  none: "Nema takve adrese, linije ni stanice.",
+}
+
+/** Sits where the suggestions would, so it moves nothing on the page. */
+function SearchNotice({ notice }: { notice: Notice | null }) {
+  return (
+    <div role="status" className="relative">
+      {notice && (
+        <p className="absolute inset-x-0 top-0 z-40 border-2 border-t-0 border-ink bg-white px-4 py-3 font-heros text-body text-ink-2">
+          {NOTICE[notice]}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** On a phone the keyboard takes the lower half of the screen; the field moves
+ * to the top so the suggestions open in the half that stays visible. */
+function makeRoomForResults(input: HTMLInputElement) {
+  if (window.matchMedia("(max-width: 639px)").matches) {
+    input.parentElement?.scrollIntoView({ block: "start" })
+  }
+}
+
+/** The line/stop index, fetched on demand. */
+function useSearchIndex() {
+  // Memoized in-flight fetch: keystrokes that land mid-load await the same
+  // promise. A failed fetch resolves null and forgets itself, so the next
+  // keystroke or submit tries again.
+  const indexPromiseRef = useRef<Promise<SearchIndex | null> | null>(null)
+  const indexRef = useRef<SearchIndex | null>(null)
+
+  const loadIndex = () => {
+    indexPromiseRef.current ??= fetch("/api/search-index")
+      .then((res) => (res.ok ? responseJson<SearchIndexPayload>(res) : null))
+      .then((data) => (indexRef.current = data && buildIndex(data)))
+      .catch(() => null)
+      .then((index) => {
+        if (!index) {
+          indexPromiseRef.current = null
+        }
+        return index
+      })
+    return indexPromiseRef.current
+  }
+
+  return { indexRef, loadIndex }
+}
+
+/** Keeps the previous array when the keys are unchanged so extra keystrokes
+ * that don't narrow the list skip the popup re-render entirely. */
+function keepIfSame(prev: Array<Result>, next: Array<Result>): Array<Result> {
+  return prev.length === next.length &&
+    prev.every((r, i) => r.href === next[i].href)
+    ? prev
+    : next
 }
 
 /** All search state + sources behind one hook so the component stays JSX. */
 function useHomeSearch() {
-  // Memoized in-flight fetch: keystrokes that land mid-load await the same
-  // promise; a failed fetch resolves null and search degrades to the
-  // brzi-linkovi chips below (no error UI).
-  const indexPromiseRef = useRef<Promise<SearchIndex | null> | null>(null)
-  const indexRef = useRef<SearchIndex | null>(null)
+  const { indexRef, loadIndex } = useSearchIndex()
   const [results, setResults] = useState<Array<Result>>([])
+  const [notice, setNotice] = useState<Notice | null>(null)
   // Split sources so async address hits merge under whatever the local index
   // produced for the SAME query (queryRef guards staleness on both paths).
   const queryRef = useRef("")
@@ -186,24 +247,21 @@ function useHomeSearch() {
   const addrInFlight = useRef(false)
   const addrQueued = useRef<string | null>(null)
 
-  const loadIndex = () => {
-    indexPromiseRef.current ??= fetch("/api/search-index")
-      .then((res) => (res.ok ? responseJson<SearchIndexPayload>(res) : null))
-      .then((data) => (indexRef.current = data && buildIndex(data)))
-      .catch(() => null)
-    return indexPromiseRef.current
-  }
-
-  // Keep the previous array when the keys are unchanged so extra keystrokes
-  // that don't narrow the list skip the popup re-render entirely.
   const applyResults = () => {
     const next = [...localRef.current, ...addrRef.current]
-    setResults((prev) =>
-      prev.length === next.length &&
-      prev.every((r, i) => r.href === next[i].href)
-        ? prev
-        : next
-    )
+    setResults((prev) => keepIfSame(prev, next))
+  }
+
+  /** Says "no matches" only once every source has answered. */
+  const noteIfEmpty = () => {
+    if (
+      queryRef.current.trim() &&
+      indexRef.current &&
+      !addrInFlight.current &&
+      localRef.current.length + addrRef.current.length === 0
+    ) {
+      setNotice((prev) => prev ?? "none")
+    }
   }
 
   const fetchAddrs = (q: string) => {
@@ -211,14 +269,18 @@ function useHomeSearch() {
     void geocode(q).then((addrs) => {
       addrInFlight.current = false
       if (queryRef.current.trim() === q) {
-        addrRef.current = addrs
+        addrRef.current = addrs ?? []
         applyResults()
+        if (!addrs) {
+          setNotice("failed")
+        }
       }
       const queued = addrQueued.current
       addrQueued.current = null
       if (queued && queued !== q) {
         fetchAddrs(queued)
       }
+      noteIfEmpty()
     })
   }
 
@@ -228,6 +290,7 @@ function useHomeSearch() {
       addrRef.current = []
     }
     queryRef.current = value
+    setNotice(null)
     const applyLocal = (idx: SearchIndex) => {
       if (queryRef.current !== value) {
         return
@@ -243,12 +306,20 @@ function useHomeSearch() {
     // order, so the latest keystroke's results land last.
     else {
       applyResults()
-      void loadIndex().then((idx) => idx && applyLocal(idx))
+      void loadIndex().then((idx) => {
+        if (idx) {
+          applyLocal(idx)
+          noteIfEmpty()
+        } else if (queryRef.current === value && q) {
+          setNotice("failed")
+        }
+      })
     }
 
     // Addresses: text-ish queries only (digits are line lookups).
     if (/^\d+$/u.test(q) || q.length < ADDR_MIN_CHARS) {
       addrQueued.current = null
+      noteIfEmpty()
       return
     }
     if (addrInFlight.current) {
@@ -258,7 +329,13 @@ function useHomeSearch() {
     }
   }
 
-  return { results, runSearch, loadIndex }
+  return {
+    results,
+    notice: results.length > 0 ? null : notice,
+    runSearch,
+    retry: () => runSearch(queryRef.current),
+    loadIndex,
+  }
 }
 
 /** One suggestion row — always a plain link (stop/line page or /adresa). */
@@ -275,29 +352,60 @@ function renderResult(r: Result) {
       {r.broj ? (
         <LineBadge broj={r.broj} />
       ) : (
-        <span className="flex h-6 shrink-0 items-center border border-hairline-strong px-1.5 font-mono text-label text-ink-2">
+        <span className="flex min-h-6 shrink-0 items-center border border-hairline-strong px-1.5 font-mono text-label text-ink-2">
           {r.chip ?? "stanica"}
         </span>
       )}
       {r.direction ? (
         <PlatformLabel name={r.label} direction={r.direction} kvart={r.meta} />
       ) : (
-        <span className="min-w-0 truncate font-heros text-body text-ink">
-          {r.label}
-        </span>
-      )}
-      {!r.direction && r.meta && (
-        <span className="ml-auto shrink-0 font-mono text-label text-ink-faint">
-          {r.meta}
+        <span className="flex min-w-0 grow flex-wrap items-baseline justify-between gap-x-3">
+          <span className="font-heros text-body text-ink">{r.label}</span>
+          {r.meta && (
+            <span className="font-mono text-label text-ink-faint">
+              {r.meta}
+            </span>
+          )}
         </span>
       )}
     </Autocomplete.Item>
   )
 }
 
+/** The field's text, including any typed before the page finished loading. */
+function useSearchText(runSearch: (value: string) => void) {
+  const [value, setValue] = useState("")
+  const type = (next: string) => {
+    setValue(next)
+    runSearch(next)
+  }
+  const inputRef = useRef<HTMLInputElement>(null)
+  useEarlyInput(inputRef, (early) => {
+    if (early) {
+      type(early)
+    }
+  })
+  return { inputRef, value, type }
+}
+
+function Suggestions() {
+  return (
+    <Autocomplete.Portal>
+      <Autocomplete.Positioner className="z-50 w-(--anchor-width) data-[empty]:hidden">
+        {/* The flush border merge assumes the popup sits below the input;
+              when collision avoidance flips it above, swap the trimmed edge. */}
+        <Autocomplete.Popup className="max-h-(--available-height) overflow-y-auto border-2 border-t-0 border-ink bg-white data-[side=top]:border-t-2 data-[side=top]:border-b-0">
+          <Autocomplete.List>{renderResult}</Autocomplete.List>
+        </Autocomplete.Popup>
+      </Autocomplete.Positioner>
+    </Autocomplete.Portal>
+  )
+}
+
 export function HomeSearch() {
   const router = useRouter()
-  const { results, runSearch, loadIndex } = useHomeSearch()
+  const { results, notice, runSearch, retry, loadIndex } = useHomeSearch()
+  const { inputRef, value, type } = useSearchText(runSearch)
   // Base UI auto-highlights on keystrokes only; address rows that arrive
   // async (geocode fetch) can leave the list with NO highlight, making
   // Enter a no-op. Track the highlight so Enter can fall back to the top row.
@@ -306,6 +414,9 @@ export function HomeSearch() {
   /** Top-result action shared by the traži button and the Enter fallback. */
   const goTop = () => {
     if (results.length === 0) {
+      if (notice === "failed") {
+        retry()
+      }
       return false
     }
     router.push(results[0].href)
@@ -317,7 +428,8 @@ export function HomeSearch() {
       items={results}
       mode="none"
       autoHighlight
-      onValueChange={runSearch}
+      value={value}
+      onValueChange={type}
       onItemHighlighted={(item) => {
         highlightedRef.current = item
       }}
@@ -327,7 +439,7 @@ export function HomeSearch() {
       <Autocomplete.InputGroup
         onPointerEnter={() => void loadIndex()}
         onTouchStart={() => void loadIndex()}
-        className="flex h-14 w-full items-center gap-3.5 border-2 border-ink bg-white pl-4"
+        className="flex min-h-14 w-full scroll-mt-4 items-center gap-3.5 border-2 border-ink bg-white pl-4"
       >
         <IconMagnifyingGlass
           size={16}
@@ -335,8 +447,12 @@ export function HomeSearch() {
           aria-hidden
         />
         <Autocomplete.Input
+          ref={inputRef}
           type="search"
-          onFocus={() => void loadIndex()}
+          onFocus={(e) => {
+            void loadIndex()
+            makeRoomForResults(e.currentTarget)
+          }}
           onKeyDown={(e) => {
             if (
               e.key !== "Enter" ||
@@ -351,7 +467,7 @@ export function HomeSearch() {
           }}
           placeholder="Upiši adresu, liniju ili stanicu, npr. Savska cesta 25 ili 107"
           aria-label="Pretraži adrese, linije i stanice"
-          className="h-full w-full min-w-0 bg-transparent font-heros text-body text-ink outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
+          className="w-full min-w-0 self-stretch bg-transparent font-heros text-body text-ink outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
         />
         {/* Paper "Traži gumb · varijanta d": flush blue square, arrow only.
             Enter already activates the auto-highlighted result; the button
@@ -371,15 +487,8 @@ export function HomeSearch() {
           <IconArrowRight size={16} aria-hidden />
         </button>
       </Autocomplete.InputGroup>
-      <Autocomplete.Portal>
-        <Autocomplete.Positioner className="z-50 w-(--anchor-width) data-[empty]:hidden">
-          {/* The flush border merge assumes the popup sits below the input;
-              when collision avoidance flips it above, swap the trimmed edge. */}
-          <Autocomplete.Popup className="max-h-(--available-height) overflow-y-auto border-2 border-t-0 border-ink bg-white data-[side=top]:border-t-2 data-[side=top]:border-b-0">
-            <Autocomplete.List>{renderResult}</Autocomplete.List>
-          </Autocomplete.Popup>
-        </Autocomplete.Positioner>
-      </Autocomplete.Portal>
+      <SearchNotice notice={notice} />
+      <Suggestions />
     </Autocomplete.Root>
   )
 }

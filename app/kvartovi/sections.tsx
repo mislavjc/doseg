@@ -119,7 +119,7 @@ export function Scorecard({ data }: { data: KvartData }) {
                 <span style={{ width: `${b.score}%`, backgroundColor: fill }} />
               </span>
               <span
-                className={`w-8 shrink-0 text-right font-mono text-body ${self ? "text-ink" : "text-ink-muted"}`}
+                className={`min-w-8 shrink-0 text-right font-mono text-body ${self ? "text-ink" : "text-ink-muted"}`}
               >
                 {b.score}
               </span>
@@ -218,7 +218,7 @@ export function IzvanSpice({ data }: { data: KvartData }) {
             <span className="flex h-[18px] flex-1 bg-surface">
               <span className="bg-zg-blue" style={{ width: `${pct}%` }} />
             </span>
-            <span className="w-9 shrink-0 text-right font-mono text-body text-ink">
+            <span className="min-w-9 shrink-0 text-right font-mono text-body text-ink">
               {pct}
             </span>
           </div>

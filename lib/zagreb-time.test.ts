@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { formatTime, secondsOfDay } from "./zagreb-time"
+import { formatTime, secondsOfDay, zagrebTimeToday } from "./zagreb-time"
 
 // ---------------------------------------------------------------------------
 // zagreb-time helpers — pin real instants to avoid DST surprises
@@ -54,6 +54,30 @@ describe("formatTime()", () => {
     vi.setSystemTime(Date.UTC(2025, 0, 15, 5, 0, 0))
     const result = formatTime()
     expect(result).toMatch(/^\d{2}:\d{2}$/u)
+    vi.useRealTimers()
+  })
+})
+
+describe("zagrebTimeToday()", () => {
+  // Under any device timezone: the result is an instant, not a local time.
+  it.each([
+    ["winter", WINTER_UTC_MS, "8:00", "2025-01-15T07:00:00.000Z"],
+    ["summer", SUMMER_UTC_MS, "08:00", "2025-07-15T06:00:00.000Z"],
+    [
+      "just after midnight in Zagreb, still yesterday in UTC",
+      Date.UTC(2025, 0, 14, 23, 30),
+      "00:15",
+      "2025-01-14T23:15:00.000Z",
+    ],
+    [
+      "the morning the clocks go forward",
+      Date.UTC(2025, 2, 30, 6, 0),
+      "03:30",
+      "2025-03-30T01:30:00.000Z",
+    ],
+  ])("%s", (_, now, time, expected) => {
+    vi.setSystemTime(now)
+    expect(zagrebTimeToday(time).toISOString()).toBe(expected)
     vi.useRealTimers()
   })
 })

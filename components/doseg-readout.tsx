@@ -68,7 +68,7 @@ function GaugeRow({
       <div className="flex min-w-0 flex-1 items-center gap-[7px]">
         <Lollipop pct={pct} meters={meters} accent={accent} />
         {meta && (
-          <span className="min-w-0 truncate font-mono text-label text-ink-faint">
+          <span className="min-w-0 font-mono text-label text-ink-faint">
             · {meta}
           </span>
         )}
@@ -155,11 +155,11 @@ export function LineTable({
           className="flex items-center gap-3 border-b border-hairline py-2.5 first:border-t"
         >
           <LineBadge broj={l.broj} mode={l.mode} href={`/linije/${l.broj}`} />
-          <span className="min-w-0 truncate font-mono text-label text-ink">
+          <span className="min-w-0 font-mono text-label text-ink">
             {l.headsign ? `smjer ${l.headsign}` : "oba smjera"}
           </span>
           <span className="h-3 min-w-3 flex-1 border-b border-dotted border-hairline-strong" />
-          <span className="shrink-0 font-mono text-label text-ink">
+          <span className="max-w-3/5 shrink-0 text-right font-mono text-label text-ink">
             {i === 0
               ? `svakih ~${Math.round(l.peakMin)} min u špici`
               : `~${Math.round(l.peakMin)} min`}

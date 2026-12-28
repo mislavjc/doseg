@@ -89,12 +89,12 @@
   /* Two physical sizes (16px Heros prose / 12px Mono labels); hierarchy from
      weight + colour + line-height. Values match the Paper source exactly. */
   --text-head: 16px; /* bold headings / hooks — pair with font-bold */
-  --text-head--line-height: 22px;
+  --text-head--line-height: calc(22 / 16); /* unitless: enlarged text keeps its leading */
   --text-head--letter-spacing: -0.01em;
   --text-body: 16px; /* regular prose */
-  --text-body--line-height: 24px;
+  --text-body--line-height: calc(24 / 16);
   --text-label: 12px; /* Geist Mono labels / eyebrows / data cells */
-  --text-label--line-height: 16px;
+  --text-label--line-height: calc(16 / 12);
   /* Editorial colours → utilities (text-ink, bg-zg-blue, border-hairline, …) */
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);

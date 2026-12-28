@@ -45,6 +45,12 @@ const nextConfig = {
         destination: "/stanice/remete",
         permanent: true,
       })),
+      // Renamed in ZET's November 2026 feed; same stops, same coordinates.
+      ...["sesvete-izlaz", "sesvete-ukrcaj"].map((slug) => ({
+        source: `/stanice/${slug}-sesvete`,
+        destination: `/stanice/${slug}`,
+        permanent: true,
+      })),
       {
         source: "/",
         has: [{ type: "query", key: "lat" }],
@@ -61,6 +67,10 @@ const nextConfig = {
   },
   rewrites() {
     return [
+      // iPhones and crawlers ask for these addresses without reading the page.
+      ...["/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"].map(
+        (source) => ({ source, destination: "/apple-icon.png" })
+      ),
       {
         source: "/api/isochrone",
         destination: `${process.env.ISOCHRONE_URL || "http://localhost:3002"}/api/isochrone`,

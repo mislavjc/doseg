@@ -10,25 +10,25 @@ handle here costs the next agent a debugging round.
 
 ## Pages
 
-| Feature                                            | File                                     | Tier                        |
-| -------------------------------------------------- | ---------------------------------------- | --------------------------- |
-| Isochrone map: reach, route, layers                | [karta-isochrone.md](karta-isochrone.md) | full                        |
-| Homepage imenik: search + directory                | [home-imenik.md](home-imenik.md)         | static                      |
-| Line pages: `/linije` + `/linije/[broj]`           | [linije.md](linije.md)                   | static                      |
-| Stop pages: `/stanice` + `/stanice/[slug]`         | [stanice.md](stanice.md)                 | static                      |
-| Kvart scorecards: `/kvartovi` + `/kvartovi/[slug]` | [kvartovi.md](kvartovi.md)               | static                      |
-| Editorial statistics: `/statistika` + `/podaci`    | [statistika.md](statistika.md)           | static + full for RT charts |
-| Address pages: `/adresa/[slug]`                    | [adresa.md](adresa.md)                   | static                      |
-| Bike-share: `/bajs`                                | [bajs.md](bajs.md)                       | full, plus real RT history  |
-| Changelog: `/promjene`                             | [promjene.md](promjene.md)               | static                      |
-| Schematic tram map: `/karta-tramvaja`              | [karta-tramvaja.md](karta-tramvaja.md)   | static                      |
-| About and method: `/o-projektu`                    | [o-projektu.md](o-projektu.md)           | static                      |
-| Error pages: 404 and 500                           | [error-pages.md](error-pages.md)         | static                      |
+| Feature | File | Tier |
+|---|---|---|
+| Isochrone map: reach, route, layers | [karta-isochrone.md](karta-isochrone.md) | full |
+| Homepage imenik: search + directory | [home-imenik.md](home-imenik.md) | static |
+| Line pages: `/linije` + `/linije/[broj]` | [linije.md](linije.md) | static |
+| Stop pages: `/stanice` + `/stanice/[slug]` | [stanice.md](stanice.md) | static |
+| Kvart scorecards: `/kvartovi` + `/kvartovi/[slug]` | [kvartovi.md](kvartovi.md) | static |
+| Editorial statistics: `/statistika` + `/podaci` | [statistika.md](statistika.md) | static + full for RT charts |
+| Address pages: `/adresa/[slug]` | [adresa.md](adresa.md) | static |
+| Bike-share: `/bajs` | [bajs.md](bajs.md) | full, plus real RT history |
+| Changelog: `/promjene` | [promjene.md](promjene.md) | static |
+| Schematic tram map: `/karta-tramvaja` | [karta-tramvaja.md](karta-tramvaja.md) | static |
+| About and method: `/o-projektu` | [o-projektu.md](o-projektu.md) | static |
+| Error pages: 404 and 500 | [error-pages.md](error-pages.md) | static |
 
 ## Machine-facing
 
-| Feature                                      | File                             | Tier   |
-| -------------------------------------------- | -------------------------------- | ------ |
+| Feature | File | Tier |
+|---|---|---|
 | OG cards, JSON-LD, llms.txt, sitemap, robots | [metadata-og.md](metadata-og.md) | static |
 
 ## Not mapped

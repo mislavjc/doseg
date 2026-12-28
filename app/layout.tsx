@@ -3,6 +3,7 @@ import { geistMono, heros } from "@/app/fonts/root"
 import { JsonLd } from "@/app/statistika/editorial/json-ld"
 import { PlausibleProvider } from "@/components/plausible-provider"
 import { Agentation } from "@/components/agentation"
+import { ScriptRecovery } from "@/components/script-recovery"
 import { color } from "@/lib/design-tokens"
 import SwrProvider from "@/lib/swr-config"
 
@@ -56,6 +57,9 @@ export default function RootLayout({
       lang="hr"
       className={`antialiased ${geistMono.variable} ${heros.variable} font-sans`}
     >
+      <head>
+        <ScriptRecovery />
+      </head>
       <body>
         <JsonLd data={websiteJsonLd} />
         <PlausibleProvider />

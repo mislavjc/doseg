@@ -9,6 +9,9 @@ const config: KnipConfig = {
     "scripts/proto/*.ts",
     // Loaded by e2e/serve.ts through NODE_OPTIONS=--import, which knip cannot follow.
     "e2e/upstream/preload.ts",
+    // Bundled by scripts/lib/early-script.ts, by path.
+    "app/linije/early/show.tsx",
+    "app/linije/early/jsx-runtime.ts",
     // Named by its wrangler.jsonc.
     "workers/zet-relay/index.ts",
   ],
@@ -16,7 +19,10 @@ const config: KnipConfig = {
   includeEntryExports: true,
   treatConfigHintsAsErrors: true,
   // ts-rs writes one export per Rust type the server can return; the barrel mirrors the crate, not what TS imports today.
-  ignoreIssues: { "lib/generated/**": ["exports", "types"] },
+  ignoreIssues: {
+    "lib/generated/**": ["exports", "types"],
+    "app/linije/early/*": ["exports", "duplicates"],
+  },
   // portless is the dev-proxy CLI installed globally on dev machines (bun run dev), never a dependency.
   ignoreBinaries: ["portless"],
   compilers: {

@@ -11,6 +11,7 @@ import type { ReactNode } from "react"
 
 import { kvartSlug } from "@/lib/kvart-slug"
 
+import { chosenStop, STOP_PARAM, stopKey } from "./stop-choice"
 import { stopBoard } from "./stop-times"
 import type { LineCalls, StopBoard } from "./stop-times"
 import { useClock } from "./use-clock"
@@ -42,22 +43,6 @@ export function useMyStop(): MyStop {
   return value
 }
 
-/** A line without a single trip in the feed has nothing to show at a stop. */
-export function canPickStop({ stopTimes }: LineCalls): boolean {
-  return stopTimes.patterns.length > 0
-}
-
-const PARAM = "stanica"
-
-// Storage throws when the browser blocks it; the page then just forgets.
-function remembered(key: string): string | null {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
 function remember(key: string, slug: string | null) {
   try {
     if (slug === null) {
@@ -73,9 +58,9 @@ function remember(key: string, slug: string | null) {
 function showInAddress(slug: string | null) {
   const url = new URL(window.location.href)
   if (slug === null) {
-    url.searchParams.delete(PARAM)
+    url.searchParams.delete(STOP_PARAM)
   } else {
-    url.searchParams.set(PARAM, slug)
+    url.searchParams.set(STOP_PARAM, slug)
   }
   // "odaberi s popisa" leaves its anchor behind; a shared link must open on
   // the departures, not on the list.
@@ -107,18 +92,11 @@ export function MyStopProvider({
   line: LineCalls
   children: ReactNode
 }) {
-  const key = `doseg:stanica:${broj}`
+  const key = stopKey(broj)
   const clock = useClock()
   const stop = useSyncExternalStore(
     subscribe,
-    () => {
-      const named = (slug: string | null) =>
-        canPickStop(line)
-          ? line.stopTimes.stops.find((name) => kvartSlug(name) === slug)
-          : undefined
-      const shared = new URLSearchParams(window.location.search).get(PARAM)
-      return named(shared) ?? named(remembered(key)) ?? null
-    },
+    () => chosenStop(broj, line),
     () => null
   )
   // A remembered stop goes into the address too, ready to share.

@@ -53,6 +53,30 @@ for (const path of IMAGES) {
   })
 }
 
+for (const [path, type] of [
+  ["/favicon.ico", "image/x-icon"],
+  ["/apple-touch-icon.png", "image/png"],
+  ["/apple-touch-icon-precomposed.png", "image/png"],
+] as const) {
+  test(`${path} is an icon`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status()).toBe(200)
+    expect(response.headers()["content-type"]).toBe(type)
+  })
+}
+
+for (const slug of ["sesvete-izlaz", "sesvete-ukrcaj"]) {
+  test(`renamed stop ${slug}-sesvete redirects to its page`, async ({
+    request,
+  }) => {
+    const response = await request.get(`/stanice/${slug}-sesvete`, {
+      maxRedirects: 0,
+    })
+    expect(response.status()).toBe(308)
+    expect(response.headers().location).toBe(`/stanice/${slug}`)
+  })
+}
+
 test("/?lat= redirects to /karta", async ({ request }) => {
   const response = await request.get("/?lat=45.8131&lon=15.9775", {
     maxRedirects: 0,

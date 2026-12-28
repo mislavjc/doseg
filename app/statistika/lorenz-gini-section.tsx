@@ -327,9 +327,7 @@ function GiniInterpretation({ giniData }: { giniData: GiniData }) {
       BAJS bike-sharing blago{" "}
       {giniData.giniDiff > 0 ? "pogor\u0161ava" : "pobolj\u0161ava"} jednakost
       (Gini {giniData.giniDiff > 0 ? "+" : ""}
-      {fmtHR(giniData.giniDiff, 3)}) jer su stanice koncentrirane u već dobro
-      povezanim kvartovima. Proširenje mreže prema rubnim kvartovima moglo bi
-      smanjiti nejednakost.
+      {fmtHR(giniData.giniDiff, 3)}).
     </p>
   )
 }

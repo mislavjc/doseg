@@ -1,3 +1,4 @@
+from datetime import timedelta
 import json
 import os
 from pathlib import Path
@@ -53,6 +54,12 @@ class LiveDataTests(unittest.TestCase):
     def test_other_breaches_are_still_reported(self):
         found = problems({**health(None, fallback=True, runwayDays=None), "status": "bad"}, "28", "28")
         self.assertEqual(len(found), 4)
+
+    def test_a_service_day_older_than_yesterday_alerts(self):
+        today = datetime.now(ZAGREB).date()
+        for late in range(5):
+            found = problems(health(12, serviceDate=str(today - timedelta(days=late))), "0", "28")
+            self.assertEqual(len(found), late > 1, late)
 
     def run_script(self, body, zet):
         with tempfile.NamedTemporaryFile() as output:

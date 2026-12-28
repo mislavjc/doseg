@@ -4,6 +4,8 @@ health, deploys and timetable publishing never read the live-data fields."""
 import json
 import os
 import sys
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 STALE = 3600
 STARTUP = 600
@@ -30,6 +32,10 @@ def live_data(health, zet, relay):
 def problems(health, zet, relay):
     feed = health["feed"]
     found = []
+    # The daily refresh moves the service day around midday, so yesterday's is normal until then.
+    today = datetime.now(ZoneInfo("Europe/Zagreb")).date()
+    if date.fromisoformat(feed["serviceDate"]) < today - timedelta(days=1):
+        found.append(f"routing still uses the timetable of {feed['serviceDate']}, so the daily refresh is not running")
     if health["status"] != "ok":
         found.append(f"status={health['status']}")
     if feed["fallback"]:

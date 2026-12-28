@@ -36,23 +36,32 @@ export async function settle(page: Page) {
   page.on("requestfinished", untrack)
   page.on("requestfailed", untrack)
   await page.evaluate(async () => {
-    // A viewport per step. Lazy images and MountWhenNear only see positions
-    // that the browser rendered, and a loaded runner drops frames, so each stop
-    // waits for an observer of its own: all of them report in the same frame.
+    // A viewport per step and two frames per stop: an IntersectionObserver
+    // only sees positions that survive into a rendered frame, and a loaded
+    // runner drops frames. Missing one leaves a MountWhenNear unmounted.
     const step = window.innerHeight
     for (let y = 0; y < document.body.scrollHeight; y += step) {
       window.scrollTo(0, y)
       // oxlint-disable-next-line no-await-in-loop -- each stop must render before the next
       await new Promise<void>((resolve) => {
-        const observer = new IntersectionObserver(() => {
-          observer.disconnect()
+        requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             resolve()
           })
         })
-        observer.observe(document.body)
       })
     }
+  })
+  // A busy runner can hydrate a section after the pass above went by it, or
+  // drop the frame that would have noticed it: go back for each one left.
+  await page.waitForFunction(() => {
+    const left = [...document.querySelectorAll("[data-waiting-to-mount]")].find(
+      (el) => el.checkVisibility()
+    )
+    left?.scrollIntoView({ block: "center" })
+    return !left
+  })
+  await page.evaluate(async () => {
     window.scrollTo(0, 0)
     await document.fonts.ready
   })
@@ -65,9 +74,14 @@ export async function settle(page: Page) {
   page.off("request", track)
   page.off("requestfinished", untrack)
   page.off("requestfailed", untrack)
-  await page.waitForFunction(() =>
-    [...document.images].every((img) => img.complete)
-  )
+  await page.waitForFunction(() => {
+    const left = [...document.images].filter((img) => !img.complete)
+    // A lazy image the pass above missed would never start on its own.
+    for (const img of left) {
+      img.loading = "eager"
+    }
+    return left.length === 0
+  })
 }
 
 type Rgb = [number, number, number]

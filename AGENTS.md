@@ -46,6 +46,12 @@ The Central icon package's preinstall license check wants
   written to `data/poi-photos.json` (keyed by OSM id, joined at runtime in
   `lib/overpass.ts`). ~25 notable POIs today. Re-run when the POI set
   changes and commit; it hits live APIs so it is never part of `build`.
+- **Hospitals on kvart and address pages** come from `data/hospitals.json`, kept
+  by hand with a source per entry, not from OSM's `amenity=hospital`, which also
+  covers private, children's and prison hospitals. A new hospital in
+  `data/poi-snapshot.json` fails `lib/hospitals.test.ts` until it is checked and
+  added. The scorer times the trip from each kvart to the `general` ones
+  (`hospitalTrips` in `data/district-scores-*.json`).
 - **Line pages show the next departures before React loads**: an inline script
   bundled from the same components, `app/linije/early/`. After changing
   anything `early/show.tsx` imports, run `bun scripts/build-early-departures.ts`

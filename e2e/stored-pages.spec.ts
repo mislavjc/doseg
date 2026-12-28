@@ -302,11 +302,9 @@ for (const path of [
   test(`${path} opens again as it was`, async ({ page, site, problems }) => {
     await visitOnce(page, site.url + path)
     await hydrated(page)
-    // /karta prints the server's clock and React corrects it, stored or not.
-    const usual = new Set(problems.splice(0))
     await page.goto(site.url + path)
     await hydrated(page)
     await expect(page.locator("template[data-timetable-cut]")).toHaveCount(1)
-    expect(new Set(problems)).toEqual(usual)
+    expect(problems).toEqual([])
   })
 }

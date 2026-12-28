@@ -1,5 +1,6 @@
 import { join } from "node:path"
 import { getDataDir } from "@/lib/data-dir"
+import { cityScore } from "@/lib/district-scores"
 import { fmtHR } from "@/lib/format"
 import { readJsonCached } from "@/lib/page-data"
 import type {
@@ -115,6 +116,38 @@ function weightedPctChange(
   return baseW > 0 ? Math.round(((compW - baseW) / baseW) * 100) : 0
 }
 
+/** Citywide reach gained by adding trains to tram and bus, in percent. */
+export function cityTrainBoost(data: ScoreData): number {
+  return weightedPctChange(
+    data.districts,
+    (d) => d.avgReachableCells,
+    (d) => d.trainAvgReachableCells
+  )
+}
+
+/** How many times farther the best kvart reaches ("5,3"), cut rather than
+ *  rounded so the gap is never overstated. */
+export function reachRatio(best: DistrictScore, worst: DistrictScore): string {
+  return worst.avgReachableCells > 0
+    ? fmtHR(
+        Math.floor((best.avgReachableCells / worst.avgReachableCells) * 10) /
+          10,
+        1
+      )
+    : "∞"
+}
+
+const meanScore = (list: Array<DistrictScore>) =>
+  Math.round(list.reduce((s, d) => s + d.score, 0) / Math.max(list.length, 1))
+
+/** Mean score of the kvarts with and without a tram. */
+export function tramScores(districts: Array<DistrictScore>) {
+  return {
+    withTram: meanScore(districts.filter((d) => d.tramLines.length > 0)),
+    without: meanScore(districts.filter((d) => d.tramLines.length === 0)),
+  }
+}
+
 export function computeBaseInsights(data: ScoreData) {
   const totalPop = data.districts.reduce((s, d) => s + (d.population ?? 0), 0)
   const poorDistricts = data.districts.filter((d) => d.score < 25)
@@ -162,10 +195,7 @@ export function computeBaseInsights(data: ScoreData) {
       : emptyDistrict
   const bestPct = pct(best.avgReachableCells, data.totalGridCells)
   const worstPct = pct(worst.avgReachableCells, data.totalGridCells)
-  const ratio =
-    worst.avgReachableCells > 0
-      ? Math.round(best.avgReachableCells / worst.avgReachableCells)
-      : Infinity
+  const ratio = reachRatio(best, worst)
   const generatedLabel = new Date(data.generatedAt).toLocaleDateString(
     "hr-HR",
     { day: "numeric", month: "long", year: "numeric" }
@@ -176,12 +206,7 @@ export function computeBaseInsights(data: ScoreData) {
     0
   )
   const cityAvg = weightedSum / Math.max(data.totalSamplePoints, 1)
-  const cityWeightedScore = Math.round(
-    totalPop > 0
-      ? data.districts.reduce((s, d) => s + d.score * (d.population ?? 0), 0) /
-          totalPop
-      : 0
-  )
+  const cityWeightedScore = cityScore(data.districts)
   return {
     totalPop,
     poorDistricts,
@@ -396,6 +421,7 @@ export function computeLineSpeedInsights(data: ScoreData) {
     tramLineCount,
     busLineCount,
     trainLineCount,
+    trainBoost: cityTrainBoost(data),
     avgTramCoverage,
     avgBusCoverage,
   }
@@ -430,6 +456,7 @@ export function computeScatterData(data: ScoreData) {
   return {
     densityData,
     maxDensity,
+    tramScores: tramScores(data.districts),
     scatterSesvete,
     scatterDonjiGrad,
     scatterNovizg,
@@ -666,11 +693,14 @@ export const districtAbbrev = new Map<string, string>(
 
 export interface WeekendItem {
   name: string
-  weekdayScore: number
-  weekendScore: number
+  /** Share of the city reached, as printed: "3". */
+  weekdayPct: string
+  weekendPct: string
   change: number
-  population: number
 }
+
+const changePct = (from: number, to: number) =>
+  Math.round(((to - from) / from) * 1000) / 10
 
 export function computeWeekendData(
   data: ScoreData,
@@ -679,35 +709,30 @@ export function computeWeekendData(
   if (!saturdayData) {
     return { weekendComparison: null, cityWeekendChange: 0 }
   }
-  const items: Array<WeekendItem> = data.districts.map((wd) => {
+  // Reach, not score: each day's scores are relative to that day's best kvart,
+  // so comparing them hides whatever the best kvart loses too.
+  let weekdayTotal = 0
+  let weekendTotal = 0
+  const items: Array<WeekendItem> = data.districts.flatMap((wd) => {
     const sat = saturdayData.districts.find((sd) => sd.name === wd.name)
-    const weekdayScore = wd.score
-    const weekendScore = sat?.score ?? 0
-    const change =
-      weekdayScore > 0
-        ? ((weekendScore - weekdayScore) / weekdayScore) * 100
-        : 0
+    if (!sat || wd.avgReachableCells === 0) {
+      return []
+    }
+    weekdayTotal += wd.avgReachableCells * (wd.population ?? 0)
+    weekendTotal += sat.avgReachableCells * (wd.population ?? 0)
     return {
       name: wd.name,
-      weekdayScore,
-      weekendScore,
-      change: Math.round(change * 10) / 10,
-      population: wd.population ?? 0,
+      weekdayPct: fmtHR((wd.avgReachableCells / data.totalGridCells) * 100, 1),
+      weekendPct: fmtHR(
+        (sat.avgReachableCells / saturdayData.totalGridCells) * 100,
+        1
+      ),
+      change: changePct(wd.avgReachableCells, sat.avgReachableCells),
     }
   })
   items.sort((a, b) => b.change - a.change)
-  let wdWeighted = 0
-  let weWeighted = 0
-  let totalP = 0
-  for (const p of items) {
-    wdWeighted += p.weekdayScore * p.population
-    weWeighted += p.weekendScore * p.population
-    totalP += p.population
-  }
   const cityWeekendChange =
-    totalP > 0 && wdWeighted > 0
-      ? Math.round(((weWeighted - wdWeighted) / wdWeighted) * 1000) / 10
-      : 0
+    weekdayTotal > 0 ? changePct(weekdayTotal, weekendTotal) : 0
   return { weekendComparison: items, cityWeekendChange }
 }
 

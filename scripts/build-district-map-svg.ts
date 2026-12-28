@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import type { FeatureCollection, Geometry, Position } from "geojson"
+import { loadScores } from "../lib/district-scores"
 import { readJson } from "./lib/json"
 
 const DATA_DIR = process.env.DATA_DIR || join(process.cwd(), "data")
@@ -66,7 +67,7 @@ function pct(cells: number, total: number): string {
   return Math.round(p).toString()
 }
 
-function enrichGeoJSON(
+export function enrichGeoJSON(
   geojson: DistrictCollection,
   data: ScoreData
 ): DistrictCollection {
@@ -429,7 +430,7 @@ function buildDistrictEmblems(geojson: DistrictCollection) {
   return emblems
 }
 
-function buildDistrictMapSvg(geojson: DistrictCollection): string {
+export function buildDistrictMapSvg(geojson: DistrictCollection): string {
   const shapes = buildDistrictShapes(geojson)
 
   const districtsMarkup = shapes
@@ -466,7 +467,6 @@ ${districtsMarkup}
 }
 
 function main() {
-  const scorePath = join(DATA_DIR, "district-scores.json")
   const geojsonPath = join(DATA_DIR, "districts.geojson")
 
   if (!existsSync(geojsonPath)) {
@@ -481,12 +481,12 @@ function main() {
   writeFileSync(EMBLEM_OUTPUT_PATH, JSON.stringify(emblems))
   console.log(`Wrote ${EMBLEM_OUTPUT_PATH}`)
 
-  if (!existsSync(scorePath)) {
+  const scoreData = loadScores()
+  if (!scoreData) {
     console.warn("Skipping district SVG build: missing score data")
     return
   }
 
-  const scoreData = readJson<ScoreData>(scorePath)
   const enrichedGeojson = enrichGeoJSON(rawGeojson, scoreData)
 
   const svg = buildDistrictMapSvg(enrichedGeojson)
@@ -494,4 +494,6 @@ function main() {
   console.log(`Wrote ${MAP_OUTPUT_PATH}`)
 }
 
-main()
+if (import.meta.main) {
+  main()
+}

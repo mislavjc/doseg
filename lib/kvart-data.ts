@@ -10,9 +10,12 @@ import {
 import type { DistrictScore } from "@/app/statistika/stat-data"
 import { getDataDir } from "@/lib/data-dir"
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
+import { cityScore } from "@/lib/district-scores"
 import { districtContains, loadDistricts } from "@/lib/district-at"
 import type { DistrictFeature } from "@/lib/district-at"
 import { fastDistKm } from "@/lib/geo"
+import { generalHospitals, hospitalForKvart } from "@/lib/hospitals"
+import type { KvartHospital } from "@/lib/hospitals"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadLineIndex, readHeroMeta } from "@/lib/line-data"
 import type { LineHeroMeta } from "@/lib/line-data"
@@ -103,6 +106,7 @@ export interface KvartData {
   within30: number
   lines: Array<KvartLine>
   poi: Array<PoiCat>
+  hospital: KvartHospital | null
   promjene: Array<KvartPromjena>
   bars: Array<ScoreBar>
   cityAvgScore: number
@@ -118,7 +122,8 @@ export interface Poi {
   lon: number
   category: string
 }
-/** Baked OSM POI snapshot (schools/parks/hospitals) — shared with /adresa. */
+/** Baked OSM POI snapshot, shared with /adresa. Hospitals come from
+ *  lib/hospitals instead: the snapshot includes private and children's ones. */
 export function loadPois(): Array<Poi> {
   return (
     readJsonCached<{ pois: Array<Poi> }>(
@@ -143,7 +148,7 @@ function loadPromjene(): Array<PromjenaEntry> {
   )
 }
 
-// Only consider POIs within 4 km of the kvart for "nearest".
+// Only consider schools and parks within 4 km of the kvart for "nearest".
 const NEARBY_KM = 4
 
 function poiInDistrict(
@@ -290,9 +295,7 @@ function loadKvartImpl(slug: string): KvartData | null {
   }
 
   const all = scores.districts
-  const cityAvgScore = Math.round(
-    all.reduce((s, x) => s + x.score, 0) / all.length
-  )
+  const cityAvgScore = cityScore(all)
   const bars = buildBars(all, d, cityAvgScore)
 
   const { commute, within30 } = buildCommute(d.name)
@@ -309,10 +312,20 @@ function loadKvartImpl(slug: string): KvartData | null {
 
   // POI in the kvart (point-in-polygon) + nearest by straight-line distance
   const geo = loadDistricts().find((f) => f.properties.name === d.name)
-  const pois = loadPois()
+  const pois = [
+    ...loadPois().filter((p) => p.category !== "hospital"),
+    ...generalHospitals().map((h) => ({
+      name: h.name,
+      lat: h.lat,
+      lon: h.lon,
+      category: "hospital",
+    })),
+  ]
+  const hospital = hospitalForKvart(d.hospitalTrips ?? [])
   const poi = poiInDistrict(geo, pois)
   for (const c of poi) {
-    const near = nearestPoi(d.bestPoint, pois, c.key)
+    const near =
+      c.key === "hospital" ? hospital : nearestPoi(d.bestPoint, pois, c.key)
     c.nearestName = near?.name ?? null
     c.nearestKm = near?.km ?? null
   }
@@ -335,9 +348,7 @@ function loadKvartImpl(slug: string): KvartData | null {
       max: d.maxReachableCells,
       avg: d.avgReachableCells,
     },
-    eveningPctOfPeak: d.avgReachableCells
-      ? Math.round((d.eveningAvgReachableCells / d.avgReachableCells) * 100)
-      : 100,
+    eveningPctOfPeak: 100 - d.peakOffpeakDrop,
     weekendRetentionPct,
     weekdayHeadwayMin: d.medianHeadwayMin,
     weekendHeadwayMin: satD?.medianHeadwayMin ?? null,
@@ -355,6 +366,7 @@ function loadKvartImpl(slug: string): KvartData | null {
     within30,
     lines,
     poi,
+    hospital,
     promjene,
     bars,
     cityAvgScore,
@@ -402,9 +414,7 @@ export function loadKvartBoard(): KvartBoard | null {
     }))
   return {
     rows,
-    cityAvgScore: Math.round(
-      s.districts.reduce((x, d) => x + d.score, 0) / s.districts.length
-    ),
+    cityAvgScore: cityScore(s.districts),
     cityDesertPct: s.cityDesertPct,
     best: rows[0],
     worst: rows[rows.length - 1],

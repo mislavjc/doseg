@@ -31,6 +31,7 @@ export type { BajsStationFlowResponse } from "./BajsStationFlowResponse"
 export type { BestPoint } from "./BestPoint"
 export type { District } from "./District"
 export type { DistrictScoresOutput } from "./DistrictScoresOutput"
+export type { HospitalTrip } from "./HospitalTrip"
 
 // Route stats types (data/route-stats.json)
 export type { MultimodalConnections } from "./MultimodalConnections"

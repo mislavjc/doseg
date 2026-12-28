@@ -6,6 +6,7 @@ import { CestaPitanja, faqJsonLd } from "@/app/statistika/editorial/faq"
 import { Footer } from "@/app/statistika/editorial/footer"
 import { JsonLd, breadcrumbJsonLd } from "@/app/statistika/editorial/json-ld"
 import { EditorialShell, Section } from "@/app/statistika/editorial/primitives"
+import { AfterFirstPaint } from "@/components/after-first-paint"
 import { pseoMetadata } from "@/lib/pseo-metadata"
 import {
   loadStopData,
@@ -88,40 +89,42 @@ export default async function StanicaPage({
         <Naslov data={data} />
       </Section>
 
-      <Section width="article" className="pb-0 sm:pb-0">
-        <Cinjenice data={data} />
-      </Section>
-
-      <Section id="linije" width="article" className="pb-0 sm:pb-0">
-        <LinijeKojeStaju data={data} />
-      </Section>
-
-      <Section id="doseg" width="article" className="pb-0 sm:pb-0">
-        <DosegOdavde data={data} />
-      </Section>
-
-      <Section width="article" className="pb-0 sm:pb-0">
-        <SusjedneStanice data={data} />
-      </Section>
-
-      {siblings.length > 0 && (
+      <AfterFirstPaint>
         <Section width="article" className="pb-0 sm:pb-0">
-          <IstoimeneStanice name={data.name} siblings={siblings} />
+          <Cinjenice data={data} />
         </Section>
-      )}
 
-      <Section width="article" className="pb-0 sm:pb-0">
-        <CestaPitanja items={faq} />
-      </Section>
+        <Section id="linije" width="article" className="pb-0 sm:pb-0">
+          <LinijeKojeStaju data={data} />
+        </Section>
 
-      <Section width="article" className="pb-6 sm:pb-8">
-        <PrevNext data={data} />
-        <div className="pt-12">
-          <Provenijencija date={index.generatedAt} />
-        </div>
-      </Section>
+        <Section id="doseg" width="article" className="pb-0 sm:pb-0">
+          <DosegOdavde data={data} />
+        </Section>
 
-      <Footer updated={index.generatedAt} />
+        <Section width="article" className="pb-0 sm:pb-0">
+          <SusjedneStanice data={data} />
+        </Section>
+
+        {siblings.length > 0 && (
+          <Section width="article" className="pb-0 sm:pb-0">
+            <IstoimeneStanice name={data.name} siblings={siblings} />
+          </Section>
+        )}
+
+        <Section width="article" className="pb-0 sm:pb-0">
+          <CestaPitanja items={faq} />
+        </Section>
+
+        <Section width="article" className="pb-6 sm:pb-8">
+          <PrevNext data={data} />
+          <div className="pt-12">
+            <Provenijencija date={index.generatedAt} />
+          </div>
+        </Section>
+
+        <Footer updated={index.generatedAt} />
+      </AfterFirstPaint>
     </EditorialShell>
   )
 }

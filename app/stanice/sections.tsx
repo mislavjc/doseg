@@ -11,6 +11,7 @@ import {
 } from "@/app/statistika/editorial/blocks"
 import type { FaqItem } from "@/app/statistika/editorial/faq"
 import { Body, Hook, PageTitle } from "@/app/statistika/editorial/primitives"
+import { TimetableCut } from "@/components/timetable-cut"
 import { fmtHR } from "@/lib/format"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
@@ -63,6 +64,7 @@ export function Naslov({ data }: { data: StopPageData }) {
         Stanica {data.name}
         {directions && `: ${directions}`}.
       </PageTitle>
+      <TimetableCut className="mt-5" />
       <Body className="mt-1 text-ink-muted">{subtitle(data)}</Body>
       <Body className="mt-5 max-w-[520px]">{introText(data)}</Body>
     </>

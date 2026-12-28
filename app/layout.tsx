@@ -3,6 +3,8 @@ import { geistMono, heros } from "@/app/fonts/root"
 import { JsonLd } from "@/app/statistika/editorial/json-ld"
 import { PlausibleProvider } from "@/components/plausible-provider"
 import { Agentation } from "@/components/agentation"
+import { PrefetchOnTouch } from "@/components/prefetch-on-touch"
+import { StoredPages } from "@/components/stored-pages"
 import { color } from "@/lib/design-tokens"
 import SwrProvider from "@/lib/swr-config"
 
@@ -59,6 +61,8 @@ export default function RootLayout({
       <body>
         <JsonLd data={websiteJsonLd} />
         <PlausibleProvider />
+        <StoredPages />
+        <PrefetchOnTouch />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-ground focus:outline-none"

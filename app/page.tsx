@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 
+import { AfterFirstPaint } from "@/components/after-first-paint"
+import { TimetableCut } from "@/components/timetable-cut"
 import { Footer } from "@/app/statistika/editorial/footer"
 import { EditorialShell } from "@/app/statistika/editorial/primitives"
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
@@ -86,28 +88,31 @@ export default function HomePage() {
 
       <KartaBanner />
 
-      <ImenikIntro />
-      <DesktopLineSection
-        eyebrow={`tramvaji · ${dayTrams.length} ${plural(dayTrams.length, "dnevna linija", "dnevne linije", "dnevnih linija")}`}
-        hook="Tramvajska mreža."
-        lines={topTrams}
-        moreLabel={`svih ${dayTrams.length} tramvajskih linija`}
-      />
-      <DesktopLineSection
-        eyebrow={`autobusi · ${buses.length} ${plural(buses.length, "linija", "linije", "linija")}`}
-        hook="Autobusna mreža."
-        lines={topBuses}
-        moreLabel={`svih ${buses.length} autobusnih linija`}
-      />
-      <MobileLineGroup total={index.lines.length} lines={mobileMix} />
+      <AfterFirstPaint>
+        <ImenikIntro />
+        <TimetableCut className="mx-auto max-w-[620px] px-4 pt-14 sm:px-8" />
+        <DesktopLineSection
+          eyebrow={`tramvaji · ${dayTrams.length} ${plural(dayTrams.length, "dnevna linija", "dnevne linije", "dnevnih linija")}`}
+          hook="Tramvajska mreža."
+          lines={topTrams}
+          moreLabel={`svih ${dayTrams.length} tramvajskih linija`}
+        />
+        <DesktopLineSection
+          eyebrow={`autobusi · ${buses.length} ${plural(buses.length, "linija", "linije", "linija")}`}
+          hook="Autobusna mreža."
+          lines={topBuses}
+          moreLabel={`svih ${buses.length} autobusnih linija`}
+        />
+        <MobileLineGroup total={index.lines.length} lines={mobileMix} />
 
-      <StaniceSection stopCount={stopCount} letters={letters} />
-      <MobileLedger stopCount={stopCount} />
+        <StaniceSection stopCount={stopCount} letters={letters} />
+        <MobileLedger stopCount={stopCount} />
 
-      <TrazenoSection stopSlugs={stopSlugs} />
-      <StatistikaTeaser />
+        <TrazenoSection stopSlugs={stopSlugs} />
+        <StatistikaTeaser />
 
-      <Footer updated={index.generatedAt} />
+        <Footer updated={index.generatedAt} />
+      </AfterFirstPaint>
     </EditorialShell>
   )
 }

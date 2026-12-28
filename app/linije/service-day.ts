@@ -2,6 +2,8 @@ import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import type { SpecialDays } from "@/lib/generated/SpecialDays"
+import { suspensionOn } from "@/lib/suspensions"
+import type { ShortTimetable, Suspension } from "@/lib/suspensions"
 
 /** One hour of departures. `ends` names the last stop of the trips, by minute,
  *  that do not run to the end of the line. */
@@ -17,11 +19,15 @@ export interface LineSchedule {
     variants: Array<Array<Array<TimetableRow>>>
   }
   feedDates: FeedDates
+  /** Days ZET has cancelled outside the feed; they win over it. */
+  suspensions?: Array<Suspension>
 }
 
 export type OrdinaryKey = keyof LineTimetable
 /** A table: one of the ordinary three, or an index into the variants. */
 export type TableKey = string
+/** The empty table of a suspended day. */
+const SUSPENDED: TableKey = "obustava"
 
 /** Calendar date `days` after an ISO date. */
 export function addDays(date: string, days: number): string {
@@ -43,8 +49,17 @@ function isOrdinary(key: TableKey): key is OrdinaryKey {
   return key === "radniDan" || key === "subota" || key === "nedjelja"
 }
 
+export function suspensionOf(
+  { suspensions = [] }: LineSchedule,
+  date: string | null
+): Suspension | undefined {
+  return suspensionOn(suspensions, date)
+}
+
 export function tableKeyOn(schedule: LineSchedule, date: string): TableKey {
-  return schedule.specialDays.dates[date] ?? ordinaryKey(date)
+  return suspensionOf(schedule, date)
+    ? SUSPENDED
+    : (schedule.specialDays.dates[date] ?? ordinaryKey(date))
 }
 
 /** Departures of one table, per direction. */
@@ -62,7 +77,10 @@ export function runs(rows: Array<Array<HourRow>>): boolean {
 }
 
 export function isSpecial(schedule: LineSchedule, date: string): boolean {
-  return date in schedule.specialDays.dates
+  return (
+    date in schedule.specialDays.dates ||
+    suspensionOf(schedule, date) !== undefined
+  )
 }
 
 const DAY_MONTH = new Intl.DateTimeFormat("hr-HR", {
@@ -83,7 +101,7 @@ export const WEEKDAY_ACC = [
   "petak",
   "subotu",
 ]
-const WEEKDAY_GEN = [
+export const WEEKDAY_GEN = [
   "nedjelje",
   "ponedjeljka",
   "utorka",
@@ -103,9 +121,56 @@ export function longDay(date: string): string {
   return `${WEEKDAY_NOM.format(new Date(`${date}T00:00:00Z`))} ${dayMonth(date)}`
 }
 
+/** Whether a line runs its Sunday timetable on `date`, the ordinary one or that
+ *  of the Sunday next to it: how ZET runs public holidays. Compares departures,
+ *  since equal tables share one key. */
+function runsLikeSunday(schedule: LineSchedule, date: string): boolean {
+  const departures = (key: TableKey) => JSON.stringify(tableRows(schedule, key))
+  const before = addDays(date, -weekdayOf(date))
+  const own = departures(tableKeyOn(schedule, date))
+  return [
+    "nedjelja",
+    tableKeyOn(schedule, before),
+    tableKeyOn(schedule, addDays(before, 7)),
+  ].some((key) => departures(key) === own)
+}
+
+/** "4: 30 45; 5: 00 15" as hour rows. */
+function printedRows(table: string): Array<TimetableRow> {
+  return table.split("; ").map((row) => {
+    const [hour, minutes] = row.split(": ")
+    return { hour: Number(hour), minutes: minutes.split(" ").map(Number) }
+  })
+}
+
+/** The schedule of a ZET timetable that stands in for the line's own. Its
+ *  Sunday table runs on the weekdays on which `line` runs like on Sunday. */
+export function shortSchedule(
+  { tables }: ShortTimetable,
+  line: LineSchedule
+): LineSchedule {
+  const feed = { ...line, suspensions: undefined }
+  return {
+    timetable: {
+      radniDan: tables.radniDan.map((table) => printedRows(table)),
+      subota: tables.subota.map((table) => printedRows(table)),
+      nedjelja: tables.nedjelja.map((table) => printedRows(table)),
+    },
+    specialDays: {
+      dates: Object.fromEntries(
+        Object.keys(line.specialDays.dates)
+          .filter((date) => weekdayOf(date) !== 0 && runsLikeSunday(feed, date))
+          .map((date) => [date, "nedjelja"])
+      ),
+      variants: [],
+    },
+    feedDates: line.feedDates,
+  }
+}
+
 /** Last date in a row on which `date`'s kind of day keeps running its table.
  *  Other kinds of day in between do not end it: a school holiday's weekday
- *  timetable carries on after the weekend. */
+ *  timetable carries on after the weekend, and after a public holiday. */
 function lastDateLike(schedule: LineSchedule, date: string): string {
   const key = tableKeyOn(schedule, date)
   let last = date
@@ -117,10 +182,11 @@ function lastDateLike(schedule: LineSchedule, date: string): string {
     if (ordinaryKey(next) !== ordinaryKey(date)) {
       continue
     }
-    if (tableKeyOn(schedule, next) !== key) {
+    if (tableKeyOn(schedule, next) === key) {
+      last = next
+    } else if (!isSpecial(schedule, next) || !runsLikeSunday(schedule, next)) {
       break
     }
-    last = next
   }
   return last
 }

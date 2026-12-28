@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import type { Suspension } from "@/lib/suspensions"
 import { cn } from "@/lib/utils"
 
 import {
@@ -12,10 +13,19 @@ import {
 import type { Now } from "./departures"
 import { useMyStop } from "./my-stop"
 import { EndsNote } from "./next-times"
-import { isSpecial, longDay, runs, tableKeyOn, tableRows } from "./service-day"
+import {
+  isSpecial,
+  longDay,
+  runs,
+  shortSchedule,
+  suspensionOf,
+  tableKeyOn,
+  tableRows,
+} from "./service-day"
 import type { LineSchedule, TableKey, TimetableRow } from "./service-day"
 import { SmjerToggle } from "./smjer-toggle"
 import { boardingLabel } from "./stop-times"
+import { SuspensionNote } from "./suspension-note"
 
 /**
  * Full timetable, one day type at a time (Paper "Linija 109 · moja stanica",
@@ -268,22 +278,26 @@ function useTimetable(lineSchedule: LineSchedule, terminals: Array<string>) {
   }
 }
 
-export function VozniRed({
-  schedule: lineSchedule,
-  terminals,
+/** One timetable with its tabs, per day type and direction. */
+function Timetable({
+  schedule,
+  heads,
+  toggles,
 }: {
   schedule: LineSchedule
-  /** Departure terminal display name per direction. */
-  terminals: Array<string>
+  /** Column heads, one per direction. */
+  heads: Array<string>
+  toggles: Array<string>
 }) {
   const { clock } = useMyStop()
-  const { schedule, heads, toggles } = useTimetable(lineSchedule, terminals)
   const now = clock ? currentNow(clock) : null
   const [dir, setDir] = useState(0)
   const [picked, setPicked] = useState<TableKey | null>(null)
   const activeDir = dir < heads.length ? dir : 0
   const groups = dayGroups(schedule, now)
-  const today = now && tableKeyOn(schedule, serviceDateAt(schedule, now))
+  const date = now && serviceDateAt(schedule, now)
+  const today = date === null ? null : tableKeyOn(schedule, date)
+  const suspension = suspensionOf(schedule, date)
   const active =
     [picked, today].find((key) => groups.some((g) => g.key === key)) ??
     groups[0].key
@@ -329,6 +343,8 @@ export function VozniRed({
                 )}
                 activeDir={activeDir}
               />
+            ) : suspension && date !== null && group.key === today ? (
+              <SuspensionNote suspension={suspension} date={date} />
             ) : (
               <p className="font-mono text-label text-ink-faint">
                 ne vozi {group.on}
@@ -345,5 +361,61 @@ export function VozniRed({
         )
       })}
     </div>
+  )
+}
+
+/** ZET's own timetables of a line it has shortened or split. */
+function ShortTimetables({
+  schedule,
+  suspension,
+  date,
+}: {
+  schedule: LineSchedule
+  suspension: Suspension
+  date: string
+}) {
+  return (
+    <div className="flex flex-col gap-10">
+      <SuspensionNote suspension={suspension} date={date} />
+      {suspension.partial?.timetables.map((timetable) => {
+        const { broj, ends } = timetable
+        const heads = ends.map(({ name }) => `s terminala ${name}`)
+        return (
+          <div key={broj}>
+            <h3 className="pb-3 font-heros text-head font-bold text-ink">
+              {`Linija ${broj}: ${ends.map(({ name }) => name).join(" - ")}`}
+            </h3>
+            <Timetable
+              schedule={shortSchedule(timetable, schedule)}
+              heads={heads}
+              toggles={heads}
+            />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function VozniRed({
+  schedule: lineSchedule,
+  terminals,
+}: {
+  schedule: LineSchedule
+  /** Departure terminal display name per direction. */
+  terminals: Array<string>
+}) {
+  const { clock } = useMyStop()
+  const { schedule, heads, toggles } = useTimetable(lineSchedule, terminals)
+  const date = clock && serviceDateAt(lineSchedule, currentNow(clock))
+  const suspension = suspensionOf(lineSchedule, date)
+  return suspension?.partial && date !== null ? (
+    <ShortTimetables
+      schedule={lineSchedule}
+      suspension={suspension}
+      date={date}
+    />
+  ) : (
+    <Timetable schedule={schedule} heads={heads} toggles={toggles} />
   )
 }

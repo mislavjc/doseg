@@ -9,6 +9,7 @@ import { useRef, useState } from "react"
 
 import type { AdresaHit } from "@/lib/adrese-search"
 import type { SearchIndexPayload } from "@/app/api/search-index/route"
+import { UnlessSuspended } from "@/app/linije/unless-suspended"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
 import { PlatformLabel } from "@/components/platform-label"
 import { responseJson } from "@/lib/json"
@@ -361,9 +362,9 @@ function renderResult(r: Result) {
       ) : (
         <span className="flex min-w-0 grow flex-wrap items-baseline justify-between gap-x-3">
           <span className="font-heros text-body text-ink">{r.label}</span>
-          {r.meta && (
+          {(r.meta ?? r.broj) !== null && (
             <span className="font-mono text-label text-ink-faint">
-              {r.meta}
+              <UnlessSuspended broj={r.broj ?? ""}>{r.meta}</UnlessSuspended>
             </span>
           )}
         </span>

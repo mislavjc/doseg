@@ -4,6 +4,7 @@ import { LineBadge } from "@/app/statistika/editorial/blocks"
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
 
 import { routeName } from "./copy"
+import { UnlessSuspended } from "./unless-suspended"
 
 /**
  * The canonical imenik row for a line (badge · terminals · dotted leader ·
@@ -32,7 +33,7 @@ export function LineRow({ line }: { line: LineIndexEntry }) {
         </span>
         <span className="h-3 min-w-3 flex-1 border-b border-dotted border-hairline-strong" />
         <span className="shrink-0 font-mono text-label text-ink-muted">
-          {rowFact(line)}
+          <UnlessSuspended broj={line.broj}>{rowFact(line)}</UnlessSuspended>
         </span>
       </Link>
     </li>

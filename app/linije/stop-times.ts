@@ -1,6 +1,7 @@
 import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { ServiceDates } from "@/lib/generated/ServiceDates"
 import type { StopTimes } from "@/lib/generated/StopTimes"
+import type { ShortTimetable, Suspension } from "@/lib/suspensions"
 
 import { addDays, ordinaryKey } from "./service-day"
 import type { LineSchedule, OrdinaryKey, TimetableRow } from "./service-day"
@@ -12,6 +13,7 @@ export interface LineCalls {
   directions: Array<{ headsign: string; end: string }>
   feedDates: FeedDates
   serviceDates: ServiceDates
+  suspensions?: Array<Suspension>
 }
 
 /** One way to board at a stop. `next` tells apart the calls of a line that
@@ -22,6 +24,7 @@ export interface Boarding {
 }
 
 export interface StopBoard {
+  stop: string
   boardings: Array<Boarding>
   /** Whether each direction ends here, leaves from here or passes elsewhere. */
   service: Array<"boards" | "ends" | "skips">
@@ -139,7 +142,7 @@ function tableOf(
 /** Sort the feed's days into the ordinary tables and the dates that differ. */
 function scheduleOf(
   tables: Array<Array<Array<TimetableRow>>>,
-  { stopTimes, feedDates, serviceDates }: LineCalls
+  { stopTimes, feedDates, serviceDates, suspensions }: LineCalls
 ): LineSchedule {
   const tableOn = (date: string) =>
     Number.parseInt(
@@ -186,6 +189,7 @@ function scheduleOf(
     },
     specialDays: { dates, variants: variants.map((v) => tables[v]) },
     feedDates,
+    ...(suspensions && { suspensions }),
   }
 }
 
@@ -210,6 +214,7 @@ export function stopBoard(line: LineCalls, name: string): StopBoard | null {
     }))
   })
   return {
+    stop: name,
     boardings,
     service: directions.map((_, dir) =>
       boardings.some((b) => b.dir === dir)
@@ -225,6 +230,48 @@ export function stopBoard(line: LineCalls, name: string): StopBoard | null {
       line
     ),
   }
+}
+
+/** What a rider finds at a stop of a shortened line: the ZET timetable and the
+ *  end of it that leaves from here, or a sentence in place of times. */
+export function shortenedAt(
+  { stopTimes: { stops, patterns } }: LineCalls,
+  { timetables, unserved }: NonNullable<Suspension["partial"]>,
+  dir: number,
+  stop: string
+): { timetable: ShortTimetable; end: number } | string {
+  const reached = !unserved.includes(stop)
+  const goesOn = patterns.some((packed) => {
+    const [d, calls] = keyed(packed)
+    const names = calls.map((call) => stops[call])
+    return (
+      d === dir &&
+      names
+        .slice(names.indexOf(stop) + 1)
+        .some((name) => name !== stop && !unserved.includes(name))
+    )
+  })
+  if (reached && !goesOn) {
+    return "ovdje je zadnja stanica"
+  }
+  for (const timetable of timetables) {
+    const end = timetable.ends.findIndex((e) => (e.stop ?? e.name) === stop)
+    if (end !== -1) {
+      return { timetable, end }
+    }
+  }
+  if (reached) {
+    return "staje ovdje, vremena samo s terminala"
+  }
+  const other = timetables.find((t) => t.stops?.includes(stop))
+  return other
+    ? `ovdje vozi ${other.broj}, vremena samo s terminala`
+    : "privremeno ne staje ovdje"
+}
+
+/** "128A · smjer Prevoj" */
+export function shortLabel({ broj, ends }: ShortTimetable, end: number) {
+  return `${broj} · smjer ${ends[1 - end].name}`
 }
 
 /** The boarding a rider gets at position `i` of a direction's stop list. */

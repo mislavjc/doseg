@@ -9,6 +9,7 @@ import { BodyMuted, Eyebrow, Hook } from "./primitives"
 export interface FaqItem {
   q: string
   a: string
+  className?: string
 }
 
 export function CestaPitanja({ items }: { items: Array<FaqItem> }) {
@@ -17,7 +18,7 @@ export function CestaPitanja({ items }: { items: Array<FaqItem> }) {
       <Eyebrow className="pb-2">česta pitanja</Eyebrow>
       <dl className="flex flex-col gap-7 pt-4">
         {items.map((item) => (
-          <div key={item.q}>
+          <div key={item.q} className={item.className}>
             <dt>
               <Hook as="h3">{item.q}</Hook>
             </dt>

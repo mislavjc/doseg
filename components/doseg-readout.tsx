@@ -1,4 +1,5 @@
 import { plural } from "@/app/linije/copy"
+import { UnlessSuspended } from "@/app/linije/unless-suspended"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
 import { Lollipop } from "@/app/statistika/editorial/pristup"
 import type { NearbyLine, NearbyStop } from "@/lib/doseg-at"
@@ -160,9 +161,11 @@ export function LineTable({
           </span>
           <span className="h-3 min-w-3 flex-1 border-b border-dotted border-hairline-strong" />
           <span className="max-w-3/5 shrink-0 text-right font-mono text-label text-ink">
-            {i === 0
-              ? `svakih ~${Math.round(l.peakMin)} min u špici`
-              : `~${Math.round(l.peakMin)} min`}
+            <UnlessSuspended broj={l.broj}>
+              {i === 0
+                ? `svakih ~${Math.round(l.peakMin)} min u špici`
+                : `~${Math.round(l.peakMin)} min`}
+            </UnlessSuspended>
           </span>
         </div>
       ))}

@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils"
 import { plural, routeName } from "./copy"
 import { directHit, findLines } from "./find-lines"
 import type { DirectoryLine, LineMatch } from "./find-lines"
+import { UnlessSuspended } from "./unless-suspended"
 
 /**
  * The /linije directory (Paper "Sve linije · imenik po broju"): one field for
@@ -74,9 +75,11 @@ function Row({ line, stop }: LineMatch) {
           )}
         </span>{" "}
         <span className="shrink-0 font-mono text-label text-ink-muted tabular-nums">
-          {count && `${count} `}
-          {wide && <span className="max-sm:sr-only">{wide} </span>}
-          {unit}
+          <UnlessSuspended broj={line.broj}>
+            {count && `${count} `}
+            {wide && <span className="max-sm:sr-only">{wide} </span>}
+            {unit}
+          </UnlessSuspended>
         </span>
       </Link>
     </li>

@@ -4,6 +4,7 @@ import type { TripRT } from "./gtfs-rt"
 import { decodePolyline } from "./polyline"
 import { KM_PER_DEG_LAT, fastDistKm } from "./geo"
 import { responseJson } from "./json"
+import { suspensionOn, suspensionsOf } from "./suspensions"
 import { modeSpeed } from "./transit"
 import type { TransitMode } from "./transit"
 
@@ -352,7 +353,12 @@ async function buildGraph(serviceDate?: string): Promise<TransitGraph> {
 
   for (const p of rawPatterns) {
     const points = p.patternGeometry?.points
-    if (!points || p.stops.length < 2) {
+    const suspended =
+      suspensionOn(
+        suspensionsOf(p.route?.shortName ?? ""),
+        serviceDate ?? null
+      ) !== undefined
+    if (!points || p.stops.length < 2 || suspended) {
       continue
     }
 

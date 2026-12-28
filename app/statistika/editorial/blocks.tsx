@@ -153,10 +153,12 @@ export function PillLink({
   href,
   children,
   muted = false,
+  className,
 }: {
   href?: string
   children: ReactNode
   muted?: boolean
+  className?: string
 }) {
   const base = "px-3.5 py-1.5 font-mono text-body leading-5 transition-colors"
   if (href && !muted) {
@@ -165,7 +167,8 @@ export function PillLink({
         href={href}
         className={cn(
           base,
-          "border border-zg-blue text-zg-blue hover:bg-zg-blue hover:text-white"
+          "border border-zg-blue text-zg-blue hover:bg-zg-blue hover:text-white",
+          className
         )}
       >
         {children}
@@ -184,12 +187,12 @@ export function PillLink({
 export function JumpLinks({
   links,
 }: {
-  links: Array<{ href: string; label: string }>
+  links: Array<{ href: string; label: string; className?: string }>
 }) {
   return (
     <nav aria-label="na ovoj stranici" className="flex flex-wrap gap-2 pt-6">
       {links.map((l) => (
-        <PillLink key={l.href} href={l.href}>
+        <PillLink key={l.href} href={l.href} className={l.className}>
           {l.label}
         </PillLink>
       ))}

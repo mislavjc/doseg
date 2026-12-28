@@ -292,7 +292,13 @@ test("switched off, it removes itself on the next visit", async ({
   expect(await page.evaluate(() => caches.keys())).toEqual([])
 })
 
-for (const path of ["/", "/linije", "/stanice/trg-bana-j-jelacica", "/karta"]) {
+for (const path of [
+  "/",
+  "/linije",
+  "/linije/128",
+  "/stanice/trg-bana-j-jelacica",
+  "/karta",
+]) {
   test(`${path} opens again as it was`, async ({ page, site, problems }) => {
     await visitOnce(page, site.url + path)
     await hydrated(page)

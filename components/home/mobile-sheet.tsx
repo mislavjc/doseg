@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   AnimatePresence,
   LazyMotion,
@@ -10,19 +10,18 @@ import {
 } from "motion/react"
 import { Drawer } from "vaul"
 import { IconChevronTop } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconChevronTop"
-import { IconLocation } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconLocation"
 
 import { NAV_LINKS, NavLink } from "@/app/statistika/editorial/site-nav"
 import { legLineColors } from "@/lib/mode-colors"
 import type { Itinerary } from "@/lib/otp"
 import {
   ErrorContent,
-  GeoButton,
   isRouteTooFar,
   JourneyStrip,
   LegList,
   LjestvicaRow,
   LoadingContent,
+  OutsideContent,
   MinutesRow,
   PoiList,
   ReachReadout,
@@ -45,6 +44,7 @@ import { BlueAction, Eyebrow, Hook, ReachRamp } from "./ui"
 // always clears the safe area without a calc() vaul can't parse.
 const ANSWER_BAR_PX = 56
 const SNAP_OPEN = 0.62
+const OPEN_BODY_HEIGHT = `calc(${SNAP_OPEN * 100}dvh - ${ANSWER_BAR_PX}px)`
 
 function peekSnap(): string {
   if (typeof document === "undefined") {
@@ -63,25 +63,30 @@ function peekSnap(): string {
  * instead of a top bar, so the map keeps its space. */
 function SheetNav() {
   return (
-    <nav className="mt-3.5 flex flex-wrap gap-x-[18px] gap-y-2.5 border-t border-hairline pt-4">
+    <nav className="mt-3.5 flex flex-wrap gap-x-[18px] border-t border-hairline pt-1">
       {NAV_LINKS.map((l) => (
-        <NavLink key={l.href} label={l.label} href={l.href} active={false} />
+        <NavLink
+          key={l.href}
+          label={l.label}
+          href={l.href}
+          active={false}
+          className="flex min-h-11 items-center"
+        />
       ))}
     </nav>
   )
 }
 
-function EmptyPeek({ onUseMyLocation }: { onUseMyLocation: () => void }) {
+function EmptyPeek() {
   return (
     <>
       <Eyebrow>doseg · zagreb</Eyebrow>
       <div className="flex flex-col gap-[5px]">
-        <Hook>Klikni bilo gdje na karti</Hook>
-        <p className="font-heros text-body leading-[22px] text-ink-muted">
-          vidiš dokle stigneš za 30 minuta
+        <Hook>Koliko grada ti je nadohvat za pola sata?</Hook>
+        <p className="font-heros text-body text-ink-muted">
+          Odaberi polazište, a karta oboji sve što stigneš za 30 minuta.
         </p>
       </div>
-      <GeoButton onUse={onUseMyLocation} />
       <ReachRamp rightLabel="30 min daleko" />
     </>
   )
@@ -159,20 +164,25 @@ function SheetBody({
   departedAt,
   onBackToReach,
   onRetry,
-  onUseMyLocation,
   open,
 }: PanelContentProps & { open: boolean }) {
   const mode = panel.mode
   return (
+    // Collapsed, the body sits below the screen: inert keeps focus out of it.
+    // Open, the drawer still runs past the bottom edge, so the scroller is cut
+    // to the visible part; otherwise its last rows could never be reached.
     <div
-      className={`flex min-h-0 flex-1 flex-col px-5 pb-6 ${
+      inert={!open}
+      style={{ maxHeight: open ? OPEN_BODY_HEIGHT : undefined }}
+      className={`flex min-h-0 flex-1 flex-col px-5 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] ${
         open ? "edge-fade overflow-y-auto" : "overflow-hidden"
       }`}
     >
       {/* keyed by mode → enter cross-fade on state change (spec §10) */}
       <div key={mode} className="panel-swap flex min-h-0 flex-col gap-[14px]">
-        {mode === "empty" && <EmptyPeek onUseMyLocation={onUseMyLocation} />}
+        {mode === "empty" && <EmptyPeek />}
         {mode === "loading" && <LoadingContent />}
+        {mode === "outside" && <OutsideContent />}
         {(mode === "error" || mode === "route-error") && (
           <ErrorContent route={mode === "route-error"} onRetry={onRetry} />
         )}
@@ -207,8 +217,9 @@ function SheetBody({
 // One-line bar copy for the muted, non-reach modes. AnswerBar only falls here
 // for a route when it is too far (normal routes render via MiniRoute).
 const BAR_LINE: Record<Exclude<PanelState["mode"], "reach">, string> = {
-  empty: "Klikni kartu da vidiš doseg",
+  empty: "ili dodirni bilo gdje na karti",
   loading: "računam doseg…",
+  outside: "Izvan karte dosega",
   error: "Greška pri izračunu",
   "route-loading": "tražim rutu…",
   "route-error": "Greška pri izračunu rute",
@@ -278,9 +289,7 @@ function MiniRoute({
 
 /**
  * The 56px resting bar: a one-line answer that rides the top of the sheet.
- * Tapping the line or the chevron toggles open/closed; in the empty state the
- * right slot is a one-tap location button instead of the chevron (sibling
- * buttons, never nested, so the markup stays valid).
+ * Tapping anywhere on it toggles open/closed.
  */
 function AnswerBar({
   panel,
@@ -288,20 +297,21 @@ function AnswerBar({
   stats,
   open,
   onToggle,
-  onUseMyLocation,
+  toggleRef,
 }: {
   panel: PanelState
   minutes: number
   stats: ReachStats | null
   open: boolean
   onToggle: () => void
-  onUseMyLocation: () => void
+  toggleRef: React.RefObject<HTMLButtonElement | null>
 }) {
   return (
     <div className="relative w-full shrink-0" style={{ height: ANSWER_BAR_PX }}>
       <span className="absolute top-2 left-1/2 h-1 w-[38px] -translate-x-1/2 bg-ink-faint" />
       <div className="flex h-full items-center gap-3 px-5">
         <button
+          ref={toggleRef}
           type="button"
           onClick={onToggle}
           aria-label={open ? "Sakrij detalje dosega" : "Prikaži detalje dosega"}
@@ -320,33 +330,21 @@ function AnswerBar({
               </span>
             )}
           </div>
-          {panel.mode !== "empty" && (
-            <IconChevronTop
-              size={16}
-              aria-hidden
-              className={`shrink-0 text-ink-faint transition-transform duration-200 ease-[var(--ease-out-strong)] ${
-                open ? "rotate-180" : ""
-              }`}
-            />
-          )}
+          <IconChevronTop
+            size={16}
+            aria-hidden
+            className={`shrink-0 text-ink-faint transition-transform duration-200 ease-[var(--ease-out-strong)] ${
+              open ? "rotate-180" : ""
+            }`}
+          />
         </button>
-        {panel.mode === "empty" && (
-          <button
-            type="button"
-            aria-label="Koristi moju lokaciju"
-            onClick={onUseMyLocation}
-            className="shrink-0 border border-hairline-strong p-2 transition-transform duration-150 ease-out active:scale-[0.97]"
-          >
-            <IconLocation size={16} className="text-zg-blue" />
-          </button>
-        )}
       </div>
     </div>
   )
 }
 
 export function MobileSheet(props: PanelContentProps) {
-  const { panel, minutes, stats, onUseMyLocation } = props
+  const { panel, minutes, stats } = props
   const [peekPx] = useState(peekSnap)
   const [snaps] = useState<Array<number | string>>(() => [peekPx, SNAP_OPEN])
   const mode = panel.mode
@@ -371,11 +369,30 @@ export function MobileSheet(props: PanelContentProps) {
 
   const open = snap === SNAP_OPEN
 
+  // Collapsing (by drag, or "Natrag na doseg" unmounting itself) strands focus
+  // that was inside the body; hand it back to the bar.
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(open)
+  useEffect(() => {
+    const focused = document.activeElement
+    if (
+      wasOpen.current &&
+      !open &&
+      (!focused || focused === document.body || focused.closest("[inert]"))
+    ) {
+      toggleRef.current?.focus({ preventScroll: true })
+    }
+    wasOpen.current = open
+  }, [open])
+
   return (
     <LazyMotion features={domAnimation}>
       <Drawer.Root
         open
         modal={false}
+        // The sheet has no fields: left on, typing an address lifts it over the
+        // suggestions by the height of the keyboard.
+        repositionInputs={false}
         dismissible={false}
         snapPoints={snaps}
         activeSnapPoint={snap}
@@ -394,7 +411,7 @@ export function MobileSheet(props: PanelContentProps) {
                 stats={stats}
                 open={open}
                 onToggle={() => setSnap(open ? peekPx : SNAP_OPEN)}
-                onUseMyLocation={onUseMyLocation}
+                toggleRef={toggleRef}
               />
               <SheetBody {...props} open={open} />
             </div>

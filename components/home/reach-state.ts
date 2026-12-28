@@ -7,22 +7,13 @@ import { plural } from "@/app/linije/copy"
 
 export type LatLon = { lat: number; lon: number }
 
-/** Browser geolocation → callback with the point. No-op on denial/absence
- * (we never auto-prompt; this only fires from an explicit user action). */
-export function requestMyLocation(onLocate: (p: LatLon) => void): void {
-  navigator.geolocation?.getCurrentPosition(
-    (pos) => onLocate({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-    () => {},
-    { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }
-  )
-}
-
 /** Panel state machine — docs/map-redesign-spec.md §3. */
 export type PanelState =
   | { mode: "empty" }
   | { mode: "loading"; origin: LatLon }
   | { mode: "error"; origin: LatLon }
   | { mode: "reach"; origin: LatLon }
+  | { mode: "outside"; origin: LatLon }
   | { mode: "route-loading"; origin: LatLon; dest: LatLon }
   | { mode: "route-error"; origin: LatLon; dest: LatLon }
   | { mode: "route"; origin: LatLon; dest: LatLon; itinerary: Itinerary }

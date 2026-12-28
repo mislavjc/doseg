@@ -73,9 +73,13 @@ function ColumnItem({ item }: { item: Item }) {
   )
 }
 
+/** Two columns on a phone, one when enlarged text no longer fits in half. */
+const COLUMN =
+  "flex grow basis-[calc(50%_-_1.25rem)] flex-col gap-1.5 sm:grow-0 sm:basis-auto"
+
 function FooterColumn({ label, items }: Column) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={COLUMN}>
       <MonoLabel className="text-ink">{label}</MonoLabel>
       <div className="flex flex-col items-start">
         {items.map((item) => (
@@ -98,11 +102,11 @@ export function Footer({ updated }: { updated: string }) {
     <footer>
       <Section width="wide" className="pb-10">
         <div className="flex flex-col gap-7">
-          <div className="grid grid-cols-2 gap-x-10 gap-y-7 sm:flex sm:gap-16">
+          <div className="flex flex-wrap gap-x-10 gap-y-7 sm:gap-16">
             {COLUMNS.map((c) => (
               <FooterColumn key={c.label} {...c} />
             ))}
-            <div className="flex flex-col gap-1.5">
+            <div className={COLUMN}>
               <MonoLabel className="text-ink">ažurirano</MonoLabel>
               <MonoLabel className="leading-5">
                 {formatUpdated(updated)}

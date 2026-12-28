@@ -333,7 +333,7 @@ function RouteSelector({
         id="punctuality-route"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-w-[80px] cursor-pointer appearance-none border-0 bg-transparent py-2 pr-8 pl-1 font-mono text-label text-ink focus-visible:ring-2 focus-visible:ring-zg-blue focus-visible:outline-none sm:min-w-[100px]"
+        className="min-w-[80px] cursor-pointer appearance-none border-0 bg-transparent py-2 pr-8 pl-1 font-mono text-body text-ink focus-visible:ring-2 focus-visible:ring-zg-blue focus-visible:outline-none sm:min-w-[100px] sm:text-label"
       >
         {ROUTE_GROUPS.map(({ mode, label }) => {
           const group = routes.filter((r) => r.mode === mode)

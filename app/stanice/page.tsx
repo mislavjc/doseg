@@ -51,7 +51,7 @@ function StopRow({
     <li>
       <Link
         href={`/stanice/${stop.slug}`}
-        className="group flex items-baseline justify-between gap-3 border-b border-hairline py-2"
+        className="group flex items-baseline justify-between gap-3 border-b border-hairline py-3 sm:py-2"
       >
         {direction ? (
           <PlatformLabel
@@ -60,8 +60,8 @@ function StopRow({
             kvart={stop.kvart}
           />
         ) : (
-          <span className="flex min-w-0 items-baseline gap-2">
-            <span className="truncate font-heros text-body leading-5 text-ink transition-colors group-hover:text-zg-blue">
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <span className="font-heros text-body leading-5 text-ink transition-colors group-hover:text-zg-blue">
               {stop.name}
             </span>
             {stop.kvart && (
@@ -92,7 +92,7 @@ function LetterBlock({
   return (
     <div id={letterId(letter)} className="scroll-mt-24 pt-8 first:pt-0">
       <div className="flex items-center gap-3">
-        <span className="flex size-7 shrink-0 items-center justify-center border border-hairline-strong font-heros text-head leading-none font-bold text-zg-blue">
+        <span className="flex min-h-7 min-w-7 shrink-0 items-center justify-center border border-hairline-strong font-heros text-head leading-none font-bold text-zg-blue">
           {letter}
         </span>
         <span className="h-px flex-1 bg-hairline-strong" />

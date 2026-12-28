@@ -14,6 +14,8 @@ import { resolveAdresaSlug } from "@/lib/adresa"
 import { loadScores, reachKm2 } from "@/lib/district-scores"
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
 import { HomeSearch } from "@/components/home-search"
+import { RecentPages } from "@/components/recent-pages"
+import { RESERVE_RECENTS } from "@/lib/recent-pages"
 
 import { plural } from "./linije/copy"
 import { LineRow } from "./linije/line-row"
@@ -100,36 +102,45 @@ export function SearchBlock({ stopSlugs }: { stopSlugs: Set<string> }) {
   return (
     <Section width="article" className="pt-8 pb-0 sm:pt-10 sm:pb-0">
       <HomeSearch />
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-label text-ink-muted">probaj:</span>
-        {QUICK_ADDRESSES.map((a) => (
-          <Link
-            key={a.slug}
-            href={`/adresa/${a.slug}`}
-            rel="nofollow"
-            className="flex h-6 items-center border border-hairline-strong px-2 font-mono text-label text-ink transition-colors hover:border-zg-blue hover:text-zg-blue"
-          >
-            {a.label}
-          </Link>
-        ))}
-        {QUICK_STOPS.flatMap((s) =>
-          stopSlugs.has(s.slug)
-            ? [
-                <Link
-                  key={s.slug}
-                  href={`/stanice/${s.slug}`}
-                  className="flex h-6 items-center border border-hairline-strong px-2 font-mono text-label text-ink transition-colors hover:border-zg-blue hover:text-zg-blue"
-                >
-                  {s.label}
-                </Link>,
-              ]
-            : []
-        )}
-        {QUICK_LINES.map((broj) => (
-          <LineBadge key={broj} broj={broj} href={`/linije/${broj}`} />
-        ))}
-      </div>
+      <RecentPages>
+        <Examples stopSlugs={stopSlugs} />
+      </RecentPages>
+      <script dangerouslySetInnerHTML={{ __html: RESERVE_RECENTS }} />
     </Section>
+  )
+}
+
+function Examples({ stopSlugs }: { stopSlugs: Set<string> }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="font-mono text-label text-ink-muted">probaj:</span>
+      {QUICK_ADDRESSES.map((a) => (
+        <Link
+          key={a.slug}
+          href={`/adresa/${a.slug}`}
+          rel="nofollow"
+          className="flex min-h-6 items-center border border-hairline-strong px-2 font-mono text-label text-ink transition-colors hover:border-zg-blue hover:text-zg-blue"
+        >
+          {a.label}
+        </Link>
+      ))}
+      {QUICK_STOPS.flatMap((s) =>
+        stopSlugs.has(s.slug)
+          ? [
+              <Link
+                key={s.slug}
+                href={`/stanice/${s.slug}`}
+                className="flex min-h-6 items-center border border-hairline-strong px-2 font-mono text-label text-ink transition-colors hover:border-zg-blue hover:text-zg-blue"
+              >
+                {s.label}
+              </Link>,
+            ]
+          : []
+      )}
+      {QUICK_LINES.map((broj) => (
+        <LineBadge key={broj} broj={broj} href={`/linije/${broj}`} />
+      ))}
+    </div>
   )
 }
 
@@ -213,7 +224,7 @@ export function MobileLineGroup({
     <Section width="article" className="pb-0 sm:hidden">
       <div className="flex items-baseline justify-between gap-3 border-b border-hairline pb-2">
         <Eyebrow>linije · {total}</Eyebrow>
-        <Link href="/linije">
+        <Link href="/linije" className="-my-3.5 -ml-6 py-3.5 pl-6">
           <ArrowLabel>sve</ArrowLabel>
         </Link>
       </div>
@@ -370,7 +381,7 @@ export function KartaBanner() {
               <Link
                 href={probaHref}
                 rel="nofollow"
-                className="relative z-10 flex h-6 items-center border border-hairline-strong px-2 font-mono text-label text-ink transition-colors hover:border-zg-blue hover:text-zg-blue"
+                className="relative z-10 flex min-h-6 items-center border border-hairline-strong px-2 font-mono text-label text-ink transition-colors hover:border-zg-blue hover:text-zg-blue"
               >
                 Savska cesta 25
               </Link>

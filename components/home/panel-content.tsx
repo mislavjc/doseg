@@ -15,6 +15,7 @@ import { POI_CATEGORIES } from "@/lib/poi"
 import type { MapPoiCategory } from "@/lib/poi"
 import { deShout, formatClock, transfersLabel } from "./reach-state"
 import type { DistrictContext, PanelState } from "./reach-state"
+import type { MyLocation } from "./use-my-location"
 import {
   BikeIcon,
   BlueLink,
@@ -54,24 +55,74 @@ export type PanelContentProps = {
   departedAt: Date | null
   onBackToReach: () => void
   onRetry: () => void
-  onUseMyLocation: () => void
+  location: MyLocation
 }
 
-/** Empty-state shortcut: set the origin from the browser's geolocation —
- * surfaces the "Moja lokacija" action at the moment of intent (spec: never
- * auto-prompt). */
-export function GeoButton({ onUse }: { onUse: () => void }) {
+const LOCATION_NOTE = {
+  denied:
+    "Preglednik ne dijeli lokaciju s doseg.hr. Dopusti je u postavkama ili upiši adresu.",
+  unavailable:
+    "Ne mogu pronaći tvoju lokaciju. Pokušaj ponovno ili upiši adresu.",
+  outside: "Izvan si područja koje doseg pokriva. Upiši adresu u Zagrebu.",
+} as const
+
+/** Why the location could not be used, and what to do instead. */
+export function LocationNote({ status }: { status: MyLocation["status"] }) {
+  return (
+    <div role="status">
+      {status !== "idle" && status !== "locating" && (
+        <p className="border border-t-0 border-hairline-strong px-3.5 py-3 font-heros text-body text-ink-2">
+          {LOCATION_NOTE[status]}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Starts from the browser's location, only ever on a tap. The solid variant is
+ * the phone's first action; the sidebar keeps the outline one. */
+export function GeoButton({
+  location,
+  solid = false,
+}: {
+  location: MyLocation
+  solid?: boolean
+}) {
+  const locating = location.status === "locating"
   return (
     <button
       type="button"
-      onClick={onUse}
-      className="flex shrink-0 items-center gap-2.5 self-start border border-hairline-strong px-3.5 py-[11px] transition-colors duration-150 ease-out hover:bg-row-tint active:scale-[0.99]"
+      onClick={location.locate}
+      aria-disabled={locating}
+      className={
+        solid
+          ? "flex min-h-12 w-full items-center justify-center gap-2.5 bg-zg-blue px-3.5 text-ground transition-colors duration-150 ease-out active:bg-navy"
+          : "flex shrink-0 items-center gap-2.5 self-start border border-hairline-strong px-3.5 py-[11px] text-zg-blue transition-colors duration-150 ease-out hover:bg-row-tint active:scale-[0.99]"
+      }
     >
-      <IconLocation size={16} className="shrink-0 text-zg-blue" />
-      <span className="font-heros text-body leading-5 text-zg-blue">
-        Koristi moju lokaciju
+      <IconLocation size={16} className="shrink-0" />
+      <span
+        className={`font-heros text-body leading-5 ${solid ? "font-bold" : ""}`}
+      >
+        {locating
+          ? "Tražim tvoju lokaciju…"
+          : solid
+            ? "Kreni od moje lokacije"
+            : "Koristi moju lokaciju"}
       </span>
     </button>
+  )
+}
+
+/** A point the engine has no streets for: Samobor, Dugo Selo and beyond. */
+export function OutsideContent() {
+  return (
+    <div className="flex flex-col gap-[5px]">
+      <Hook>Ovo mjesto je izvan karte dosega.</Hook>
+      <p className="font-heros text-body text-ink-muted">
+        Doseg računamo za Zagreb i bližu okolicu. Odaberi polazište bliže gradu.
+      </p>
+    </div>
   )
 }
 

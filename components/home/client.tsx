@@ -24,12 +24,14 @@ import { DEFAULT_LAYERS, LayersControl } from "./layers-panel"
 import type { LayersState } from "./layers-panel"
 import { SiteNav } from "@/app/statistika/editorial/site-nav"
 import { PolazakControl } from "./polazak-control"
-import { requestMyLocation } from "./reach-state"
+import { GeoButton, LocationNote } from "./panel-content"
 import { SearchFields } from "./search-fields"
 import type { SearchFieldsProps } from "./search-fields"
 import { Sidebar } from "./sidebar"
 import { useMapFlow } from "./use-map-flow"
 import type { FlowInitial } from "./use-map-flow"
+import { useMyLocation } from "./use-my-location"
+import type { MyLocation } from "./use-my-location"
 
 const MapCanvas = dynamic(
   () => import("./map-canvas").then((m) => m.MapCanvas),
@@ -200,7 +202,8 @@ function useUrlFlowSync(
 
 /** Search field props derived from the flow (origin/dest state + actions). */
 function searchPropsFor(
-  flow: ReturnType<typeof useMapFlow>
+  flow: ReturnType<typeof useMapFlow>,
+  location: MyLocation
 ): SearchFieldsProps {
   const failed = flow.panel.mode === "route-error" ? flow.panel : null
   return {
@@ -217,6 +220,7 @@ function searchPropsFor(
     onSwap: flow.handleSwap,
     onClearOrigin: flow.reset,
     onClearDest: flow.handleBackToReach,
+    onUseMyLocation: location.locate,
   }
 }
 
@@ -225,12 +229,14 @@ type LayersProps = React.ComponentProps<typeof LayersControl>
 /** Desktop controls + mobile search bar/layers icon over the map. */
 function MapChrome({
   searchProps,
+  location,
   layersProps,
   departTime,
   onTimeChange,
   viewport,
 }: {
   searchProps: SearchFieldsProps
+  location: MyLocation
   layersProps: LayersProps
   departTime: string | null
   onTimeChange: (t: string | null) => void
@@ -254,19 +260,32 @@ function MapChrome({
       </Activity>
 
       <Activity mode={viewport === "desktop" ? "hidden" : "visible"}>
-        {/* Mobile: top search bar + polazak/layers controls (spec §9). Offsets add
-            env(safe-area-inset-top) so the chrome clears the iOS status bar under
-            viewport-fit:cover. */}
-        <div className="absolute inset-x-3.5 top-[calc(env(safe-area-inset-top)_+_1rem)] z-30 bg-ground shadow-map focus-within:z-50 md:hidden">
-          <SearchFields {...searchProps} />
-        </div>
-        <div className="absolute top-[calc(env(safe-area-inset-top)_+_114px)] right-3.5 z-40 flex items-start gap-2 md:hidden">
-          <PolazakControl
-            departTime={departTime}
-            onChange={onTimeChange}
-            compact
-          />
-          <LayersControl {...layersProps} variant="icon" />
+        {/* Mobile: the start card (address or location) with the
+            polazak/layers controls under it (Paper "Karta · početak"). The
+            offset adds env(safe-area-inset-top) so the chrome clears the iOS
+            status bar under viewport-fit:cover. While the field has focus the
+            card rises above the controls, so they never cover suggestions. */}
+        <div className="pointer-events-none absolute inset-x-3.5 top-[calc(env(safe-area-inset-top)_+_1rem)] z-30 flex flex-col gap-2 focus-within:z-40 md:hidden">
+          <div className="pointer-events-auto relative bg-ground shadow-map focus-within:z-20">
+            {/* peer: the button hides under the open suggestion list. */}
+            <div className="peer relative z-10">
+              <SearchFields {...searchProps} placeholder="Upiši adresu" />
+            </div>
+            {!searchProps.hasOrigin && (
+              <div className="peer-focus-within:invisible">
+                <GeoButton location={location} solid />
+              </div>
+            )}
+            <LocationNote status={location.status} />
+          </div>
+          <div className="pointer-events-auto relative z-10 flex items-start gap-2 self-end">
+            <PolazakControl
+              departTime={departTime}
+              onChange={onTimeChange}
+              compact
+            />
+            <LayersControl {...layersProps} variant="icon" />
+          </div>
         </div>
       </Activity>
     </>
@@ -323,7 +342,8 @@ function ClientInner() {
       poi: { ...layers.poi, [key]: !layers.poi[key] },
     })
 
-  const searchProps = searchPropsFor(flow)
+  const location = useMyLocation(flow.origin, flow.startOrigin)
+  const searchProps = searchPropsFor(flow, location)
 
   const layersProps = {
     layers,
@@ -346,7 +366,7 @@ function ClientInner() {
     departedAt: flow.departedAt,
     onBackToReach: flow.handleBackToReach,
     onRetry: flow.retry,
-    onUseMyLocation: () => requestMyLocation(flow.startOrigin),
+    location,
   }
 
   return (
@@ -383,6 +403,7 @@ function ClientInner() {
 
       <MapChrome
         searchProps={searchProps}
+        location={location}
         layersProps={layersProps}
         departTime={flow.departTime}
         onTimeChange={flow.setDepartureTime}

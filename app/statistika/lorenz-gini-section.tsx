@@ -66,11 +66,12 @@ function LorenzChart({
   const lyScale = scaleLinear<number>({ domain: [0, 1], range: [lih, 0] })
 
   return (
-    <div className="relative mx-auto w-full max-w-[320px]">
+    // The chart is 320px wide: on the narrowest phones it takes the gutters.
+    <div className="-mx-4 flex justify-center sm:mx-0">
       <svg
         width={lw}
         height={lh}
-        className="mx-auto block"
+        className="block shrink-0"
         aria-label="Lorenzova krivulja dostupnosti"
       >
         <Group top={lm.top} left={lm.left}>

@@ -3,12 +3,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-GTFS_URL="https://zet.hr/gtfs-scheduled/latest"
 OSM_URL="https://download.geofabrik.de/europe/croatia-latest.osm.pbf"
 
 echo "==> Downloading GTFS feed..."
 mkdir -p data/gtfs
-curl -fSL -o data/gtfs/zet.zip "$GTFS_URL"
+python3 scripts/fetch_zet.py data/gtfs/zet.zip
 echo "    saved data/gtfs/zet.zip ($(du -h data/gtfs/zet.zip | cut -f1))"
 
 echo "==> Downloading OSM extract..."

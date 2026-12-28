@@ -90,6 +90,17 @@ it("goes back to ZET at once when the relay stops", async () => {
   expect(calls()).toEqual([2, 2])
 })
 
+it("asks the relay first again after one relay failure", async () => {
+  relay.mockImplementation(feed("relay"))
+  await visit()
+  relay.mockImplementationOnce(status(429))
+  await later(30_000)
+  expect(await visit()).toEqual(["relay"])
+  await later(30_000)
+  expect(await visit()).toEqual(["relay"])
+  expect(calls()).toEqual([2, 3])
+})
+
 it("waits 30s after both fail, keeps the last vehicles, then recovers", async () => {
   zet.mockImplementationOnce(feed("before"))
   await visit()

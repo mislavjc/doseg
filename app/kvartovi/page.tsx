@@ -37,7 +37,7 @@ function Row({ r }: { r: KvartBoardRow }) {
         <span className="w-6 shrink-0 font-mono text-label text-ink-faint tabular-nums">
           {String(r.rank).padStart(2, "0")}
         </span>
-        <span className="w-[160px] shrink-0 truncate font-heros text-body text-ink transition-colors group-hover:text-zg-blue">
+        <span className="w-[160px] shrink-0 font-heros text-body leading-5 text-ink transition-colors group-hover:text-zg-blue">
           {r.name}
         </span>
         <span className="flex h-4 min-w-0 flex-1 bg-surface">
@@ -51,7 +51,7 @@ function Row({ r }: { r: KvartBoardRow }) {
         <span className="hidden w-[68px] shrink-0 text-right font-mono text-label text-ink-muted sm:inline">
           {r.lineCount} {plural(r.lineCount, "linija", "linije", "linija")}
         </span>
-        <span className="w-8 shrink-0 text-right font-mono text-body text-ink">
+        <span className="min-w-8 shrink-0 text-right font-mono text-body text-ink">
           {r.score}
         </span>
       </Link>

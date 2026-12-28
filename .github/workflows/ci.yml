@@ -29,6 +29,7 @@ jobs:
       - run: python3 -m unittest discover -s scripts -p 'test_publish_data.py'
       - run: python3 -m unittest discover -s scripts -p 'test_regen_data_gate.py'
       - run: python3 -m unittest discover -s scripts -p 'test_watch_health.py'
+      - run: python3 -m unittest discover -s scripts -p 'test_fetch_zet.py'
 
   lint:
     runs-on: ubuntu-latest

@@ -21,10 +21,7 @@ export function Lollipop({
   return (
     <>
       <span className={cn("size-[7px] shrink-0", bar)} />
-      <span
-        className={cn("h-0.5 shrink-0", bar)}
-        style={{ width: `${pct}%` }}
-      />
+      <span className={cn("h-0.5 min-w-0", bar)} style={{ width: `${pct}%` }} />
       <span className={cn("h-[11px] w-[3px] shrink-0", bar)} />
       <span
         className={cn(

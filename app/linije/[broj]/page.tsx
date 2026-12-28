@@ -13,6 +13,7 @@ import {
   lineStopsJsonLd,
 } from "@/app/statistika/editorial/json-ld"
 import { EditorialShell, Section } from "@/app/statistika/editorial/primitives"
+import { RememberPage } from "@/components/remember-page"
 import type { LinePageData } from "@/lib/generated/LinePageData"
 import type { LinePagesIndex } from "@/lib/generated/LinePagesIndex"
 import { loadHeroMeta, loadLineData, loadLineIndex } from "@/lib/line-data"
@@ -31,6 +32,7 @@ import {
   stopCounts,
   terminalChips,
   vozniRedNote,
+  routeName,
 } from "../copy"
 import { LineHero, LineNav } from "../line-hero"
 import { MyStopProvider } from "../my-stop"
@@ -224,6 +226,12 @@ export default async function LinijaPage({
       />
       <JsonLd
         data={lineStopsJsonLd(data.broj, data.directions[0].stops, stopSlugs)}
+      />
+
+      <RememberPage
+        href={`/linije/${broj}`}
+        label={routeName(data.terminals)}
+        broj={broj}
       />
 
       <LineNav />

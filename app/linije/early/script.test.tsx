@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadLineData, loadLineIndex } from "@/lib/line-data"
+import { suspensionsOf } from "@/lib/suspensions"
 import { bundleEarlyScript } from "@/scripts/lib/early-script"
 
 import { departureTerminals, everRuns } from "../copy"
@@ -51,6 +52,7 @@ function page(broj: string) {
         })),
         feedDates: index.feedDates,
         serviceDates: index.serviceDates,
+        suspensions: suspensionsOf(broj),
       }}
     >
       <SljedeciPolasci
@@ -59,6 +61,7 @@ function page(broj: string) {
           timetable: data.timetable,
           specialDays: data.specialDays,
           feedDates: index.feedDates,
+          suspensions: suspensionsOf(broj),
         }}
         terminals={departureTerminals(data)}
         places={[]}

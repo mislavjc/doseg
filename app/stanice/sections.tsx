@@ -31,6 +31,7 @@ import {
   subtitle,
 } from "./copy"
 import { cap, numberWordF, plural } from "../linije/copy"
+import { UnlessSuspended } from "../linije/unless-suspended"
 
 /**
  * Server sections of the /stanice/[slug] page (Paper "Stanica Reljkovićeva —
@@ -125,7 +126,9 @@ function LinijaRow({ line }: { line: StopPageData["lines"][number] }) {
           <span
             className={`shrink-0 font-mono text-label ${hw ? "text-ink-muted" : "text-ink-faint"}`}
           >
-            {hw ?? "bez podataka o intervalu"}
+            <UnlessSuspended broj={line.broj}>
+              {hw ?? "bez podataka o intervalu"}
+            </UnlessSuspended>
           </span>
         </span>
       </Link>

@@ -2,6 +2,8 @@ import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import type { SpecialDays } from "@/lib/generated/SpecialDays"
+import { suspensionOn } from "@/lib/suspensions"
+import type { Suspension } from "@/lib/suspensions"
 
 /** One hour of departures. `ends` names the last stop of the trips, by minute,
  *  that do not run to the end of the line. */
@@ -17,11 +19,15 @@ export interface LineSchedule {
     variants: Array<Array<Array<TimetableRow>>>
   }
   feedDates: FeedDates
+  /** Days ZET has cancelled outside the feed; they win over it. */
+  suspensions?: Array<Suspension>
 }
 
 export type OrdinaryKey = keyof LineTimetable
 /** A table: one of the ordinary three, or an index into the variants. */
 export type TableKey = string
+/** The empty table of a suspended day. */
+const SUSPENDED: TableKey = "obustava"
 
 /** Calendar date `days` after an ISO date. */
 export function addDays(date: string, days: number): string {
@@ -43,8 +49,17 @@ function isOrdinary(key: TableKey): key is OrdinaryKey {
   return key === "radniDan" || key === "subota" || key === "nedjelja"
 }
 
+export function suspensionOf(
+  { suspensions = [] }: LineSchedule,
+  date: string | null
+): Suspension | undefined {
+  return suspensionOn(suspensions, date)
+}
+
 export function tableKeyOn(schedule: LineSchedule, date: string): TableKey {
-  return schedule.specialDays.dates[date] ?? ordinaryKey(date)
+  return suspensionOf(schedule, date)
+    ? SUSPENDED
+    : (schedule.specialDays.dates[date] ?? ordinaryKey(date))
 }
 
 /** Departures of one table, per direction. */
@@ -62,7 +77,10 @@ export function runs(rows: Array<Array<HourRow>>): boolean {
 }
 
 export function isSpecial(schedule: LineSchedule, date: string): boolean {
-  return date in schedule.specialDays.dates
+  return (
+    date in schedule.specialDays.dates ||
+    suspensionOf(schedule, date) !== undefined
+  )
 }
 
 const DAY_MONTH = new Intl.DateTimeFormat("hr-HR", {
@@ -83,7 +101,7 @@ export const WEEKDAY_ACC = [
   "petak",
   "subotu",
 ]
-const WEEKDAY_GEN = [
+export const WEEKDAY_GEN = [
   "nedjelje",
   "ponedjeljka",
   "utorka",

@@ -7,12 +7,14 @@ import { cn } from "@/lib/utils"
 
 import type { LineStop } from "@/lib/generated/LineStop"
 
-import { currentNow, upcomingDepartures } from "./departures"
+import { currentNow, serviceDateAt, upcomingDepartures } from "./departures"
 import { useMyStop } from "./my-stop"
 import { EndsNote, NextTimes } from "./next-times"
+import { suspensionOf } from "./service-day"
 import { SmjerToggle } from "./smjer-toggle"
 import { canPickStop } from "./stop-choice"
 import { boardingAt, boardingLabel } from "./stop-times"
+import { suspendedLabel } from "./suspension-note"
 
 /**
  * Stop lists per direction (Paper "Linija 109 · moja stanica", odabir), and the
@@ -34,8 +36,15 @@ function Departures({ boarding }: { boarding: number }) {
   const { board, clock } = useMyStop()
   const now = clock && currentNow(clock)
   const up = now && board && upcomingDepartures(board.schedule, boarding, now)
+  const date = now && board && serviceDateAt(board.schedule, now)
+  const suspension = board ? suspensionOf(board.schedule, date) : undefined
   return (
     <>
+      {suspension && date !== null && (
+        <p className="pb-1.5 font-mono text-label text-ink-muted">
+          {suspendedLabel(suspension, date)}
+        </p>
+      )}
       <NextTimes now={now} up={up} />
       <EndsNote ends={Object.values(up?.ends ?? {})} />
     </>

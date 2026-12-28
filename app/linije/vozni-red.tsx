@@ -12,10 +12,18 @@ import {
 import type { Now } from "./departures"
 import { useMyStop } from "./my-stop"
 import { EndsNote } from "./next-times"
-import { isSpecial, longDay, runs, tableKeyOn, tableRows } from "./service-day"
+import {
+  isSpecial,
+  longDay,
+  runs,
+  suspensionOf,
+  tableKeyOn,
+  tableRows,
+} from "./service-day"
 import type { LineSchedule, TableKey, TimetableRow } from "./service-day"
 import { SmjerToggle } from "./smjer-toggle"
 import { boardingLabel } from "./stop-times"
+import { SuspensionNote } from "./suspension-note"
 
 /**
  * Full timetable, one day type at a time (Paper "Linija 109 · moja stanica",
@@ -283,7 +291,9 @@ export function VozniRed({
   const [picked, setPicked] = useState<TableKey | null>(null)
   const activeDir = dir < heads.length ? dir : 0
   const groups = dayGroups(schedule, now)
-  const today = now && tableKeyOn(schedule, serviceDateAt(schedule, now))
+  const date = now && serviceDateAt(schedule, now)
+  const today = date === null ? null : tableKeyOn(schedule, date)
+  const suspension = suspensionOf(schedule, date)
   const active =
     [picked, today].find((key) => groups.some((g) => g.key === key)) ??
     groups[0].key
@@ -329,6 +339,8 @@ export function VozniRed({
                 )}
                 activeDir={activeDir}
               />
+            ) : suspension && date !== null && group.key === today ? (
+              <SuspensionNote suspension={suspension} date={date} />
             ) : (
               <p className="font-mono text-label text-ink-faint">
                 ne vozi {group.on}

@@ -1,11 +1,13 @@
 import { getBajsData } from "@/lib/bajs"
 import { fastDistKm, walkMin } from "@/lib/geo"
+import { hospitalNear } from "@/lib/hospitals"
 import { loadPois } from "@/lib/kvart-data"
 import type { PoiKey } from "@/lib/kvart-data"
 
 /**
  * Address surroundings for /adresa/[slug]: nearest named POI per category
- * (baked OSM snapshot, same loader as the kvart Blizina section) and nearest
+ * (schools and parks from the baked OSM snapshot, hospitals from the checked
+ * list in lib/hospitals, both as in the kvart Blizina section) and nearest
  * Bajs stations with live bike counts (GBFS via lib/bajs, TTL-cached, names
  * already de-shouted at the feed adapter). Distances are straight-line; walk
  * minutes use the shared 75 m/min pace from lib/geo.
@@ -36,7 +38,12 @@ export interface NearestPoi {
 /** Nearest NAMED poi per category, sorted by walk time (closest first). */
 export function nearestPois(lon: number, lat: number): Array<NearestPoi> {
   const best = new Map<string, NearestPoi>()
-  for (const p of loadPois()) {
+  const hospital = hospitalNear(lat, lon)
+  const places = [
+    ...loadPois().filter((p) => p.category !== "hospital"),
+    ...(hospital ? [{ ...hospital, category: "hospital" }] : []),
+  ]
+  for (const p of places) {
     if (!p.name || !isPoiKey(p.category)) {
       continue
     }

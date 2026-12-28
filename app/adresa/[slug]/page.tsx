@@ -38,6 +38,7 @@ import type { ResolvedAdresa } from "@/lib/adresa"
 import { loadScores } from "@/lib/district-scores"
 import { dosegAt } from "@/lib/doseg-at"
 import type { DosegAtPayload, NearbyLine, NearbyStop } from "@/lib/doseg-at"
+import { fmtDist } from "@/lib/format"
 import { projector } from "@/lib/geo"
 import { loadHomeHero } from "@/lib/home-hero"
 import { kartaUrl } from "@/lib/karta-url"
@@ -144,11 +145,17 @@ function bajsHook(stations: Array<NearestBajs>, nearestStop?: NearbyStop) {
 
 const minutesWord = (n: number) => (n === 1 ? "minutu" : numberWordF(n))
 
+/** Farther places keep their row but leave the headline. */
+const HOOK_MAX_WALK_MIN = 20
+
 /** "Škola na minutu, park na četiri, bolnica na devet." — sorted by distance. */
 function okolinaHook(pois: Array<NearestPoi>) {
   return (
     pois
-      .map((p, i) => {
+      .flatMap((p, i) => {
+        if (i > 0 && p.walkMin > HOOK_MAX_WALK_MIN) {
+          return []
+        }
         const label = POI_TITLE[p.key]
         return `${i === 0 ? label : label.toLowerCase()} na ${minutesWord(p.walkMin)}`
       })
@@ -391,14 +398,15 @@ function OkolinaSection({
             k={p.key}
             title={POI_TITLE[p.key]}
             detail={p.name}
-            value={`${p.distM} m · ${p.walkMin} min hoda`}
+            value={`${fmtDist(p.distM)} · ${p.walkMin} min hoda`}
             valueClassName="text-label"
             href={kartaUrl(origin, p)}
           />
         ))}
       </div>
       <MonoLabel>
-        najbliže po zračnoj liniji, pješice · izvor: OpenStreetMap
+        najbliže po zračnoj liniji, pješice · bolnice: javne, za odrasle, s
+        hitnim prijamom · izvor: OpenStreetMap, HZZO
       </MonoLabel>
     </Section>
   )

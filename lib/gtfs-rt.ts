@@ -65,7 +65,7 @@ const OccupancyStatusName = new Map<number, string>([
 
 let cachedTrips: Map<string, TripRT> = new Map()
 let cachedVehicles: Array<VehiclePosition> = []
-let cacheTime = 0
+let checkedAt = 0
 let refreshPromise: Promise<void> | null = null
 
 type FeedEntity = GtfsRealtimeBindings.transit_realtime.IFeedEntity
@@ -155,17 +155,18 @@ async function refresh(): Promise<void> {
 
     cachedTrips = rt
     cachedVehicles = vehicles
-    cacheTime = Date.now()
   } catch {
     // Keep serving stale cache on failure
   } finally {
+    // Failures wait too: ZET answers 429 to requests less than ~10s apart.
+    checkedAt = Date.now()
     refreshPromise = null
   }
 }
 
 /** Trigger a background refresh if the cache is stale. */
 function ensureFresh(): void {
-  if (Date.now() - cacheTime >= CACHE_TTL_MS && !refreshPromise) {
+  if (Date.now() - checkedAt >= CACHE_TTL_MS && !refreshPromise) {
     refreshPromise = refresh()
   }
 }

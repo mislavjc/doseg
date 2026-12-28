@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils"
 import type { LineStop } from "@/lib/generated/LineStop"
 
 import { currentNow, upcomingDepartures } from "./departures"
-import { canPickStop, useMyStop } from "./my-stop"
+import { useMyStop } from "./my-stop"
 import { EndsNote, NextTimes } from "./next-times"
 import { SmjerToggle } from "./smjer-toggle"
+import { canPickStop } from "./stop-choice"
 import { boardingAt, boardingLabel } from "./stop-times"
 
 /**

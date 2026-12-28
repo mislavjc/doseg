@@ -4,13 +4,23 @@
 //! in a shared `HashMap<tripId, TripRT>` behind an `RwLock`.
 
 use std::collections::HashMap;
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
 use prost::Message;
 
 const ZET_RT_URL: &str = "https://www.zet.hr/gtfs-rt-protobuf";
+/// workers/zet-relay: the same bytes for servers ZET's host does not answer.
+const RELAY_RT_URL: &str = "https://doseg-zet-relay.mislavjc.workers.dev/gtfs-rt-protobuf";
+/// While the relay works, how long to leave a ZET that did not answer alone.
+const DIRECT_RETRY: Duration = Duration::from_secs(600);
+/// The relay caches for 25s, so an older feed than this is not live data.
+const RELAY_MAX_AGE_SEC: i64 = 600;
 const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
+/// Without limits a connection ZET stops answering holds the refresh loop until
+/// a restart. The total covers DNS, connect and the whole body.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// Plausibility bounds for RT delay values fed to the isochrone. ZET's feed
 /// intermittently emits garbage after trip reassignments (observed live:
@@ -207,6 +217,8 @@ pub struct SnapshotAlert {
 }
 
 pub struct FeedParseResult {
+    /// The feed's own header time, when it has one.
+    pub stamped: Option<i64>,
     pub trips: HashMap<String, TripRT>,
     pub vehicles: HashMap<String, VehicleRT>,
     pub snapshot: RtSnapshot,
@@ -247,8 +259,23 @@ pub fn new_vehicle_store() -> VehicleStore {
     Arc::new(RwLock::new(HashMap::new()))
 }
 
-/// Shared timestamp of last successful GTFS-RT refresh.
-pub type RtLastRefresh = Arc<RwLock<Option<Instant>>>;
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum RtSource {
+    Direct,
+    Relay,
+}
+
+impl RtSource {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Direct => "direct",
+            Self::Relay => "relay",
+        }
+    }
+}
+
+/// Shared time and source of the last successful GTFS-RT refresh.
+pub type RtLastRefresh = Arc<RwLock<Option<(Instant, RtSource)>>>;
 
 pub fn new_rt_last_refresh() -> RtLastRefresh {
     Arc::new(RwLock::new(None))
@@ -258,15 +285,17 @@ pub fn new_rt_last_refresh() -> RtLastRefresh {
 pub struct RtHealth {
     pub trip_count: usize,
     pub stale_sec: Option<u64>,
+    pub source: Option<RtSource>,
 }
 
 /// Get health info: trip count + seconds since last successful refresh.
 pub fn get_rt_health(store: &RtStore, last_refresh: &RtLastRefresh) -> RtHealth {
     let trip_count = store.read().unwrap().len();
-    let stale_sec = last_refresh.read().unwrap().map(|t| t.elapsed().as_secs());
+    let last = *last_refresh.read().unwrap();
     RtHealth {
         trip_count,
-        stale_sec,
+        stale_sec: last.map(|(at, _)| at.elapsed().as_secs()),
+        source: last.map(|(_, source)| source),
     }
 }
 
@@ -323,9 +352,21 @@ fn effect_str(v: i32) -> &'static str {
     }
 }
 
+fn unix_now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as i64
+}
+
 /// Fetch and parse the GTFS-RT feed.
-fn fetch_and_parse() -> Option<FeedParseResult> {
-    let mut resp = match ureq::get(ZET_RT_URL).call() {
+fn fetch_and_parse(url: &str, timeout: Duration) -> Option<FeedParseResult> {
+    let request = ureq::get(url)
+        .config()
+        .timeout_connect(Some(CONNECT_TIMEOUT))
+        .timeout_global(Some(timeout))
+        .build();
+    let mut resp = match request.call() {
         Ok(r) => r,
         Err(e) => {
             eprintln!("GTFS-RT: fetch failed: {e}");
@@ -345,15 +386,13 @@ fn fetch_and_parse() -> Option<FeedParseResult> {
         }
     };
 
-    let timestamp = feed.header.as_ref().and_then(|h| h.timestamp).map_or_else(
-        || {
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_secs() as i64
-        },
-        |t| t as i64,
-    );
+    // An empty body decodes too; only a real feed carries the required header.
+    let Some(header) = feed.header.as_ref() else {
+        eprintln!("GTFS-RT: response has no feed header");
+        return None;
+    };
+    let stamped = header.timestamp.map(|t| t as i64);
+    let timestamp = stamped.unwrap_or_else(unix_now);
 
     let mut rt = HashMap::new();
     let mut snapshot_trips = Vec::new();
@@ -498,6 +537,7 @@ fn fetch_and_parse() -> Option<FeedParseResult> {
     }
 
     Some(FeedParseResult {
+        stamped,
         trips: rt,
         vehicles,
         snapshot: RtSnapshot {
@@ -509,6 +549,61 @@ fn fetch_and_parse() -> Option<FeedParseResult> {
     })
 }
 
+/// Asks ZET first and the relay second. Once the relay has stood in for ZET it
+/// goes first until `DIRECT_RETRY` passes, so a long block does not cost every
+/// poll a timeout. Both are still tried whenever the first one fails.
+struct RtFetcher {
+    direct: String,
+    relay: String,
+    timeout: Duration,
+    direct_paused_until: Option<Instant>,
+}
+
+impl RtFetcher {
+    fn new(direct: &str, relay: &str, timeout: Duration) -> Self {
+        Self {
+            direct: direct.into(),
+            relay: relay.into(),
+            timeout,
+            direct_paused_until: None,
+        }
+    }
+
+    fn fetch(&mut self) -> Option<(FeedParseResult, RtSource)> {
+        let paused = self.direct_paused_until.is_some_and(|t| Instant::now() < t);
+        if paused {
+            if let Some(feed) = self.fetch_relay() {
+                return Some((feed, RtSource::Relay));
+            }
+            self.direct_paused_until = None;
+        }
+        if let Some(feed) = fetch_and_parse(&self.direct, self.timeout) {
+            self.direct_paused_until = None;
+            return Some((feed, RtSource::Direct));
+        }
+        if paused {
+            return None;
+        }
+        let feed = self.fetch_relay()?;
+        self.direct_paused_until = Some(Instant::now() + DIRECT_RETRY);
+        Some((feed, RtSource::Relay))
+    }
+
+    fn fetch_relay(&self) -> Option<FeedParseResult> {
+        let feed = fetch_and_parse(&self.relay, self.timeout)?;
+        let fresh = feed
+            .stamped
+            .is_some_and(|t| (unix_now() - t).abs() <= RELAY_MAX_AGE_SEC);
+        if !fresh {
+            eprintln!(
+                "GTFS-RT: relay feed is undated or stale: {:?}",
+                feed.stamped
+            );
+        }
+        fresh.then_some(feed)
+    }
+}
+
 /// Spawn a background task that refreshes RT data every 30 seconds.
 /// If `db_tx` is provided, snapshots are sent to the SQLite writer thread.
 pub fn spawn_refresh_task(
@@ -517,18 +612,25 @@ pub fn spawn_refresh_task(
     last_refresh: RtLastRefresh,
     db_tx: Option<std::sync::mpsc::SyncSender<RtSnapshot>>,
 ) {
+    let fetcher = Arc::new(Mutex::new(RtFetcher::new(
+        ZET_RT_URL,
+        RELAY_RT_URL,
+        FETCH_TIMEOUT,
+    )));
     tokio::spawn(async move {
         loop {
-            let result = tokio::task::spawn_blocking(fetch_and_parse).await;
+            let fetcher = Arc::clone(&fetcher);
+            let result = tokio::task::spawn_blocking(move || fetcher.lock().unwrap().fetch()).await;
             match result {
-                Ok(Some(feed_result)) => {
+                Ok(Some((feed_result, source))) => {
                     let trip_count = feed_result.trips.len();
                     let vehicle_count = feed_result.vehicles.len();
                     *store.write().unwrap() = feed_result.trips;
                     *vehicle_store.write().unwrap() = feed_result.vehicles;
-                    *last_refresh.write().unwrap() = Some(Instant::now());
+                    *last_refresh.write().unwrap() = Some((Instant::now(), source));
                     eprintln!(
-                        "GTFS-RT: refreshed {trip_count} trip updates, {vehicle_count} vehicle positions"
+                        "GTFS-RT: refreshed {trip_count} trip updates, {vehicle_count} vehicle positions ({})",
+                        source.as_str()
                     );
 
                     if let Some(ref tx) = db_tx {
@@ -548,3 +650,173 @@ pub fn spawn_refresh_task(
 }
 
 use std::io::Read;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::net::TcpListener;
+
+    #[test]
+    fn a_stalled_connection_is_dropped_and_the_next_fetch_succeeds() {
+        let feed = FeedMessage {
+            header: Some(FeedHeader {
+                gtfs_realtime_version: "2.0".into(),
+                timestamp: Some(1_798_459_200),
+            }),
+            entity: Vec::new(),
+        }
+        .encode_to_vec();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let head = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                feed.len()
+            );
+            let (silent, _) = listener.accept().unwrap();
+            let (mut mid_body, _) = listener.accept().unwrap();
+            mid_body.write_all(head.as_bytes()).unwrap();
+            mid_body.write_all(&feed[..2]).unwrap();
+            let (mut healthy, _) = listener.accept().unwrap();
+            healthy.read_exact(&mut [0; 4]).unwrap();
+            healthy.write_all(head.as_bytes()).unwrap();
+            healthy.write_all(&feed).unwrap();
+            std::thread::sleep(Duration::from_secs(30));
+            drop((silent, mid_body, healthy));
+        });
+
+        for _ in 0..2 {
+            let started = Instant::now();
+            assert!(fetch_and_parse(&url, Duration::from_millis(300)).is_none());
+            assert!(started.elapsed() < Duration::from_secs(5));
+        }
+        let result = fetch_and_parse(&url, Duration::from_secs(5)).unwrap();
+        assert_eq!(result.snapshot.timestamp, 1_798_459_200);
+    }
+
+    #[test]
+    fn a_fetch_gives_up_before_the_next_poll_is_due() {
+        assert!(CONNECT_TIMEOUT < FETCH_TIMEOUT && FETCH_TIMEOUT < REFRESH_INTERVAL);
+    }
+
+    /// A server that counts requests and answers each with `reply`.
+    struct Upstream {
+        url: String,
+        hits: Arc<Mutex<usize>>,
+        reply: Arc<Mutex<(u16, Vec<u8>)>>,
+    }
+
+    impl Upstream {
+        fn new(status: u16, body: Vec<u8>) -> Self {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/", listener.local_addr().unwrap());
+            let hits = Arc::new(Mutex::new(0));
+            let reply = Arc::new(Mutex::new((status, body)));
+            let (counted, answer) = (Arc::clone(&hits), Arc::clone(&reply));
+            std::thread::spawn(move || {
+                for stream in listener.incoming() {
+                    let mut stream = stream.unwrap();
+                    let mut request = Vec::new();
+                    while !request.ends_with(b"\r\n\r\n") {
+                        let mut byte = [0];
+                        stream.read_exact(&mut byte).unwrap();
+                        request.push(byte[0]);
+                    }
+                    *counted.lock().unwrap() += 1;
+                    let (status, body) = answer.lock().unwrap().clone();
+                    let head = format!(
+                        "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        body.len()
+                    );
+                    stream.write_all(head.as_bytes()).unwrap();
+                    stream.write_all(&body).unwrap();
+                }
+            });
+            Self { url, hits, reply }
+        }
+
+        fn hits(&self) -> usize {
+            *self.hits.lock().unwrap()
+        }
+
+        fn answer(&self, status: u16, body: Vec<u8>) {
+            *self.reply.lock().unwrap() = (status, body);
+        }
+    }
+
+    fn feed_aged(seconds: i64) -> Vec<u8> {
+        FeedMessage {
+            header: Some(FeedHeader {
+                gtfs_realtime_version: "2.0".into(),
+                timestamp: Some((unix_now() - seconds) as u64),
+            }),
+            entity: Vec::new(),
+        }
+        .encode_to_vec()
+    }
+
+    fn fetcher(direct: &Upstream, relay: &Upstream) -> RtFetcher {
+        RtFetcher::new(&direct.url, &relay.url, Duration::from_secs(5))
+    }
+
+    fn source(fetcher: &mut RtFetcher) -> Option<RtSource> {
+        fetcher.fetch().map(|(_, source)| source)
+    }
+
+    #[test]
+    fn a_working_zet_never_touches_the_relay() {
+        let zet = Upstream::new(200, feed_aged(2));
+        let relay = Upstream::new(200, feed_aged(2));
+        let mut fetcher = fetcher(&zet, &relay);
+        assert_eq!(source(&mut fetcher), Some(RtSource::Direct));
+        assert_eq!(source(&mut fetcher), Some(RtSource::Direct));
+        assert_eq!((zet.hits(), relay.hits()), (2, 0));
+    }
+
+    #[test]
+    fn a_blocked_zet_is_left_alone_while_the_relay_works_then_retried() {
+        let zet = Upstream::new(503, Vec::new());
+        let relay = Upstream::new(200, feed_aged(20));
+        let mut fetcher = fetcher(&zet, &relay);
+        for _ in 0..3 {
+            assert_eq!(source(&mut fetcher), Some(RtSource::Relay));
+        }
+        assert_eq!((zet.hits(), relay.hits()), (1, 3));
+
+        zet.answer(200, feed_aged(2));
+        fetcher.direct_paused_until = Some(Instant::now());
+        assert_eq!(source(&mut fetcher), Some(RtSource::Direct));
+        assert_eq!(source(&mut fetcher), Some(RtSource::Direct));
+        assert_eq!((zet.hits(), relay.hits()), (3, 3));
+    }
+
+    #[test]
+    fn a_relay_that_stops_sends_the_poll_back_to_zet_at_once() {
+        let zet = Upstream::new(503, Vec::new());
+        let relay = Upstream::new(200, feed_aged(2));
+        let mut fetcher = fetcher(&zet, &relay);
+        assert_eq!(source(&mut fetcher), Some(RtSource::Relay));
+        relay.answer(429, Vec::new());
+        assert_eq!(source(&mut fetcher), None);
+        assert_eq!((zet.hits(), relay.hits()), (2, 2));
+        zet.answer(200, feed_aged(2));
+        assert_eq!(source(&mut fetcher), Some(RtSource::Direct));
+    }
+
+    #[test]
+    fn garbage_empty_and_stale_relay_answers_are_refused_and_zet_stays_first() {
+        let zet = Upstream::new(503, Vec::new());
+        let relay = Upstream::new(200, Vec::new());
+        let mut fetcher = fetcher(&zet, &relay);
+        for body in [
+            b"<html>blocked</html>".to_vec(),
+            Vec::new(),
+            feed_aged(RELAY_MAX_AGE_SEC + 60),
+        ] {
+            relay.answer(200, body);
+            assert_eq!(source(&mut fetcher), None);
+        }
+        assert_eq!(zet.hits(), 3);
+    }
+}

@@ -1,7 +1,15 @@
 import GtfsRealtimeBindings from "gtfs-realtime-bindings"
 
 const ZET_RT_URL = "https://www.zet.hr/gtfs-rt-protobuf"
+/** workers/zet-relay: the same bytes for servers ZET's host does not answer. */
+const RELAY_RT_URL =
+  "https://doseg-zet-relay.mislavjc.workers.dev/gtfs-rt-protobuf"
 const CACHE_TTL_MS = 30_000
+const FETCH_TIMEOUT_MS = 5000
+/** While the relay works, how long to leave a ZET that did not answer alone. */
+const DIRECT_RETRY_MS = 600_000
+/** The relay caches for 25s, so an older feed than this is not live data. */
+const RELAY_MAX_AGE_MS = 600_000
 
 // ---------------------------------------------------------------------------
 // Trip update types
@@ -65,7 +73,8 @@ const OccupancyStatusName = new Map<number, string>([
 
 let cachedTrips: Map<string, TripRT> = new Map()
 let cachedVehicles: Array<VehiclePosition> = []
-let cacheTime = 0
+let checkedAt = 0
+let directPausedUntil = 0
 let refreshPromise: Promise<void> | null = null
 
 type FeedEntity = GtfsRealtimeBindings.transit_realtime.IFeedEntity
@@ -133,17 +142,56 @@ function parseVehiclePosition(
   })
 }
 
+async function fetchFeed(url: string) {
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  })
+  if (!res.ok) {
+    throw new Error(`GTFS-RT fetch failed: ${res.status}`)
+  }
+  // Throws on an empty or non-GTFS body: the header is a required field.
+  return GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(
+    new Uint8Array(await res.arrayBuffer())
+  )
+}
+
+async function fetchRelay() {
+  const feed = await fetchFeed(RELAY_RT_URL)
+  const age = Date.now() - Number(feed.header.timestamp ?? 0) * 1000
+  if (Math.abs(age) > RELAY_MAX_AGE_MS) {
+    throw new Error("GTFS-RT relay feed is undated or stale")
+  }
+  return feed
+}
+
+/** Asks ZET first and the relay second. Once the relay has stood in for ZET it
+ * goes first for a while, so a long block does not cost every poll a timeout. */
+async function fetchLive() {
+  const paused = Date.now() < directPausedUntil
+  if (paused) {
+    try {
+      return await fetchRelay()
+    } catch {
+      directPausedUntil = 0
+    }
+  }
+  try {
+    const feed = await fetchFeed(ZET_RT_URL)
+    directPausedUntil = 0
+    return feed
+  } catch (error) {
+    if (paused) {
+      throw error
+    }
+    const feed = await fetchRelay()
+    directPausedUntil = Date.now() + DIRECT_RETRY_MS
+    return feed
+  }
+}
+
 async function refresh(): Promise<void> {
   try {
-    const res = await fetch(ZET_RT_URL, { signal: AbortSignal.timeout(5000) })
-    if (!res.ok) {
-      throw new Error(`GTFS-RT fetch failed: ${res.status}`)
-    }
-
-    const buf = await res.arrayBuffer()
-    const feed = GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(
-      new Uint8Array(buf)
-    )
+    const feed = await fetchLive()
 
     const rt = new Map<string, TripRT>()
     const vehicles: Array<VehiclePosition> = []
@@ -155,17 +203,18 @@ async function refresh(): Promise<void> {
 
     cachedTrips = rt
     cachedVehicles = vehicles
-    cacheTime = Date.now()
   } catch {
     // Keep serving stale cache on failure
   } finally {
+    // Failures wait too: ZET answers 429 to requests less than ~10s apart.
+    checkedAt = Date.now()
     refreshPromise = null
   }
 }
 
 /** Trigger a background refresh if the cache is stale. */
 function ensureFresh(): void {
-  if (Date.now() - cacheTime >= CACHE_TTL_MS && !refreshPromise) {
+  if (Date.now() - checkedAt >= CACHE_TTL_MS && !refreshPromise) {
     refreshPromise = refresh()
   }
 }

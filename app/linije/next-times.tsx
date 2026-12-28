@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils"
+import { clsx } from "clsx"
 
 import { hhmm, whenLabel } from "./departures"
 import type { Now, Upcoming } from "./departures"
@@ -23,7 +23,7 @@ export function NextTimes({
   return (
     <p className="flex h-6 items-center gap-3 whitespace-nowrap">
       <span
-        className={cn(
+        className={clsx(
           "px-1.5 font-mono text-body font-bold tabular-nums",
           up ? "bg-zg-blue text-white" : "bg-surface text-ink-ghost"
         )}

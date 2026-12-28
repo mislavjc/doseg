@@ -1,0 +1,118 @@
+import GtfsRealtimeBindings from "gtfs-realtime-bindings"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
+
+const { FeedMessage } = GtfsRealtimeBindings.transit_realtime
+
+const NOW = new Date("2026-12-28T12:00:00Z")
+
+function feed(tripId: string, ageSec = 5) {
+  const body = FeedMessage.encode({
+    header: {
+      gtfsRealtimeVersion: "2.0",
+      timestamp: Math.floor(Date.now() / 1000) - ageSec,
+    },
+    entity: [
+      {
+        id: "1",
+        vehicle: {
+          trip: { tripId, routeId: "6" },
+          position: { latitude: 45.8, longitude: 15.97 },
+        },
+      },
+    ],
+  }).finish()
+  return () => Promise.resolve(new Response(body.slice()))
+}
+
+const blocked = () => Promise.reject(new Error("timed out"))
+const status = (code: number) => () =>
+  Promise.resolve(new Response(null, { status: code }))
+
+const zet = vi.fn<() => Promise<Response>>()
+const relay = vi.fn<() => Promise<Response>>()
+
+/** One visitor request, with any fetch it starts left to settle. */
+async function visit() {
+  const { getVehiclePositions } = await import("./gtfs-rt")
+  getVehiclePositions()
+  await vi.advanceTimersByTimeAsync(0)
+  return getVehiclePositions().map((vehicle) => vehicle.tripId)
+}
+
+const later = (ms: number) => vi.advanceTimersByTimeAsync(ms)
+const calls = () => [zet.mock.calls.length, relay.mock.calls.length]
+
+beforeEach(() => {
+  vi.resetModules()
+  vi.useFakeTimers({ now: NOW })
+  zet.mockReset().mockImplementation(blocked)
+  relay.mockReset().mockImplementation(blocked)
+  vi.stubGlobal("fetch", (url: string) =>
+    url === "https://www.zet.hr/gtfs-rt-protobuf" ? zet() : relay()
+  )
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+it("never asks the relay while ZET answers, and polls every 30s", async () => {
+  zet.mockImplementation(feed("direct"))
+  expect(await visit()).toEqual(["direct"])
+  await visit()
+  expect(calls()).toEqual([1, 0])
+  await later(30_000)
+  await visit()
+  expect(calls()).toEqual([2, 0])
+})
+
+it("uses the relay when ZET is blocked and retries ZET after 10 min", async () => {
+  relay.mockImplementation(feed("relay"))
+  expect(await visit()).toEqual(["relay"])
+  await later(30_000)
+  await visit()
+  expect(calls()).toEqual([1, 2])
+
+  zet.mockImplementation(feed("direct"))
+  await later(570_000)
+  expect(await visit()).toEqual(["direct"])
+  expect(calls()).toEqual([2, 2])
+})
+
+it("goes back to ZET at once when the relay stops", async () => {
+  relay.mockImplementation(feed("relay"))
+  await visit()
+  relay.mockImplementation(status(429))
+  zet.mockImplementation(feed("direct"))
+  await later(30_000)
+  expect(await visit()).toEqual(["direct"])
+  expect(calls()).toEqual([2, 2])
+})
+
+it("waits 30s after both fail, keeps the last vehicles, then recovers", async () => {
+  zet.mockImplementationOnce(feed("before"))
+  await visit()
+  zet.mockImplementation(status(429))
+  await later(30_000)
+  expect(await visit()).toEqual(["before"])
+  await later(29_000)
+  await visit()
+  expect(calls()).toEqual([2, 1])
+
+  zet.mockImplementation(feed("after"))
+  await later(1000)
+  expect(await visit()).toEqual(["after"])
+})
+
+it.each([
+  ["HTML", () => Promise.resolve(new Response("<html>blocked</html>"))],
+  ["an empty body", () => Promise.resolve(new Response(new Uint8Array()))],
+  ["a stale feed", feed("stale", 3600 * 24 * 365)],
+])("refuses %s from the relay", async (_, garbage) => {
+  relay.mockImplementation(garbage)
+  expect(await visit()).toEqual([])
+  await later(30_000)
+  await visit()
+  expect(calls()).toEqual([2, 2])
+})

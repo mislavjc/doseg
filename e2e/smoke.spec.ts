@@ -84,3 +84,23 @@ test("/?lat= redirects to /karta", async ({ request }) => {
   expect(response.status()).toBe(308)
   expect(response.headers().location).toMatch(/^\/karta\?lat=45\.8131/u)
 })
+
+// Encoded, as browsers send them: U+2060 U+FFFC is what a shared link carried.
+for (const [path, location] of [
+  ["/karta%E2%81%A0%EF%BF%BC", "/karta"],
+  [
+    "/karta%E2%81%A0%EF%BF%BC?lat=45.8131&lon=15.9775",
+    "/karta?lat=45.8131&lon=15.9775",
+  ],
+  ["/linije/109%20", "/linije/109"],
+  ["/%E2%80%8B", "/"],
+  ["/evil.com%E2%81%A0", "/evil.com"],
+] as const) {
+  test(`${path} redirects once to ${location}`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status()).toBe(308)
+    expect(response.headers().location).toBe(location)
+    const final = await request.get(location, { maxRedirects: 0 })
+    expect(final.status()).toBe(location === "/evil.com" ? 404 : 200)
+  })
+}

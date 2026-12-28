@@ -1,141 +1,41 @@
 "use client"
 
-import {
-  currentNow,
-  hhmm,
-  serviceDateAt,
-  TIME_ZONE,
-  upcomingDepartures,
-} from "./departures"
-import type { Now } from "./departures"
+import { EarlyDepartures } from "./early-departures"
 import { useMyStop } from "./my-stop"
 import type { Place } from "./nearest-stop"
-import { EndsNote, NextTimes } from "./next-times"
-import { serviceDayNote } from "./service-day"
+import { NextDepartures } from "./next-departures"
 import type { LineSchedule } from "./service-day"
 import { StopPicker } from "./stop-picker"
-import { boardingLabel } from "./stop-times"
 
-/**
- * Next departures from the rider's stop, or from each terminal until they pick
- * one: the first thing under the line title (Paper "Linija 109 · moja
- * stanica"). The server cannot know the time,
- * so it renders the same rows with placeholder chips; after hydration they
- * fill in without changing height (every row is one fixed-height line). Without
- * JS there is no "next", so the rows go and the link to the timetable stays.
- */
-
-const WEEKDAY = new Intl.DateTimeFormat("hr-HR", {
-  weekday: "long",
-  timeZone: TIME_ZONE,
-})
-
-function DepartureRow({
-  label,
-  now,
-  schedule,
-  dir,
-}: {
-  label: string
-  now: Now | null
-  schedule: LineSchedule
-  dir: number
-}) {
-  const up = now && upcomingDepartures(schedule, dir, now)
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5 border-b border-hairline-strong py-3">
-      <p className="font-mono text-label text-ink-faint">{label}</p>
-      <NextTimes now={now} up={up} />
-      <EndsNote ends={Object.values(up?.ends ?? {})} />
-    </div>
-  )
-}
-
-/** Departures from the rider's stop, and what the line does here in the
- *  directions they cannot board. */
-function StopRows({ now }: { now: Now | null }) {
-  const { line, board } = useMyStop()
-  return line.directions.map(({ headsign }, dir) =>
-    board?.service[dir] === "boards" ? (
-      board.boardings.map((boarding, i) =>
-        boarding.dir === dir ? (
-          <DepartureRow
-            key={`${headsign}-${boarding.next}`}
-            label={boardingLabel(line, boarding)}
-            now={now}
-            schedule={board.schedule}
-            dir={i}
-          />
-        ) : null
-      )
-    ) : (
-      <div
-        key={headsign}
-        className="flex flex-col gap-1.5 border-b border-hairline-strong py-3"
-      >
-        <p className="font-mono text-label text-ink-faint">smjer {headsign}</p>
-        <p className="font-heros text-body text-ink-muted">
-          {board?.service[dir] === "ends"
-            ? "ovdje je zadnja stanica"
-            : "ne staje na ovoj stanici"}
-        </p>
-      </div>
-    )
-  )
-}
-
+/** The next departures. The server cannot know the time, so an inline script
+ *  shows them first and React takes over once it has a clock. */
 export function SljedeciPolasci({
+  broj,
   schedule,
   terminals,
   places,
 }: {
+  broj: string
   schedule: LineSchedule
-  /** Departure terminal display name per direction. */
   terminals: Array<string>
   places: Array<Place>
 }) {
-  const { board, clock } = useMyStop()
-  const now = clock ? currentNow(clock) : null
-  const note =
-    now && serviceDayNote(schedule, serviceDateAt(schedule, now), now.date)
+  const { line, board, clock } = useMyStop()
   return (
     <div>
-      <div className="flex justify-between border-b border-ink pb-2.5">
-        <h2 className="font-mono text-label text-zg-blue">
-          sljedeći polasci po voznom redu
-        </h2>
-        {clock && now && (
-          <time
-            dateTime={clock.toISOString()}
-            className="font-mono text-label text-ink-faint tabular-nums"
-          >
-            {WEEKDAY.format(clock)} {hhmm(now.minute)}
-          </time>
-        )}
+      {clock === null && (
+        <EarlyDepartures data={{ broj, line, schedule, terminals }} />
+      )}
+      <div className="peer-not-empty:hidden">
+        <NextDepartures
+          schedule={schedule}
+          terminals={terminals}
+          line={line}
+          board={board}
+          clock={clock}
+          picker={<StopPicker places={places} />}
+        />
       </div>
-      <StopPicker places={places} />
-      <div className="sm:grid sm:grid-cols-2 sm:gap-x-6 noscript:hidden">
-        {board ? (
-          <StopRows now={now} />
-        ) : (
-          terminals.map((t, i) => (
-            <DepartureRow
-              key={t}
-              label={`s terminala ${t}`}
-              now={now}
-              schedule={schedule}
-              dir={i}
-            />
-          ))
-        )}
-      </div>
-      {note && <p className="mt-3 font-heros text-body text-ink-2">{note}</p>}
-      <a
-        href="#vozni-red"
-        className="mt-1 inline-flex h-11 items-center font-mono text-label text-zg-blue transition-colors hover:text-navy"
-      >
-        cijeli vozni red
-      </a>
     </div>
   )
 }

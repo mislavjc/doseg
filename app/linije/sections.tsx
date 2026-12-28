@@ -120,6 +120,7 @@ export function Polasci({
   }
   return (
     <SljedeciPolasci
+      broj={data.broj}
       schedule={schedule}
       terminals={departureTerminals(data)}
       places={[

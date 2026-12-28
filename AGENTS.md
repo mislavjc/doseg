@@ -46,6 +46,10 @@ The Central icon package's preinstall license check wants
   written to `data/poi-photos.json` (keyed by OSM id, joined at runtime in
   `lib/overpass.ts`). ~25 notable POIs today. Re-run when the POI set
   changes and commit; it hits live APIs so it is never part of `build`.
+- **Line pages show the next departures before React loads**: an inline script
+  bundled from the same components, `app/linije/early/`. After changing
+  anything `early/show.tsx` imports, run `bun scripts/build-early-departures.ts`
+  and commit `script.generated.ts`; `bun run test` fails when it is stale.
 - **`.dockerignore` allowlists `data/`** — if a page needs a new data file
   at build time, add it there or the server build fails while local builds
   pass.

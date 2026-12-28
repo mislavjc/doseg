@@ -37,7 +37,7 @@ for (const [name, origin] of targets) {
     command: `bun ${source}/upload.ts ${folder} ${file}; code=$?; rm -f ${file}; exit $code`,
     timeout: 600,
   })
-  if (sent.pending) await waitFor(sent.pending)
+  if (sent.pending) throw new Error("the upload is still running: run this again")
   const { jwt } = JSON.parse(await text("done.json"))
   await tools.capy.bash({ command: `rm -f ${folder}/done.json` })
   const metadata = {

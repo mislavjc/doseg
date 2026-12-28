@@ -32,30 +32,39 @@ happened), 2, 3, restart, 6, 4. Block 5 at any moment.
 
 ### 1. Refresh the copies
 
-Takes 2 to 4 minutes. Safe while attached. Needed when block 3 says `stale`.
+Two programs, about 3 minutes. Safe while attached. Needed when block 3 says
+`stale`.
+
+**1a. Save the site.** The program stops at `waitFor` and the result arrives as
+the next turn.
 
 ```js
-const tree = "/home/user/.capy/work/doseg-fallback-src"
-const folder = "/home/user/.capy/work/doseg-fallback-out"
-const source = tree + "/workers/outage-fallback"
-const sh = async (command) => {
-  let r = await tools.capy.bash({ command, timeout: 900 })
-  if (r.pending) { await waitFor(r.pending) }
-  return r.output
-}
-await sh(`cd /workspace/doseg && git fetch -q origin feat/outage-fallback && (test -d ${tree} || git worktree add -f --detach ${tree} origin/feat/outage-fallback) && cd ${tree} && git checkout -q --detach origin/feat/outage-fallback && bun install --frozen-lockfile > /dev/null 2>&1; echo ready`)
-await sh(`rm -rf ${folder}; cd ${tree} && bun workers/outage-fallback/save.ts ${folder} > /tmp/fallback-save.txt 2>&1`)
-const saved = (await tools.capy.read({ path: "/tmp/fallback-save.txt" })).content
-if (!saved.startsWith('{"commit"')) return { failed: saved.slice(0, 2000) }
-const program = (await tools.capy.read({ path: source + "/deploy.js" })).content
-const Program = (async () => {}).constructor
-const deployed = await new Program("tools", "waitFor", "folder", "source", "targets", program)(
-  tools, waitFor, folder, source, [["doseg-fallback", null]])
-return { saved, deployed }
+const r = await tools.capy.bash({ timeout: 900, command: `
+tree=/home/user/.capy/work/doseg-fallback-src; out=/home/user/.capy/work/doseg-fallback-out
+cd /workspace/doseg && git fetch -q origin feat/outage-fallback \
+&& { test -d $tree || git worktree add -f --detach $tree origin/feat/outage-fallback; } \
+&& cd $tree && git checkout -q --detach origin/feat/outage-fallback \
+&& { bun install --frozen-lockfile > /dev/null 2>&1; bun workers/outage-fallback/save.ts $out; } && echo SAVED` })
+if (r.pending) await waitFor(r.pending)
+return r.output
 ```
 
-Good: `saved` shows about 1,400 pages and `deployed` names `doseg-fallback` with
-`workersDev: false`. On `failed`, the Worker is unchanged: run it again.
+Good: a line with about 1,400 pages, then `SAVED`. Anything else: run it again.
+The Worker has not changed yet.
+
+**1b. Publish.** Only after `SAVED`.
+
+```js
+const folder = "/home/user/.capy/work/doseg-fallback-out"
+const source = "/home/user/.capy/work/doseg-fallback-src/workers/outage-fallback"
+const program = (await tools.capy.read({ path: source + "/deploy.js" })).content
+const Program = (async () => {}).constructor
+return await new Program("tools", "folder", "source", "targets", program)(
+  tools, folder, source, [["doseg-fallback", null]])
+```
+
+Good: `doseg-fallback` with `workersDev: false`. On an error the Worker keeps its
+old copies: run 1b again.
 
 ### 2. Attach the routes
 

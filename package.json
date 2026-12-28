@@ -17,6 +17,7 @@
     "build:poi-photos": "bun scripts/build-poi-photos.ts",
     "indexnow": "bun scripts/indexnow.ts",
     "test": "vitest run",
+    "verify:departures": "tla app/linije/every-minute.tla.ts && vitest run app/linije/every-departure.test.ts",
     "e2e": "scripts/e2e.sh",
     "e2e:update": "scripts/e2e.sh --update-snapshots=changed",
     "e2e:record": "rm -rf e2e/fixtures/upstream && E2E_RECORD=1 scripts/e2e.sh --update-snapshots=changed",
@@ -75,6 +76,7 @@
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.5",
     "through2": "^5.0.12",
+    "tla": "0.0.34",
     "tsrs": "0.25.0-ts7.1.0-beta",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"

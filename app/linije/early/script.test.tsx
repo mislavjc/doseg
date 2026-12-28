@@ -248,4 +248,15 @@ describe("the inline script", () => {
     vi.advanceTimersByTime(60_000)
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it("notices within 5 seconds that the computer slept through a minute", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T08:00:10+01:00") })
+    const { container, early } = open(serverHtml(LINES[0]))
+    vi.setSystemTime(new Date("2026-12-28T09:30:10+01:00"))
+    vi.advanceTimersByTime(5000)
+    expect(markup(early)).toContain("09:30")
+    container.remove()
+    vi.advanceTimersByTime(5000)
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

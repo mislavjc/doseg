@@ -5,12 +5,12 @@ import type { Suspension } from "@/lib/suspensions"
 import {
   currentNow,
   hhmm,
+  nextDepartures,
   serviceDateAt,
   TIME_ZONE,
-  upcomingDepartures,
 } from "./departures"
 import type { Now } from "./departures"
-import { EndsNote, NextTimes } from "./next-times"
+import { EndsNote, NextTimes, shownEnds } from "./next-times"
 import { serviceDayNote, shortSchedule, suspensionOf } from "./service-day"
 import type { LineSchedule } from "./service-day"
 import { boardingLabel, shortenedAt, shortLabel } from "./stop-times"
@@ -42,12 +42,12 @@ function DepartureRow({
   schedule: LineSchedule
   dir: number
 }) {
-  const up = now && upcomingDepartures(schedule, dir, now)
+  const answer = now && nextDepartures(schedule, dir, now)
   return (
     <div className="flex min-w-0 flex-col gap-1.5 border-b border-hairline-strong py-3">
       <p className="font-mono text-label text-ink-faint">{label}</p>
-      <NextTimes now={now} up={up} />
-      <EndsNote ends={Object.values(up?.ends ?? {})} />
+      <NextTimes now={now} answer={answer} />
+      <EndsNote ends={shownEnds(answer)} />
     </div>
   )
 }
@@ -67,12 +67,14 @@ function ShortRow({
   board,
   now,
   dir,
+  suspension,
   partial,
 }: {
   line: LineCalls
   board: StopBoard
   now: Now | null
   dir: number
+  suspension: Suspension
   partial: NonNullable<Suspension["partial"]>
 }) {
   const at = shortenedAt(line, partial, dir, board.stop)
@@ -84,7 +86,7 @@ function ShortRow({
     <DepartureRow
       label={shortLabel(at.timetable, at.end)}
       now={now}
-      schedule={shortSchedule(at.timetable, board.schedule)}
+      schedule={shortSchedule(at.timetable, board.schedule, suspension)}
       dir={at.end}
     />
   )
@@ -96,13 +98,14 @@ function StopRows({
   line,
   board,
   now,
-  partial,
+  suspension,
 }: {
   line: LineCalls
   board: StopBoard
   now: Now | null
-  partial?: Suspension["partial"]
+  suspension?: Suspension
 }) {
+  const partial = suspension?.partial
   return line.directions.map(({ headsign }, dir) =>
     partial && board.service[dir] === "boards" ? (
       <ShortRow
@@ -111,6 +114,7 @@ function StopRows({
         board={board}
         now={now}
         dir={dir}
+        suspension={suspension}
         partial={partial}
       />
     ) : board.service[dir] === "boards" ? (
@@ -156,7 +160,7 @@ export function NextDepartures({
   const suspension = suspensionOf(schedule, date)
   const partial = suspension?.partial
   const noted = partial
-    ? shortSchedule(partial.timetables[0], schedule)
+    ? shortSchedule(partial.timetables[0], schedule, suspension)
     : schedule
   const note =
     now && date !== null && (partial || !suspension)
@@ -185,7 +189,12 @@ export function NextDepartures({
       {picker}
       <div className="sm:grid sm:grid-cols-2 sm:gap-x-6 noscript:hidden">
         {board ? (
-          <StopRows line={line} board={board} now={now} partial={partial} />
+          <StopRows
+            line={line}
+            board={board}
+            now={now}
+            suspension={suspension}
+          />
         ) : partial ? (
           partial.timetables.flatMap((timetable) =>
             timetable.ends.map(({ name }, i) => (
@@ -193,7 +202,7 @@ export function NextDepartures({
                 key={`${timetable.broj} ${name}`}
                 label={`${timetable.broj} · s terminala ${name}`}
                 now={now}
-                schedule={shortSchedule(timetable, schedule)}
+                schedule={shortSchedule(timetable, schedule, suspension)}
                 dir={i}
               />
             ))

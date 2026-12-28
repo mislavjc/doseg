@@ -28,6 +28,7 @@ jobs:
       - run: python3 -m unittest discover -s scripts -p 'test_gtfs_roll.py'
       - run: python3 -m unittest discover -s scripts -p 'test_publish_data.py'
       - run: python3 -m unittest discover -s scripts -p 'test_regen_data_gate.py'
+      - run: python3 -m unittest discover -s scripts -p 'test_check_departures.py'
       - run: python3 -m unittest discover -s scripts -p 'test_watch_health.py'
       - run: python3 -m unittest discover -s scripts -p 'test_fetch_zet.py'
 

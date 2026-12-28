@@ -176,6 +176,7 @@ function Departures({
     })),
     feedDates: index.feedDates,
     serviceDates: index.serviceDates,
+    published: index.generatedAt.slice(0, 10),
     ...(suspensions.length > 0 && { suspensions }),
   }
   const schedule = terminalSchedule(

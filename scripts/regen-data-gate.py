@@ -35,6 +35,7 @@ from datetime import date, timedelta
 from itertools import accumulate
 from zipfile import ZipFile
 
+from check_departures import check as compare_departures
 from zet_service import service_days
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -137,6 +138,7 @@ def main():
     check_service_dates()
     check_special_days()
     check_stop_times()
+    check_departures()
 
     # --- 5. Hero maps: none missing, none blank (a broken map source) ---
     check_heroes()
@@ -337,6 +339,16 @@ def hero_coverage(path, data=None):
         ones += bits.bit_count()
     set_px = ones if white == 0 else width * height - ones
     return set_px / (width * height)
+
+
+def check_departures():
+    """Every departure on the pages is one of the raw feed's, and none of those is missing."""
+    fatal, minor, summary = compare_departures()
+    for problem in minor:
+        print(f"GATE WARN: {problem}")
+    if fatal:
+        fail(f"{len(fatal)} departures differ from ZET's feed, first: {'; '.join(fatal[:3])}")
+    print(summary)
 
 
 def check_heroes():

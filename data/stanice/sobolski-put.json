@@ -13,7 +13,7 @@
     "215",
     "235"
   ],
-  "firstDeparture": "4:23",
+  "firstDeparture": "4:14",
   "lastDeparture": "0:04",
   "directionGroups": 3,
   "lines": [
@@ -40,7 +40,7 @@
         10,
         10
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 12.0
     },
     {
       "broj": "235",
@@ -51,7 +51,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.2
+      "allDayHeadwayMin": 63.3
     }
   ],
   "neighbors": [

@@ -22,8 +22,8 @@
     "276",
     "281"
   ],
-  "firstDeparture": "4:28",
-  "lastDeparture": "1:01",
+  "firstDeparture": "4:17",
+  "lastDeparture": "0:20",
   "directionGroups": 3,
   "lines": [
     {
@@ -33,12 +33,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 8.1,
       "peakRangeMin": [
         8,
         8
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 9.5
     },
     {
       "broj": "3",
@@ -47,7 +47,7 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.2,
+      "peakHeadwayMin": 12.4,
       "peakRangeMin": [
         12,
         13
@@ -63,7 +63,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "107",
@@ -72,12 +72,12 @@
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.8,
+      "peakHeadwayMin": 19.0,
       "peakRangeMin": [
         15,
         15
       ],
-      "allDayHeadwayMin": 22.1
+      "allDayHeadwayMin": 24.0
     },
     {
       "broj": "214",
@@ -99,7 +99,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 78.8
     },
     {
       "broj": "222",
@@ -113,7 +113,7 @@
         25,
         33
       ],
-      "allDayHeadwayMin": 56.8
+      "allDayHeadwayMin": 59.0
     },
     {
       "broj": "235",
@@ -124,7 +124,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.2
+      "allDayHeadwayMin": 63.3
     },
     {
       "broj": "237",
@@ -149,7 +149,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 80.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 44.7
     },
     {
       "broj": "281",

@@ -15,8 +15,8 @@
     "115",
     "116"
   ],
-  "firstDeparture": "4:33",
-  "lastDeparture": "0:53",
+  "firstDeparture": "4:32",
+  "lastDeparture": "0:52",
   "directionGroups": 2,
   "lines": [
     {
@@ -28,8 +28,8 @@
       "bothDirections": false,
       "peakHeadwayMin": 15.7,
       "peakRangeMin": [
-        15,
-        15
+        13,
+        19
       ],
       "allDayHeadwayMin": 22.1
     },
@@ -45,7 +45,7 @@
         30,
         33
       ],
-      "allDayHeadwayMin": 31.6
+      "allDayHeadwayMin": 30.9
     },
     {
       "broj": "114",
@@ -68,9 +68,9 @@
       "headsign": "Ljubljanica",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 10.8,
+      "peakHeadwayMin": 11.0,
       "peakRangeMin": [
-        11,
+        10,
         11
       ],
       "allDayHeadwayMin": 12.2

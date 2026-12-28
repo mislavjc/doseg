@@ -14,7 +14,7 @@
     "115",
     "116"
   ],
-  "firstDeparture": "4:31",
+  "firstDeparture": "4:30",
   "lastDeparture": "1:10",
   "directionGroups": 2,
   "lines": [
@@ -28,7 +28,7 @@
       "peakHeadwayMin": 15.7,
       "peakRangeMin": [
         15,
-        15
+        18
       ],
       "allDayHeadwayMin": 22.1
     },
@@ -53,7 +53,7 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.9,
+      "peakHeadwayMin": 10.8,
       "peakRangeMin": [
         11,
         11

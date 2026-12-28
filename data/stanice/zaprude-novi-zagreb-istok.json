@@ -20,8 +20,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:27",
-  "lastDeparture": "0:48",
+  "firstDeparture": "4:26",
+  "lastDeparture": "0:32",
   "directionGroups": 3,
   "lines": [
     {
@@ -31,7 +31,7 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.3,
+      "peakHeadwayMin": 6.2,
       "peakRangeMin": [
         6,
         6
@@ -89,7 +89,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.1
     },
     {
       "broj": "35",
@@ -114,7 +114,7 @@
         30,
         38
       ],
-      "allDayHeadwayMin": 56.8
+      "allDayHeadwayMin": 56.9
     },
     {
       "broj": "307",

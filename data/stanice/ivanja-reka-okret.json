@@ -13,7 +13,7 @@
     "276",
     "284"
   ],
-  "firstDeparture": "4:26",
+  "firstDeparture": "4:21",
   "lastDeparture": "0:02",
   "directionGroups": 3,
   "lines": [
@@ -24,7 +24,7 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 105.0,
+      "peakHeadwayMin": 104.8,
       "peakRangeMin": null,
       "allDayHeadwayMin": 78.4
     },
@@ -46,9 +46,9 @@
       "headsign": "Sesvete",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": null,
+      "peakHeadwayMin": 81.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 124.4
+      "allDayHeadwayMin": 74.7
     }
   ],
   "neighbors": [

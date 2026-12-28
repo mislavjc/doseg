@@ -17,8 +17,8 @@
   "busLines": [
     "148"
   ],
-  "firstDeparture": "4:44",
-  "lastDeparture": "1:02",
+  "firstDeparture": "4:27",
+  "lastDeparture": "0:25",
   "directionGroups": 3,
   "lines": [
     {
@@ -28,12 +28,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.0,
+      "peakHeadwayMin": 13.5,
       "peakRangeMin": [
-        11,
-        13
+        13,
+        15
       ],
-      "allDayHeadwayMin": 14.5
+      "allDayHeadwayMin": 14.9
     },
     {
       "broj": "2",
@@ -86,7 +86,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 53.1
     },
     {
       "broj": "148",

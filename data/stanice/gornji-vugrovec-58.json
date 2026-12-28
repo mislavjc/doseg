@@ -11,8 +11,8 @@
   "busLines": [
     "261"
   ],
-  "firstDeparture": "4:35",
-  "lastDeparture": "23:33",
+  "firstDeparture": "4:30",
+  "lastDeparture": "23:31",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         56,
         59
       ],
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 51.6
     }
   ],
   "neighbors": [

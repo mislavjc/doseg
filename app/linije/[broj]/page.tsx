@@ -53,6 +53,8 @@ import {
 } from "../sections"
 import type { LineSchedule } from "../service-day"
 import { Stanice } from "../stanice"
+import { terminalSchedule } from "../stop-times"
+import type { LineCalls } from "../stop-times"
 import { VozniRed } from "../vozni-red"
 
 export function generateStaticParams() {
@@ -166,27 +168,27 @@ function Departures({
   stopSlugs: Record<string, string>
 }) {
   const suspensions = suspensionsOf(data.broj)
-  const suspended = suspensions.length > 0 && { suspensions }
-  const schedule: LineSchedule = {
-    timetable: data.timetable,
-    specialDays: data.specialDays,
+  const line: LineCalls = {
+    stopTimes: data.stopTimes,
+    directions: data.directions.map(({ headsign, stops }) => ({
+      headsign,
+      end: stops[stops.length - 1].name,
+    })),
     feedDates: index.feedDates,
-    ...suspended,
+    serviceDates: index.serviceDates,
+    ...(suspensions.length > 0 && { suspensions }),
   }
+  const schedule = terminalSchedule(
+    line,
+    data.directions.map(({ stops }) => stops[0].name),
+    {
+      timetable: data.timetable,
+      specialDays: data.specialDays,
+      feedDates: index.feedDates,
+    }
+  )
   return (
-    <MyStopProvider
-      broj={data.broj}
-      line={{
-        stopTimes: data.stopTimes,
-        directions: data.directions.map(({ headsign, stops }) => ({
-          headsign,
-          end: stops[stops.length - 1].name,
-        })),
-        feedDates: index.feedDates,
-        serviceDates: index.serviceDates,
-        ...suspended,
-      }}
-    >
+    <MyStopProvider broj={data.broj} line={line}>
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
         <Naslov data={data} />
         <div className="mt-7">

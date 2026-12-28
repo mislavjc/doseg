@@ -13,8 +13,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:52",
-  "lastDeparture": "1:16",
+  "firstDeparture": "4:39",
+  "lastDeparture": "0:23",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,7 +24,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 10.7,
       "peakRangeMin": [
         10,
         10
@@ -38,7 +38,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.3,
+      "peakHeadwayMin": 7.4,
       "peakRangeMin": [
         7,
         7

@@ -3,7 +3,7 @@ import type { ServiceDates } from "@/lib/generated/ServiceDates"
 import type { StopTimes } from "@/lib/generated/StopTimes"
 import type { ShortTimetable, Suspension } from "@/lib/suspensions"
 
-import { addDays, ordinaryKey } from "./service-day"
+import { addDays, ordinaryKey, tableKeyOn, tableRows } from "./service-day"
 import type { LineSchedule, OrdinaryKey, TimetableRow } from "./service-day"
 
 /** What the page knows about the line around its packed stop times. */
@@ -193,13 +193,8 @@ function scheduleOf(
   }
 }
 
-/** Every departure of the line from one stop, or null for an unknown stop. */
-export function stopBoard(line: LineCalls, name: string): StopBoard | null {
-  const { stopTimes, directions } = line
-  const stop = stopTimes.stops.indexOf(name)
-  if (stop === -1) {
-    return null
-  }
+/** Departures from one stop: per table of the line, then per boarding. */
+function departuresFrom({ stopTimes, directions }: LineCalls, stop: number) {
   const patterns = stopTimes.patterns.map((packed) => keyed(packed))
   const { boardings, byPattern } = boardingsAt(patterns, stop, stopTimes.stops)
   const callsOfRun = stopTimes.runs.map((packed): Array<Call> => {
@@ -214,22 +209,67 @@ export function stopBoard(line: LineCalls, name: string): StopBoard | null {
     }))
   })
   return {
+    patterns,
+    boardings,
+    tables: stopTimes.tables.map((packed) =>
+      tableOf(packed, callsOfRun, boardings.length)
+    ),
+  }
+}
+
+/** Every departure of the line from one stop, or null for an unknown stop. */
+export function stopBoard(line: LineCalls, name: string): StopBoard | null {
+  const stop = line.stopTimes.stops.indexOf(name)
+  if (stop === -1) {
+    return null
+  }
+  const { patterns, boardings, tables } = departuresFrom(line, stop)
+  return {
     stop: name,
     boardings,
-    service: directions.map((_, dir) =>
+    service: line.directions.map((_, dir) =>
       boardings.some((b) => b.dir === dir)
         ? "boards"
         : patterns.some(([d, calls]) => d === dir && calls.includes(stop))
           ? "ends"
           : "skips"
     ),
-    schedule: scheduleOf(
-      stopTimes.tables.map((packed) =>
-        tableOf(packed, callsOfRun, boardings.length)
-      ),
-      line
-    ),
+    schedule: scheduleOf(tables, line),
   }
+}
+
+/** Every departure in each direction from its first stop, those of trips that
+ *  start further back included. `starting` holds only trips that start there;
+ *  its depot marks are kept. */
+export function terminalSchedule(
+  line: LineCalls,
+  firstStops: Array<string>,
+  starting: LineSchedule
+): LineSchedule {
+  const { stopTimes, feedDates } = line
+  const terminals = firstStops.map((name, dir) => {
+    const { boardings, tables } = departuresFrom(
+      line,
+      stopTimes.stops.indexOf(name)
+    )
+    return { at: boardings.findIndex((b) => b.dir === dir), tables }
+  })
+  const tables = stopTimes.tables.map((_, table) => {
+    const day = stopTimes.days.indexOf(table.toString(36))
+    const marked = tableRows(
+      starting,
+      tableKeyOn(starting, addDays(feedDates.first, day))
+    )
+    return terminals.map(({ at, tables: departures }, dir) =>
+      (departures[table][at] ?? []).map(({ hour, minutes }) => {
+        const depot = marked[dir]?.find((r) => r.hour === hour)?.dubravaDepot
+        return depot
+          ? { hour, minutes, dubravaDepot: depot }
+          : { hour, minutes }
+      })
+    )
+  })
+  return scheduleOf(tables, line)
 }
 
 /** What a rider finds at a stop of a shortened line: the ZET timetable and the

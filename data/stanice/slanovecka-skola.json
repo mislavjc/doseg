@@ -12,7 +12,7 @@
     "239"
   ],
   "firstDeparture": "7:36",
-  "lastDeparture": "16:56",
+  "lastDeparture": "17:02",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,9 +22,9 @@
       "headsign": "Čučerje",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 55.0,
+      "peakHeadwayMin": 57.2,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 62.2
+      "allDayHeadwayMin": 62.8
     }
   ],
   "neighbors": [

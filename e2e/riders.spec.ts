@@ -91,6 +91,66 @@ test("/karta: address search says when it is down, then recovers", async ({
   await expect(page.getByText("pretraga trenutno ne radi")).toHaveCount(0)
 })
 
+for (const moment of ["before the scripts load", "while React starts"]) {
+  test(`/karta: an address typed ${moment} is searched`, async ({ page }) => {
+    await page.route("**/api/geocode?*", (route) =>
+      route.fulfill({
+        json: [
+          { display_name: "Ilica 5, Donji grad", ...from, kind: "address" },
+        ],
+      })
+    )
+    const { promise: held, resolve: release } = Promise.withResolvers<void>()
+    await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+      await held
+      await route.fallback()
+    })
+    if (moment === "while React starts") {
+      await page.addInitScript(() => {
+        // React listens for focusin on the document as it starts; the page
+        // comes alive only in a later task, so this types in between.
+        const listen = document.addEventListener.bind(document)
+        let done = false
+        document.addEventListener = (
+          ...args: Parameters<typeof document.addEventListener>
+        ) => {
+          listen(...args)
+          if (args[0] !== "focusin" || done) {
+            return
+          }
+          done = true
+          queueMicrotask(() => {
+            const input = [
+              ...document.querySelectorAll<HTMLInputElement>(
+                'input[aria-label="Polazište"]'
+              ),
+            ].find((el) => el.checkVisibility())!
+            input.focus()
+            input.setRangeText("Ilica 5")
+            input.dispatchEvent(new InputEvent("input", { bubbles: true }))
+            document.documentElement.dataset.typed = input.value
+          })
+        }
+      })
+    }
+    await page.goto("/karta", { waitUntil: "commit" })
+    const input = page.getByRole("textbox", { name: "Polazište" })
+    await expect(input).toBeVisible()
+    if (moment === "before the scripts load") {
+      await input.fill("Ilica 5")
+    }
+    release()
+    if (moment === "while React starts") {
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-typed",
+        "Ilica 5"
+      )
+    }
+    await expect(page.getByRole("button", { name: /Ilica 5/u })).toBeVisible()
+    await expect(input).toHaveValue("Ilica 5")
+  })
+}
+
 test("Tržnica Kvatrić: directory and keyboard search identify both directions of tram 5", async ({
   page,
 }) => {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { connection } from "next/server"
 import { Suspense } from "react"
+import { preload } from "react-dom"
 
 import { Client } from "@/components/home/client"
 import { pseoMetadata } from "@/lib/pseo-metadata"
@@ -59,6 +60,18 @@ export async function generateMetadata({
  * viewport, where the map's centre is.
  */
 function MapPlaceholder() {
+  // Announced ahead of the page's scripts, which otherwise start first and hold
+  // the image back by most of a second on a slow phone connection.
+  preload("/karta-placeholder-m.png", {
+    as: "image",
+    fetchPriority: "high",
+    media: "(max-width: 767.98px)",
+  })
+  preload("/karta-placeholder.png", {
+    as: "image",
+    fetchPriority: "high",
+    media: "(min-width: 768px)",
+  })
   return (
     <div
       aria-hidden

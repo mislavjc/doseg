@@ -67,6 +67,30 @@ for (const width of [320, 1280]) {
   })
 }
 
+test("/karta: address search says when it is down, then recovers", async ({
+  page,
+}) => {
+  let down = true
+  await page.route("**/api/geocode?*", (route) =>
+    down
+      ? route.fulfill({ status: 503, json: { error: "unavailable" } })
+      : route.fulfill({
+          json: [
+            { display_name: "Ilica 5, Donji grad", ...from, kind: "address" },
+          ],
+        })
+  )
+  await page.goto("/karta")
+  const input = page.getByRole("textbox", { name: "Polazište" })
+  await input.fill("Ilica")
+  await expect(page.getByText("pretraga trenutno ne radi")).toBeVisible()
+  await expect(page.getByText("nema rezultata")).toHaveCount(0)
+  down = false
+  await input.fill("Ilica 5")
+  await expect(page.getByRole("button", { name: /Ilica 5/u })).toBeVisible()
+  await expect(page.getByText("pretraga trenutno ne radi")).toHaveCount(0)
+})
+
 test("Tržnica Kvatrić: directory and keyboard search identify both directions of tram 5", async ({
   page,
 }) => {

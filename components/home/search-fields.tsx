@@ -6,9 +6,9 @@ import { IconCrossLarge } from "@central-icons-react/square-outlined-radius-0-st
 import { IconLocation } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconLocation"
 
 import { GEOCODE_KIND_META } from "@/lib/poi"
-import { useEarlyInput } from "@/lib/use-early-input"
 import { useAddressSearch } from "@/lib/use-address-search"
 import type { GeocodeSuggestion } from "@/lib/use-address-search"
+import { useEarlyInput } from "@/lib/use-early-input"
 import type { LatLon } from "./reach-state"
 import {
   DestSquare,
@@ -343,12 +343,10 @@ function SearchRow({
   showClear: boolean
   trailing?: React.ReactNode
 }) {
-  useEarlyInput(inputRef, (early, focused) => {
-    if (focused) {
-      onFocus()
-      if (early !== value) {
-        onChange(early)
-      }
+  useEarlyInput(inputRef, (early) => {
+    onFocus()
+    if (early !== value) {
+      onChange(early)
     }
   })
   return (
@@ -459,6 +457,11 @@ function useRowWiring(args: {
       setHighlight(-1)
     },
     onFocus: () => {
+      // React replays a focus from before the page came alive; by then the row
+      // already holds what was typed.
+      if (activeRow === kind) {
+        return
+      }
       setActiveRow(kind)
       setHighlight(-1)
       clear()

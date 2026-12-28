@@ -11,6 +11,10 @@ use prost::Message;
 
 const ZET_RT_URL: &str = "https://www.zet.hr/gtfs-rt-protobuf";
 const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
+/// Without limits a connection ZET stops answering holds the refresh loop until
+/// a restart. The total covers DNS, connect and the whole body.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// Plausibility bounds for RT delay values fed to the isochrone. ZET's feed
 /// intermittently emits garbage after trip reassignments (observed live:
@@ -324,8 +328,13 @@ fn effect_str(v: i32) -> &'static str {
 }
 
 /// Fetch and parse the GTFS-RT feed.
-fn fetch_and_parse() -> Option<FeedParseResult> {
-    let mut resp = match ureq::get(ZET_RT_URL).call() {
+fn fetch_and_parse(url: &str, timeout: Duration) -> Option<FeedParseResult> {
+    let request = ureq::get(url)
+        .config()
+        .timeout_connect(Some(CONNECT_TIMEOUT))
+        .timeout_global(Some(timeout))
+        .build();
+    let mut resp = match request.call() {
         Ok(r) => r,
         Err(e) => {
             eprintln!("GTFS-RT: fetch failed: {e}");
@@ -519,7 +528,8 @@ pub fn spawn_refresh_task(
 ) {
     tokio::spawn(async move {
         loop {
-            let result = tokio::task::spawn_blocking(fetch_and_parse).await;
+            let result =
+                tokio::task::spawn_blocking(|| fetch_and_parse(ZET_RT_URL, FETCH_TIMEOUT)).await;
             match result {
                 Ok(Some(feed_result)) => {
                     let trip_count = feed_result.trips.len();
@@ -548,3 +558,53 @@ pub fn spawn_refresh_task(
 }
 
 use std::io::Read;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::net::TcpListener;
+
+    #[test]
+    fn a_stalled_connection_is_dropped_and_the_next_fetch_succeeds() {
+        let feed = FeedMessage {
+            header: Some(FeedHeader {
+                gtfs_realtime_version: "2.0".into(),
+                timestamp: Some(1_798_459_200),
+            }),
+            entity: Vec::new(),
+        }
+        .encode_to_vec();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let head = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                feed.len()
+            );
+            let (silent, _) = listener.accept().unwrap();
+            let (mut mid_body, _) = listener.accept().unwrap();
+            mid_body.write_all(head.as_bytes()).unwrap();
+            mid_body.write_all(&feed[..2]).unwrap();
+            let (mut healthy, _) = listener.accept().unwrap();
+            healthy.read_exact(&mut [0; 4]).unwrap();
+            healthy.write_all(head.as_bytes()).unwrap();
+            healthy.write_all(&feed).unwrap();
+            std::thread::sleep(Duration::from_secs(30));
+            drop((silent, mid_body, healthy));
+        });
+
+        for _ in 0..2 {
+            let started = Instant::now();
+            assert!(fetch_and_parse(&url, Duration::from_millis(300)).is_none());
+            assert!(started.elapsed() < Duration::from_secs(5));
+        }
+        let result = fetch_and_parse(&url, Duration::from_secs(5)).unwrap();
+        assert_eq!(result.snapshot.timestamp, 1_798_459_200);
+    }
+
+    #[test]
+    fn a_fetch_gives_up_before_the_next_poll_is_due() {
+        assert!(CONNECT_TIMEOUT < FETCH_TIMEOUT && FETCH_TIMEOUT < REFRESH_INTERVAL);
+    }
+}

@@ -16,7 +16,8 @@ import {
   siblingStops,
 } from "@/lib/stop-data"
 
-import { introText, stopTitle } from "../copy"
+import { LineService } from "../../linije/line-service"
+import { onlyChangedLine, stopDescription, stopTitle } from "../copy"
 import {
   Cinjenice,
   DosegOdavde,
@@ -45,7 +46,7 @@ export async function generateMetadata({
     return {}
   }
   const title = stopTitle(data)
-  const description = introText(data)
+  const description = stopDescription(data)
   // The v param busts X/Telegram per-URL caches when the feed rolls.
   const ogVersion = loadStopIndex().serviceDates.radniDan
   return pseoMetadata({
@@ -75,63 +76,65 @@ export default async function StanicaPage({
 
   return (
     <EditorialShell>
-      <JsonLd data={faqJsonLd(faq)} />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Stanice", path: "/stanice" },
-          { name: `Stanica ${data.name}`, path: `/stanice/${data.slug}` },
-        ])}
-      />
-      <JsonLd data={stopJsonLd(data)} />
+      <LineService broj={onlyChangedLine(data) ?? ""}>
+        <JsonLd data={faqJsonLd(faq)} />
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: "Stanice", path: "/stanice" },
+            { name: `Stanica ${data.name}`, path: `/stanice/${data.slug}` },
+          ])}
+        />
+        <JsonLd data={stopJsonLd(data)} />
 
-      <RememberPage
-        href={`/stanice/${data.slug}`}
-        label={data.name}
-        direction={platformDirections(
-          index.stops.filter((s) => s.name === data.name)
-        ).get(data.slug)}
-      />
+        <RememberPage
+          href={`/stanice/${data.slug}`}
+          label={data.name}
+          direction={platformDirections(
+            index.stops.filter((s) => s.name === data.name)
+          ).get(data.slug)}
+        />
 
-      <StopHero data={data} meta={loadStopHeroMeta(slug)} />
+        <StopHero data={data} meta={loadStopHeroMeta(slug)} />
 
-      <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
-        <Naslov data={data} />
-      </Section>
-
-      <Section width="article" className="pb-0 sm:pb-0">
-        <Cinjenice data={data} />
-      </Section>
-
-      <Section id="linije" width="article" className="pb-0 sm:pb-0">
-        <LinijeKojeStaju data={data} />
-      </Section>
-
-      <Section id="doseg" width="article" className="pb-0 sm:pb-0">
-        <DosegOdavde data={data} />
-      </Section>
-
-      <Section width="article" className="pb-0 sm:pb-0">
-        <SusjedneStanice data={data} />
-      </Section>
-
-      {siblings.length > 0 && (
-        <Section width="article" className="pb-0 sm:pb-0">
-          <IstoimeneStanice name={data.name} siblings={siblings} />
+        <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
+          <Naslov data={data} />
         </Section>
-      )}
 
-      <Section width="article" className="pb-0 sm:pb-0">
-        <CestaPitanja items={faq} />
-      </Section>
+        <Section width="article" className="pb-0 sm:pb-0">
+          <Cinjenice data={data} />
+        </Section>
 
-      <Section width="article" className="pb-6 sm:pb-8">
-        <PrevNext data={data} />
-        <div className="pt-12">
-          <Provenijencija date={index.generatedAt} />
-        </div>
-      </Section>
+        <Section id="linije" width="article" className="pb-0 sm:pb-0">
+          <LinijeKojeStaju data={data} />
+        </Section>
 
-      <Footer updated={index.generatedAt} />
+        <Section id="doseg" width="article" className="pb-0 sm:pb-0">
+          <DosegOdavde data={data} />
+        </Section>
+
+        <Section width="article" className="pb-0 sm:pb-0">
+          <SusjedneStanice data={data} />
+        </Section>
+
+        {siblings.length > 0 && (
+          <Section width="article" className="pb-0 sm:pb-0">
+            <IstoimeneStanice name={data.name} siblings={siblings} />
+          </Section>
+        )}
+
+        <Section width="article" className="pb-0 sm:pb-0">
+          <CestaPitanja items={faq} />
+        </Section>
+
+        <Section width="article" className="pb-6 sm:pb-8">
+          <PrevNext data={data} />
+          <div className="pt-12">
+            <Provenijencija date={index.generatedAt} />
+          </div>
+        </Section>
+
+        <Footer updated={index.generatedAt} />
+      </LineService>
     </EditorialShell>
   )
 }

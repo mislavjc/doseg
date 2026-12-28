@@ -34,11 +34,7 @@ const COLUMNS: Array<Column> = [
   },
   {
     label: "preuzmi",
-    items: [
-      { t: "rezultati.json", href: "/api/open-data", prefetch: false },
-      { t: "izohrone.geojson", href: GITHUB, external: true },
-      { t: "metoda.pdf", href: GITHUB, external: true },
-    ],
+    items: [{ t: "rezultati.json", href: "/api/open-data", prefetch: false }],
   },
   {
     label: "doseg",

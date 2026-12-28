@@ -31,7 +31,7 @@ without asking.
 
 | What happens | What the rider gets |
 | --- | --- |
-| midnight | Nothing to expire. The page holds the tables of every day and no date; the phone's clock picks the day when the page opens. |
+| midnight | Nothing to expire. The page holds the tables of every day and the list of holidays, not which day is today; the phone's clock picks the day when the page opens. |
 | a new timetable, or any deploy | The build differs: all stored pages are deleted and the page reloads from the network. No stored time is shown. |
 | a deploy in progress (521), no signal, a hotel login page | The title, and a note that the timetable cannot be checked, with a retry. It reloads by itself when the signal is back. |
 | a rollback | The same as a deploy. |

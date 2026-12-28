@@ -2,7 +2,7 @@ name: Health watchdog
 
 # Catches the two failure modes that have gone silent before:
 #  - a wedged GTFS-RT refresh loop (staleSec grew to ~5 days in Jul 2026
-#    with zero symptoms elsewhere), and
+#    with zero symptoms elsewhere) or no live fetch at all since a restart, and
 #  - a rotting feed (runway shrinking because weekly rolls fail, e.g. the
 #    Jul 2026 OTP heap OOM that failed two Monday rolls in a row).
 # On any breach it fails the run AND opens/refreshes a GitHub issue, which
@@ -33,43 +33,33 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           command_timeout: 3m
+          capture_stdout: true
           script: |
             set -euo pipefail
             cd /opt/doseg
             python3 scripts/zet_service.py data/gtfs/zet.zip --watch
             H="$(docker compose exec -T isochrone curl -sf --max-time 10 http://localhost:3001/health)"
-            echo "health: $H"
-            python3 - "$H" <<'PY'
-            import json, subprocess, sys
-            h = json.loads(sys.argv[1])
-            errs = []
-            if h.get("status") != "ok":
-                errs.append(f"status={h.get('status')}")
-            feed = h.get("feed", {})
-            if feed.get("fallback"):
-                errs.append("isochrone is on the walk-only stale-feed fallback")
-            if (feed.get("runwayDays") or 0) < 14:
-                errs.append(f"feed runway {feed.get('runwayDays')}d < 14d - weekly rolls are probably failing")
-            rt = h.get("gtfsRt", {})
-            if (rt.get("staleSec") or 0) > 3600:
-                zet = subprocess.run(["curl", "-fsS", "-o", "/dev/null", "--connect-timeout", "10", "--max-time", "30",
-                                      "https://www.zet.hr/gtfs-rt-protobuf"]).returncode
-                cause = (f"ZET realtime feed unreachable from the server (curl {zet}); restarting isochrone will not help"
-                         if zet else "ZET answers, so the refresh loop is likely wedged (restart isochrone)")
-                errs.append(f"GTFS-RT snapshot stale for {rt.get('staleSec')}s - {cause}")
-            if errs:
-                print("WATCHDOG BREACH: " + "; ".join(errs))
-                sys.exit(1)
-            print("watchdog: all green")
-            PY
+            echo "HEALTH $H"
+            code=0
+            curl -fsS -o /dev/null --connect-timeout 10 --max-time 30 https://www.zet.hr/gtfs-rt-protobuf || code=$?
+            echo "ZET_RT $code"
 
+      - name: Check status, fallback, runway and live vehicle data
+        id: judge
+        env:
+          PROBE: ${{ steps.probe.outputs.stdout }}
+        run: python3 scripts/watch_health.py
+
+      # A long ZET outage must not hide the checks below.
       - name: Probe public app health
+        if: "!cancelled()"
         run: |
           curl -sf --max-time 15 https://doseg.hr/api/health | grep -q '"status":"ok"' \
             || { echo "public /api/health not ok"; exit 1; }
 
       - name: Read live graph inputs and deployed page manifest
         id: publication
+        if: "!cancelled()"
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.DEPLOY_HOST }}
@@ -87,6 +77,7 @@ jobs:
             echo "GTFS $zet $rail $(echo "$manifest" | grep '  zet.zip$' | cut -d' ' -f1) $(echo "$manifest" | grep '  hzpp-zagreb.zip$' | cut -d' ' -f1) $(stat -c %Y data/gtfs/zet.zip) $(stat -c %Y data/gtfs/hzpp-zagreb.zip)"
 
       - name: Check GTFS publication and pending review CI
+        if: "!cancelled() && steps.publication.outcome == 'success'"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROBE: ${{ steps.publication.outputs.stdout }}
@@ -96,11 +87,12 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROBLEMS: ${{ steps.judge.outputs.problems }}
         run: |
           TITLE="Health watchdog: doseg.hr degraded"
           BODY="Watchdog run failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-          Check RT staleness, runway, fallback, public health and GTFS publication (missing review after 2h, blocked CI, or pages out of sync after 24h). For new weekend feeds awaiting generation, deadlines start at Monday's scheduled refresh. Inspect update-data.yml and deploy.yml runs before approving the current refresh."
+          ${PROBLEMS:+Found: $PROBLEMS. }Check RT staleness, runway, fallback, public health and GTFS publication (missing review after 2h, blocked CI, or pages out of sync after 24h). For new weekend feeds awaiting generation, deadlines start at Monday's scheduled refresh. Inspect update-data.yml and deploy.yml runs before approving the current refresh."
           EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number')
           if [ -n "$EXISTING" ]; then
             gh issue comment "$EXISTING" --repo "$GITHUB_REPOSITORY" --body "$BODY"

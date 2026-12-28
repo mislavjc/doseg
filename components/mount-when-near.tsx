@@ -7,7 +7,8 @@ import type { ReactNode } from "react"
  * Renders `fallback` until the box comes within `rootMargin` of the viewport,
  * then swaps in `children` for good. Pairs with a `dynamic()` import so a
  * heavy client-only chunk (three.js, maplibre) is fetched only when a visitor
- * scrolls toward it instead of on every page load.
+ * scrolls toward it instead of on every page load. The data attribute marks a
+ * box still showing its fallback; the screenshot tests wait for it to go.
  */
 export function MountWhenNear({
   children,
@@ -42,7 +43,11 @@ export function MountWhenNear({
   }, [near, rootMargin])
 
   return (
-    <div ref={ref} className={className}>
+    <div
+      ref={ref}
+      className={className}
+      data-waiting-to-mount={near ? undefined : ""}
+    >
       {near ? children : fallback}
     </div>
   )

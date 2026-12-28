@@ -75,5 +75,5 @@ show. Keep it slow and simple. Do not import anything else from the code it chec
 
 Covered: `departures.ts` (`nextDepartures`, `departuresOn`), `service-day.ts`
 (`tableKeyOn`, `tableRows`), `stop-times.ts` (`stopBoard`, `terminalSchedule`),
-`every-minute.ts`. Last confirmed at commit `SYNC`. Move it only after reading the
+`every-minute.ts`. Last confirmed at commit `eeb79f4e`. Move it only after reading the
 changes to these files since then and running all three commands.

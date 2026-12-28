@@ -1,9 +1,11 @@
 /**
  * Compute a cross-district travel time matrix (17x17) using OTP plan queries.
  *
- * For each pair of districts, queries OTP for a transit itinerary from
- * district A's bestPoint to district B's bestPoint and records travel time,
- * transfers, and walking distance.
+ * For each pair of districts, asks OTP for every itinerary from district A's
+ * bestPoint to district B's bestPoint that leaves in the hour from --time, and
+ * records the travel time, transfers and walking distance of the fastest one.
+ * A single itinerary (numItineraries: 1) is whichever leaves first and can take
+ * an hour longer, which is what the pages showed until December 2026.
  *
  * Requires OTP to be running (docker compose up otp).
  *
@@ -18,6 +20,27 @@ import { readJson } from "./lib/json"
 
 const OTP_URL = process.env.OTP_URL || "http://localhost:8080"
 const DEFAULT_CONCURRENCY = 5
+const WINDOW_MIN = 60
+
+/** Epoch ms of a Zagreb wall-clock time. */
+function zagrebTime(date: string, time: string): number {
+  const utc = Date.parse(`${date}T${time}:00Z`)
+  const shown = new Date(utc).toLocaleString("sv-SE", {
+    timeZone: "Europe/Zagreb",
+  })
+  return utc - (Date.parse(`${shown.replace(" ", "T")}Z`) - utc)
+}
+
+/** "8:00 i 9:00" */
+function windowLabel(time: string): string {
+  const [h, m] = time.split(":").map(Number)
+  return [h * 60 + m, h * 60 + m + WINDOW_MIN]
+    .map(
+      (min) =>
+        `${Math.floor(min / 60) % 24}:${String(min % 60).padStart(2, "0")}`
+    )
+    .join(" i ")
+}
 
 function parseArgs() {
   const args = process.argv.slice(2)
@@ -36,21 +59,20 @@ function parseArgs() {
   }
 
   if (!date) {
-    const d = new Date()
-    while (d.getDay() === 0 || d.getDay() === 6) {
-      d.setDate(d.getDate() + 1)
-    }
-    date = d.toISOString().split("T")[0]
+    date = readJson<LinePagesIndex>(
+      join(process.cwd(), "data/linije/index.json")
+    ).serviceDates.radniDan
   }
 
   return { time, date, concurrency }
 }
 
 import type { District, DistrictScoresOutput } from "../lib/generated"
+import type { LinePagesIndex } from "../lib/generated/LinePagesIndex"
 
 function loadDistricts(): Array<District> {
   const data = readJson<DistrictScoresOutput>(
-    join(process.cwd(), "data/district-scores.json")
+    join(process.cwd(), "data/district-scores-wednesday.json")
   )
   return data.districts
 }
@@ -59,6 +81,7 @@ interface PlanResponse {
   data?: {
     plan?: {
       itineraries?: Array<{
+        startTime: number
         duration: number
         numberOfTransfers: number
         walkDistance: number
@@ -88,21 +111,18 @@ function buildPlanQuery(
         to: { lat: ${toLat}, lon: ${toLon} }
         date: "${date}"
         time: "${time}"
-        numItineraries: 1
+        searchWindow: ${WINDOW_MIN * 60}
+        numItineraries: 50
         transportModes: [
           { mode: TRANSIT }
           { mode: WALK }
         ]
       ) {
         itineraries {
+          startTime
           duration
           numberOfTransfers
           walkDistance
-          legs {
-            mode
-            duration
-            distance
-          }
         }
       }
     }
@@ -131,12 +151,17 @@ async function queryPlan(
   }
 
   const json = await responseJson<PlanResponse>(res)
-  const itineraries = json.data?.plan?.itineraries
-  if (!itineraries || itineraries.length === 0) {
+  const itineraries = json.data?.plan?.itineraries ?? []
+  // OTP also returns trips from outside the window when it finds few.
+  const start = zagrebTime(date, time)
+  const inWindow = itineraries.filter(
+    (i) => i.startTime >= start && i.startTime < start + WINDOW_MIN * 60_000
+  )
+  if (inWindow.length === 0) {
     return null
   }
 
-  const it = itineraries[0]
+  const it = inWindow.reduce((a, b) => (b.duration < a.duration ? b : a))
   return {
     durationMin: Math.round(it.duration / 60),
     transfers: it.numberOfTransfers,
@@ -262,7 +287,7 @@ async function main() {
 
   const output = {
     generatedAt: new Date().toISOString(),
-    departureTime: time,
+    departureTime: windowLabel(time),
     date,
     districts: names,
     matrix,

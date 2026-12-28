@@ -13,8 +13,9 @@ gh workflow run deploy.yml
 
 The next time a phone opens a stored page, the worker deletes its pages, removes
 itself and loads the page from the network. `gh variable delete STORED_PAGES`
-and another deploy switch it back on. Reverting the code does the same as the
-switch: without `/api/build` the worker removes itself.
+and another deploy switch it back on. A deploy by hand does not read the
+variable: use `STORED_PAGES=off scripts/deploy.sh`. Reverting the code does the
+same as the switch: without `/api/build` the worker removes itself.
 
 ## The rule
 

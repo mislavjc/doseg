@@ -1,7 +1,9 @@
 import { notice } from "./notice"
+import { answerFromServer, forServer, knownDown } from "./server"
 
 /** Answers for doseg.hr while the server is off. Every request goes to the
- * server first; a saved copy is used only when it fails or stays silent. */
+ * server; a saved copy is used only when it fails, stays silent, or this
+ * Cloudflare location already knows it is down (server.ts). */
 
 export interface Saved {
   /** Commit the copies were taken from. */
@@ -21,55 +23,12 @@ export interface Env {
 
 interface Context {
   passThroughOnException: () => void
+  waitUntil: (work: Promise<unknown>) => void
 }
 
-/** How long the server gets to start answering, in ms. */
-const PATIENCE = { saved: 3000, other: 10_000 }
-/** The same, for a while after it failed: still asked first, on a short leash. */
-const PATIENCE_AFTER_FAILURE = { saved: 1000, other: 2500 }
-const FAILURE_REMEMBERED = 30_000
 const RETRY_AFTER = "600"
 /** Answered by the Worker itself, to tell from outside that it is attached. */
 const STATUS_PATH = "/__doseg-fallback"
-
-let lastFailure = -Infinity
-
-function isDown(status: number): boolean {
-  return (status >= 502 && status <= 504) || (status >= 520 && status <= 530)
-}
-
-/** On doseg.hr this is the request itself. */
-function forServer(request: Request, origin: string | undefined): Request {
-  const { pathname, search } = new URL(request.url)
-  return origin ? new Request(origin + pathname + search, request) : request
-}
-
-/** The server's own answer, untouched, or null when it is down. */
-async function askServer(
-  request: Request,
-  kind: keyof typeof PATIENCE
-): Promise<Response | null> {
-  const recent = Date.now() - lastFailure < FAILURE_REMEMBERED
-  const silence = new AbortController()
-  const timer = setTimeout(
-    () => silence.abort(),
-    (recent ? PATIENCE_AFTER_FAILURE : PATIENCE)[kind]
-  )
-  try {
-    const answer = await fetch(request, { signal: silence.signal })
-    if (!isDown(answer.status)) {
-      lastFailure = -Infinity
-      return answer
-    }
-    await answer.body?.cancel()
-  } catch {
-    // Refused, reset or silent: down.
-  } finally {
-    clearTimeout(timer)
-  }
-  lastFailure = Date.now()
-  return null
-}
 
 /** The saved file for a URL. Resized images fall back to their original. */
 function savedPath(saved: Saved, url: URL): string | null {
@@ -190,7 +149,11 @@ export function createFallback(saved: Saved) {
       const url = new URL(request.url)
       if (url.pathname === STATUS_PATH) {
         return Response.json(
-          { commit: saved.commit, files: Object.keys(saved.files).length },
+          {
+            commit: saved.commit,
+            files: Object.keys(saved.files).length,
+            serverKnownDown: await knownDown(url.origin),
+          },
           {
             headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
           }
@@ -198,9 +161,11 @@ export function createFallback(saved: Saved) {
       }
       const prerendered =
         savedPath(saved, url) !== null || url.pathname === "/karta"
-      const answer = await askServer(
-        forServer(request, env.ORIGIN),
-        prerendered ? "saved" : "other"
+      const answer = await answerFromServer(
+        request,
+        env.ORIGIN,
+        prerendered ? "saved" : "other",
+        (work) => ctx.waitUntil(work)
       )
       if (answer) {
         return answer

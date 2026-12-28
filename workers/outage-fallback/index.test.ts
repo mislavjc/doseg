@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 
+import { createFallback } from "./index"
 import type { Saved } from "./index"
 
 const HOST = "https://doseg.hr"
@@ -15,21 +16,25 @@ const saved: Saved = {
   },
 }
 const server = vi.fn<typeof fetch>()
+let stored: Map<string, Response>
+let work: Array<Promise<unknown>>
 const env = {
   ASSETS: { fetch: (url: string) => Promise.resolve(new Response(url + PAGE)) },
 }
 
-async function call(path: string, init?: RequestInit) {
-  // Fresh module, so one test's outage is not remembered in the next.
-  vi.resetModules()
-  const { createFallback } = await import("./index")
-  const context = { passThroughOnException: vi.fn<() => void>() }
+function call(path: string, init?: RequestInit) {
+  const context = {
+    passThroughOnException: vi.fn<() => void>(),
+    waitUntil: (job: Promise<unknown>) => {
+      work.push(job)
+    },
+  }
   const answer = createFallback(saved).fetch(
     new Request(HOST + path, init),
     env,
     context
   )
-  return { answer, context }
+  return Promise.resolve({ answer, context })
 }
 
 const page = { headers: { accept: "text/html" } }
@@ -37,7 +42,18 @@ const down = () => Promise.resolve(new Response("down", { status: 522 }))
 
 beforeEach(() => {
   server.mockReset()
+  stored = new Map()
+  work = []
   vi.stubGlobal("fetch", server)
+  vi.stubGlobal("caches", {
+    open: () =>
+      Promise.resolve({
+        match: (key: string) => Promise.resolve(stored.get(key)),
+        put: (key: string, response: Response) =>
+          Promise.resolve(stored.set(key, response)),
+        delete: (key: string) => Promise.resolve(stored.delete(key)),
+      }),
+  })
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -123,7 +139,11 @@ it("keeps the server's trailing slash redirect", async () => {
 
 it("says which copies it holds without asking the server", async () => {
   const answer = await (await call("/__doseg-fallback")).answer
-  expect(await answer.json()).toEqual({ commit: "abc", files: 3 })
+  expect(await answer.json()).toEqual({
+    commit: "abc",
+    files: 3,
+    serverKnownDown: false,
+  })
   expect(server).not.toHaveBeenCalled()
 })
 
@@ -131,4 +151,75 @@ it("sends everything but reads straight to the server", async () => {
   server.mockImplementation(down)
   const answer = await (await call("/linije/8", { method: "POST" })).answer
   expect(answer.status).toBe(522)
+})
+
+/** A server that never answers, as when the machine is off. */
+const silent: typeof fetch = (_, init) =>
+  new Promise((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => reject(new Error("aborted")))
+  })
+const good = (cacheStatus = "DYNAMIC") =>
+  new Response("own", { headers: { "cf-cache-status": cacheStatus } })
+
+it.each([
+  ["refuses", down],
+  ["stays silent", silent],
+])("learns that a server which %s is down", async (_, behaviour) => {
+  vi.useFakeTimers()
+  server.mockImplementation(behaviour)
+  await call("/linije/8", page)
+  await vi.advanceTimersByTimeAsync(4100)
+  expect(stored.size).toBe(1)
+
+  // The next visitor gets the copy without any time passing.
+  server.mockImplementation(silent)
+  const { answer } = await call("/linije/8", page)
+  expect(await (await answer).text()).toContain(PAGE)
+  const navigation = await call("/linije/8?_rsc=1", { headers: { rsc: "1" } })
+  expect((await navigation.answer).status).toBe(503)
+})
+
+it.each([
+  ["one failed answer", down],
+  ["one silent request", silent],
+])("does not take %s for an outage", async (_, once) => {
+  vi.useFakeTimers()
+  server.mockImplementation(() => Promise.resolve(good()))
+  server.mockImplementationOnce(once)
+  await call("/linije/8", page)
+  await vi.advanceTimersByTimeAsync(12_000)
+  await Promise.all(work)
+  expect(server).toHaveBeenCalledTimes(3)
+  expect(stored.size).toBe(0)
+})
+
+it("does not take one good check out of two for an outage", async () => {
+  vi.useFakeTimers()
+  server.mockImplementation(down)
+  server
+    .mockImplementationOnce(down)
+    .mockImplementationOnce(down)
+    .mockImplementationOnce(() => Promise.resolve(good()))
+  await call("/linije/8", page)
+  await vi.advanceTimersByTimeAsync(12_000)
+  expect(stored.size).toBe(0)
+})
+
+it("goes back to the server after its first good answer", async () => {
+  const state = `${HOST}/__doseg-fallback/down`
+  stored.set(state, new Response("down"))
+
+  // Cloudflare's own cache still answering is no sign of the server.
+  server.mockImplementation(() => Promise.resolve(good("HIT")))
+  await call("/doseg-mark.png")
+  await Promise.all(work)
+  expect(stored.has(state)).toBe(true)
+
+  server.mockImplementation(() => Promise.resolve(good()))
+  await call("/linije/8", page)
+  await Promise.all(work)
+  expect(stored.has(state)).toBe(false)
+  const own = good()
+  server.mockResolvedValue(own)
+  expect(await (await call("/linije/8", page)).answer).toBe(own)
 })

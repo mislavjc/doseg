@@ -16,6 +16,8 @@ const config: KnipConfig = {
     "workers/zet-relay/index.ts",
     // Read and checked by path from check.ts, which the verify:update script runs.
     ".claude/skills/verify-timetable-update/model.tla.ts",
+    // Bundled by workers/outage-fallback/save.ts, run by hand (see its README).
+    "workers/outage-fallback/{index,save,upload}.ts",
   ],
   project: ["**/*.{ts,tsx,mjs,css}"],
   includeEntryExports: true,

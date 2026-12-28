@@ -180,7 +180,12 @@ function Departures({
   }
   const schedule = terminalSchedule(
     line,
-    data.directions.map(({ stops }) => stops[0].name)
+    data.directions.map(({ stops }) => stops[0].name),
+    {
+      timetable: data.timetable,
+      specialDays: data.specialDays,
+      feedDates: index.feedDates,
+    }
   )
   return (
     <MyStopProvider broj={data.broj} line={line}>

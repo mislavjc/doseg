@@ -120,36 +120,28 @@ describe("stopBoard()", () => {
   })
 })
 
-/** The last weekday hour from A. */
-function lastFromA(calls: LineCalls) {
-  return terminalSchedule(calls, ["A", "D"]).timetable.radniDan[0].at(-1)
-}
-
 describe("terminalSchedule()", () => {
+  const starting = {
+    ...board("A").schedule,
+    timetable: {
+      radniDan: [[{ hour: 23, minutes: [59], dubravaDepot: [59] }], []],
+      subota: [],
+      nedjelja: [],
+    },
+  }
+
   // Line 284 from Ivanja Reka, 7:09 on a weekday: the trip starts in Dumovec.
   it("includes trips that start before the terminal and pass through it", () => {
-    const { timetable } = terminalSchedule(line, ["B", "C"])
+    const { timetable } = terminalSchedule(line, ["B", "C"], starting)
     expect(timetable.radniDan).toEqual([
       [
         { hour: 5, minutes: [5] },
         { hour: 6, minutes: [5] },
         { hour: 8, minutes: [6] },
-        { hour: 23, minutes: [59] },
+        { hour: 23, minutes: [59], dubravaDepot: [59] },
       ],
       [{ hour: 5, minutes: [14] }],
     ])
-  })
-
-  it("marks trips to the Dubrava depot and no other short ones", () => {
-    const stops = ["A", "B", "Mandlova", "D", "E", "F", "G"]
-    expect(lastFromA(line)).toEqual({ hour: 23, minutes: [54] })
-    expect(
-      lastFromA({ ...line, stopTimes: { ...line.stopTimes, stops } })
-    ).toEqual({
-      hour: 23,
-      minutes: [54],
-      dubravaDepot: [54],
-    })
   })
 })
 

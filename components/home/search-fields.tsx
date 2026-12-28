@@ -8,6 +8,7 @@ import { IconLocation } from "@central-icons-react/square-outlined-radius-0-stro
 import { GEOCODE_KIND_META } from "@/lib/poi"
 import { useAddressSearch } from "@/lib/use-address-search"
 import type { GeocodeSuggestion } from "@/lib/use-address-search"
+import { useEarlyInput } from "@/lib/use-early-input"
 import { requestMyLocation } from "./reach-state"
 import type { LatLon } from "./reach-state"
 import {
@@ -301,6 +302,12 @@ function SearchRow({
   showClear: boolean
   trailing?: React.ReactNode
 }) {
+  useEarlyInput(inputRef, (early) => {
+    onFocus()
+    if (early !== value) {
+      onChange(early)
+    }
+  })
   return (
     <label className="flex items-center gap-3 px-3.5 py-[13px]">
       {icon}
@@ -409,6 +416,11 @@ function useRowWiring(args: {
       setHighlight(-1)
     },
     onFocus: () => {
+      // React replays a focus from before the page came alive; by then the row
+      // already holds what was typed.
+      if (activeRow === kind) {
+        return
+      }
       setActiveRow(kind)
       setHighlight(-1)
       clear()

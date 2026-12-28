@@ -20,8 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # ZET first, then the relay. With neither, the run still lets the server roll its service day on the feed
-      # it already holds; the last ZET step then fails the run.
+      # ZET first, then the relay. When this or any step up to "Select" fails, the run still lets the server roll
+      # its service day on the feeds it already holds; the step after the sync then fails the run.
       - name: Download ZET GTFS
         id: zet
         continue-on-error: true
@@ -37,6 +37,7 @@ jobs:
       - name: Validate ZET feed
         id: validate
         if: steps.zet.outcome == 'success'
+        continue-on-error: true
         run: python3 scripts/zet_service.py data/gtfs/zet.zip --candidate
 
       - name: Stage future ZET for inspection, not deployment
@@ -49,7 +50,9 @@ jobs:
           compression-level: 0
 
       - name: Download HZPP GTFS
-        if: steps.zet.outcome == 'success'
+        id: hzpp
+        if: steps.validate.outcome == 'success'
+        continue-on-error: true
         run: |
           curl -fSL --retry 3 --retry-delay 5 \
             -o data/gtfs/hzpp.zip \
@@ -58,12 +61,14 @@ jobs:
 
       - name: Filter HZPP to Zagreb area
         id: rail
-        if: steps.zet.outcome == 'success'
+        if: steps.hzpp.outcome == 'success'
+        continue-on-error: true
         run: python3 scripts/filter-hzpp-gtfs.py data/gtfs/hzpp.zip data/gtfs/hzpp-zagreb.zip --require-active
 
       - name: Select the feeds to route on
         id: select
-        if: steps.zet.outcome == 'success'
+        if: steps.rail.outcome == 'success'
+        continue-on-error: true
         env:
           DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
           ACTIVE_TRAINS: ${{ steps.rail.outputs.active_trains }}
@@ -78,7 +83,7 @@ jobs:
         env:
           ZET_SHA: ${{ steps.select.outputs.zet_sha }}
           DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
-          ZET_UNREACHABLE: ${{ steps.zet.outcome == 'failure' }}
+          ZET_UNREACHABLE: ${{ steps.select.outcome != 'success' }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
@@ -91,17 +96,16 @@ jobs:
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
             bash scripts/refresh-gtfs.sh --sync
 
-      - name: Fail the run when ZET was unreachable
-        if: steps.zet.outcome == 'failure'
+      - name: Fail the run when there was no usable timetable
+        if: steps.select.outcome != 'success'
         run: |
-          echo "::error::ZET GTFS could not be downloaded. The server rolled its service day on the feed it already holds; schedule changes and page generation were skipped."
+          echo "::error::The ZET or HŽPP timetable could not be downloaded or failed its checks. The server rolled its service day on the feeds it already holds; schedule changes and page generation were skipped."
           exit 1
 
       # Everything that asks GitHub about reviews or CI stays below the sync, so a
       # blocked, failed or missing PR check fails the run without stopping routing.
       - name: Compare schedule content and inspect pending reviews
         id: diff
-        if: steps.zet.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEFER_UNTIL: ${{ steps.validate.outputs.defer_until }}
@@ -158,7 +162,8 @@ jobs:
             "${{ steps.diff.outputs.date }}" "${{ steps.validate.outputs.last_date }}" "${{ steps.validate.outputs.trips }}"
 
       # Off switch: gh variable set DATA_AUTO_PUBLISH --body off
-      # Only unset or "on" publishes. docs/data-publishing.md has the rules and the revert.
+      # Only unset or "on" publishes. A run in progress keeps the old value; an open issue titled
+      # "Stop data publishing" stops that too. docs/data-publishing.md has the rules and the revert.
       - name: Merge the data PR this run generated
         id: merge
         if: >-
@@ -172,7 +177,7 @@ jobs:
           ZET_SHA: ${{ steps.select.outputs.zet_sha }}
         run: python3 scripts/publish_data.py merge "$ZET_SHA" "$RAIL_SHA"
 
-      # A merge made with GITHUB_TOKEN starts no push workflows, so start them here.
+      # A push made with GITHUB_TOKEN starts no push workflows, so start them here.
       - name: Deploy the merged data and verify the public site
         if: steps.merge.outputs.merged != ''
         env:
@@ -190,7 +195,7 @@ jobs:
         run: gh workflow run ci.yml --ref main
 
       - name: Open or refresh failed roll issue
-        if: failure()
+        if: failure() || cancelled()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HELD: ${{ steps.merge.outputs.held }}
@@ -198,7 +203,7 @@ jobs:
           PREVIOUS: ${{ steps.merge.outputs.previous }}
         run: |
           TITLE="GTFS refresh needs attention"
-          BODY="Refresh failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check the ZET download, feed validation, graph sync, generation, refresh PR CI and publication. Graph and pages may differ."
+          BODY="Refresh failed or was cancelled: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Check the ZET download, feed validation, graph sync, generation, refresh PR CI and publication. Graph and pages may differ."
           if [ -n "$HELD" ]; then
             BODY="$BODY The data PR is held for a person. Compared with main, $HELD. If this is right, merge it by hand."
           fi

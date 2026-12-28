@@ -14,6 +14,8 @@ const config: KnipConfig = {
     "app/linije/early/jsx-runtime.ts",
     // Named by its wrangler.jsonc.
     "workers/zet-relay/index.ts",
+    // Read and checked by path from check.ts, which the verify:update script runs.
+    ".claude/skills/verify-timetable-update/model.tla.ts",
   ],
   project: ["**/*.{ts,tsx,mjs,css}"],
   includeEntryExports: true,

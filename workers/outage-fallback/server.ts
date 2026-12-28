@@ -10,6 +10,10 @@ const CHECK_GAP = 1000
 const CHECK_PATH = "/linije"
 /** How long a location without visitors remembers, in seconds. */
 const REMEMBERED = 300
+/** A location that is known to be down is written again this often, in ms. */
+const RENEW = 60_000
+/** A lookup slower than this counts as "not known"; the next one follows. */
+const LOOKUP_PATIENCE = 250
 const STATE_PATH = "/__doseg-fallback/down"
 
 export type Patience = keyof typeof PATIENCE
@@ -54,7 +58,7 @@ function provesUp(answer: Answer): boolean {
 
 const openState = () => caches.open("doseg-fallback")
 
-export async function knownDown(site: string): Promise<boolean> {
+async function lookUp(site: string): Promise<boolean> {
   try {
     const state = await openState()
     return (await state.match(site + STATE_PATH)) !== undefined
@@ -63,8 +67,15 @@ export async function knownDown(site: string): Promise<boolean> {
   }
 }
 
+export function knownDown(site: string): Promise<boolean> {
+  return Promise.race([lookUp(site), sleep(LOOKUP_PATIENCE).then(() => false)])
+}
+
+let written = -Infinity
+
 async function remember(site: string, isDown: boolean): Promise<void> {
   const state = await openState()
+  written = Date.now()
   await (isDown
     ? state.put(
         site + STATE_PATH,
@@ -99,7 +110,7 @@ async function learn(
   const early = await Promise.race([answer, sleep(SUSPICIOUS).then(() => null)])
   if (await wasDown) {
     const own = early ?? (await answer)
-    if (own === null || provesUp(own)) {
+    if (own === null ? Date.now() - written > RENEW : provesUp(own)) {
       await remember(site, own === null)
     }
     return

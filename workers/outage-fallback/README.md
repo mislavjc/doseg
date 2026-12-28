@@ -1,9 +1,24 @@
 # Outage fallback
 
 Keeps doseg.hr pages loading while the server is off. The Worker
-`doseg-fallback` asks the server first for every request and hands its answer
-over untouched. Only when the server answers 502-504 or 520-530, or says nothing
-for 3 seconds, does it serve a copy saved beforehand.
+`doseg-fallback` asks the server for every request and hands its answer over
+untouched. When the server answers 502-504 or 520-530, or says nothing for
+3 seconds (10 for addresses without a copy), that request gets a copy saved
+beforehand.
+
+A Cloudflare location also remembers an outage, so only its first visitor waits:
+
+- **Down:** a request fails or stays silent, and two separate checks of `/linije`,
+  a second apart, fail too. That takes 1 to 4 seconds. One slow or failed answer
+  never counts.
+- **While down:** copies at once. Every request still asks the server in the
+  background.
+- **Up:** the first good answer from the server itself. Files from Cloudflare's
+  cache do not count. The request that finds out still gets a copy.
+- A location with no visitors forgets after 5 minutes.
+
+The lookup runs beside the request to the server, so normal answers do not wait
+for it.
 
 It is **not attached** to doseg.hr. Attach it just before planned downtime and
 detach it afterwards.
@@ -23,7 +38,8 @@ site is **deployed**: refresh it then.
 
 `save.ts` crawls the live site and bundles the Worker, `upload.ts` sends the
 files, `deploy.js` publishes. `GET /__doseg-fallback` on an attached Worker says
-which commit it holds.
+which commit it holds and whether the location it ran in knows the server is
+down (`serverKnownDown`).
 
 ## Runbook
 
@@ -123,7 +139,8 @@ return { routes, check: check.output }
 ```
 
 - Server on: `copies current`, every line 200 and `from the server`.
-- Server off: `server NO ANSWER`, every line 200 with `x-doseg-fallback: copy`,
+- Server off: `server NO ANSWER`, every line under about 0.3 s after the first few
+  seconds, 200 with `x-doseg-fallback: copy`,
   `/karta` 503 with `notice`.
 
 ### 4. Detach everything

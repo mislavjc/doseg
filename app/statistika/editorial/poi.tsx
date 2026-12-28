@@ -32,6 +32,7 @@ export function PoiRow({
   k,
   title,
   detail,
+  note = null,
   value,
   valueClassName = "text-body",
   href,
@@ -39,6 +40,7 @@ export function PoiRow({
   k: PoiKey
   title: string
   detail: string | null
+  note?: string | null
   value: React.ReactNode
   valueClassName?: string
   href?: string
@@ -58,9 +60,10 @@ export function PoiRow({
           {title}
         </span>
         {detail && (
-          <span className="truncate font-mono text-label text-ink-muted">
-            {detail}
-          </span>
+          <span className="font-mono text-label text-ink-muted">{detail}</span>
+        )}
+        {note && (
+          <span className="font-mono text-label text-ink-muted">{note}</span>
         )}
       </div>
       <span className={cn("shrink-0 font-mono text-ink", valueClassName)}>

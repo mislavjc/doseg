@@ -2,17 +2,14 @@ import { formatHrDate } from "@/lib/hr-date"
 
 import type { DistrictScore, ScoreData } from "../stat-data"
 import { fmtHR } from "@/lib/format"
-import { fmtPop } from "../stat-data"
+import { cityScore, reachKm2Label } from "@/lib/district-scores"
+import { fmtPop, reachRatio } from "../stat-data"
 
 /**
  * Editorial facts derived from the score data for the static narrative sections
  * (Phase 5). Numbers only — district names stay as hand-written copy so Croatian
- * declensions ("iz Podsljemena") read correctly. Verified against live data:
- * 7,4× · 95,6/12,8 km² · 4% · Sesvete 70.800/313/17.
+ * declensions ("iz Podsljemena") read correctly.
  */
-
-// 200 m raster ⇒ each reachable grid cell is 0.2 × 0.2 = 0.04 km².
-const CELL_KM2 = 0.04
 
 function rankBy(
   districts: Array<DistrictScore>,
@@ -32,26 +29,19 @@ export function computeEditorialFacts(data: ScoreData) {
   const worst = ds[ds.length - 1]
   const totalPop = ds.reduce((s, d) => s + (d.population ?? 0), 0)
 
-  // "X times less" — truncate, not round, so the claim is never overstated
-  // (7.47 → 7,4, matching the locked design).
-  const ratioRaw =
-    worst.avgReachableCells > 0
-      ? best.avgReachableCells / worst.avgReachableCells
-      : 0
-  const ratio = fmtHR(Math.floor(ratioRaw * 10) / 10, 1)
-
   const sesvete = ds.find((d) => d.name === "Sesvete")
   const maxPop = Math.max(...ds.map((d) => d.population ?? 0), 1)
   const maxStops = Math.max(...ds.map((d) => d.stops), 1)
 
   return {
     districtCount: ds.length,
-    // "7,4"
-    ratio,
-    // "95,6"
-    bestKm2: fmtHR(best.avgReachableCells * CELL_KM2, 1),
-    // "12,8"
-    worstKm2: fmtHR(worst.avgReachableCells * CELL_KM2, 1),
+    ratio: reachRatio(best, worst),
+    bestKm2: reachKm2Label(best.avgReachableCells),
+    worstKm2: reachKm2Label(worst.avgReachableCells),
+    // Kvarts whose average is below even the worst point of the best kvart.
+    belowBestMin: ds.filter(
+      (d) => d !== best && d.avgReachableCells < best.minReachableCells
+    ).length,
     // 4
     bestPopPct: Math.round(
       ((best.population ?? 0) / Math.max(totalPop, 1)) * 100
@@ -95,17 +85,13 @@ export function computePovezanost(data: ScoreData) {
   const poorPop = ds
     .filter((d) => d.score < 25)
     .reduce((s, d) => s + (d.population ?? 0), 0)
-  const avg = Math.round(
-    ds.reduce((s, d) => s + d.score * (d.population ?? 0), 0) /
-      Math.max(totalPop, 1)
-  )
   const updated = formatHrDate(data.generatedAt)
 
   return {
     rows,
     total: ds.length,
     good: ds.filter((d) => d.score >= 50).length,
-    avg,
+    avg: cityScore(ds),
     poorPct: Math.round((poorPop / Math.max(totalPop, 1)) * 100),
     updated,
   }

@@ -1,13 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import type { ReactNode } from "react"
-
-import { useCloseOnEscape } from "@/hooks/use-close-on-escape"
 
 /** Phone nav menu: a native <details>, so it opens before (or without) JS.
  * Once hydrated it also closes on Escape, on a tap outside and when focus moves
- * on. */
+ * on. The element's own `open` is the only state: a copy in React would miss a
+ * menu opened before hydration. */
 export function DisclosureMenu({
   label,
   children,
@@ -16,38 +15,35 @@ export function DisclosureMenu({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDetailsElement>(null)
-  const [open, setOpen] = useState(false)
-
-  useCloseOnEscape(open, () => {
-    setOpen(false)
-    ref.current?.querySelector("summary")?.focus()
-  })
 
   useEffect(() => {
     const menu = ref.current
-    if (!open || !menu) {
+    if (!menu) {
       return
     }
     const onOutside = (e: Event) => {
       if (!e.composedPath().includes(menu)) {
-        setOpen(false)
+        menu.open = false
+      }
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false
+        menu.querySelector("summary")?.focus()
       }
     }
     document.addEventListener("pointerdown", onOutside)
     document.addEventListener("focusin", onOutside)
+    document.addEventListener("keydown", onKey)
     return () => {
       document.removeEventListener("pointerdown", onOutside)
       document.removeEventListener("focusin", onOutside)
+      document.removeEventListener("keydown", onKey)
     }
-  }, [open])
+  }, [])
 
   return (
-    <details
-      ref={ref}
-      open={open}
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="group relative sm:hidden"
-    >
+    <details ref={ref} className="group relative sm:hidden">
       {/* The negative margins widen the tap area to 44px without moving the
           label. */}
       <summary className="-mx-3 -my-3.5 flex min-h-11 cursor-pointer list-none items-center px-3 font-mono text-label text-ink-muted [&::-webkit-details-marker]:hidden">

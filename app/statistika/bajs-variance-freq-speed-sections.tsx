@@ -759,7 +759,7 @@ function LineSpeedCards({ lineSpeed }: { lineSpeed: LineSpeedInsights }) {
             label="HŽ vlak"
             speed={TRAIN_SPEED_KMH}
             color="teal"
-            note={`${lineSpeed.trainLineCount} ${plural(lineSpeed.trainLineCount, "linija", "linije", "linija")} - ali doprinos dosegu 0% zbog rijetkog intervala`}
+            note={`${lineSpeed.trainLineCount} ${plural(lineSpeed.trainLineCount, "linija", "linije", "linija")} - ali doprinos dosegu ${lineSpeed.trainBoost}% zbog rijetkog intervala`}
             pct={100}
           />
         )}

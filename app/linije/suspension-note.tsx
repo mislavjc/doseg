@@ -10,9 +10,11 @@ export function suspendedLabel(
   stop?: string
 ): string {
   if (partial) {
-    return stop !== undefined && partial.unserved.includes(stop)
-      ? "privremeno ne staje"
-      : "skraćena trasa"
+    if (stop === undefined || !partial.unserved.includes(stop)) {
+      return "skraćena trasa"
+    }
+    const other = partial.timetables.find((t) => t.stops?.includes(stop))
+    return other ? `vozi ${other.broj}` : "privremeno ne staje"
   }
   if (last === null) {
     return "privremeno ne vozi"
@@ -42,18 +44,18 @@ export function SuspensionNote({
   suspension: Suspension
   date: string
 }) {
-  const { broj, source, partial } = suspension
+  const { source, partial } = suspension
   return (
     <p className="font-heros text-body text-ink-2">
       {`${partial?.note ?? sentence(suspension, date)} `}
-      {partial && (
-        <>
-          <a href={partial.timetable} className={LINK}>
-            {`ZET-ov vozni red ${broj}`}
+      {partial?.timetables.map(({ broj, url }, i) => (
+        <span key={broj}>
+          <a href={url} className={LINK}>
+            {broj}
           </a>
-          {". "}
-        </>
-      )}
+          {i === partial.timetables.length - 1 ? ". " : ", "}
+        </span>
+      ))}
       {"Izvor: "}
       <a href={source} className={LINK}>
         {new URL(source).hostname.replace("www.", "")}

@@ -11,10 +11,16 @@ import { suspensionOn } from "@/lib/suspensions"
 import { currentNow, serviceDateAt, upcomingDepartures } from "./departures"
 import { useMyStop } from "./my-stop"
 import { EndsNote, NextTimes } from "./next-times"
-import { suspensionOf } from "./service-day"
+import { shortSchedule, suspensionOf } from "./service-day"
+import { ordinaryCopy } from "./ordinary-copy"
 import { SmjerToggle } from "./smjer-toggle"
 import { canPickStop } from "./stop-choice"
-import { boardingAt, boardingLabel, shortenedAt } from "./stop-times"
+import {
+  boardingAt,
+  boardingLabel,
+  shortenedAt,
+  shortLabel,
+} from "./stop-times"
 import { suspendedLabel } from "./suspension-note"
 
 /**
@@ -40,15 +46,31 @@ function Departures({ boarding }: { boarding: number }) {
   const date = now && board && serviceDateAt(board.schedule, now)
   const suspension = board ? suspensionOf(board.schedule, date) : undefined
   if (board && suspension?.partial) {
-    return (
-      <p className="font-heros text-body text-ink-muted">
-        {shortenedAt(
-          line,
-          suspension.partial.unserved,
-          board.boardings[boarding].dir,
-          board.stop
-        )}
-      </p>
+    const at = shortenedAt(
+      line,
+      suspension.partial,
+      board.boardings[boarding].dir,
+      board.stop
+    )
+    return typeof at === "string" ? (
+      <p className="font-heros text-body text-ink-muted">{at}</p>
+    ) : (
+      <>
+        <p className="pb-1.5 font-mono text-label text-ink-muted">
+          {shortLabel(at.timetable, at.end)}
+        </p>
+        <NextTimes
+          now={now}
+          up={
+            now &&
+            upcomingDepartures(
+              shortSchedule(at.timetable, board.schedule),
+              at.end,
+              now
+            )
+          }
+        />
+      </>
     )
   }
   return (
@@ -152,12 +174,15 @@ function StopRow({
   /** Which boarding of the picked stop this row is; undefined on other rows. */
   boarding?: number
 }) {
+  const { line } = useMyStop()
   const picked = boarding !== undefined
   const solid = isFirst || isLast || picked
   return (
     <li className={cn("flex", picked && "bg-blue-wash")}>
       <span className="w-10 shrink-0 pt-3 text-right font-mono text-body leading-5 text-ink-faint">
-        {stop.offsetMin}&apos;
+        <span className={ordinaryCopy("route", line.suspensions)}>
+          {stop.offsetMin}&apos;
+        </span>
       </span>
       <span className="relative w-8 shrink-0" aria-hidden>
         <span
@@ -227,15 +252,15 @@ function DirectionColumn({
   stopSlugs: Record<string, string>
 }) {
   const { line, stop: picked, board, clock } = useMyStop()
-  const unserved = suspensionOn(
-    line.suspensions ?? [],
-    clock && currentNow(clock).date
-  )?.partial?.unserved
+  const date = clock && currentNow(clock).date
+  const suspension = suspensionOn(line.suspensions ?? [], date)
   const { stops } = direction
   const total = stops.at(-1)?.offsetMin ?? 0
   const transfers = stops.map(({ name, tramInterchange }, i) => {
-    if (unserved?.includes(name)) {
-      return name === picked ? undefined : "privremeno ne staje"
+    if (suspension?.partial?.unserved.includes(name) && date !== null) {
+      return name === picked
+        ? undefined
+        : suspendedLabel(suspension, date, name)
     }
     const trams = tramInterchange.filter(
       (t) => !stops[i - 1]?.tramInterchange.includes(t)
@@ -252,7 +277,12 @@ function DirectionColumn({
         <span className="font-mono text-body leading-6 text-zg-blue">
           smjer {direction.headsign}
         </span>
-        <span className="font-mono text-body leading-6 text-ink-faint">
+        <span
+          className={cn(
+            "font-mono text-body leading-6 text-ink-faint",
+            ordinaryCopy("route", line.suspensions)
+          )}
+        >
           · {total} min ukupno
         </span>
       </p>

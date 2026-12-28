@@ -20,6 +20,7 @@ import { loadHeroMeta, loadLineData, loadLineIndex } from "@/lib/line-data"
 import { pseoMetadata } from "@/lib/pseo-metadata"
 import { kvartoviOnRoute, resolveStopSlugs } from "@/lib/stop-data"
 import { suspensionsOf } from "@/lib/suspensions"
+import { cn } from "@/lib/utils"
 
 import {
   departureTerminals,
@@ -34,7 +35,9 @@ import {
   routeName,
 } from "../copy"
 import { LineHero, LineNav } from "../line-hero"
+import { LineService } from "../line-service"
 import { MyStopProvider } from "../my-stop"
+import { ordinaryCopy } from "../ordinary-copy"
 import {
   Cinjenice,
   DosegLinije,
@@ -102,8 +105,10 @@ function StopsSection({
               : `Broj stanica po smjeru: ${counts}.`
           }
         >
-          Vremena su tipična radnim danom, mjerena od polazne stanice. Veze na
-          tramvaj označene su uz stanicu.
+          <span className={ordinaryCopy("route", suspensionsOf(data.broj))}>
+            Vremena su tipična radnim danom, mjerena od polazne stanice.{" "}
+          </span>
+          Veze na tramvaj označene su uz stanicu.
         </SectionHeader>
       </Section>
       <Section width="full" className="py-0" innerClassName="max-w-[1240px]">
@@ -131,6 +136,7 @@ function VozniRedSection({
   data: LinePageData
   schedule: LineSchedule
 }) {
+  const { suspensions } = schedule
   return (
     <Section id="vozni-red" width="article" className="pb-0 sm:pb-0">
       <SectionHeader
@@ -138,7 +144,9 @@ function VozniRedSection({
         hook={data.oneWay ? "Svi polasci." : "Svi polasci, oba smjera."}
       >
         Plavi čip je sljedeći polazak.
-        {vozniRedNote(data)}
+        <span className={ordinaryCopy("days", suspensions)}>
+          {vozniRedNote(data)}
+        </span>
         {depotNote(data)}
       </SectionHeader>
       <VozniRed schedule={schedule} terminals={departureTerminals(data)} />
@@ -191,6 +199,43 @@ function Departures({
   )
 }
 
+function Ucestalost({ data }: { data: LinePageData }) {
+  const copy = frekvencijaCopy(data)
+  return (
+    copy && (
+      <Section
+        id="frekvencija"
+        width="article"
+        className={cn(
+          "pb-0 sm:pb-0",
+          ordinaryCopy("runs", suspensionsOf(data.broj))
+        )}
+      >
+        <SectionHeader eyebrow="koliko često vozi" hook={copy.hook}>
+          {copy.body}
+        </SectionHeader>
+        <Frekvencija data={data} />
+      </Section>
+    )
+  )
+}
+
+function Pitanja({ data }: { data: LinePageData }) {
+  const items = buildFaq(data)
+  return (
+    <Section
+      width="article"
+      className={cn(
+        "pb-0 sm:pb-0",
+        items.every((item) => item.className) &&
+          ordinaryCopy("runs", suspensionsOf(data.broj))
+      )}
+    >
+      <CestaPitanja items={items} />
+    </Section>
+  )
+}
+
 export default async function LinijaPage({
   params,
 }: {
@@ -202,8 +247,8 @@ export default async function LinijaPage({
     notFound()
   }
   const index = loadLineIndex()
-  const faq = buildFaq(data)
-  const frek = frekvencijaCopy(data)
+  const suspensions = suspensionsOf(data.broj)
+  const route = ordinaryCopy("route", suspensions)
   // Link each stop to its own page; duplicate names resolve by nearest coords.
   const stopSlugs = resolveStopSlugs([
     ...data.stopTimes.extraStops,
@@ -211,80 +256,77 @@ export default async function LinijaPage({
   ])
   const kvartovi = kvartoviOnRoute(data.directions[0].stops, stopSlugs)
   const jumps = [
-    frek && { href: "#frekvencija", label: "koliko često vozi" },
+    frekvencijaCopy(data) && {
+      href: "#frekvencija",
+      label: "koliko često vozi",
+      className: ordinaryCopy("runs", suspensions),
+    },
     kvartovi.length > 0 && { href: "#kvartovi", label: "kvartovi" },
   ].filter((j) => j !== false && j !== null)
 
   return (
     <EditorialShell>
-      <JsonLd data={faqJsonLd(faq)} />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Linije", path: "/linije" },
-          { name: `Linija ${data.broj}`, path: `/linije/${data.broj}` },
-        ])}
-      />
-      <JsonLd
-        data={lineStopsJsonLd(data.broj, data.directions[0].stops, stopSlugs)}
-      />
+      <LineService broj={data.broj}>
+        <JsonLd data={faqJsonLd(buildFaq(data))} />
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: "Linije", path: "/linije" },
+            { name: `Linija ${data.broj}`, path: `/linije/${data.broj}` },
+          ])}
+        />
+        <JsonLd
+          data={lineStopsJsonLd(data.broj, data.directions[0].stops, stopSlugs)}
+        />
 
-      <RememberPage
-        href={`/linije/${broj}`}
-        label={routeName(data.terminals)}
-        broj={broj}
-      />
+        <RememberPage
+          href={`/linije/${broj}`}
+          label={routeName(data.terminals)}
+          broj={broj}
+        />
 
-      <LineNav />
+        <LineNav />
 
-      <Departures data={data} index={index} stopSlugs={stopSlugs} />
+        <Departures data={data} index={index} stopSlugs={stopSlugs} />
 
-      <Section width="article" className="pb-0 sm:pb-0">
-        <Uvod data={data} jumps={jumps} />
-      </Section>
-
-      <div className="pt-14 sm:pt-20">
-        <LineHero data={data} meta={loadHeroMeta(broj)} />
-      </div>
-
-      <Section width="article" className="pb-0 sm:pb-0">
-        <Cinjenice data={data} />
-      </Section>
-
-      {kvartovi.length > 0 && (
-        <Section id="kvartovi" width="article" className="pb-0 sm:pb-0">
-          <KvartoviNaTrasi kvartovi={kvartovi} />
+        <Section width="article" className="pb-0 sm:pb-0">
+          <Uvod data={data} jumps={jumps} />
         </Section>
-      )}
 
-      <Section width="article" className="pb-0 sm:pb-0">
-        <DosegLinije data={data} />
-      </Section>
-
-      {frek && (
-        <Section id="frekvencija" width="article" className="pb-0 sm:pb-0">
-          <SectionHeader eyebrow="koliko često vozi" hook={frek.hook}>
-            {frek.body}
-          </SectionHeader>
-          <Frekvencija data={data} />
-        </Section>
-      )}
-
-      <Section width="article" className="pb-0 sm:pb-0">
-        <CestaPitanja items={faq} />
-      </Section>
-
-      <Section width="article" className="pb-0 sm:pb-0">
-        <PovezaneLinije data={data} />
-      </Section>
-
-      <Section width="article" className="pb-6 sm:pb-8">
-        <PrevNext data={data} />
-        <div className="pt-12">
-          <Provenijencija date={index.generatedAt} />
+        <div className="pt-14 sm:pt-20">
+          <LineHero data={data} meta={loadHeroMeta(broj)} />
         </div>
-      </Section>
 
-      <Footer updated={index.generatedAt} />
+        <Section width="article" className={cn("pb-0 sm:pb-0", route)}>
+          <Cinjenice data={data} />
+        </Section>
+
+        {kvartovi.length > 0 && (
+          <Section id="kvartovi" width="article" className="pb-0 sm:pb-0">
+            <KvartoviNaTrasi kvartovi={kvartovi} />
+          </Section>
+        )}
+
+        <Section width="article" className={cn("pb-0 sm:pb-0", route)}>
+          <DosegLinije data={data} />
+        </Section>
+
+        <Ucestalost data={data} />
+
+        <Pitanja data={data} />
+
+        <Section width="article" className="pb-0 sm:pb-0">
+          <PovezaneLinije data={data} />
+        </Section>
+
+        <Section width="article" className="pb-6 sm:pb-8">
+          <PrevNext data={data} />
+          <div className="pt-12">
+            <Provenijencija date={index.generatedAt} />
+          </div>
+        </Section>
+
+        <Footer updated={index.generatedAt} />
+      </LineService>
     </EditorialShell>
   )
 }

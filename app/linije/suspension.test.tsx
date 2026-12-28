@@ -1,12 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { loadLineData, loadLineIndex } from "@/lib/line-data"
+import { suspensionsOf } from "@/lib/suspensions"
+
 import { currentNow, upcomingDepartures, whenLabel } from "./departures"
 import { NextDepartures } from "./next-departures"
+import { buildFaq } from "./sections"
 import { tableKeyOn, tableRows } from "./service-day"
 import type { LineSchedule } from "./service-day"
-import { shortenedAt, stopBoard } from "./stop-times"
+import { stopBoard } from "./stop-times"
 import type { LineCalls } from "./stop-times"
+import { suspendedLabel } from "./suspension-note"
 
 /** A weekday line like 236 that the feed runs every weekday but Jan 6, and
  *  ZET has suspended from Dec 24 to Jan 5. */
@@ -107,68 +112,140 @@ describe("a line ZET has suspended", () => {
   })
 })
 
-describe("a line ZET has shortened", () => {
-  // A-B-C and back, with the bus turning at B.
-  const unserved = ["C"]
-  const both: LineCalls = {
-    ...line,
-    stopTimes: {
-      ...line.stopTimes,
-      patterns: ["0:0 1 2", "1:2 1 0"],
-      runs: ["0:2 3", "1:3 2"],
-      tables: ["0:420 20;1:430", ""],
-    },
-    directions: [
-      { headsign: "C", end: "C" },
-      { headsign: "A", end: "A" },
-    ],
-    suspensions: [
-      {
-        broj: "128",
-        first: "2026-12-05",
-        last: null,
-        review: "2027-01-07",
-        source: "https://www.example.hr/objava",
-        partial: {
-          note: "128 vozi samo A - B.",
-          timetable: "https://www.example.hr/128.pdf",
-          unserved,
-        },
-      },
-    ],
-  }
+/** Line 128 as the feed has it, and what ZET runs instead. */
+const data = loadLineData("128")!
+const index = loadLineIndex()
+const split = suspensionsOf("128")
+const feed: LineSchedule = {
+  timetable: data.timetable,
+  specialDays: data.specialDays,
+  feedDates: index.feedDates,
+  suspensions: split,
+}
+const calls: LineCalls = {
+  stopTimes: data.stopTimes,
+  directions: data.directions.map(({ headsign, stops }) => ({
+    headsign,
+    end: stops[stops.length - 1].name,
+  })),
+  feedDates: index.feedDates,
+  serviceDates: index.serviceDates,
+  suspensions: split,
+}
+const shown = (iso: string, stop?: string) =>
+  renderToStaticMarkup(
+    <NextDepartures
+      schedule={feed}
+      terminals={["Črnomerec", "Lukšić-okretište"]}
+      line={calls}
+      board={stop === undefined ? null : stopBoard(calls, stop)}
+      clock={at(iso)}
+      picker={null}
+    />
+  )
+    .replaceAll(/<h2.*?<\/time>/gu, "")
+    .replaceAll(/<[^>]+>/gu, "|")
+    .replaceAll(/\|+/gu, "|")
 
-  const shown = (dir: number, stop: string) =>
-    shortenedAt(both, unserved, dir, stop)
-
-  it("says per direction what the bus does at a stop", () => {
-    expect(shown(0, "A")).toBe("nemamo potvrđena vremena")
-    expect(shown(0, "B")).toBe("ovdje je zadnja stanica")
-    expect(shown(1, "B")).toBe("nemamo potvrđena vremena")
-    expect(shown(0, "C")).toBe("privremeno ne staje ovdje")
-    expect(shown(1, "C")).toBe("privremeno ne staje ovdje")
+describe("line 128, which ZET has split into 128 and 128A", () => {
+  it("shows ZET's times from all four ends, by kind of day", () => {
+    const monday = shown("2026-12-28T18:40:00")
+    expect(monday).toContain("Polasci su iz ZET-ovih voznih redova")
+    expect(monday).toContain(
+      "|128 · s terminala Črnomerec|18:45|za 5 min|19:00  19:15|"
+    )
+    expect(monday).toContain(
+      "|128 · s terminala Trsje|18:52|za 12 min|19:07  19:22|"
+    )
+    expect(monday).toContain(
+      "|128A · s terminala Lukšić|18:50|za 10 min|19:05  19:20|"
+    )
+    expect(monday).toContain(
+      "|128A · s terminala Prevoj|18:42|za 2 min|18:57  19:12|"
+    )
+    expect(shown("2027-01-02T06:00:00")).toContain(
+      "|128 · s terminala Črnomerec|06:15|za 15 min|06:40  07:00|"
+    )
+    expect(shown("2027-01-03T06:00:00")).toContain(
+      "|128A · s terminala Lukšić|06:03|za 3 min|06:43  07:23|"
+    )
   })
 
-  it.each([null, ...["A", "B", "C"].map((stop) => stopBoard(both, stop))])(
-    "shows the note and no times, after the review date too (%#)",
-    (board) => {
-      for (const iso of ["2026-12-28T06:30:00", "2027-02-01T06:30:00"]) {
-        const html = renderToStaticMarkup(
-          <NextDepartures
-            schedule={{ ...schedule, suspensions: both.suspensions }}
-            terminals={["A", "C"]}
-            line={both}
-            board={board}
-            clock={at(iso)}
-            picker={null}
-          />
-        )
-        expect(html).toContain("128 vozi samo A - B.")
-        expect(html).toContain('href="https://www.example.hr/128.pdf"')
-        expect(html.replace("06:30</time>", "")).not.toMatch(
-          /\d\d:\d\d<\/span>/u
-        )
-      }
+  it.each(["2027-01-01", "2027-01-06"])(
+    "runs the Sunday table on %s",
+    (date) => {
+      const holiday = shown(`${date}T05:00:00`)
+      expect(holiday).toContain("|05:33|za 33 min|06:13  06:53|")
+      expect(holiday).toContain("|05:23|za 23 min|06:03  06:43|")
+      expect(holiday).toContain("Samo danas vozi po nedjeljnom voznom redu.")
     }
   )
+
+  it("keeps the weekday table on Jan 7 and after the review date", () => {
+    for (const date of ["2027-01-04", "2027-01-07", "2027-02-01"]) {
+      const weekday = shown(`${date}T04:00:00`)
+      expect(weekday).toContain("|04:30|za 30 min|04:45  05:00|")
+      expect(weekday).toContain("|04:20|za 20 min|04:35  04:50|")
+      expect(weekday).not.toContain("voznom redu.")
+    }
+  })
+
+  it("goes to the next day after the last bus", () => {
+    expect(shown("2026-12-31T23:50:00")).toContain(
+      "|128 · s terminala Črnomerec|05:33|sutra|"
+    )
+  })
+})
+
+describe("a stop of line 128", () => {
+  it.each([
+    ["Črnomerec", "|128 · smjer Trsje|18:45|", "ovdje je zadnja stanica"],
+    ["Trsje", "|128 · smjer Črnomerec|18:52|", "ovdje je zadnja stanica"],
+    ["Lukšić-okretište", "|128A · smjer Prevoj|18:50|", ""],
+  ])("has times at the end stop %s", (stop, times, other) => {
+    const html = shown("2026-12-28T18:40:00", stop)
+    expect(html).toContain(times)
+    expect(html).toContain(other)
+  })
+
+  it.each([
+    ["Orahovac", "staje ovdje, vremena samo s terminala"],
+    ["Lukšić", "ovdje vozi 128A, vremena samo s terminala"],
+    ["Viktora Vide", "ovdje vozi 128A, vremena samo s terminala"],
+    ["Čičkovina", "privremeno ne staje ovdje"],
+    ["Bijenik - crkva", "privremeno ne staje ovdje"],
+  ])("has no times at %s", (stop, sentence) => {
+    const html = shown("2026-12-28T18:40:00", stop)
+    expect(html.split(sentence)).toHaveLength(3)
+    expect(html).not.toMatch(/\d\d:\d\d/u)
+  })
+
+  it.each([
+    [undefined, "skraćena trasa"],
+    ["Trsje", "skraćena trasa"],
+    ["Lukšić", "vozi 128A"],
+    ["Čičkovina", "privremeno ne staje"],
+  ])("is listed at %s as %s", (stop, label) => {
+    expect(suspendedLabel(split[0], "2026-12-28", stop)).toBe(label)
+  })
+})
+
+const hidden = (broj: string) =>
+  buildFaq(loadLineData(broj)!)
+    .filter((item) => item.className)
+    .map((item) => item.q)
+
+describe("copy that contradicts ZET", () => {
+  it("is marked in the questions of a suspended or shortened line only", () => {
+    expect(hidden("236")).toEqual([
+      "Koliko često vozi linija 236?",
+      "Vozi li 236 noću?",
+    ])
+    expect(hidden("128")).toEqual([
+      "Odakle kreće linija 128 u smjeru Črnomerec?",
+      "Koliko često vozi linija 128?",
+      "Vozi li 128 noću?",
+    ])
+    expect(hidden("109")).toEqual([])
+  })
 })

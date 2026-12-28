@@ -571,10 +571,8 @@ impl RtFetcher {
 
     fn fetch(&mut self) -> Option<(FeedParseResult, RtSource)> {
         let paused = self.direct_paused_until.is_some_and(|t| Instant::now() < t);
-        if paused {
-            if let Some(feed) = self.fetch_relay() {
-                return Some((feed, RtSource::Relay));
-            }
+        if paused && let Some(feed) = self.fetch_relay() {
+            return Some((feed, RtSource::Relay));
         }
         if let Some(feed) = fetch_and_parse(&self.direct, self.timeout) {
             self.direct_paused_until = None;

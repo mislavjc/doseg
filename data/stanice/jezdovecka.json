@@ -13,7 +13,7 @@
     "168"
   ],
   "firstDeparture": "4:26",
-  "lastDeparture": "0:46",
+  "lastDeparture": "0:12",
   "directionGroups": 3,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 40.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 56.0
+      "allDayHeadwayMin": 67.5
     },
     {
       "broj": "168",
@@ -36,8 +36,8 @@
       "bothDirections": true,
       "peakHeadwayMin": 52.5,
       "peakRangeMin": [
-        51,
-        54
+        50,
+        55
       ],
       "allDayHeadwayMin": 44.0
     }

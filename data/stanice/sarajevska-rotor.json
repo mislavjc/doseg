@@ -11,8 +11,8 @@
   "busLines": [
     "295"
   ],
-  "firstDeparture": "5:05",
-  "lastDeparture": "23:15",
+  "firstDeparture": "0:00",
+  "lastDeparture": "0:00",
   "directionGroups": 0,
   "lines": [
     {

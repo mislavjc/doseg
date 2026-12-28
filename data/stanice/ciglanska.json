@@ -37,12 +37,12 @@
       "headsign": "Graberje",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 47.5,
+      "peakHeadwayMin": 48.0,
       "peakRangeMin": [
-        46,
-        49
+        47,
+        50
       ],
-      "allDayHeadwayMin": 33.9
+      "allDayHeadwayMin": 34.0
     }
   ],
   "neighbors": [

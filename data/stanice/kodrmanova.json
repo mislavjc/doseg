@@ -11,8 +11,8 @@
   "busLines": [
     "172"
   ],
-  "firstDeparture": "4:36",
-  "lastDeparture": "1:46",
+  "firstDeparture": "4:19",
+  "lastDeparture": "1:56",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
-        7,
+        8,
         9
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 12.4
     }
   ],
   "neighbors": [

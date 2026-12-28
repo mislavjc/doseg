@@ -13,8 +13,8 @@
     "222",
     "281"
   ],
-  "firstDeparture": "4:52",
-  "lastDeparture": "23:52",
+  "firstDeparture": "4:21",
+  "lastDeparture": "23:53",
   "directionGroups": 3,
   "lines": [
     {
@@ -24,7 +24,7 @@
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.7,
+      "peakHeadwayMin": 15.8,
       "peakRangeMin": [
         15,
         15
@@ -43,7 +43,7 @@
         29,
         36
       ],
-      "allDayHeadwayMin": 56.8
+      "allDayHeadwayMin": 56.9
     },
     {
       "broj": "281",

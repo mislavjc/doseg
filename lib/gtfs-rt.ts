@@ -8,8 +8,9 @@ const CACHE_TTL_MS = 30_000
 const FETCH_TIMEOUT_MS = 5000
 /** While the relay works, how long to leave a ZET that did not answer alone. */
 const DIRECT_RETRY_MS = 600_000
-/** The relay caches for 25s, so an older feed than this is not live data. */
-const RELAY_MAX_AGE_MS = 600_000
+/** Ten missed polls. Past this the timetable is the better guess, and ZET
+ * reuses trip ids from day to day, so old delays would land on today's trips. */
+const LIVE_MAX_AGE_MS = 300_000
 
 // ---------------------------------------------------------------------------
 // Trip update types
@@ -74,6 +75,8 @@ const OccupancyStatusName = new Map<number, string>([
 let cachedTrips: Map<string, TripRT> = new Map()
 let cachedVehicles: Array<VehiclePosition> = []
 let checkedAt = 0
+/** The time stamp of the feed the cached trips and vehicles came from. */
+let stampedAt = 0
 let directPausedUntil = 0
 let refreshPromise: Promise<void> | null = null
 
@@ -99,7 +102,13 @@ function parseTripUpdate(entity: FeedEntity, rt: Map<string, TripRT>) {
 
   const stopTimes: Array<StopTimeRT> = []
   for (const stu of tu.stopTimeUpdate) {
-    const delay = stu.arrival?.delay ?? stu.departure?.delay ?? 0
+    // ZET sends 0 when it has not measured the trip, never for "on time".
+    const delay = [stu.arrival?.delay, stu.departure?.delay].find(
+      (d) => typeof d === "number" && d !== 0
+    )
+    if (typeof delay !== "number") {
+      continue
+    }
     if (delay < MIN_PLAUSIBLE_DELAY || delay > MAX_PLAUSIBLE_DELAY) {
       continue
     }
@@ -150,18 +159,19 @@ async function fetchFeed(url: string) {
     throw new Error(`GTFS-RT fetch failed: ${res.status}`)
   }
   // Throws on an empty or non-GTFS body: the header is a required field.
-  return GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(
+  const feed = GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(
     new Uint8Array(await res.arrayBuffer())
   )
-}
-
-async function fetchRelay() {
-  const feed = await fetchFeed(RELAY_RT_URL)
-  const age = Date.now() - Number(feed.header.timestamp ?? 0) * 1000
-  if (Math.abs(age) > RELAY_MAX_AGE_MS) {
-    throw new Error("GTFS-RT relay feed is undated or stale")
+  if (Math.abs(Date.now() - feedTime(feed)) > LIVE_MAX_AGE_MS) {
+    throw new Error("GTFS-RT feed is undated or stale")
   }
   return feed
+}
+
+function feedTime(
+  feed: GtfsRealtimeBindings.transit_realtime.FeedMessage
+): number {
+  return Number(feed.header.timestamp ?? 0) * 1000
 }
 
 /** Asks ZET first and the relay second. Once the relay has stood in for ZET it
@@ -170,7 +180,7 @@ async function fetchLive() {
   const paused = Date.now() < directPausedUntil
   if (paused) {
     try {
-      return await fetchRelay()
+      return await fetchFeed(RELAY_RT_URL)
     } catch {
       // Ask ZET this once, and the relay first again next time.
     }
@@ -183,7 +193,7 @@ async function fetchLive() {
     if (paused) {
       throw error
     }
-    const feed = await fetchRelay()
+    const feed = await fetchFeed(RELAY_RT_URL)
     directPausedUntil = Date.now() + DIRECT_RETRY_MS
     return feed
   }
@@ -203,8 +213,9 @@ async function refresh(): Promise<void> {
 
     cachedTrips = rt
     cachedVehicles = vehicles
+    stampedAt = feedTime(feed)
   } catch {
-    // Keep serving stale cache on failure
+    // The last feed stays in use until it is too old to call live
   } finally {
     // Failures wait too: ZET answers 429 to requests less than ~10s apart.
     checkedAt = Date.now()
@@ -219,16 +230,21 @@ function ensureFresh(): void {
   }
 }
 
-/** Returns cached RT trip-update data; triggers background refresh when stale. */
-export function getRealtimeData(): Map<string, TripRT> {
-  ensureFresh()
-  return cachedTrips
+function isLive(): boolean {
+  return Date.now() - stampedAt <= LIVE_MAX_AGE_MS
 }
 
-/** Returns cached vehicle positions; triggers background refresh when stale. */
+/** Live delays by trip, none once the last feed is too old; triggers a
+ * background refresh when stale. */
+export function getRealtimeData(): Map<string, TripRT> {
+  ensureFresh()
+  return isLive() ? cachedTrips : new Map<string, TripRT>()
+}
+
+/** Live vehicles, under the same rules as getRealtimeData. */
 export function getVehiclePositions(): Array<VehiclePosition> {
   ensureFresh()
-  return cachedVehicles
+  return isLive() ? cachedVehicles : []
 }
 
 /**

@@ -15,8 +15,8 @@
     "282",
     "284"
   ],
-  "firstDeparture": "4:26",
-  "lastDeparture": "0:15",
+  "firstDeparture": "4:20",
+  "lastDeparture": "0:17",
   "directionGroups": 4,
   "lines": [
     {
@@ -28,7 +28,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 83.1
+      "allDayHeadwayMin": 82.9
     },
     {
       "broj": "277",
@@ -76,7 +76,7 @@
       "headsign": "Ivanja Reka",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 45.0,
+      "peakHeadwayMin": 44.7,
       "peakRangeMin": null,
       "allDayHeadwayMin": 74.7
     }

@@ -1,0 +1,17 @@
+/**
+ * Marks where a page starts to show facts from the timetable. On a repeat visit
+ * the service worker paints what is above at once, and holds the rest until the
+ * server confirms the timetable (docs/stored-pages.md). Nothing above it may
+ * hold a departure, a frequency or a first or last time.
+ *
+ * `className` is the look of the note that takes the place of the rest when
+ * there is no connection.
+ */
+export function TimetableCut({ className }: { className: string }) {
+  return (
+    <template
+      data-timetable-cut=""
+      className={`font-heros text-body text-ink-muted ${className}`}
+    />
+  )
+}

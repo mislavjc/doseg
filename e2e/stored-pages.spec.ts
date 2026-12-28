@@ -1,0 +1,249 @@
+import { createServer } from "node:http"
+import type { IncomingMessage, ServerResponse } from "node:http"
+
+import { expect, test as base } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import { BASE_URL } from "./env"
+import { CSP } from "./test"
+
+// A rider's second visit in a real browser: docs/stored-pages.md. The worker's
+// rules one by one are in lib/stored-pages/worker.test.ts.
+
+/** Stands between the browser and the app, to be the next deploy, a dead
+ *  signal, or the switch. */
+async function startServer() {
+  const live = {
+    /** Answers instead of the app. */
+    build: null as null | { build: string; storedPages: boolean },
+    down: false,
+    /** Applied to line pages, as a new timetable would be. */
+    edit: (html: string) => html,
+    asked: [] as Array<string>,
+    /** Holds the answer about the build until it resolves. */
+    hold: Promise.resolve(),
+  }
+  const answer = async (request: IncomingMessage, response: ServerResponse) => {
+    const path = request.url ?? "/"
+    live.asked.push(path)
+    if (live.down) {
+      response.destroy()
+      return
+    }
+    if (path === "/api/build") {
+      await live.hold
+    }
+    // A build without this worker, or with it switched off, has no such file.
+    if (path === "/sw.js" && live.build?.storedPages === false) {
+      response.writeHead(404).end()
+      return
+    }
+    if (path === "/api/build" && live.build) {
+      response.setHeader("content-type", "application/json")
+      response.end(JSON.stringify(live.build))
+      return
+    }
+    const page = await fetch(BASE_URL + path, { redirect: "manual" })
+    const headers = Object.fromEntries(page.headers)
+    delete headers["content-encoding"]
+    delete headers["content-length"]
+    delete headers["transfer-encoding"]
+    const html = headers["content-type"]?.startsWith("text/html")
+    response.writeHead(page.status, {
+      ...headers,
+      ...(html && { "content-security-policy": CSP }),
+    })
+    const body = Buffer.from(await page.arrayBuffer())
+    response.end(html ? live.edit(body.toString()) : body)
+  }
+  const server = createServer((request, response) => {
+    void answer(request, response)
+  })
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve)
+  })
+  const address = server.address()
+  if (address === null || typeof address === "string") {
+    throw new Error("The test server has no port")
+  }
+  const close = () => {
+    server.closeAllConnections()
+    server.close()
+  }
+  return { live, url: `http://127.0.0.1:${address.port}`, close }
+}
+
+type Site = Awaited<ReturnType<typeof startServer>>
+
+const test = base.extend<{ site: Site; problems: Array<string> }>({
+  site: async ({ context }, provide) => {
+    const site = await startServer()
+    await context.route(
+      (url) => url.hostname !== "127.0.0.1",
+      (route) => route.abort()
+    )
+    await provide(site)
+    site.close()
+  },
+  problems: async ({ page }, provide) => {
+    const problems: Array<string> = []
+    page.on("pageerror", (error) => problems.push(error.message))
+    page.on("console", (message) => {
+      if (/hydrat|Content Security Policy/iu.test(message.text())) {
+        problems.push(message.text())
+      }
+    })
+    await provide(problems)
+  },
+})
+test.use({ serviceWorkers: "allow", viewport: { width: 390, height: 800 } })
+
+const top = (page: Page) => page.locator("section").first()
+const time = (page: Page) =>
+  top(page)
+    .getByText(/^\d\d:\d\d\*?$/u)
+    .first()
+const title = (page: Page) => page.getByRole("heading", { level: 1 })
+
+/** React complains about markup it does not expect when it takes a page over. */
+async function hydrated(page: Page) {
+  await expect
+    .poll(() =>
+      title(page).evaluate((node) =>
+        Object.keys(node).some((key) => key.startsWith("__reactFiber"))
+      )
+    )
+    .toBe(true)
+}
+
+/** First visit: the worker installs and stores the page. */
+async function visitOnce(page: Page, url: string) {
+  await page.goto(url)
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const names = await caches.keys()
+        const stores = await Promise.all(names.map((name) => caches.open(name)))
+        const keys = await Promise.all(stores.map((store) => store.keys()))
+        return keys.flat().length
+      })
+    )
+    .toBeGreaterThanOrEqual(2)
+}
+
+test("the title shows at once, the departures once the server confirms", async ({
+  page,
+  site,
+  problems,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-28T09:00:00+01:00"))
+  await visitOnce(page, `${site.url}/linije/109`)
+  const expected = await top(page).innerText()
+  const confirm = Promise.withResolvers<void>()
+  site.live.hold = confirm.promise
+  site.live.asked.length = 0
+
+  await page.goto(`${site.url}/linije/109`, { waitUntil: "commit" })
+  await expect(title(page)).toBeVisible()
+  await expect(page.locator("#vozni-red")).toHaveCount(0)
+  await expect(time(page)).toHaveCount(0)
+
+  confirm.resolve()
+  await expect(time(page)).toBeVisible()
+  expect(await top(page).innerText()).toBe(expected)
+  expect(site.live.asked).toContain("/api/build")
+  expect(site.live.asked).not.toContain("/linije/109")
+  // React took the page over: the timetable tabs answer.
+  const sunday = page.getByRole("button", { name: "nedjelja", exact: true })
+  await sunday.click()
+  await expect(sunday).toHaveAttribute("aria-pressed", "true")
+  expect(problems).toEqual([])
+})
+
+test("a page stored before midnight opens on the new day", async ({
+  page,
+  site,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-30T23:50:00+01:00"))
+  await visitOnce(page, `${site.url}/linije/109`)
+  await page.clock.setFixedTime(new Date("2027-01-01T10:00:00+01:00"))
+  await page.goto(`${site.url}/linije/109`)
+  await expect(top(page).getByText("petak 10:00")).toBeVisible()
+  const stored = await top(page).innerText()
+  const timetable = await page.locator("#vozni-red").innerText()
+
+  await page.evaluate(async () => {
+    const all = await navigator.serviceWorker.getRegistrations()
+    await Promise.all(all.map((worker) => worker.unregister()))
+  })
+  await page.goto(`${site.url}/linije/109`)
+  await expect(top(page).getByText("petak 10:00")).toBeVisible()
+  expect(stored).toBe(await top(page).innerText())
+  expect(timetable).toBe(await page.locator("#vozni-red").innerText())
+})
+
+test("after a new timetable the old one is never on the screen", async ({
+  page,
+  site,
+}) => {
+  await visitOnce(page, `${site.url}/linije/109`)
+  site.live.build = { build: "the-next-build", storedPages: true }
+  site.live.edit = (html) =>
+    html
+      .replaceAll("Svi polasci, oba smjera.", "Novi vozni red.")
+      .replaceAll(/(\\"b\\":\\")[\w-]+/gu, "$1the-next-build")
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.body?.innerText.includes("Svi polasci")) {
+        console.error("old timetable on screen")
+      }
+    }).observe(document, { childList: true, subtree: true })
+  })
+  const seen: Array<string> = []
+  page.on("console", (message) => seen.push(message.text()))
+  await page.goto(`${site.url}/linije/109`)
+  await expect(page.getByText("Novi vozni red.")).toBeVisible()
+  expect(seen).not.toContain("old timetable on screen")
+})
+
+test("without a signal it says so, and loads when the signal is back", async ({
+  page,
+  context,
+  site,
+}) => {
+  await visitOnce(page, `${site.url}/linije/109`)
+  await context.setOffline(true)
+  site.live.down = true
+  await page.goto(`${site.url}/linije/109`)
+  await expect(title(page)).toBeVisible()
+  await expect(page.getByText("Nema veze")).toBeVisible()
+  await expect(time(page)).toHaveCount(0)
+
+  site.live.down = false
+  await context.setOffline(false)
+  await expect(time(page)).toBeVisible()
+})
+
+test("switched off, it removes itself on the next visit", async ({
+  page,
+  site,
+}) => {
+  await visitOnce(page, `${site.url}/linije/109`)
+  site.live.build = { build: "any", storedPages: false }
+  await page.goto(`${site.url}/linije/109`)
+  await expect(time(page)).toBeVisible()
+  expect(await page.evaluate(() => caches.keys())).toEqual([])
+})
+
+for (const path of ["/", "/linije", "/stanice/trg-bana-j-jelacica", "/karta"]) {
+  test(`${path} opens again as it was`, async ({ page, site, problems }) => {
+    await visitOnce(page, site.url + path)
+    await hydrated(page)
+    // /karta prints the server's clock and React corrects it, stored or not.
+    const usual = problems.splice(0)
+    await page.goto(site.url + path)
+    await hydrated(page)
+    await expect(page.locator("template[data-timetable-cut]")).toHaveCount(1)
+    expect(problems).toEqual(usual)
+  })
+}

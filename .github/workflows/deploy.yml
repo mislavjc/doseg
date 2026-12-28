@@ -40,6 +40,10 @@ jobs:
             # health gate below can tell the new build from the old one.
             export GIT_SHA=$(git rev-parse HEAD)
 
+            # Off switch: gh variable set STORED_PAGES --body off, then run this
+            # workflow (docs/stored-pages.md).
+            export STORED_PAGES="${{ vars.STORED_PAGES || 'on' }}"
+
             DOCKER_BUILDKIT=1 docker compose up -d --build --remove-orphans
             docker compose up -d --force-recreate caddy
             docker image prune -f

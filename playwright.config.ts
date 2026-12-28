@@ -20,6 +20,9 @@ export default defineConfig({
     baseURL: BASE_URL,
     locale: "hr-HR",
     timezoneId: "Europe/Zagreb",
+    // A worker would answer documents before the fixtures in e2e/test.ts can.
+    // stored-pages.spec.ts allows it.
+    serviceWorkers: "block",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

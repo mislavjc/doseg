@@ -19,7 +19,7 @@ function readCsp(): string {
   }
   return csp
 }
-const CSP = readCsp()
+export const CSP = readCsp()
 
 /** Third parties that must never be recorded or reached: analytics. */
 const SILENCED = new Set(["plausible.io"])

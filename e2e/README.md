@@ -10,7 +10,8 @@ run by the `e2e` job in `.github/workflows/ci.yml` on every PR.
 | `mobile.spec.ts`        | the `/karta` bottom sheet opens and closes (Pixel 7)                                                                                                               |
 | `my-stop.spec.ts`       | on a line page: picking a stop, remembering, sharing and clearing it, geolocation outcomes, offline, no JavaScript, no sideways scroll at 320px                    |
 | `svg-text-size.spec.ts` | every SVG chart label on `/statistika/podaci` renders at 12 or 16px, at 390 and 1440 wide, with all sections expanded                                              |
-| `budget.spec.ts`        | a line page stays within its script and image weight on a phone, and nothing in its head blocks the first paint                                                     |
+| `budget.spec.ts`        | a line page stays within its script and image weight on a phone, and nothing in its head blocks the first paint                                                    |
+| `stored-pages.spec.ts`  | a second visit through the service worker: title first, departures only after the server confirms the build; midnight, a new timetable, no signal, the off switch  |
 | `visual.spec.ts`        | full-page screenshots of the editorial pages, the line directory and three line pages on a pinned timetable, desktop and Pixel 7                                   |
 
 ## Commands

@@ -11,7 +11,7 @@ import {
 } from "@/app/statistika/editorial/blocks"
 import type { FaqItem } from "@/app/statistika/editorial/faq"
 import { Body, Hook, PageTitle } from "@/app/statistika/editorial/primitives"
-import { fmtHR } from "@/lib/format"
+import { fmtDist } from "@/lib/format"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadStopData, serviceWindow } from "@/lib/stop-data"
@@ -252,10 +252,6 @@ export function SusjedneStanice({ data }: { data: StopPageData }) {
 }
 
 // ── Istoimene stanice (same-name disambiguation) ────────────────────────────
-
-function fmtDist(m: number): string {
-  return m < 950 ? `${m} m` : `${fmtHR(m / 1000, 1)} km`
-}
 
 export function IstoimeneStanice({
   name,

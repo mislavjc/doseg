@@ -27,3 +27,8 @@ export function pickPreferredRoute(routeNames: Array<string>): string {
   }
   return routeNames[0] ?? ""
 }
+
+/** 340 → "340 m", 5570 → "5,6 km". */
+export function fmtDist(m: number): string {
+  return m < 950 ? `${m} m` : `${fmtHR(m / 1000, 1)} km`
+}

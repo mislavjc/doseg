@@ -399,11 +399,19 @@ const POI_LABEL: Record<KvartData["poi"][number]["key"], string> = {
   park: "Parkovi",
 }
 
+const NEAREST: typeof POI_LABEL = {
+  hospital: "najbliža",
+  school: "najbliža",
+  park: "najbliži",
+}
+
 export function Blizina({ data }: { data: KvartData }) {
+  const minutes = data.hospital?.minutes ?? null
   return (
     <>
       <SectionHeader eyebrow="blizina" hook="Što je u kvartu?">
-        Bolnice, škole i parkovi unutar granica kvarta.
+        Škole, parkovi i javne bolnice za odrasle s hitnim prijamom unutar
+        granica kvarta.
       </SectionHeader>
       <div className="flex flex-col">
         {data.poi.map((c) => (
@@ -413,13 +421,24 @@ export function Blizina({ data }: { data: KvartData }) {
             title={POI_LABEL[c.key]}
             detail={
               c.nearestName
-                ? `najbliža/i ${c.nearestName}${c.nearestKm === null ? "" : ` · ${c.nearestKm.toLocaleString("hr")} km`}`
+                ? `${NEAREST[c.key]} ${c.nearestName}${c.nearestKm === null ? "" : ` · ${c.nearestKm.toLocaleString("hr")} km`}`
+                : null
+            }
+            note={
+              c.key === "hospital" && minutes !== null
+                ? `${minutes} min javnim prijevozom, radnim danom oko 8 sati`
                 : null
             }
             value={c.count}
           />
         ))}
       </div>
+      {minutes !== null && (
+        <MonoLabel className="mt-4 block">
+          do bolnice: medijan kvarta, s hodanjem i čekanjem, polasci 7:30-8:30 ·
+          udaljenost zračnom linijom
+        </MonoLabel>
+      )}
     </>
   )
 }

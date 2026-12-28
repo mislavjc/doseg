@@ -10,6 +10,7 @@ import {
 import type { DistrictScore } from "@/app/statistika/stat-data"
 import { getDataDir } from "@/lib/data-dir"
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
+import { cityScore } from "@/lib/district-scores"
 import { districtContains, loadDistricts } from "@/lib/district-at"
 import type { DistrictFeature } from "@/lib/district-at"
 import { fastDistKm } from "@/lib/geo"
@@ -290,9 +291,7 @@ function loadKvartImpl(slug: string): KvartData | null {
   }
 
   const all = scores.districts
-  const cityAvgScore = Math.round(
-    all.reduce((s, x) => s + x.score, 0) / all.length
-  )
+  const cityAvgScore = cityScore(all)
   const bars = buildBars(all, d, cityAvgScore)
 
   const { commute, within30 } = buildCommute(d.name)
@@ -335,9 +334,7 @@ function loadKvartImpl(slug: string): KvartData | null {
       max: d.maxReachableCells,
       avg: d.avgReachableCells,
     },
-    eveningPctOfPeak: d.avgReachableCells
-      ? Math.round((d.eveningAvgReachableCells / d.avgReachableCells) * 100)
-      : 100,
+    eveningPctOfPeak: 100 - d.peakOffpeakDrop,
     weekendRetentionPct,
     weekdayHeadwayMin: d.medianHeadwayMin,
     weekendHeadwayMin: satD?.medianHeadwayMin ?? null,
@@ -402,9 +399,7 @@ export function loadKvartBoard(): KvartBoard | null {
     }))
   return {
     rows,
-    cityAvgScore: Math.round(
-      s.districts.reduce((x, d) => x + d.score, 0) / s.districts.length
-    ),
+    cityAvgScore: cityScore(s.districts),
     cityDesertPct: s.cityDesertPct,
     best: rows[0],
     worst: rows[rows.length - 1],

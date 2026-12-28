@@ -146,7 +146,9 @@ function ProfileHeader() {
         <StatModuleLead>
           Kada se tvoj kvart &ldquo;budi&rdquo;, a kada &ldquo;zaspi&rdquo;?
           Svaki sat od 5 do 23h mjeri koliko je grada dostupno autobusom i
-          tramvajem u 30 minuta.
+          tramvajem u 30 minuta. Mjeri se subotom, iz najbolje povezane točke
+          kvarta, pa brojke nisu usporedive s rezultatom, koji je prosjek kvarta
+          radnim danom.
         </StatModuleLead>
       </div>
     </div>
@@ -158,7 +160,8 @@ function ProfileChartCard({ insights }: { insights: ProfileInsights }) {
     <div className="flex flex-col">
       <StatEyebrow className="mb-6">Dostupnost kroz dan</StatEyebrow>
       <p className="mb-8 text-body text-ink-2">
-        Broj dosežnih ćelija po satu za odabrane kvartove i gradski prosjek.
+        Broj dosežnih ćelija po satu za odabrane kvartove i prosjek svih
+        kvartova.
       </p>
       <ProfileChart
         lines={buildChartLines(insights)}
@@ -186,7 +189,7 @@ function ProfileLegend({ insights }: { insights: ProfileInsights }) {
       color: BOTTOM_COLORS[idx],
       dash: true,
     })),
-    { name: "Prosjek grada", color: "var(--ink-muted)", dash: true },
+    { name: "Prosjek najboljih točaka", color: "var(--ink-muted)", dash: true },
   ]
 
   return (

@@ -123,7 +123,7 @@ function StatistikaContent({ data }: { data: ScoreData }) {
       <StatSectionTabs />
       <div className="mx-auto w-full max-w-[840px] px-4 pb-20 sm:px-8">
         <HeadlineInsights data={data} base={all.base} bajs={all.bajs} />
-        <ChoroplethSection />
+        <ChoroplethSection data={data} />
         <InsightsSection connectivityGaps={all.connectivityGaps} />
         <StatistikaContentSections data={data} all={all} />
       </div>

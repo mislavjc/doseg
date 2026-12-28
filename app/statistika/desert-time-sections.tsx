@@ -505,9 +505,12 @@ function PeakOffPeakInterpretation({ evening }: { evening: EveningInsights }) {
           <strong className="font-medium text-ink">
             {evening.cityEveningDrop}%
           </strong>{" "}
-          navečer. Najviše gube rubni kvartovi koji ovise o rijetkim autobusnim
-          linijama, dok centar s gustom tramvajskom mrežom zadržava većinu
-          povezanosti.
+          navečer. Najviše gube{" "}
+          {evening.eveningRankedByDrop
+            .slice(0, 3)
+            .map((d) => d.name)
+            .join(", ")}
+          .
         </p>
       </div>
     </div>
@@ -573,7 +576,7 @@ function WeekendHeader({ cityWeekendChange }: { cityWeekendChange: number }) {
       <div>
         <StatModuleTitle>Radni dan vs. subota</StatModuleTitle>
         <p className="mt-4 max-w-xl text-body text-ink-2">
-          Usporedba rezultata dostupnosti radnim danom i subotom.
+          Usporedba dosega radnim danom i subotom u isto jutarnje vrijeme.
           {cityWeekendChange > 0
             ? " Iznenađujuće, subotom je povezanost u prosjeku bolja. OTP model koristi subotnja vremena vožnje koja su kraća zbog manjeg prometa, što više nego kompenzira rjeđi vozni red."
             : " Manji broj polazaka subotom smanjuje doseg većine kvartova."}
@@ -591,7 +594,7 @@ function WeekendBarChart({ weekend }: { weekend: WeekendData }) {
     <div>
       <div className="mb-4 flex items-baseline justify-between">
         <h3 className="font-mono text-label font-bold text-ink-muted">
-          Promjena rezultata subotom
+          Promjena dosega subotom
         </h3>
         <div className="inline-flex items-center gap-1.5 bg-surface px-2.5 py-0.5 font-sans text-body text-ink-2">
           <span className="font-semibold tracking-tight tabular-nums">
@@ -602,7 +605,7 @@ function WeekendBarChart({ weekend }: { weekend: WeekendData }) {
         </div>
       </div>
       <p className="mb-6 text-body text-ink-muted">
-        Postotak promjene rezultata subotom u usporedbi s radnim danom.
+        Koliko se manje ili više grada dosegne subotom nego radnim danom.
       </p>
       <div className="flex flex-col gap-2">
         {(() => {
@@ -661,7 +664,7 @@ function WeekendBarRow({
           />
         </div>
         <div className="mt-2 font-mono text-label text-ink-muted tabular-nums">
-          Radni dan: {p.weekdayScore} &rarr; Subota: {p.weekendScore}
+          Radni dan: {p.weekdayPct}% grada &rarr; Subota: {p.weekendPct}%
         </div>
       </div>
     </div>
@@ -696,6 +699,9 @@ function WeekendStatCards({ weekend }: { weekend: WeekendData }) {
   if (!weekend.weekendComparison) {
     return null
   }
+  const biggest = weekend.weekendComparison.reduce((a, b) =>
+    Math.abs(b.change) > Math.abs(a.change) ? b : a
+  )
   return (
     <div className="flex flex-col gap-8 sm:flex-row">
       <div className="flex flex-col border-l-2 border-ink-muted py-1 pl-4">
@@ -710,13 +716,12 @@ function WeekendStatCards({ weekend }: { weekend: WeekendData }) {
       </div>
       <div className="flex flex-col border-l-2 border-ink-muted py-1 pl-4">
         <div className="font-sans text-head font-bold text-ink tabular-nums">
-          {weekend.weekendComparison[0]?.change > 0 ? "+" : ""}
-          {fmtHR(weekend.weekendComparison[0]?.change ?? 0, 1)}%
+          {biggest.change > 0 ? "+" : ""}
+          {fmtHR(biggest.change, 1)}%
         </div>
         <div className="mt-2 text-body text-ink-muted">
           najveća promjena
-          <br className="hidden sm:block" /> (
-          {weekend.weekendComparison[0]?.name ?? "-"})
+          <br className="hidden sm:block" /> ({biggest.name})
         </div>
       </div>
     </div>
@@ -796,16 +801,15 @@ function WeekendNegativeText({
             .slice(-3)
             .map((p) => p.name)
             .join(", ")}
-        </strong>{" "}
-        ,kvartovi koji ovise o autobusnim linijama s rijetkim vikend voznim
-        redom.
+        </strong>
+        .
       </p>
       <p>
         Najotpornije su{" "}
         <strong className="font-medium text-ink">
           {resilient.map((p) => p.name).join(", ")}
-        </strong>{" "}
-        ,gusta tramvajska mreža održava povezanost i vikendom.
+        </strong>
+        .
       </p>
     </>
   )

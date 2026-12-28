@@ -71,6 +71,9 @@ for (const width of [320, 1280]) {
 test("/karta: says so when no route exists instead of reporting an error", async ({
   page,
 }) => {
+  await page.route("**/api/reverse?*", (route) =>
+    route.fulfill({ json: { display_name: to.name } })
+  )
   await page.route("**/api/route?*", (route) =>
     route.fulfill({ status: 404, json: { error: "Route not found" } })
   )

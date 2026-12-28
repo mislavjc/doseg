@@ -432,7 +432,7 @@ export function Blizina({ data }: { data: KvartData }) {
         ))}
       </div>
       {minutes !== null && (
-        <MonoLabel className="block">
+        <MonoLabel className="mt-4 block">
           do bolnice: medijan kvarta, s hodanjem i čekanjem, polasci 7:30-8:30 ·
           udaljenost zračnom linijom
         </MonoLabel>

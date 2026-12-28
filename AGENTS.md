@@ -50,6 +50,9 @@ The Central icon package's preinstall license check wants
   bundled from the same components, `app/linije/early/`. After changing
   anything `early/show.tsx` imports, run `bun scripts/build-early-departures.ts`
   and commit `script.generated.ts`; `bun run test` fails when it is stale.
+- **Lines ZET suspends without changing its feed** go in `lib/suspensions.ts`
+  (line, first and last day, source). Line pages, lists and `/karta` directions
+  follow it and return to the feed by date; the `/karta` reach area does not.
 - **`.dockerignore` allowlists `data/`** — if a page needs a new data file
   at build time, add it there or the server build fails while local builds
   pass.

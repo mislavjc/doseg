@@ -117,3 +117,51 @@ describe("serviceDayNote()", () => {
     )
   })
 })
+
+describe("the last day of a changed timetable", () => {
+  it.each([
+    ["runs on Sundays", table(7), "nedjelja"],
+    ["does not run on weekends", [[]], "subota"],
+  ])(
+    "carries a school holiday past New Year for a line that %s",
+    (_, weekend, newYear) => {
+      const reduced = Object.fromEntries(
+        [
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31",
+          "2027-01-04",
+          "2027-01-05",
+        ].map((day) => [day, "0"])
+      )
+      const line: LineSchedule = {
+        ...schedule,
+        timetable: { radniDan: table(5), subota: weekend, nedjelja: weekend },
+        specialDays: {
+          dates: { ...reduced, "2027-01-01": newYear, "2027-01-06": newYear },
+          variants: [table(8)],
+        },
+      }
+      for (const date of ["2026-12-28", "2026-12-31", "2027-01-04"]) {
+        expect(serviceDayNote(line, date, date)).toBe(
+          "Danas vozi po izmijenjenom voznom redu, do utorka 5. siječnja."
+        )
+      }
+    }
+  )
+
+  it("ends a change at an ordinary day that equals the Sunday timetable", () => {
+    const night: LineSchedule = {
+      ...schedule,
+      timetable: { radniDan: table(5), subota: table(6), nedjelja: table(5) },
+      specialDays: {
+        dates: { "2026-12-24": "subota", "2026-12-31": "subota" },
+        variants: [],
+      },
+    }
+    expect(serviceDayNote(night, "2026-12-24", "2026-12-24")).toBe(
+      "Samo danas vozi po subotnjem voznom redu."
+    )
+  })
+})

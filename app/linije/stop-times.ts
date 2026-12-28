@@ -1,6 +1,7 @@
 import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { ServiceDates } from "@/lib/generated/ServiceDates"
 import type { StopTimes } from "@/lib/generated/StopTimes"
+import type { Suspension } from "@/lib/suspensions"
 
 import { addDays, ordinaryKey } from "./service-day"
 import type { LineSchedule, OrdinaryKey, TimetableRow } from "./service-day"
@@ -12,6 +13,7 @@ export interface LineCalls {
   directions: Array<{ headsign: string; end: string }>
   feedDates: FeedDates
   serviceDates: ServiceDates
+  suspensions?: Array<Suspension>
 }
 
 /** One way to board at a stop. `next` tells apart the calls of a line that
@@ -139,7 +141,7 @@ function tableOf(
 /** Sort the feed's days into the ordinary tables and the dates that differ. */
 function scheduleOf(
   tables: Array<Array<Array<TimetableRow>>>,
-  { stopTimes, feedDates, serviceDates }: LineCalls
+  { stopTimes, feedDates, serviceDates, suspensions }: LineCalls
 ): LineSchedule {
   const tableOn = (date: string) =>
     Number.parseInt(
@@ -186,6 +188,7 @@ function scheduleOf(
     },
     specialDays: { dates, variants: variants.map((v) => tables[v]) },
     feedDates,
+    ...(suspensions && { suspensions }),
   }
 }
 

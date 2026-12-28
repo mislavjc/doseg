@@ -19,6 +19,7 @@ import type { LinePagesIndex } from "@/lib/generated/LinePagesIndex"
 import { loadHeroMeta, loadLineData, loadLineIndex } from "@/lib/line-data"
 import { pseoMetadata } from "@/lib/pseo-metadata"
 import { kvartoviOnRoute, resolveStopSlugs } from "@/lib/stop-data"
+import { suspensionsOf } from "@/lib/suspensions"
 
 import {
   departureTerminals,
@@ -156,10 +157,13 @@ function Departures({
   index: LinePagesIndex
   stopSlugs: Record<string, string>
 }) {
+  const suspensions = suspensionsOf(data.broj)
+  const suspended = suspensions.length > 0 && { suspensions }
   const schedule: LineSchedule = {
     timetable: data.timetable,
     specialDays: data.specialDays,
     feedDates: index.feedDates,
+    ...suspended,
   }
   return (
     <MyStopProvider
@@ -172,6 +176,7 @@ function Departures({
         })),
         feedDates: index.feedDates,
         serviceDates: index.serviceDates,
+        ...suspended,
       }}
     >
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">

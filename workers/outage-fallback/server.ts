@@ -9,7 +9,7 @@ const CHECK_GAP = 1000
 /** Any prerendered page: Cloudflare does not cache those. */
 const CHECK_PATH = "/linije"
 /** How long a location without visitors remembers, in seconds. */
-const REMEMBERED = 300
+const REMEMBERED = 900
 /** A location that is known to be down is written again this often, in ms. */
 const RENEW = 60_000
 /** A lookup slower than this counts as "not known"; the next one follows. */

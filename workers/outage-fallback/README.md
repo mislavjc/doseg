@@ -15,7 +15,7 @@ A Cloudflare location also remembers an outage, so only its first visitor waits:
   background.
 - **Up:** the first good answer from the server itself. Files from Cloudflare's
   cache do not count. The request that finds out still gets a copy.
-- A location with no visitors forgets after 5 minutes.
+- A location with no visitors forgets after 15 minutes.
 
 The lookup runs beside the request to the server, so normal answers do not wait
 for it.

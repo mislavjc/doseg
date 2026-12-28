@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
 
+import { E2E_NOW } from "./env"
 import { expect, test } from "./test"
 
 // Runs on an Android phone (Chromium) and an iPhone (WebKit).
@@ -302,9 +303,9 @@ for (const path of [
   })
 }
 
-for (const [path, label] of [
-  ["/", "Pretraži adrese, linije i stanice"],
-  ["/karta", "Polazište"],
+for (const [path, label, search] of [
+  ["/", "Pretraži adrese, linije i stanice", "**/api/adrese?*"],
+  ["/karta", "Polazište", "**/api/geocode?*"],
 ]) {
   test(`${path} keeps what was typed before the page finished loading`, async ({
     page,
@@ -318,8 +319,70 @@ for (const [path, label] of [
     await page.goto(path, { waitUntil: "commit" })
     const input = page.getByLabel(label).filter({ visible: true })
     await input.fill("Ilica")
+    const searched = page.waitForResponse(search)
     start()
-    await page.waitForLoadState("networkidle")
+    await searched
     await expect(input).toHaveValue("Ilica")
   })
 }
+
+test("/karta: the minute turning during the load changes only the clock", async ({
+  page,
+  problems,
+}) => {
+  await page.route("**/api/geocode?*", (route) =>
+    route.fulfill({
+      json: [
+        {
+          display_name: "Ilica 5, Donji grad",
+          lat: JELACIC.latitude,
+          lon: JELACIC.longitude,
+          kind: "address",
+        },
+      ],
+    })
+  )
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await held
+    await route.fallback()
+  })
+  // The server wrote the page at E2E_NOW; this phone opens it a minute later.
+  await page.clock.setFixedTime(new Date(Date.parse(E2E_NOW) + 60_000))
+  await page.goto("/karta", { waitUntil: "commit" })
+
+  const time = page
+    .getByRole("button", { name: "Vrijeme polaska" })
+    .filter({ visible: true })
+  await expect(time).toHaveText("Sada · 08:00")
+  const input = page.getByRole("textbox", { name: "Polazište" })
+  await input.fill("Ilica 5")
+  const field = await input.elementHandle()
+  const before = await time.boundingBox()
+  await page.evaluate(() => {
+    // Every time shown from here on, frame by frame.
+    const seen = new Set<string>()
+    const sample = () => {
+      const shown = [
+        ...document.querySelectorAll('[aria-label="Vrijeme polaska"]'),
+      ].filter((el) => el.checkVisibility())
+      seen.add(shown.map((el) => el.textContent).join(" + ") || "nothing")
+      document.documentElement.dataset.times = [...seen].join(", ")
+      requestAnimationFrame(sample)
+    }
+    sample()
+  })
+  release()
+
+  await expect(time).toHaveText("Sada · 08:01")
+  await expect(page.getByRole("button", { name: /Ilica 5/u })).toBeVisible()
+  await expect(input).toHaveValue("Ilica 5")
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-times",
+    "Sada · 08:00, Sada · 08:01"
+  )
+  expect(await time.boundingBox()).toEqual(before)
+  // The rider's field is the one the server sent, not a redrawn copy.
+  expect(await field.evaluate((el) => el.isConnected)).toBe(true)
+  expect(problems).toEqual([])
+})

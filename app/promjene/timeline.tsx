@@ -33,7 +33,7 @@ import type {
   LineItem,
   TimelineModel,
 } from "./lib"
-import { norm } from "@/lib/normalize"
+import { searchKey } from "@/lib/normalize"
 import { plural } from "@/app/linije/copy"
 
 // Code-split maplibre-gl out of the initial /promjene bundle; MountWhenNear
@@ -1159,7 +1159,7 @@ export function Timeline({
 }) {
   const [q, setQ] = useState("")
   const [seg, setSeg] = useState<Seg>("sve")
-  const nq = norm(q.trim())
+  const nq = searchKey(q.trim())
   const showLines = seg !== "stajalište"
   const showStops = seg !== "linije"
 
@@ -1167,7 +1167,7 @@ export function Timeline({
   // counts reflect the query alone; the result label reflects query + active segment.
   const matched = useMemo(() => {
     const hit = (it: { title: string; lines: Array<string> }) =>
-      !nq || norm([it.title, ...it.lines].join(" ")).includes(nq)
+      !nq || searchKey([it.title, ...it.lines].join(" ")).includes(nq)
     return model.years.map((yg) => ({
       year: yg.year,
       line: yg.lineItems.filter(hit),

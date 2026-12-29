@@ -13,7 +13,7 @@ import { UnlessSuspended } from "@/app/linije/unless-suspended"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
 import { PlatformLabel } from "@/components/platform-label"
 import { responseJson } from "@/lib/json"
-import { norm } from "@/lib/normalize"
+import { searchKey } from "@/lib/normalize"
 import { STOP_ALIASES } from "@/lib/stop-aliases"
 import { useEarlyInput } from "@/lib/use-early-input"
 
@@ -53,12 +53,15 @@ type SearchIndex = {
 }
 
 function buildIndex(payload: SearchIndexPayload): SearchIndex {
-  const stops = payload.stops.map((s) => ({ ...s, nameNorm: norm(s.name) }))
+  const stops = payload.stops.map((s) => ({
+    ...s,
+    nameNorm: searchKey(s.name),
+  }))
   return {
     lines: payload.lines.map((l) => ({
       broj: l.broj,
       label: `${l.terminals[0]} - ${l.terminals[1]}`,
-      terminalsNorm: l.terminals.map(norm),
+      terminalsNorm: l.terminals.map(searchKey),
     })),
     stops,
     aliases: STOP_ALIASES.flatMap((a) => {
@@ -91,7 +94,7 @@ const stopResult = (s: IndexedStop): Result => ({
 })
 
 function search(index: SearchIndex, rawQuery: string): Array<Result> {
-  const q = norm(rawQuery.trim())
+  const q = searchKey(rawQuery.trim())
   if (!q) {
     return []
   }

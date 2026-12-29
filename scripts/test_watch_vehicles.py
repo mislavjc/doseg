@@ -138,7 +138,7 @@ class VehicleTests(unittest.TestCase):
         self.assertEqual(watch.baseline(self.table, before, [everyone], "1", NOW), 1.0)
 
     def test_vehicles_on_a_suspended_line_are_reported(self):
-        entry = {"broj": "1", "first": "2027-01-01", "last": None, "source": "https://x"}
+        entry = {"broj": "1", "suspended": True, "first": "2027-01-01", "last": None, "source": "https://x"}
         seen = self.seen(self.run_of({"1"}))
         found = list(watch.suspended_but_running(self.table, seen, [entry], TODAY))
         self.assertEqual([(item.line, item.kind) for item in found], [("1", "running")])
@@ -157,9 +157,26 @@ class VehicleTests(unittest.TestCase):
         self.assertEqual(list(watch.suspended_but_running(self.table, whole, [detour], TODAY)), [])
 
     def test_the_real_list_can_be_read(self):
-        entries = watch.json.loads(watch.LIST.read_text())
+        entries = watch.listed(watch.LIST.read_text())
+        self.assertTrue(entries)
         self.assertEqual(list(watch.suspended_but_running(self.table, self.seen(), entries, date(2026, 12, 29))), [])
         self.assertTrue(all(isinstance(watch.replaced(entry) and watch.rerouted(entry), bool) for entry in entries))
+
+    def test_a_change_that_is_only_a_note_leaves_the_line_judged(self):
+        text = watch.json.dumps({"checked": "2027-01-14T10:00", "changes": [
+            {"first": "2027-01-01", "last": None, "source": "https://x", "lines": [{"broj": "1", "note": "x"}]},
+            {"first": "2027-01-01", "last": None, "source": "https://x", "kind": "trasa", "lines": [{"broj": "2"}]},
+            {"first": "2027-01-01", "last": "2027-01-01", "source": "https://x", "all": True, "lines": []}]})
+        note, detour = watch.listed(text)
+        self.assertFalse(watch.replaced(note) or watch.rerouted(note) or watch.replaced(detour))
+        self.assertTrue(watch.rerouted(detour))
+        seen = self.seen(self.run_of({"1"}))
+        self.assertEqual(list(watch.suspended_but_running(self.table, seen, [note, detour], TODAY)), [])
+
+    def test_a_change_can_apply_on_some_days_only(self):
+        entry = {"first": "2026-11-28", "last": "2027-01-07", "on": {"weekdays": [0, 5, 6], "dates": ["2027-01-06"]}}
+        days = [day for day in range(1, 9) if watch.in_force(entry, date(2027, 1, day))]
+        self.assertEqual(days, [1, 2, 3, 6])
 
     def test_a_detour_and_a_shortened_route_are_reported(self):
         detour = watch.underway(self.table, self.seen(self.run_of({"1"}, east=0.01)))

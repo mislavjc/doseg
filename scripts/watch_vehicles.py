@@ -239,29 +239,43 @@ def baseline(table, history, busy, line, now):
     return best
 
 
+def listed(text):
+    """lib/suspensions.json as one entry per line of a change (fields: lib/changes.ts).
+    Changes to every line only swap timetables, which the feed has."""
+    return [{**{key: change.get(key) for key in ("first", "last", "on", "kind", "source")}, **line}
+            for change in json.loads(text)["changes"] for line in change["lines"]]
+
+
 def in_force(entry, day):
-    return entry["first"] <= day.isoformat() and (entry["last"] is None or day.isoformat() <= entry["last"])
+    if day.isoformat() < entry["first"] or (entry["last"] and day.isoformat() > entry["last"]):
+        return False
+    on = entry.get("on")
+    # The list counts weekdays from Sunday.
+    return not on or day.isoweekday() % 7 in on["weekdays"] or day.isoformat() in on["dates"]
 
 
 def replaced(entry):
     """Whether the feed's departures of the line do not apply: it is suspended, split
     or shortened, or another line runs them on some days."""
-    return "notice" not in entry or "standIn" in entry["notice"]
+    return bool(entry.get("suspended") or "partial" in entry or "standIn" in entry.get("notice", {}))
 
 
 def rerouted(entry):
-    """Whether we already tell riders that the line leaves the route we draw."""
-    return "notice" not in entry or bool(entry["notice"]["unserved"])
+    """Whether we already tell riders that the line leaves the route we draw. Some
+    detours are only a note on a change of the kind "trasa"."""
+    return bool(entry.get("suspended") or "partial" in entry or entry.get("notice", {}).get("unserved")
+                or entry.get("kind") == "trasa")
 
 
 def suspended_but_running(table, seen, entries, today):
     """Lines we show as not running, or as split, whose vehicles say otherwise.
     Detours in a `notice` are not judged: ZET marks closed stops as passed."""
     for entry in entries:
-        if "notice" in entry or not in_force(entry, today):
+        if not (entry.get("suspended") or "partial" in entry) or "notice" in entry or not in_force(entry, today):
             continue
-        since = max(seen.end - SHORT * HOUR,
-                    datetime.fromisoformat(entry["first"]).replace(tzinfo=ZAGREB).timestamp())
+        since = seen.end - SHORT * HOUR
+        if not in_force(entry, today - timedelta(1)):
+            since = max(since, datetime(today.year, today.month, today.day, tzinfo=ZAGREB).timestamp())
         partial = entry.get("partial")
         served = {stop for other in partial["timetables"] for stop in other.get("stops", [])} if partial else set()
         trips = []
@@ -471,7 +485,9 @@ def compare(table, now, entries):
                                          f"with a departure on three days of four."))
     today = local(now).date()
     found += suspended_but_running(table, seen, entries, today)
-    told = {entry["broj"] for entry in entries if rerouted(entry) and in_force(entry, today)}
+    # Positions go back days, so a detour that ended meanwhile still explains them.
+    told = {entry["broj"] for entry in entries if rerouted(entry)
+            and any(in_force(entry, today - timedelta(back)) for back in range(WINDOW // 24 + 1))}
     positions = {line: trips for line, trips in underway(table, seen).items() if line not in told}
     found += astray(table, positions)
     found += unvisited(table, seen, positions)
@@ -532,7 +548,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     now = int(time.time()) // SNAPSHOT * SNAPSHOT
     table = Timetable(args.timetable, local(now).date())
-    seen, found, unsure = compare(table, now, json.loads(LIST.read_text()))
+    seen, found, unsure = compare(table, now, listed(LIST.read_text()))
     run = "{GITHUB_SERVER_URL}/{GITHUB_REPOSITORY}/actions/runs/{GITHUB_RUN_ID}".format_map(
         defaultdict(str, os.environ))
     body = report(found, unsure, now, run)

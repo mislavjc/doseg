@@ -94,12 +94,10 @@ function EmptyPeek() {
 
 function RouteSheetContent({
   itinerary,
-  departedAt,
   open,
   onBackToReach,
 }: {
   itinerary: Itinerary
-  departedAt: Date | null
   open: boolean
   onBackToReach: () => void
 }) {
@@ -136,11 +134,7 @@ function RouteSheetContent({
           transition={{ type: "spring", duration: 0.5, bounce: 0.2 }}
           className="flex min-h-0 flex-col gap-[14px]"
         >
-          <RouteSummary
-            itinerary={itinerary}
-            departedAt={departedAt}
-            hideHeadline
-          />
+          <RouteSummary itinerary={itinerary} hideHeadline />
           <JourneyStrip legs={itinerary.legs} colors={colors} />
           <BlueAction onClick={onBackToReach} back className="self-start">
             Natrag na doseg
@@ -161,7 +155,6 @@ function SheetBody({
   poiLayers,
   onTogglePoi,
   districtCtx,
-  departedAt,
   onBackToReach,
   onRetry,
   open,
@@ -200,10 +193,10 @@ function SheetBody({
           </>
         )}
         {mode === "route-loading" && <RouteSkeleton />}
+        {mode === "no-route" && <RouteTooFar hideHeadline />}
         {mode === "route" && (
           <RouteSheetContent
             itinerary={panel.itinerary}
-            departedAt={departedAt}
             open={open}
             onBackToReach={onBackToReach}
           />
@@ -224,6 +217,7 @@ const BAR_LINE: Record<Exclude<PanelState["mode"], "reach">, string> = {
   "route-loading": "tražim rutu…",
   "route-error": "Greška pri izračunu rute",
   route: "Predaleko za javni prijevoz",
+  "no-route": "Predaleko za javni prijevoz",
 }
 
 /** The reach answer condensed to one line, per panel mode. 16/12 only. */

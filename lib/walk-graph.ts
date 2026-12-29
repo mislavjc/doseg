@@ -72,9 +72,52 @@ function parseGraphArrays(buf: Buffer) {
   return { nodeCount, edgeCount, coords, offsets, edgeTargets, edgeDistCm }
 }
 
-function buildSpatialGrid(coords: Float64Array, nodeCount: number) {
+/** Marks the nodes of the largest connected piece of the graph. The rest are
+ * courtyards and paths cut off from every street: a point tied to one of them
+ * could not be reached from anywhere. */
+export function mainPiece(
+  offsets: Uint32Array,
+  edgeTargets: Uint32Array
+): Uint8Array {
+  const count = offsets.length - 1
+  const piece = new Uint32Array(count)
+  let largest = { id: 0, size: 0 }
+  for (let start = 0, id = 1; start < count; start++) {
+    if (piece[start] !== 0) {
+      continue
+    }
+    const members = [start]
+    piece[start] = id
+    for (let m = 0; m < members.length; m++) {
+      for (let e = offsets[members[m]]; e < offsets[members[m] + 1]; e++) {
+        const to = edgeTargets[e]
+        if (piece[to] === 0) {
+          piece[to] = id
+          members.push(to)
+        }
+      }
+    }
+    if (members.length > largest.size) {
+      largest = { id, size: members.length }
+    }
+    id++
+  }
+  return Uint8Array.from(piece, (id) => (id === largest.id ? 1 : 0))
+}
+
+/** Only nodes on the main piece are offered as nearest nodes. */
+function buildSpatialGrid({
+  coords,
+  nodeCount,
+  offsets,
+  edgeTargets,
+}: ReturnType<typeof parseGraphArrays>) {
+  const connected = mainPiece(offsets, edgeTargets)
   const grid = new Map<string, Array<number>>()
   for (let i = 0; i < nodeCount; i++) {
+    if (connected[i] === 0) {
+      continue
+    }
     const cx = Math.floor(coords[i * 2 + 1] / GRID_CELL_SIZE)
     const cy = Math.floor(coords[i * 2] / GRID_CELL_SIZE)
     const key = `${cx},${cy}`
@@ -100,7 +143,7 @@ function loadGraph(
 
   const buf = readGraphBuffer(path, label, buildCommand)
   const arrays = parseGraphArrays(buf)
-  const grid = buildSpatialGrid(arrays.coords, arrays.nodeCount)
+  const grid = buildSpatialGrid(arrays)
 
   const graph = { ...arrays, grid, gridCellSize: GRID_CELL_SIZE }
 

@@ -135,3 +135,33 @@ describe("/api/geocode", () => {
     expect(await search("qwxqwx")).toEqual({ status: 200, body: [] })
   })
 })
+
+const nominatimItem = (
+  name: string,
+  address: Record<string, string>,
+  lat: string
+) => ({
+  name,
+  display_name: `${name}, Mjesni odbor Lanište, Grad Zagreb, 10173, Hrvatska`,
+  address: { city_district: "Zagreb", city: "Grad Zagreb", ...address },
+  lat,
+  lon: "15.94",
+})
+
+it("shortens Nominatim's names to place, street and town", async () => {
+  stubSources(
+    json({ features: [] }),
+    json([
+      nominatimItem("Arena Zagreb", { road: "Ulica Vice Vukova" }, "45.771"),
+      nominatimItem("Gradska četvrt Trešnjevka - jug", {}, "45.788"),
+      nominatimItem("", { road: "Lanište", house_number: "1" }, "45.775"),
+    ])
+  )
+  const { body } = await search("arena zagreb")
+  vi.unstubAllGlobals()
+  expect(body).toMatchObject([
+    { display_name: "Arena Zagreb, Ulica Vice Vukova, Zagreb" },
+    { display_name: "Trešnjevka - jug, Zagreb" },
+    { display_name: "Lanište 1, Zagreb" },
+  ])
+})

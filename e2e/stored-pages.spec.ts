@@ -28,6 +28,8 @@ async function startServer() {
     asked: [] as Array<string>,
     /** Holds the answer about the build until it resolves. */
     hold: Promise.resolve(),
+    /** Holds every other answer too. */
+    holdAll: false,
   }
   const answer = async (request: IncomingMessage, response: ServerResponse) => {
     const path = request.url ?? "/"
@@ -36,7 +38,7 @@ async function startServer() {
       response.destroy()
       return
     }
-    if (path === "/api/build") {
+    if (path === "/api/build" || live.holdAll) {
       await live.hold
     }
     // A build without this worker, or with it switched off, has no such file.
@@ -125,6 +127,19 @@ const time = (page: Page) =>
     .first()
 const title = (page: Page) => page.getByRole("heading", { level: 1 })
 
+/** How often the page has reported a paint. Playwright's clock empties
+ *  performance.getEntriesByType(), an observer still hears of it. */
+const paints = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        new PerformanceObserver((list) =>
+          resolve(list.getEntries().length)
+        ).observe({ type: "paint", buffered: true })
+        setTimeout(resolve, 500, 0)
+      })
+  )
+
 /** React complains about markup it does not expect when it takes a page over. */
 async function hydrated(page: Page) {
   await expect
@@ -174,6 +189,8 @@ test("the title shows at once, the departures once the server confirms", async (
 
   await page.goto(`${site.url}/linije/109`, { waitUntil: "commit" })
   await expect(title(page)).toBeVisible()
+  // Not only there but painted, which WebKit puts off for a short text.
+  await expect.poll(() => paints(page)).toBeGreaterThan(0)
   await expect(page.locator("#vozni-red")).toHaveCount(0)
   await expect(time(page)).toHaveCount(0)
 
@@ -457,24 +474,34 @@ test("without a signal no time outlives its service day", async ({
   await expect(time(page)).toBeHidden()
 })
 
-test("a stored page tells the rider when the server stays silent", async ({
-  page,
-  site,
-  problems,
-}) => {
-  await openAtNine(page, site)
-  const answer = silence(site)
-  await page.goto(`${site.url}/linije/109`, { waitUntil: "commit" })
-  await expect(title(page)).toBeVisible()
-  await expect(note(page)).toBeVisible({ timeout: 8000 })
-  await expect(time(page)).toHaveCount(0)
-  await expect(page.getByRole("link", { name: "Pokušaj" })).toBeVisible()
-  answer()
-  await expect(time(page)).toBeVisible()
-  await expect(note(page)).toHaveCount(0)
-  await hydrated(page)
-  expect(problems).toEqual([])
-})
+for (const holdAll of [false, true]) {
+  // Playwright's WebKit keeps no fonts between pages, so with every answer
+  // held it is a phone that has lost its cache.
+  test(`a stored page tells the rider when ${holdAll ? "the server" : "the check"} stays silent`, async ({
+    page,
+    site,
+    problems,
+  }) => {
+    await openAtNine(page, site)
+    const answer = silence(site)
+    site.live.holdAll = holdAll
+    await page.goto(`${site.url}/linije/109`, { waitUntil: "commit" })
+    await expect(title(page)).toBeVisible()
+    await expect(note(page)).toBeVisible({ timeout: 8000 })
+    await expect(time(page)).toHaveCount(0)
+    await expect(page.getByRole("link", { name: "Pokušaj" })).toBeVisible()
+    await expect.poll(() => paints(page)).toBeGreaterThan(0)
+    // The document has ended: WebKit may not paint one that stays open.
+    expect(await page.evaluate(() => document.readyState)).not.toBe("loading")
+    // The note asks again by itself.
+    site.live.holdAll = false
+    answer()
+    await expect(time(page)).toBeVisible()
+    await expect(note(page)).toHaveCount(0)
+    await hydrated(page)
+    expect(problems).toEqual([])
+  })
+}
 
 test("without a signal it says so, and loads when the signal is back", async ({
   page,

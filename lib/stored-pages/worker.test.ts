@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { runInNewContext } from "node:vm"
 
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 
 // The staleness rules of docs/stored-pages.md, on the worker file riders get.
 const SOURCE = readFileSync(join(import.meta.dirname, "worker.js"), "utf8")
@@ -22,7 +22,7 @@ interface FakeFetchEvent {
   respondWith: (response: Promise<Response>) => void
   waitUntil: (work: Promise<void>) => void
 }
-type Listener = (event: FakeFetchEvent) => void
+type Listener = (event: FakeFetchEvent | { data: { build: string } }) => void
 type Server = (path: string) => Response | Promise<Response>
 
 class FakeCache {
@@ -34,6 +34,22 @@ class FakeCache {
   }
   delete = (key: string) => Promise.resolve(this.entries.delete(key))
   keys = () => Promise.resolve([...this.entries.keys()])
+}
+
+const aborted = (signal?: AbortSignal) =>
+  new Promise<never>((_resolve, reject) => {
+    signal?.addEventListener("abort", () => reject(new Error("aborted")))
+  })
+
+const addressesIn = (stores: Map<string, FakeCache>) =>
+  [...stores.values()].flatMap((store) =>
+    Array.from(store.entries.keys(), String)
+  )
+
+/** The worker's seconds are tenths here. */
+const TENTHS = {
+  AbortSignal: { timeout: (ms: number) => AbortSignal.timeout(ms / 10) },
+  setTimeout: (run: () => void, ms: number) => setTimeout(run, ms / 10),
 }
 
 /** Runs the worker file against a server the test controls. */
@@ -65,13 +81,19 @@ function install(server: Server) {
       },
     },
   }
-  const fetchFake = (request: string | { url: string }) => {
+  const fetchFake = (
+    request: string | { url: string },
+    { signal }: { signal?: AbortSignal } = {}
+  ) => {
     const { pathname, search } = new URL(
       typeof request === "string" ? request : request.url,
       ORIGIN
     )
     asked.push(pathname + search)
-    return Promise.resolve(pathname).then(state.server)
+    return Promise.race([
+      Promise.resolve(pathname).then(state.server),
+      aborted(signal),
+    ])
   }
   runInNewContext(SOURCE, {
     self,
@@ -84,8 +106,7 @@ function install(server: Server) {
     TextDecoder,
     TextEncoder,
     URL,
-    // Its seconds are tenths here.
-    setTimeout: (run: () => void, ms: number) => setTimeout(run, ms / 10),
+    ...TENTHS,
   })
 
   /** Opens an address. Null when the worker leaves it to the browser. */
@@ -120,11 +141,12 @@ function install(server: Server) {
     return body
   }
 
-  const stored = () =>
-    [...stores.values()].flatMap((store) =>
-      Array.from(store.entries.keys(), String)
-    )
-  return { state, asked, stored, visit, read }
+  /** A note passes on what it was told. */
+  const tell = (build: string) =>
+    listeners.get("message")?.({ data: { build } })
+
+  const stored = () => addressesIn(stores)
+  return { state, asked, stored, visit, read, tell }
 }
 
 /** A server on one build of the site. */
@@ -136,7 +158,9 @@ const on =
       : html(page(build, times))
 const offline: Server = () => Promise.reject(new TypeError("Failed to fetch"))
 
-const HELPER = /<script>document\.currentScript\.remove\(\).*?<\/script>/u
+/** What the worker adds and the page removes again. */
+const HELPERS =
+  /<p data-stored-padding.*?<\/p>|<script>document\.currentScript\.remove\(\).*?<\/script>/gu
 
 describe("a page seen before", () => {
   it("is the server's page, byte for byte, while its build is live", async () => {
@@ -144,7 +168,7 @@ describe("a page seen before", () => {
     expect(await worker.read("/linije/109")).toBe(page("build-one", "08:10"))
     worker.asked.length = 0
     const again = await worker.read("/linije/109?stanica=selska")
-    expect(again?.replace(HELPER, "")).toBe(page("build-one", "08:10"))
+    expect(again?.replaceAll(HELPERS, "")).toBe(page("build-one", "08:10"))
     expect(worker.asked).toEqual(["/api/build"])
   })
 
@@ -171,6 +195,9 @@ describe("a page seen before", () => {
     })
     expect(seen).toContain("Linija 109")
     expect(seen).not.toContain("08:10")
+    // Enough for WebKit to paint it: more than 200 characters.
+    const text = seen.replaceAll(/<script>.*?<\/script>|<[^>]*>|\s/gu, "")
+    expect(text.length).toBeGreaterThan(200)
 
     answer.resolve(Response.json({ build: "build-one", storedPages: true }))
     await reading
@@ -214,53 +241,50 @@ describe("no word from the server", () => {
   })
 })
 
-/** Opens a stored page and collects what arrives. */
-async function openSilent() {
-  const worker = install(on("build-one", "08:10"))
-  await worker.read("/linije/109")
-  const answer = Promise.withResolvers<Response>()
-  worker.state.server = () => answer.promise
-  const opened = await worker.visit("/linije/109")
-  const seen = { text: "" }
-  const reading = opened?.response.body
-    ?.pipeThrough(new TextDecoderStream())
-    .pipeTo(
-      new WritableStream({
-        write: (text) => {
-          seen.text += text
-        },
-      })
-    )
-  await vi.waitFor(() => expect(seen.text).toContain("Nema veze"), 1000)
-  expect(seen.text).not.toContain("08:10")
-  return { answer, reading, seen }
-}
+const silent: Server = () => new Promise(() => {})
 
 describe("a server that takes the question and never answers", () => {
-  it("gets a note, which a late answer replaces with the times", async () => {
-    const { answer, reading, seen } = await openSilent()
-    answer.resolve(Response.json({ build: "build-one", storedPages: true }))
-    await reading
-    const [, afterNote] = seen.text.split("Nema veze")
-    expect(afterNote.indexOf("node.remove()")).toBeGreaterThan(0)
-    expect(afterNote.indexOf("08:10")).toBeGreaterThan(
-      afterNote.indexOf("node.remove()")
-    )
+  it("ends the page with a note that asks again", async () => {
+    const worker = install(on("build-one", "08:10"))
+    await worker.read("/linije/109")
+    worker.state.server = silent
+    // read() returns once the document is closed: WebKit may not paint before.
+    const body = await worker.read("/linije/109")
+    expect(body).toContain("Nema veze")
+    expect(body).toContain('fetch("/api/build"')
+    expect(body).not.toContain("08:10")
   })
 
-  it("gets a note, and a late answer of another build reloads", async () => {
-    const { answer, reading, seen } = await openSilent()
-    answer.resolve(Response.json({ build: "build-two", storedPages: true }))
-    await reading
-    expect(seen.text).toContain("location.reload()</script>")
-    expect(seen.text).not.toContain("08:10")
+  it("/karta does not wait for its page either", async () => {
+    const worker = install(karta("build-one", "08:10"))
+    await worker.read("/karta")
+    worker.state.server = silent
+    expect(await worker.read("/karta")).toContain("Nema veze")
   })
 
-  it("is let go in the end, with the note in place", async () => {
-    const { reading, seen } = await openSilent()
-    await reading
-    expect(seen.text).not.toContain("08:10")
-  })
+  it.each([
+    ["build-one", "08:10"],
+    ["build-two", "location.reload()"],
+  ])(
+    "a late answer, %s, counts when the note reloads",
+    async (build, shown) => {
+      const worker = install(on("build-one", "08:10"))
+      await worker.read("/linije/109")
+      worker.state.server = silent
+      worker.tell(build)
+      expect(await worker.read("/linije/109")).toContain(shown)
+    }
+  )
+})
+
+it("what a note was told counts for one visit", async () => {
+  const worker = install(on("build-one", "08:10"))
+  await worker.read("/linije/109")
+  worker.tell("build-one")
+  await worker.read("/linije/109")
+  worker.asked.length = 0
+  await worker.read("/linije/109")
+  expect(worker.asked).toEqual(["/api/build"])
 })
 
 describe("switching stored pages off", () => {

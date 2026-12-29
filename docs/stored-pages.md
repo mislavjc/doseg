@@ -36,9 +36,16 @@ without asking.
 | a new timetable, or any deploy                                                 | The build differs: all stored pages are deleted and the page reloads from the network. No stored time is shown.                                                                      |
 | a deploy in progress                                                           | The old build answers until the new one is ready, so its pages stay right until then. After that, as above.                                                                          |
 | no signal, an error, a hotel login page                                        | The title, and a note that the timetable cannot be checked, with a retry. It reloads by itself when the signal is back.                                                              |
-| a server that takes the question and says nothing                              | The same note after 5 seconds. An answer within the next 30 still puts the timetable in its place.                                                                                   |
+| a server that takes the question and says nothing                              | The same note after 5 seconds. The note asks again every 3 seconds and reloads once there is an answer.                                                                              |
 | planned downtime with the outage fallback attached (`workers/outage-fallback`) | It answers `/api/build` with the build its copies are from. A stored page of that build shows in full, any other gives way to the copy. `/karta` gives way to the fallback's notice. |
 | a rollback                                                                     | The same as a deploy.                                                                                                                                                                |
+
+WebKit puts off painting a page that is still arriving, so the worker does three
+things for it. WebKit wants more than 200 characters besides spaces: the worker
+adds hidden ones after the top and takes them out again before React starts. And
+the note ends the document; a script in the note does the waiting. That script
+also gives up on what is still loading, because WebKit waits for fonts too. They
+are normally in the browser's cache.
 
 A title above the cut can be from the previous build until the answer arrives:
 one round trip.

@@ -6,12 +6,8 @@ import type { StopIndexEntry } from "@/lib/generated/StopIndexEntry"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadStopData, loadStopIndex, serviceWindow } from "@/lib/stop-data"
-import {
-  noticeOn,
-  passesBy,
-  suspensionOn,
-  suspensionsOf,
-} from "@/lib/suspensions"
+import { suspensionsOf } from "@/lib/suspensions"
+import { noticeOn, passesBy, suspensionOn } from "@/lib/suspension-rules"
 
 /**
  * Doseg readout for a geocoded point: the kvart the point falls in (with its
@@ -84,7 +80,11 @@ function callsAt(
   const suspension = suspensionOn(suspensions, date)
   const notice = noticeOn(suspensions, date)
   if (!suspension) {
-    return notice && passesBy(notice, stop) ? "none" : "ordinary"
+    return notice && passesBy(notice, stop)
+      ? "none"
+      : notice?.notice?.interval === undefined
+        ? "ordinary"
+        : "changed"
   }
   const { partial } = suspension
   const replaced = partial?.timetables.some((t) => t.stops?.includes(stop))

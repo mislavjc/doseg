@@ -10,13 +10,49 @@
     "earliestFeed": "2025-04-07"
   },
   "counts": {
-    "total": 717,
-    "listWorthy": 28,
-    "permanent": 25,
+    "total": 719,
+    "listWorthy": 30,
+    "permanent": 27,
     "review": 282,
     "temporary": 410
   },
   "candidates": [
+    {
+      "id": "10243",
+      "url": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/novo-stajaliste-na-trasi-linije-148/10243",
+      "title": "Novo stajalište na trasi linije 148",
+      "date": "2026-12-21",
+      "source": "rss",
+      "lines": [
+        "148"
+      ],
+      "category": "stajalište",
+      "permanence": "permanent",
+      "listWorthy": true,
+      "illustratable": false,
+      "displayTitle": "Nova stanica Trg dr. Franje Tuđmana u smjeru zapada.",
+      "effectiveDate": "2026-12-21",
+      "datePrecise": true,
+      "review": false
+    },
+    {
+      "id": "10253",
+      "url": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/linija-140-koristi-dodatna-stajalista/10253",
+      "title": "Linija 140 koristi dodatna stajališta",
+      "date": "2026-12-21",
+      "source": "rss",
+      "lines": [
+        "140"
+      ],
+      "category": "stajalište",
+      "permanence": "permanent",
+      "listWorthy": true,
+      "illustratable": false,
+      "displayTitle": "Prema Mihaljevcu staje i na četiri stanice linije 102: Potočani, Grebenščica, Mlinovi i Snježničke stube.",
+      "effectiveDate": "2026-12-21",
+      "datePrecise": true,
+      "review": false
+    },
     {
       "id": "10049",
       "url": "https://www.zet.hr/default.aspx?id=10049",

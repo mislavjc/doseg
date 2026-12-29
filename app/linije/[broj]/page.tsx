@@ -37,6 +37,8 @@ import {
   vozniRedNote,
   routeName,
 } from "../copy"
+import { LineChangeMap, LineChanges, LineNotice } from "../line-changes"
+import { lineChangesOf } from "../line-changes-data"
 import { LineHero, LineNav } from "../line-hero"
 import { LineService } from "../line-service"
 import { MyStopProvider } from "../my-stop"
@@ -197,13 +199,17 @@ function Departures({
   stopSlugs: Record<string, string>
 }) {
   const { line, schedule } = runs(data, index)
+  const changes = lineChangesOf(data.broj)
   return (
     <MyStopProvider broj={data.broj} line={line}>
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
         <Naslov data={data} />
         <TimetableCut className="mt-7" />
         <div className="mt-7">
+          <LineNotice {...changes} />
           <Polasci data={data} schedule={schedule} />
+          <LineChangeMap {...changes} />
+          <LineChanges {...changes} />
         </div>
       </Section>
       <AfterFirstPaint>
@@ -288,7 +294,7 @@ export default async function LinijaPage({
 
   return (
     <EditorialShell>
-      <LineService broj={data.broj}>
+      <LineService suspensions={suspensions}>
         <JsonLd data={faqJsonLd(faq)} />
         <JsonLd
           data={breadcrumbJsonLd([

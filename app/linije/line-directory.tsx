@@ -76,7 +76,7 @@ function Row({ line, stop }: LineMatch) {
           )}
         </span>{" "}
         <span className="max-w-[60%] shrink-0 text-right font-mono text-label text-ink-muted tabular-nums">
-          <UnlessSuspended broj={line.broj}>
+          <UnlessSuspended suspensions={line.suspensions ?? []}>
             {count && `${count} `}
             {wide && <span className="max-sm:sr-only">{wide} </span>}
             {unit}

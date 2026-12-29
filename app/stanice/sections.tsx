@@ -154,7 +154,7 @@ function LinijaRow({
             className={`shrink-0 font-mono text-label ${hw ? "text-ink-muted" : "text-ink-faint"}`}
           >
             <LineToday
-              broj={line.broj}
+              suspensions={suspensionsOf(line.broj)}
               stop={stop}
               line={lineDays(line.broj, stop)}
             >

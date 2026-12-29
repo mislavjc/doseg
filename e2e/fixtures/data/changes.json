@@ -1,0 +1,170 @@
+{
+  "checked": "2026-11-24T07:40",
+  "changes": [
+    {
+      "id": "stoji",
+      "first": "2026-11-20",
+      "last": "2026-12-01",
+      "title": "Ne vozi.",
+      "text": "Vraća se u srijedu 2. prosinca.",
+      "returns": {
+        "date": "2026-12-02",
+        "text": "Ponovno vozi."
+      },
+      "lines": [
+        {
+          "broj": "236",
+          "suspended": true
+        }
+      ],
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/31",
+      "published": "2026-11-20",
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "128-kliziste",
+      "first": "2026-11-10",
+      "last": null,
+      "review": "2026-12-10",
+      "title": "Podijeljena je zbog klizišta:",
+      "text": "128 vozi Črnomerec - Trsje, 128A Lukšić - Prevoj.",
+      "closed": [
+        "Bijenik - crkva",
+        "Čičkovina"
+      ],
+      "lines": [
+        {
+          "broj": "128",
+          "partial": {
+            "unserved": [],
+            "timetables": [
+              {
+                "broj": "128",
+                "url": "https://www.zet.hr/128.pdf",
+                "ends": [],
+                "tables": {
+                  "radniDan": [],
+                  "subota": [],
+                  "nedjelja": []
+                }
+              },
+              {
+                "broj": "128A",
+                "url": "https://www.zet.hr/128A.pdf",
+                "ends": [],
+                "tables": {
+                  "radniDan": [],
+                  "subota": [],
+                  "nedjelja": []
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/31",
+      "published": "2026-11-20",
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "rjede",
+      "first": "2026-11-23",
+      "last": "2026-12-02",
+      "title": "Radnim danom vrijedi izmijenjeni vozni red:",
+      "text": "tramvaji voze rjeđe.",
+      "one": {
+        "title": "Radnim danom vrijedi izmijenjeni vozni red."
+      },
+      "lead": "Redovni vozni red vraća se u četvrtak 3. prosinca.",
+      "returns": {
+        "date": "2026-12-03",
+        "text": "Vraća se redovni vozni red.",
+        "mark": "redovno"
+      },
+      "lines": [
+        {
+          "broj": "1"
+        },
+        {
+          "broj": "2"
+        },
+        {
+          "broj": "3"
+        },
+        {
+          "broj": "4"
+        },
+        {
+          "broj": "5"
+        },
+        {
+          "broj": "6"
+        },
+        {
+          "broj": "7"
+        },
+        {
+          "broj": "8"
+        },
+        {
+          "broj": "9"
+        },
+        {
+          "broj": "11"
+        }
+      ],
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/31",
+      "published": "2026-11-20",
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "noc",
+      "first": "2026-11-23",
+      "last": "2026-11-26",
+      "night": true,
+      "title": "Noću umjesto tramvaja voze autobusi.",
+      "lines": [
+        {
+          "broj": "31"
+        },
+        {
+          "broj": "32"
+        }
+      ],
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/31",
+      "published": "2026-11-20",
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "obilazak",
+      "first": "2026-09-07",
+      "last": null,
+      "review": "2026-11-20",
+      "title": "Obilaze nadvožnjak",
+      "text": "i ne staju na stanici Odra.",
+      "lines": [
+        {
+          "broj": "166"
+        },
+        {
+          "broj": "229"
+        }
+      ],
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/31",
+      "published": "2026-11-20",
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "blagdan",
+      "first": "2026-11-28",
+      "last": "2026-11-28",
+      "title": "Praznik: svi voze po nedjeljnom voznom redu.",
+      "mark": "praznik",
+      "all": true,
+      "lines": [],
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/31",
+      "published": "2026-11-20",
+      "checked": "2026-11-24"
+    }
+  ]
+}

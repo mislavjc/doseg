@@ -1,11 +1,13 @@
 import { matchesWords, searchWords } from "@/lib/normalize"
 import { STOP_ALIASES } from "@/lib/stop-aliases"
+import type { Suspension } from "@/lib/suspension-rules"
 
 export interface DirectoryLine {
   broj: string
   terminals: Array<string>
   /** How often it runs, read in order. Phones show it without `wide`. */
   fact: { count?: string; wide?: string; unit: string }
+  suspensions?: Array<Suspension>
 }
 
 export interface LineMatch {

@@ -1,0 +1,113 @@
+{
+  "id": "9894-207",
+  "alt": "Karta: kružna linija 207 s Kvaternikova trga sada skreće i do stanica Lašćinski Borovec, Vodosprema Lašćina i Lipovac I.",
+  "fit": [
+    "Srebrnjak",
+    "Rim 14a",
+    "Gorice 69",
+    "Bolnica Srebrnjak"
+  ],
+  "phone": {
+    "h": 480,
+    "pad": {
+      "t": 50,
+      "r": 90,
+      "b": 90,
+      "l": 20
+    }
+  },
+  "desktop": {
+    "h": 480,
+    "pad": {
+      "t": 50,
+      "r": 70,
+      "b": 90,
+      "l": 50
+    }
+  },
+  "lines": [
+    {
+      "kind": "same",
+      "line": "207",
+      "toward": "Kvaternikov trg",
+      "tag": "207",
+      "note": "za Kvaternikov trg",
+      "leaves": "bottom"
+    },
+    {
+      "kind": "new",
+      "line": "207",
+      "toward": "Kvaternikov trg",
+      "from": [
+        15.99177,
+        45.83258
+      ],
+      "to": [
+        15.99186,
+        45.8326
+      ]
+    }
+  ],
+  "stops": [
+    {
+      "name": "Lašćinski Borovec",
+      "kind": "new",
+      "side": "right"
+    },
+    {
+      "name": "Vodosprema Lašćina",
+      "kind": "new",
+      "side": "right"
+    },
+    {
+      "name": "Lipovac I.",
+      "kind": "new",
+      "side": "right"
+    },
+    {
+      "name": "Kvaternikov trg",
+      "kind": "same"
+    },
+    {
+      "name": "Srebrnjak",
+      "kind": "same"
+    },
+    {
+      "name": "Gorice 69",
+      "kind": "same"
+    },
+    {
+      "name": "Rim 14a",
+      "kind": "same"
+    },
+    {
+      "name": "Rim 60",
+      "kind": "same"
+    },
+    {
+      "name": "Bolnica Srebrnjak",
+      "kind": "same"
+    },
+    {
+      "name": "Bolnica Vuk Vrhovac",
+      "kind": "same"
+    }
+  ],
+  "places": [
+    "Bukovac"
+  ],
+  "streets": [
+    "Srebrnjak"
+  ],
+  "water": [],
+  "legend": [
+    {
+      "kind": "new",
+      "text": "novi dio trase"
+    },
+    {
+      "kind": "same",
+      "text": "ranija trasa"
+    }
+  ]
+}

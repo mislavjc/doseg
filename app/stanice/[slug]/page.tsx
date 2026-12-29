@@ -16,6 +16,7 @@ import {
   platformDirections,
   siblingStops,
 } from "@/lib/stop-data"
+import { suspensionsOf } from "@/lib/suspensions"
 import { cn } from "@/lib/utils"
 
 import { LineService } from "../../linije/line-service"
@@ -79,7 +80,7 @@ export default async function StanicaPage({
 
   return (
     <EditorialShell>
-      <LineService broj={onlyChangedLine(data) ?? ""}>
+      <LineService suspensions={suspensionsOf(onlyChangedLine(data) ?? "")}>
         <JsonLd data={faqJsonLd(faq)} />
         <JsonLd
           data={breadcrumbJsonLd([

@@ -3,14 +3,22 @@
 import { useSyncExternalStore } from "react"
 import type { ReactNode } from "react"
 
-import { serviceOn, suspensionsOf } from "@/lib/suspensions"
+import { serviceOn } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import { currentNow } from "./departures"
 import { useClock } from "./use-clock"
 
+interface LineServiceProps {
+  /** Those of the line: suspensionsOf() needs the whole list, which stays on
+   *  the server. */
+  suspensions: Array<Suspension>
+  children: ReactNode
+}
+
 const never = () => () => {}
 
-function Service({ broj, children }: { broj: string; children: ReactNode }) {
+function Service({ suspensions, children }: LineServiceProps) {
   const clock = useClock()
   const hydrating = useSyncExternalStore(
     never,
@@ -20,7 +28,7 @@ function Service({ broj, children }: { broj: string; children: ReactNode }) {
   // While hydrating, what the inline script (early/show.tsx) set stays.
   const service = hydrating
     ? ""
-    : serviceOn(suspensionsOf(broj), currentNow(clock ?? undefined).date)
+    : serviceOn(suspensions, currentNow(clock ?? undefined).date)
   return (
     <div
       className="group/line contents"
@@ -37,15 +45,9 @@ function Service({ broj, children }: { broj: string; children: ReactNode }) {
  * ZET has the line suspended or shortened, copy with a class from
  * ordinaryCopy() is hidden before it is first painted, and comes back by date.
  */
-export function LineService({
-  broj,
-  children,
-}: {
-  broj: string
-  children: ReactNode
-}) {
-  return suspensionsOf(broj).length > 0 ? (
-    <Service broj={broj}>{children}</Service>
+export function LineService({ suspensions, children }: LineServiceProps) {
+  return suspensions.length > 0 ? (
+    <Service suspensions={suspensions}>{children}</Service>
   ) : (
     children
   )

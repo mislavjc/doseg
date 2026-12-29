@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
-import { noticeOn, passesBy } from "@/lib/suspensions"
-import type { Suspension } from "@/lib/suspensions"
+import { intervalOn, noticeOn, passesBy } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import {
   currentNow,
@@ -23,7 +23,6 @@ import {
 import type { LineSchedule } from "./service-day"
 import { boardingLabel, shortenedAt, shortLabel } from "./stop-times"
 import type { LineCalls, StopBoard } from "./stop-times"
-import { SuspensionNote } from "./suspension-note"
 
 /**
  * Next departures from the rider's stop, or from each terminal until they pick
@@ -50,6 +49,11 @@ function DepartureRow({
   schedule: LineSchedule
   dir: number
 }) {
+  const interval =
+    now && intervalOn(schedule.suspensions, serviceDateAt(schedule, now))
+  if (interval) {
+    return <SentenceRow label={label}>{interval}</SentenceRow>
+  }
   const answer = now && nextDepartures(schedule, dir, now)
   return (
     <div className="flex min-w-0 flex-col gap-1.5 border-b border-hairline-strong py-3">
@@ -163,7 +167,8 @@ function dayNote(schedule: LineSchedule, date: string, today: string) {
   }
   const notice = noticeOn(schedule.suspensions ?? [], date)?.notice
   const idle = !runs(tableRows(schedule, tableKeyOn(schedule, date)))
-  return idle && notice?.standIn !== undefined
+  return notice?.interval !== undefined ||
+    (idle && notice?.standIn !== undefined)
     ? null
     : serviceDayNote(schedule, date, today)
 }
@@ -189,7 +194,6 @@ export function NextDepartures({
   const suspension = suspensionOf(schedule, date)
   const partial = suspension?.partial
   const notice = noticeOn(schedule.suspensions ?? [], date)
-  const said = suspension ?? notice
   const note = now && date !== null ? dayNote(schedule, date, now.date) : null
   return (
     <div>
@@ -206,11 +210,6 @@ export function NextDepartures({
           </time>
         )}
       </div>
-      {said && date !== null && (
-        <div className="border-b border-hairline-strong py-3">
-          <SuspensionNote suspension={said} date={date} />
-        </div>
-      )}
       {picker}
       <div className="sm:grid sm:grid-cols-2 sm:gap-x-6 noscript:hidden">
         {board ? (

@@ -5,12 +5,8 @@ import type { ReactNode } from "react"
 import { currentNow } from "@/app/linije/departures"
 import { suspendedLabel } from "@/app/linije/suspension-note"
 import { useClock } from "@/app/linije/use-clock"
-import {
-  noticeOn,
-  passesBy,
-  suspensionOn,
-  suspensionsOf,
-} from "@/lib/suspensions"
+import { noticeOn, passesBy, suspensionOn } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import type { LineDays } from "./line-days"
 
@@ -36,12 +32,13 @@ export function todayLabel(
 /** How often a line runs at a stop, unless today it does something else. The
  *  served HTML always holds the weekday figure: pages are built once. */
 export function LineToday({
-  broj,
+  suspensions,
   stop,
   line,
   children,
 }: {
-  broj: string
+  /** Those of the line. */
+  suspensions: Array<Suspension>
   stop: string
   line: LineDays | null
   children: ReactNode
@@ -51,7 +48,6 @@ export function LineToday({
     return children
   }
   const { date } = currentNow(clock)
-  const suspensions = suspensionsOf(broj)
   const notice = noticeOn(suspensions, date)
   const suspension =
     suspensionOn(suspensions, date) ??

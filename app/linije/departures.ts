@@ -1,8 +1,10 @@
 import {
   addDays,
   dayMonth,
+  INTERVAL,
   tableKeyOn,
   tableRows,
+  timesKeyOn,
   UNKNOWN,
   WEEKDAY_ACC,
   weekdayOf,
@@ -79,12 +81,12 @@ export function tableMinute(
 ): number | null {
   if (
     hour >= 24 &&
-    key === tableKeyOn(schedule, addDays(now.date, -1)) &&
+    key === timesKeyOn(schedule, addDays(now.date, -1)) &&
     DAY + now.minute < (lastHour + 1) * 60
   ) {
     return DAY + now.minute
   }
-  return key === tableKeyOn(schedule, now.date) ? now.minute : null
+  return key === timesKeyOn(schedule, now.date) ? now.minute : null
 }
 
 /** The instant a day begins in Zagreb, which is one or two hours ahead of UTC. */
@@ -116,7 +118,8 @@ export type Answer =
   | { kind: "next"; departures: Array<Departure> }
   /** The timetable is known and has no departure. */
   | { kind: "none" }
-  /** No timetable for that day, or a night on which the clocks change. */
+  /** No timetable for that day, only an interval, or a night on which the
+   *  clocks change. */
   | { kind: "unknown"; why: "timetable" | "clocks" }
 
 interface Candidate extends Pick<
@@ -145,7 +148,7 @@ function departuresOn(
   shift: number
 ): Array<Candidate> {
   const from = (serviceDate: string, spill: number) => {
-    const table = tableKeyOn(schedule, serviceDate)
+    const table = timesKeyOn(schedule, serviceDate)
     return (tableRows(schedule, table)[dir] ?? []).flatMap((row) =>
       row.minutes.flatMap((m): Array<Candidate> => {
         const serviceMinute = row.hour * 60 + m
@@ -210,7 +213,7 @@ export function nextDepartures(
   const noTimetable: Answer = { kind: "unknown", why: "timetable" }
   if (
     now.minute < NIGHT_ENDS &&
-    tableKeyOn(schedule, addDays(now.date, -1)) === UNKNOWN
+    [UNKNOWN, INTERVAL].includes(timesKeyOn(schedule, addDays(now.date, -1)))
   ) {
     return noTimetable
   }
@@ -246,6 +249,9 @@ export function nextDepartures(
         kind: "next",
         departures: sure.map((d) => departureOf(d, d.from - passed, dayOffset)),
       }
+    }
+    if (timesKeyOn(schedule, date) === INTERVAL) {
+      return dayOffset > WEEK ? { kind: "none" } : noTimetable
     }
     begins = ends
   }

@@ -5,6 +5,8 @@ import { loadLineData, loadLineIndex } from "@/lib/line-data"
 import { suspensionsOf } from "@/lib/suspensions"
 
 import { currentNow, whenLabel } from "./departures"
+import { LineNotice } from "./line-changes"
+import { lineChangesOf } from "./line-changes-data"
 import { NextDepartures } from "./next-departures"
 import { upcoming } from "./pinned-line"
 import { buildFaq } from "./sections"
@@ -21,7 +23,6 @@ const suspensions = [
     broj: "236",
     first: "2026-12-24",
     last: "2027-01-05",
-    source: "https://www.example.hr/objava",
   },
 ]
 const feedDates = { first: "2026-12-21", last: "2027-01-10" }
@@ -80,6 +81,18 @@ const page = (iso: string) =>
     />
   )
 
+/** What the list says above the departures of a line on a day. */
+const said = (broj: string, date: string) => {
+  const changes = lineChangesOf(broj)
+  return renderToStaticMarkup(
+    <LineNotice
+      {...changes}
+      served={{ date, minute: 600 }}
+      views={changes.views.filter((v) => v.from <= date && date <= v.until)}
+    />
+  )
+}
+
 describe("a line ZET has suspended", () => {
   it("has no departures from the first to the last day", () => {
     const counts = ["2026-12-23", "2026-12-24", "2027-01-05", "2027-01-07"].map(
@@ -97,17 +110,13 @@ describe("a line ZET has suspended", () => {
   })
 
   it("says so with ZET's last day and the source, then stops", () => {
-    expect(page("2026-12-23T08:00:00")).not.toContain("Prema objavi ZET-a")
-    const suspended = page("2026-12-28T08:00:00")
-    expect(suspended).toContain(
-      "Prema objavi ZET-a linija ne vozi do utorka 5.\u00A0siječnja."
-    )
-    expect(suspended).toContain('href="https://www.example.hr/objava"')
-    expect(page("2027-01-05T23:59:00")).toContain(
-      "Prema objavi ZET-a linija danas ne vozi."
-    )
+    const suspended = said("236", "2026-12-29")
+    expect(suspended).toContain("Ne vozi.")
+    expect(suspended).toContain("do utorka 5.\u00A0siječnja")
+    expect(suspended).toContain('href="https://www.zet.hr/default.aspx?id=633"')
+    expect(said("236", "2027-01-05")).toContain("Ne vozi.")
+    expect(said("236", "2027-01-06")).toBe("")
     const epiphany = page("2027-01-06T00:00:00")
-    expect(epiphany).not.toContain("Prema objavi ZET-a")
     expect(epiphany).toContain("Linija danas ne vozi.")
     expect(page("2027-01-07T06:30:00")).toContain("za 30 min")
   })
@@ -151,7 +160,9 @@ const shown = (iso: string, stop?: string) =>
 describe("line 128, which ZET has split into 128 and 128A", () => {
   it("shows ZET's times from all four ends, by kind of day", () => {
     const monday = shown("2026-12-28T18:40:00")
-    expect(monday).toContain("Polasci su iz ZET-ovih voznih redova")
+    expect(said("128", "2026-12-29")).toContain(
+      "Polasci su iz ZET-ovih voznih redova"
+    )
     expect(monday).toContain(
       "|128 · s terminala Črnomerec|18:45|za 5 min|19:00  19:15|"
     )
@@ -232,26 +243,31 @@ describe("a stop of line 128", () => {
 })
 
 /** The top of a line page, as text. */
-const top = (broj: string, iso: string, stop?: string) => {
-  const own = loadLineData(broj)!
+const top = (
+  broj: string,
+  iso: string,
+  stop?: string,
+  own = suspensionsOf(broj)
+) => {
+  const found = loadLineData(broj)!
   const ownCalls: LineCalls = {
     ...calls,
-    stopTimes: own.stopTimes,
-    directions: own.directions.map(({ headsign, stops }) => ({
+    stopTimes: found.stopTimes,
+    directions: found.directions.map(({ headsign, stops }) => ({
       headsign,
       end: stops[stops.length - 1].name,
     })),
-    suspensions: suspensionsOf(broj),
+    suspensions: own,
   }
   return renderToStaticMarkup(
     <NextDepartures
       schedule={{
-        timetable: own.timetable,
-        specialDays: own.specialDays,
+        timetable: found.timetable,
+        specialDays: found.specialDays,
         feedDates: index.feedDates,
         suspensions: ownCalls.suspensions,
       }}
-      terminals={own.directions.map(({ stops }) => stops[0].name)}
+      terminals={found.directions.map(({ stops }) => stops[0].name)}
       line={ownCalls}
       board={stop === undefined ? null : stopBoard(ownCalls, stop)}
       clock={at(iso)}
@@ -268,7 +284,7 @@ describe("line 150, a loop by day during Advent", () => {
     const html = top("150", "2026-12-29T09:20:00")
     expect(html).toContain("|150 · s terminala Trg bana J. Jelačića|09:45|")
     expect(html).toContain("|150 · s terminala Garaža Tuškanac|16:50|")
-    expect(html.split("|150|")).toHaveLength(2)
+    expect(said("150", "2026-12-29")).toContain("150.pdf")
   })
 
   it("has the loop at its first stop and none at a closed one", () => {
@@ -283,14 +299,16 @@ describe("line 150, a loop by day during Advent", () => {
   })
 
   it("goes back to the feed after Jan 9", () => {
-    expect(top("150", "2027-01-10T09:20:00")).not.toContain("Advent")
+    expect(said("150", "2027-01-09")).toContain("Advent")
+    expect(said("150", "2027-01-10")).toBe("")
+    expect(top("150", "2027-01-10T09:20:00")).not.toContain("kružno")
   })
 })
 
 describe("a line that keeps its times under a ZET notice", () => {
   it("shows the notice above ordinary departures", () => {
     const html = top("166", "2026-12-29T09:20:00")
-    expect(html).toContain("radova na nadvožnjaku Odra")
+    expect(said("166", "2026-12-29")).toContain("radova na nadvožnjaku Odra")
     expect(html).toMatch(/s terminala Glavni kolodvor\|\d\d:\d\d/u)
   })
 
@@ -306,9 +324,52 @@ describe("a line that keeps its times under a ZET notice", () => {
 
   it("names the line that runs 219's weekend trips", () => {
     const sunday = top("219", "2027-01-03T09:20:00")
-    expect(sunday).toContain("vozi linija 229")
+    expect(said("219", "2027-01-03")).toContain("vozi linija 229")
     expect(sunday).not.toContain("Linija danas ne vozi.")
     expect(top("166", "2027-01-03T09:20:00")).toContain("Linija danas ne vozi.")
+  })
+})
+
+describe("a night for which ZET gives only an interval", () => {
+  const INTERVAL = "u novogodišnjoj noći svakih 20 minuta"
+  const night = (broj: string, iso: string, stop?: string) =>
+    top(broj, iso, stop, [
+      {
+        broj,
+        first: "2026-12-31",
+        last: "2026-12-31",
+        notice: { interval: INTERVAL, unserved: [{ stop: "Zrinjevac" }] },
+      },
+    ])
+
+  it("says so instead of times, from that morning until the last tram", () => {
+    for (const iso of ["2026-12-31T12:00:00", "2027-01-01T00:30:00"]) {
+      const html = night("31", iso)
+      expect(html.split(INTERVAL)).toHaveLength(3)
+      expect(html).not.toMatch(/\d\d:\d\d|subotnjem|ne znamo/u)
+    }
+    expect(night("31", "2026-12-31T12:00:00", "Zapruđe")).toContain(INTERVAL)
+    expect(night("31", "2026-12-31T12:00:00", "Zrinjevac")).toContain(
+      "privremeno ne staje ovdje"
+    )
+  })
+
+  it("keeps the times of the nights before and after", () => {
+    for (const iso of [
+      "2026-12-30T22:00:00",
+      "2026-12-31T00:30:00",
+      "2027-01-01T12:00:00",
+    ]) {
+      const html = night("31", iso)
+      expect(html).toMatch(/\d\d:\d\d/u)
+      expect(html).not.toContain(INTERVAL)
+    }
+  })
+
+  it("does not list that evening's trams after the night before", () => {
+    const html = night("34", "2026-12-31T02:30:00")
+    expect(html).toContain("|02:36|za 6 min|03:25|")
+    expect(html).not.toContain("23:")
   })
 })
 

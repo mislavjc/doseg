@@ -94,6 +94,32 @@ test.describe("/karta start", () => {
   })
 })
 
+test("/karta: picking an address works when the browser blocks storage", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("blocked", "QuotaExceededError")
+    }
+  })
+  await page.route("**/api/geocode?*", (route) =>
+    route.fulfill({
+      json: [
+        {
+          display_name: "Ilica 5, Donji grad",
+          lat: JELACIC.latitude,
+          lon: JELACIC.longitude,
+          kind: "address",
+        },
+      ],
+    })
+  )
+  await page.goto("/karta?t=08:00")
+  await page.getByRole("textbox", { name: "Polazište" }).fill("Ilica 5")
+  await page.getByRole("button", { name: /Ilica 5/u }).tap()
+  await expect(page).toHaveURL(/lat=45\.8131&lon=15\.9775/u)
+})
+
 test("/karta: focus skips the collapsed sheet and returns to its bar", async ({
   page,
 }) => {

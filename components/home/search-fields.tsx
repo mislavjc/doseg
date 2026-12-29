@@ -62,8 +62,12 @@ function useRecents() {
       0,
       4
     )
-    localStorage.setItem(RECENTS_KEY, JSON.stringify(next))
     setRecents(next)
+    try {
+      localStorage.setItem(RECENTS_KEY, JSON.stringify(next))
+    } catch {
+      // Storage is blocked or full: the list lasts until the page closes.
+    }
   }, [])
   return { recents, add }
 }

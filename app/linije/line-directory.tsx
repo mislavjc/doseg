@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils"
 import { plural, routeName } from "./copy"
 import { directHit, findLines } from "./find-lines"
 import type { DirectoryLine, LineMatch } from "./find-lines"
+import { atStop } from "./stop-choice"
 import { UnlessSuspended } from "./unless-suspended"
 
 /**
@@ -54,7 +55,7 @@ function Row({ line, stop }: LineMatch) {
   return (
     <li>
       <Link
-        href={`/linije/${line.broj}`}
+        href={stop ? atStop(line.broj, stop) : `/linije/${line.broj}`}
         // 155 rows: prefetching each one that scrolls past costs a rider
         // more data than the page itself. PrefetchOnTouch loads the one tapped.
         prefetch={false}

@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-29T14:35",
+  "checked": "2026-12-29T17:29",
   "changes": [
     {
       "id": "236-praznici",
@@ -666,6 +666,144 @@
       ]
     },
     {
+      "id": "docek-2027",
+      "kind": "trasa",
+      "first": "2026-12-31",
+      "last": "2026-12-31",
+      "night": true,
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/tramvajski-promet-u-novogodisnjoj-noci/9567",
+      "published": "2026-12-29",
+      "checked": "2026-12-29",
+      "title": "Od 18:40 voze obilazno zbog dočeka Nove godine",
+      "text": "na Trgu bana J. Jelačića.",
+      "one": {
+        "title": "Od 18:40 vozi obilazno zbog dočeka Nove godine",
+        "text": "na Trgu bana J. Jelačića."
+      },
+      "full": {
+        "title": "Zbog dočeka Nove godine sedam tramvajskih linija od 18:40 vozi obilazno.",
+        "text": "Tramvaji ne voze Ilicom između Ulice Republike Austrije i Trga bana J. Jelačića, Jurišićevom, Ulicom Franje Račkog, preko Zrinjevca, Frankopanskom ni Savskom sjeverno od Vodnikove. Linija 14 vozi samo između Trga žrtava fašizma i Zapruđa."
+      },
+      "until": "Do jutarnjih sati u petak 1. siječnja.",
+      "lines": [
+        {
+          "broj": "1",
+          "note": "Trasa u oba smjera: Zapadni kolodvor, Jukićeva, Vodnikova, Glavni kolodvor, Draškovićeva, Trg žrtava fašizma, Borongaj. Vremena i stanice na ovoj stranici to ne uključuju."
+        },
+        {
+          "broj": "6",
+          "note": "Trasa u oba smjera: Črnomerec, Ulica Republike Austrije, Glavni kolodvor, Autobusni kolodvor, Sopot. Vremena i stanice na ovoj stranici to ne uključuju."
+        },
+        {
+          "broj": "11",
+          "note": "Trasa u oba smjera: Črnomerec, Ulica Republike Austrije, Glavni kolodvor, Draškovićeva, Vlaška, Maksimirska, Dubec. Vremena i stanice na ovoj stranici to ne uključuju."
+        },
+        {
+          "broj": "12",
+          "note": "Trasa u oba smjera: Ljubljanica, Ulica grada Vukovara, Držićeva, Šubićeva, Dubrava. Vremena i stanice na ovoj stranici to ne uključuju."
+        },
+        {
+          "broj": "13",
+          "note": "Trasa u oba smjera: Žitnjak, Ulica grada Vukovara, Savska, Vodnikova, Glavni kolodvor, Ulica kneza Mislava, Trg žrtava fašizma, Šubićeva, Kvaternikov trg. Vremena i stanice na ovoj stranici to ne uključuju."
+        },
+        {
+          "broj": "14",
+          "note": "Trasa u oba smjera: Trg žrtava fašizma, Ulica kneza Mislava, Glavni kolodvor, Vodnikova, Savska, Arena Zagreb, Zapruđe. Vremena i stanice na ovoj stranici to ne uključuju."
+        },
+        {
+          "broj": "17",
+          "note": "Trasa u oba smjera: Prečko, Savska, Vodnikova, Glavni kolodvor, Ulica kneza Mislava, Trg žrtava fašizma, Borongaj. Vremena i stanice na ovoj stranici to ne uključuju."
+        }
+      ]
+    },
+    {
+      "id": "docek-2027-noc",
+      "kind": "trasa",
+      "first": "2026-12-31",
+      "last": "2026-12-31",
+      "night": true,
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/tramvajski-promet-u-novogodisnjoj-noci/9567",
+      "published": "2026-12-29",
+      "checked": "2026-12-29",
+      "title": "U novogodišnjoj noći voze svakih 20 minuta i obilaze Trg bana J. Jelačića.",
+      "one": {
+        "title": "U novogodišnjoj noći vozi svakih 20 minuta i obilazi Trg bana J. Jelačića."
+      },
+      "full": {
+        "title": "Noćne linije 31, 32 i 34 u novogodišnjoj noći voze svakih 20 minuta i obilazno.",
+        "text": "Zbog dočeka Nove godine ne voze preko Trga bana J. Jelačića, nego preko Glavnog kolodvora, u oba smjera."
+      },
+      "closed": [
+        "Trg bana J. Jelačića",
+        "Frankopanska",
+        "Zrinjevac (31 i 34)",
+        "Britanski trg (31)",
+        "Trg Republike Hrvatske (32 i 34)"
+      ],
+      "lines": [
+        {
+          "broj": "31",
+          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Črnomerec, Ulica Republike Austrije, Glavni kolodvor, Autobusni kolodvor, Zapruđe, Sopot, Savski most.",
+          "notice": {
+            "interval": "u novogodišnjoj noći svakih 20 minuta",
+            "unserved": [
+              {
+                "stop": "Britanski trg"
+              },
+              {
+                "stop": "Frankopanska"
+              },
+              {
+                "stop": "Trg bana J. Jelačića"
+              },
+              {
+                "stop": "Zrinjevac"
+              }
+            ]
+          }
+        },
+        {
+          "broj": "32",
+          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Prečko, Savska, Vodnikova, Glavni kolodvor, Draškovićeva, Trg žrtava fašizma, Borongaj.",
+          "notice": {
+            "interval": "u novogodišnjoj noći svakih 20 minuta",
+            "unserved": [
+              {
+                "stop": "Trg Rep. Hrvatske"
+              },
+              {
+                "stop": "Frankopanska"
+              },
+              {
+                "stop": "Trg bana J. Jelačića"
+              }
+            ]
+          }
+        },
+        {
+          "broj": "34",
+          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Ljubljanica, Savska, Vodnikova, Glavni kolodvor, Draškovićeva, Vlaška, Kvaternikov trg, Dubec.",
+          "notice": {
+            "interval": "u novogodišnjoj noći svakih 20 minuta",
+            "unserved": [
+              {
+                "stop": "Trg Rep. Hrvatske"
+              },
+              {
+                "stop": "Frankopanska"
+              },
+              {
+                "stop": "Trg bana J. Jelačića"
+              },
+              {
+                "stop": "Zrinjevac"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "noc-2026-12-31",
       "kind": "vozni red",
       "first": "2026-12-31",
@@ -674,22 +812,13 @@
       "source": "https://www.zet.hr/default.aspx?id=633",
       "published": "2026-12-23",
       "checked": "2026-12-29",
-      "title": "Noćni tramvaji voze po subotnjem voznom redu.",
+      "title": "Noćne linije 33 i 35 voze po subotnjem voznom redu.",
       "one": {
         "title": "Vozi po subotnjem voznom redu."
       },
       "lines": [
         {
-          "broj": "31"
-        },
-        {
-          "broj": "32"
-        },
-        {
           "broj": "33"
-        },
-        {
-          "broj": "34"
         },
         {
           "broj": "35"

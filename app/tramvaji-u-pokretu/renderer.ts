@@ -2,6 +2,7 @@ import { sampleAt } from "./geometry"
 import type { Mark, Piece, Point, Ribbon, Sample, TramMap } from "./geometry"
 import { KIND, STRIDE, Strips, toRgb, WHITE } from "./strips"
 import type { Rgb } from "./strips"
+import type { TramLight, View } from "./view"
 
 /**
  * Paints the map with WebGL2. Ribbons are strips along their middle; the
@@ -10,22 +11,6 @@ import type { Rgb } from "./strips"
  * top, each with the trams on it, which is what hides a tram under a
  * crossing.
  */
-
-export interface View {
-  /** Map point in the middle of the screen, and CSS pixels per map unit. */
-  x: number
-  y: number
-  k: number
-}
-
-export interface TramLight {
-  broj: string
-  /** Distance of the front along the line, and which way it goes. */
-  s: number
-  forward: boolean
-  /** 0 to 1, for trams that begin or end their trip. */
-  alpha: number
-}
 
 export interface Look {
   /** Line colours as #rrggbb. */

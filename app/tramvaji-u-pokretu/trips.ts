@@ -3,7 +3,7 @@ import type { LineCalls } from "@/app/linije/stop-times"
 import { suspensionOn } from "@/lib/suspensions"
 
 import type { TramMap } from "./geometry"
-import type { TramLight } from "./renderer"
+import type { TramLight } from "./view"
 
 /**
  * Where ZET's timetable puts every tram at a given minute. The timetable
@@ -12,6 +12,9 @@ import type { TramLight } from "./renderer"
  */
 
 export interface Trip {
+  id: string
+  /** Its place among the day's trips of its line, one way. */
+  nth: number
   broj: string
   forward: boolean
   /** Service-day minute at each stop, and its distance along the ribbon. */
@@ -109,13 +112,15 @@ function lineTrips(
     return []
   }
   const patterns = stopTimes.patterns.map((packed) => keyed(packed))
-  return table.split(";").flatMap((entry) => {
+  return table.split(";").flatMap((entry, e) => {
     const [run, gaps] = keyed(entry)
     const legs = legsOf(line, places, stopTimes.runs[run], patterns)
     let start = 0
-    return gaps.flatMap((gap) => {
+    return gaps.flatMap((gap, g) => {
       start += gap
-      return legs.map(({ forward, offsets, at }): Trip => ({
+      return legs.map(({ forward, offsets, at }, l): Trip => ({
+        id: `${date} ${broj}-${e}-${g}-${l}`,
+        nth: 0,
         broj,
         forward,
         times: offsets.map((offset) => start + offset),
@@ -131,9 +136,16 @@ export function tripsOn(
   places: StopPlaces,
   date: string
 ): Array<Trip> {
-  return Object.entries(timetable)
+  const count = new Map<string, number>()
+  const trips = Object.entries(timetable)
     .flatMap(([broj, line]) => lineTrips(broj, line, places[broj], date))
     .toSorted((a, b) => a.times[0] - b.times[0])
+  for (const trip of trips) {
+    const way = `${trip.broj} ${trip.forward}`
+    trip.nth = count.get(way) ?? 0
+    count.set(way, trip.nth + 1)
+  }
+  return trips
 }
 
 function ease(t: number): number {
@@ -143,7 +155,7 @@ function ease(t: number): number {
 /** The trams under way at `minute` of the trips' service day. */
 export function tramsAt(trips: Array<Trip>, minute: number): Array<TramLight> {
   const trams: Array<TramLight> = []
-  for (const { broj, forward, times, at } of trips) {
+  for (const { id, nth, broj, forward, times, at } of trips) {
     if (times[0] > minute) {
       break
     }
@@ -159,6 +171,8 @@ export function tramsAt(trips: Array<Trip>, minute: number): Array<TramLight> {
     const stand = Math.min(STAND, (to - from) * 0.25)
     const t = Math.max(0, (minute - from - stand) / (to - from - stand))
     trams.push({
+      id,
+      nth,
       broj,
       forward,
       s: at[i - 1] + (at[i] - at[i - 1]) * ease(t),

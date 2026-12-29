@@ -4,7 +4,7 @@ import { addDays } from "@/app/linije/service-day"
 import { responseJson } from "@/lib/json"
 
 import { DAY_STARTS, serviceMoment } from "./clock"
-import type { TramLight } from "./renderer"
+import type { TramLight } from "./view"
 import { activity, DAY, tramsAt, tripsOn } from "./trips"
 import type { StopPlaces, Timetable, Trip } from "./trips"
 

@@ -3,7 +3,7 @@ import type { Skeleton } from "./skeleton"
 import { Labels } from "./labels"
 import type { Fonts, TextColours } from "./labels"
 import { Renderer } from "./renderer"
-import type { TramLight, View } from "./renderer"
+import type { TramLight, View } from "./view"
 
 /**
  * The part of the page that moves: camera, gestures and the frame loop. It

@@ -2,7 +2,7 @@ import type { Mark, Point, TramMap } from "./geometry"
 import { Occupied, overlap, TEXT_HEIGHT } from "./room"
 import type { Quad } from "./room"
 import type { Skeleton } from "./skeleton"
-import type { View } from "./renderer"
+import type { View } from "./view"
 
 /**
  * Names and line numbers, drawn with 2D canvas over the ribbons at their real

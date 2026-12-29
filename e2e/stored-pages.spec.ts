@@ -4,6 +4,9 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import { expect, test as base } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
+import { lineViews } from "@/lib/changes"
+import { CHANGES, CHECKED } from "@/lib/suspensions"
+
 import { BASE_URL } from "./env"
 import { CSP } from "./test"
 
@@ -204,6 +207,49 @@ test("a page stored before midnight opens on the new day", async ({
   await expect(top(page).getByText("petak 10:00")).toBeVisible()
   expect(stored).toBe(await top(page).innerText())
   expect(timetable).toBe(await holidayTimetable(page))
+})
+
+/** ZET's next change on a line that begins on a known day. */
+const begins = CHANGES.flatMap((change) =>
+  change.night
+    ? []
+    : lineViews(change, CHECKED.slice(0, 10))
+        .filter(({ date, from }) => !date && from > CHECKED.slice(0, 10))
+        .flatMap(({ from }) => change.lines.map(({ broj }) => ({ broj, from })))
+).at(0)
+
+/** First and last day of each notice on the screen. */
+const notices = (page: Page) =>
+  page
+    .locator("[data-from]:visible")
+    .evaluateAll((all: Array<HTMLElement>) =>
+      all.map((e) => [e.dataset.from ?? "", e.dataset.until ?? ""])
+    )
+
+test("a notice on a stored page is for the day it is opened", async ({
+  page,
+  site,
+}) => {
+  if (!begins) {
+    test.skip(true, "The list has no change that is still to come")
+    return
+  }
+  const { broj, from } = begins
+  const noon = Date.parse(`${from}T12:00:00+01:00`)
+  await page.clock.setFixedTime(new Date(noon - 86_400_000))
+  await visitOnce(page, `${site.url}/linije/${broj}`)
+  expect((await notices(page)).map(([first]) => first)).not.toContain(from)
+
+  site.live.asked.length = 0
+  await page.clock.setFixedTime(new Date(noon))
+  await page.goto(`${site.url}/linije/${broj}`)
+  await hydrated(page)
+  const shown = await notices(page)
+  expect(shown.map(([first]) => first)).toContain(from)
+  expect(shown.every(([first, last]) => first <= from && from <= last)).toBe(
+    true
+  )
+  expect(site.live.asked).not.toContain(`/linije/${broj}`)
 })
 
 test("after a new timetable the old one is never on the screen", async ({

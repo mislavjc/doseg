@@ -36,6 +36,7 @@ without asking.
 | a new timetable, or any deploy | The build differs: all stored pages are deleted and the page reloads from the network. No stored time is shown. |
 | a deploy in progress | The old build answers until the new one is ready, so its pages stay right until then. After that, as above. |
 | a server that does not answer, no signal, a hotel login page | The title, and a note that the timetable cannot be checked, with a retry. It reloads by itself when the signal is back. |
+| planned downtime with the outage fallback attached (`workers/outage-fallback`) | It answers `/api/build` with the build its copies are from. A stored page of that build shows in full, any other gives way to the copy. `/karta` gives way to the fallback's notice. |
 | a rollback | The same as a deploy. |
 
 A tab that stays open is not opened again, so `components/open-tab-check.tsx`

@@ -242,6 +242,12 @@ const karta =
       ? Response.json({ build, storedPages: true })
       : html(page(build, clock), { "x-nextjs-postponed": "1" })
 
+/** What the outage fallback answers (workers/outage-fallback). */
+const mapDown: Server = (path) =>
+  path === "/api/build"
+    ? Response.json({ build: "build-one", storedPages: true })
+    : new Response("Karta se uskoro vraća.", { status: 503 })
+
 describe("a page rendered per request", () => {
   it("reuses the top only", async () => {
     const worker = install(karta("build-one", "08:10"))
@@ -250,6 +256,14 @@ describe("a page rendered per request", () => {
     const body = await worker.read("/karta")
     expect(body).toContain("09:45")
     expect(body).not.toContain("08:10")
+  })
+
+  it("gives way to the server's own error, which is not a lost signal", async () => {
+    const worker = install(karta("build-one", "08:10"))
+    await worker.read("/karta")
+    worker.state.server = mapDown
+    expect(await worker.read("/karta")).toContain("location.reload()")
+    expect(await worker.read("/karta")).toBe("Karta se uskoro vraća.")
   })
 })
 
@@ -266,6 +280,7 @@ describe("what is stored", () => {
   it.each([
     "/bajs",
     "/statistika",
+    "/promjene",
     "/stanice",
     "/adresa/ilica-5",
     "/api/build",

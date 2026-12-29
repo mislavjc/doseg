@@ -312,6 +312,14 @@ describe("a line that keeps its times under a ZET notice", () => {
     expect(html).toMatch(/s terminala Glavni kolodvor\|\d\d:\d\d/u)
   })
 
+  it("has a detour our times leave out above them, on its days only", () => {
+    expect(said("6", "2026-12-31")).toContain("Od 18:40 vozi obilazno")
+    expect(said("6", "2027-01-01")).toContain("skretanje sa Zrinjevca")
+    for (const day of ["2026-12-29", "2026-12-30", "2027-01-04"]) {
+      expect(said("6", day)).toBe("")
+    }
+  })
+
   it("has no times at a closed stop, in the closed direction only", () => {
     const times = (stop: string) =>
       top("166", "2026-12-29T09:20:00", stop).match(/\|\d\d:\d\d\|/gu)

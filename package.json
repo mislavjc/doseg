@@ -17,6 +17,7 @@
     "build:poi-photos": "bun scripts/build-poi-photos.ts",
     "indexnow": "bun scripts/indexnow.ts",
     "test": "vitest run",
+    "verify:departures": "tla app/linije/every-minute.tla.ts && vitest run app/linije/every-departure.test.ts",
     "verify:update": "bun .claude/skills/verify-timetable-update/check.ts",
     "e2e": "scripts/e2e.sh",
     "e2e:update": "scripts/e2e.sh --update-snapshots=changed",

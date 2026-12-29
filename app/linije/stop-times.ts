@@ -14,6 +14,7 @@ export interface LineCalls {
   directions: Array<{ headsign: string; end: string }>
   feedDates: FeedDates
   serviceDates: ServiceDates
+  published?: string
   suspensions?: Array<Suspension>
 }
 
@@ -143,7 +144,7 @@ function tableOf(
 /** Sort the feed's days into the ordinary tables and the dates that differ. */
 function scheduleOf(
   tables: Array<Array<Array<TimetableRow>>>,
-  { stopTimes, feedDates, serviceDates, suspensions }: LineCalls
+  { stopTimes, feedDates, serviceDates, published, suspensions }: LineCalls
 ): LineSchedule {
   const tableOn = (date: string) =>
     Number.parseInt(
@@ -190,6 +191,7 @@ function scheduleOf(
     },
     specialDays: { dates, variants: variants.map((v) => tables[v]) },
     feedDates,
+    ...(published && { published }),
     ...(suspensions && { suspensions }),
   }
 }

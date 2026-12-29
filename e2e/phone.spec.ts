@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 
 import { E2E_NOW } from "./env"
-import { expect, test } from "./test"
+import { expect, test, timetableMorning } from "./test"
 
 // Runs on an Android phone (Chromium) and an iPhone (WebKit).
 
@@ -589,6 +589,7 @@ for (const path of [
   test(`${path} fits a 320px screen with text twice as large`, async ({
     page,
   }) => {
+    await page.clock.setFixedTime(timetableMorning())
     await page.setViewportSize({ width: 320, height: 568 })
     await page.goto(path)
     // What a phone's text size setting does; WebKit here has no such setting.
@@ -607,6 +608,7 @@ for (const path of [
 test("the picked stop's next departures stay on one line on a 320px screen", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(timetableMorning())
   await page.setViewportSize({ width: 320, height: 568 })
   await page.goto("/linije/109?stanica=selska")
   const row = page
@@ -621,6 +623,51 @@ test("the picked stop's next departures stay on one line on a 320px screen", asy
   })
   expect(height).toBe(24)
 })
+
+for (const scale of [1, 2]) {
+  test(`what a line page says without a departure fits a 320px screen, text ${scale}x`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    // E2E_NOW is before the committed timetable begins.
+    await page.goto("/linije/109?stanica=selska")
+    await page.addStyleTag({
+      content: `
+        :is(.text-head, .text-body) { font-size: ${16 * scale}px !important }
+        .text-label { font-size: ${12 * scale}px !important }
+      `,
+    })
+    const said = page
+      .getByText("ne znamo, nemamo vozni red")
+      .filter({ visible: true })
+    await expect(said.first()).toBeVisible()
+    const fits = await said.evaluateAll((rows) =>
+      ["ne znamo, nemamo vozni red", "ne znamo, noćas se pomiče sat"].flatMap(
+        (sentence) =>
+          rows.map((row) => {
+            row.textContent = sentence
+            const { right, height } = row.getBoundingClientRect()
+            return {
+              sentence,
+              inside:
+                right <= 320 &&
+                row.scrollWidth <= row.clientWidth &&
+                document.documentElement.scrollWidth === 320,
+              lines:
+                height / Number.parseFloat(getComputedStyle(row).lineHeight),
+              top: row.closest("li") === null,
+            }
+          })
+      )
+    )
+    expect(fits.length).toBeGreaterThanOrEqual(4)
+    expect(fits.filter(({ inside }) => !inside)).toEqual([])
+    // Under the narrower stop list it may take a second line.
+    expect(
+      Math.max(...fits.flatMap(({ lines, top }) => (top ? lines : [])))
+    ).toBe(scale)
+  })
+}
 
 /** Opens /karta with its scripts held back and the address field tapped. */
 const openKartaEarly = async (page: Page) => {

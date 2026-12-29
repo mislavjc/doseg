@@ -27,15 +27,17 @@ export function NextTimes({
 }) {
   if (answer && answer.kind !== "next") {
     return (
-      <p className="h-6 font-heros text-body text-ink-muted">
+      <p className="min-h-6 font-heros text-body text-ink-muted">
         {sentence(answer)}
       </p>
     )
   }
   const first = answer?.departures.at(0)
   const later = answer?.departures.slice(1) ?? []
+  // The later times need no width at 12px, where the row must stay on one line,
+  // and five characters at 24px, where they may take a line of their own.
   return (
-    <p className="flex h-6 items-center gap-3 whitespace-nowrap">
+    <p className="flex min-h-6 flex-wrap items-center gap-x-3 whitespace-nowrap">
       <span
         className={clsx(
           "px-1.5 font-mono text-body font-bold tabular-nums",
@@ -49,7 +51,7 @@ export function NextTimes({
           <span className="font-heros text-body text-ink-2">
             {whenLabel(now, first)}
           </span>
-          <span className="min-w-0 truncate pl-1 font-mono text-label text-ink-muted tabular-nums">
+          <span className="min-w-[calc(10ch-72px)] flex-1 truncate indent-1 font-mono text-label text-ink-muted tabular-nums">
             {later.map((departure) => label(departure)).join("  ")}
           </span>
         </>

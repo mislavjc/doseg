@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 
 import { E2E_NOW } from "./env"
-import { expect, test } from "./test"
+import { expect, test, timetableMorning } from "./test"
 
 // Runs on an Android phone (Chromium) and an iPhone (WebKit).
 
@@ -296,13 +296,17 @@ test("/karta: going back after swapping a route never shows the old reach", asyn
 }) => {
   const { promise: held, resolve: release } = Promise.withResolvers<void>()
   const reach = page.waitForResponse("**/api/isochrone?*")
+  // Kept here: the browser may drop a response's body once the page has read it.
+  let body: Buffer
   await page.route("**/api/isochrone?*", async (route) => {
     if (!route.request().url().includes("lat=45.800")) {
-      await route.fallback()
+      const response = await route.fetch()
+      body = await response.body()
+      await route.fulfill({ response, body })
       return
     }
     await held
-    await route.fulfill({ body: await (await reach).body() })
+    await route.fulfill({ body })
   })
   await page.route("**/api/route?*", (route) => route.fulfill({ json: ROUTE }))
   await page.route("**/api/reverse?*", (route) =>
@@ -567,6 +571,207 @@ test("home: text typed before the page finished loading gets its suggestions", a
   await expect(line).toBeVisible()
   await input.press("Escape")
   await expect(line).toBeHidden()
+})
+
+for (const path of [
+  "/",
+  "/linije",
+  "/linije/31",
+  "/linije/109?stanica=selska",
+  "/stanice",
+  "/stanice/selska",
+  "/kvartovi",
+]) {
+  test(`${path} fits a 320px screen with text twice as large`, async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(timetableMorning())
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto(path)
+    // What a phone's text size setting does; WebKit here has no such setting.
+    await page.addStyleTag({
+      content: `
+        :is(.text-head, .text-body) { font-size: 32px !important }
+        .text-label { font-size: 24px !important }
+      `,
+    })
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(320)
+  })
+}
+
+test("the picked stop's next departures stay on one line on a 320px screen", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(timetableMorning())
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto("/linije/109?stanica=selska")
+  const row = page
+    .getByRole("listitem")
+    .filter({ hasText: "sve linije na ovoj stanici" })
+    .locator("p.whitespace-nowrap")
+  await expect(row).toHaveText(/\d\d:\d\d/u)
+  // The longest label, which shows only before a day without service.
+  const height = await row.evaluate((p: HTMLElement) => {
+    p.children[1].textContent = "u ponedjeljak"
+    return p.offsetHeight
+  })
+  expect(height).toBe(24)
+})
+
+for (const scale of [1, 2]) {
+  test(`what a line page says without a departure fits a 320px screen, text ${scale}x`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    // E2E_NOW is before the committed timetable begins.
+    await page.goto("/linije/109?stanica=selska")
+    await page.addStyleTag({
+      content: `
+        :is(.text-head, .text-body) { font-size: ${16 * scale}px !important }
+        .text-label { font-size: ${12 * scale}px !important }
+      `,
+    })
+    const said = page
+      .getByText("ne znamo, nemamo vozni red")
+      .filter({ visible: true })
+    await expect(said.first()).toBeVisible()
+    const fits = await said.evaluateAll((rows) =>
+      ["ne znamo, nemamo vozni red", "ne znamo, noćas se pomiče sat"].flatMap(
+        (sentence) =>
+          rows.map((row) => {
+            row.textContent = sentence
+            const { right, height } = row.getBoundingClientRect()
+            return {
+              sentence,
+              inside:
+                right <= 320 &&
+                row.scrollWidth <= row.clientWidth &&
+                document.documentElement.scrollWidth === 320,
+              lines:
+                height / Number.parseFloat(getComputedStyle(row).lineHeight),
+              top: row.closest("li") === null,
+            }
+          })
+      )
+    )
+    expect(fits.length).toBeGreaterThanOrEqual(4)
+    expect(fits.filter(({ inside }) => !inside)).toEqual([])
+    // Under the narrower stop list it may take a second line.
+    expect(
+      Math.max(...fits.flatMap(({ lines, top }) => (top ? lines : [])))
+    ).toBe(scale)
+  })
+}
+
+/** Opens /karta with its scripts held back and the address field tapped. */
+const openKartaEarly = async (page: Page) => {
+  await page.route("**/api/geocode?*", (route) =>
+    route.fulfill({
+      json: ["Ilica 5, Donji grad", "Ilica 50, Donji grad"].map(
+        (display_name) => ({
+          display_name,
+          lat: JELACIC.latitude,
+          lon: JELACIC.longitude,
+          kind: "address",
+        })
+      ),
+    })
+  )
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto("/karta", { waitUntil: "commit" })
+  const input = page.getByRole("textbox", { name: "Polazište" })
+  await input.tap()
+  return { input, release }
+}
+
+test.describe("/karta before its scripts load", () => {
+  test("an address can be found and picked", async ({ page, problems }) => {
+    const { input, release } = await openKartaEarly(page)
+    await input.fill("Ilica 5")
+    await page.getByRole("button", { name: /^Ilica 50/u }).tap()
+    await expect(input).toHaveValue("Ilica 50, Donji grad")
+    await expect(page.getByText("rezultati")).toBeHidden()
+    release()
+    await expect(page).toHaveURL(/lat=45\.\d+&lon=15\.\d+/u)
+    await expect(input).toHaveValue("Ilica 50, Donji grad")
+    expect(problems).toEqual([])
+  })
+
+  test("the open list stays as it is when the page comes alive", async ({
+    page,
+  }) => {
+    const { input, release } = await openKartaEarly(page)
+    await input.fill("Ilica 5")
+    const row = page.getByRole("button", { name: /^Ilica 50/u })
+    await expect(row).toBeVisible()
+    const list = page.locator(".pop-enter").filter({ visible: true })
+    // It grows a little as it opens: measure it once it is still.
+    await list.evaluate((el) =>
+      Promise.all(el.getAnimations().map((animation) => animation.finished))
+    )
+    const [box, text] = [await list.boundingBox(), await list.innerText()]
+    release()
+    await expect(
+      page.getByRole("button", { name: "Očisti unos" })
+    ).toBeVisible()
+    await expect(list).toHaveCount(1)
+    expect(await list.innerText()).toBe(text)
+    await expect.poll(() => list.boundingBox()).toEqual(box)
+    await row.tap()
+    await expect(page).toHaveURL(/lat=/u)
+  })
+
+  test("the scripts take over the search: one request each, none lost", async ({
+    page,
+  }) => {
+    const { input, release } = await openKartaEarly(page)
+    const asked: Array<string> = []
+    const { promise: slow, resolve: answer } = Promise.withResolvers<void>()
+    await page.route("**/api/geocode?*", async (route) => {
+      const q = new URL(route.request().url()).searchParams.get("q")!
+      asked.push(q)
+      if (asked.length === 1) {
+        await slow
+      }
+      await route.fallback()
+    })
+    // The first search is still unanswered when the page comes alive.
+    await input.fill("Ilica 5")
+    await expect.poll(() => asked).toEqual(["Ilica 5"])
+    release()
+    await expect(
+      page.getByRole("button", { name: "Očisti unos" })
+    ).toBeVisible()
+    await expect(page.getByText("nema rezultata")).toHaveCount(0)
+    const row = page.getByRole("button", { name: /^Ilica 50/u })
+    await expect(row).toBeVisible()
+    await expect(page.getByText("tražim…")).toHaveCount(0)
+    answer()
+    expect(asked).toEqual(["Ilica 5", "Ilica 5"])
+
+    await input.fill("Savska")
+    await expect.poll(() => asked).toContain("Savska")
+    await input.fill("Vukovarska")
+    await expect.poll(() => asked).toContain("Vukovarska")
+    // Longer than the wait between a keystroke and its request.
+    await page.waitForTimeout(600)
+    expect(asked.slice(2)).toEqual(["Savska", "Vukovarska"])
+  })
+
+  test("my location can be picked", async ({ page, context }) => {
+    await context.grantPermissions(["geolocation"])
+    await context.setGeolocation(JELACIC)
+    const { release } = await openKartaEarly(page)
+    await page.getByRole("button", { name: "Moja lokacija" }).first().tap()
+    release()
+    await expect(page).toHaveURL(/lat=/u)
+  })
 })
 
 test("/karta: the minute turning during the load changes only the clock", async ({

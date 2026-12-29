@@ -32,7 +32,7 @@ export function LineRow({ line }: { line: LineIndexEntry }) {
           {routeName(line.terminals)}
         </span>
         <span className="h-3 min-w-3 flex-1 border-b border-dotted border-hairline-strong" />
-        <span className="shrink-0 font-mono text-label text-ink-muted">
+        <span className="max-w-[60%] shrink-0 text-right font-mono text-label text-ink-muted">
           <UnlessSuspended broj={line.broj}>{rowFact(line)}</UnlessSuspended>
         </span>
       </Link>

@@ -244,7 +244,7 @@ function DayTabs({
   onSelect: (key: TableKey) => void
 }) {
   return (
-    <div className="flex gap-5 border-b border-hairline-strong noscript:hidden">
+    <div className="flex flex-wrap gap-x-5 border-b border-hairline-strong noscript:hidden">
       {groups.map(({ key, tab }) => (
         <button
           key={key}

@@ -47,7 +47,7 @@ function numbers(packed: string): Array<number> {
   return packed === "" ? [] : packed.split(" ").map(Number)
 }
 
-function keyed(packed: string): [number, Array<number>] {
+export function keyed(packed: string): [number, Array<number>] {
   const [key, values] = packed.split(":")
   return [Number(key), numbers(values)]
 }

@@ -179,7 +179,7 @@ function SheetBody({
       }`}
     >
       {/* keyed by mode → enter cross-fade on state change (spec §10) */}
-      <div key={mode} className="panel-swap flex min-h-0 flex-col gap-[14px]">
+      <div key={mode} className="panel-swap flex shrink-0 flex-col gap-[14px]">
         {mode === "empty" && <EmptyPeek />}
         {mode === "loading" && <LoadingContent />}
         {mode === "outside" && <OutsideContent />}

@@ -14,8 +14,8 @@
     "313",
     "330"
   ],
-  "firstDeparture": "1:01",
-  "lastDeparture": "0:36",
+  "firstDeparture": "3:11",
+  "lastDeparture": "2:06",
   "directionGroups": 1,
   "lines": [
     {
@@ -518,8 +518,8 @@
   },
   "reach": {
     "stations15": 20,
-    "stations30": 39,
-    "stations45": 174
+    "stations30": 38,
+    "stations45": 153
   },
   "prevSlug": "zagrebacka-103",
   "nextSlug": "zagrebacka-94"

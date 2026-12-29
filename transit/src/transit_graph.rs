@@ -91,6 +91,10 @@ pub struct PatternData {
     #[serde(skip)]
     #[allow(dead_code)]
     pub trip_ids: Vec<String>,
+    /// Positions in `stop_indices` where the line does not stop for now
+    #[serde(skip)]
+    #[allow(dead_code)]
+    pub closed: Vec<usize>,
 }
 
 /// Complete transit graph deserialized from JSON.

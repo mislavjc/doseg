@@ -59,7 +59,8 @@ The Central icon package's preinstall license check wants
 - **Lines ZET suspends or shortens without changing its feed** go in
   `lib/suspensions.json` (fields: `lib/suspensions.ts`). Without a known end,
   the health watchdog raises an alert from the `review` date. Line pages, lists and `/karta` directions
-  follow it and return to the feed by date; the `/karta` reach area does not.
+  follow it and return to the feed by date. The `/karta` reach area does too, from
+  the next daily restart of the isochrone service; generated pages never do.
   New line-page copy about how often, when or how far the bus runs takes a class
   from `ordinaryCopy()`, which hides it in the browser meanwhile.
   A `notice` entry is for detours, closed stops and trips run by another line:

@@ -12,8 +12,8 @@
     "268",
     "290"
   ],
-  "firstDeparture": "0:52",
-  "lastDeparture": "0:25",
+  "firstDeparture": "3:02",
+  "lastDeparture": "1:57",
   "directionGroups": 1,
   "lines": [
     {
@@ -391,8 +391,8 @@
   },
   "reach": {
     "stations15": 14,
-    "stations30": 41,
-    "stations45": 129
+    "stations30": 32,
+    "stations45": 112
   },
   "prevSlug": "gorenci",
   "nextSlug": "gorice-45"

@@ -5,6 +5,10 @@ import { expect, test } from "./test"
 
 // Runs on an Android phone (Chromium) and an iPhone (WebKit).
 
+// CI draws the map in software. At a phone's real density it has about 7 to 9
+// times the pixels, and a tap can take half of the 30s limit.
+test.use({ deviceScaleFactor: 1 })
+
 const JELACIC = { latitude: 45.8131, longitude: 15.9775 }
 const SPLIT = { latitude: 43.5081, longitude: 16.4402 }
 
@@ -92,6 +96,32 @@ test.describe("/karta start", () => {
     await last.tap()
     await expect(page).toHaveURL(/lat=45\.8131/u)
   })
+})
+
+test("/karta: picking an address works when the browser blocks storage", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("blocked", "QuotaExceededError")
+    }
+  })
+  await page.route("**/api/geocode?*", (route) =>
+    route.fulfill({
+      json: [
+        {
+          display_name: "Ilica 5, Donji grad",
+          lat: JELACIC.latitude,
+          lon: JELACIC.longitude,
+          kind: "address",
+        },
+      ],
+    })
+  )
+  await page.goto("/karta?t=08:00")
+  await page.getByRole("textbox", { name: "Polazište" }).fill("Ilica 5")
+  await page.getByRole("button", { name: /Ilica 5/u }).tap()
+  await expect(page).toHaveURL(/lat=45\.8131&lon=15\.9775/u)
 })
 
 test("/karta: focus skips the collapsed sheet and returns to its bar", async ({
@@ -218,6 +248,85 @@ test.describe("on a phone set to another timezone", () => {
       page.getByText("Polazak 08:00, dolazak 08:18").filter({ visible: true })
     ).toBeVisible()
   })
+})
+
+const ROUTE = {
+  startTime: Date.parse(E2E_NOW),
+  duration: 3060,
+  walkDistance: 2885,
+  bikeDistance: 0,
+  transfers: 0,
+  legs: ["WALK", "WALK", "WALK", "WALK", "WALK", "TRAM", "WALK"].map(
+    (mode, i) => ({
+      mode,
+      route: mode === "TRAM" ? "4" : undefined,
+      from: { name: `Stanica ${i}`, lat: 45.8131, lon: 15.9775 },
+      to: { name: `Stanica ${i + 1}`, lat: 45.7997, lon: 15.9493 },
+      duration: 437,
+      distance: 400,
+      legGeometry: {
+        points: "",
+        coords: [
+          [15.9775, 45.8131],
+          [15.9493, 45.7997],
+        ],
+      },
+    })
+  ),
+}
+const ROUTE_URL =
+  "/karta?lat=45.81310&lon=15.97750&t=08:00&dlat=45.79970&dlon=15.94930"
+
+test("/karta: going back from a route shows the reach even if it was still loading", async ({
+  page,
+}) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/api/isochrone?*", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.route("**/api/route?*", (route) => route.fulfill({ json: ROUTE }))
+  await page.route("**/api/reverse?*", (route) =>
+    route.fulfill({ json: { display_name: "Zagreb" } })
+  )
+  await page.goto(ROUTE_URL)
+  await page.getByRole("button", { name: "Natrag na doseg" }).tap()
+  release()
+  await expect(sheetToggle(page)).toContainText(/\d+ km² za 30 min/u)
+})
+
+test("/karta: going back after swapping a route never shows the old reach", async ({
+  page,
+}) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  const reach = page.waitForResponse("**/api/isochrone?*")
+  // Kept here: the browser may drop a response's body once the page has read it.
+  let body: Buffer
+  await page.route("**/api/isochrone?*", async (route) => {
+    if (!route.request().url().includes("lat=45.800")) {
+      const response = await route.fetch()
+      body = await response.body()
+      await route.fulfill({ response, body })
+      return
+    }
+    await held
+    await route.fulfill({ body })
+  })
+  await page.route("**/api/route?*", (route) => route.fulfill({ json: ROUTE }))
+  await page.route("**/api/reverse?*", (route) =>
+    route.fulfill({ json: { display_name: "Zagreb" } })
+  )
+  await page.goto(ROUTE_URL)
+  await reach
+  await page
+    .getByRole("button", { name: "Zamijeni polazište i odredište" })
+    .tap()
+  const back = page.getByRole("button", { name: "Natrag na doseg" })
+  await back.tap()
+  await expect(back).toBeHidden()
+  await expect(sheetToggle(page)).not.toContainText("km²")
+  release()
+  await expect(sheetToggle(page)).toContainText(/\d+ km² za 30 min/u)
 })
 
 test("home: recent lines and stops replace the examples without a shift", async ({
@@ -449,6 +558,179 @@ for (const [path, label, search] of [
   })
 }
 
+test("home: text typed before the page finished loading gets its suggestions", async ({
+  page,
+}) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto("/", { waitUntil: "commit" })
+  const input = page.getByLabel("Pretraži adrese, linije i stanice")
+  await input.tap()
+  await input.fill("dugave")
+  release()
+  const line = page.getByRole("option", { name: /Črnomerec - Dugave/u })
+  await expect(line).toBeVisible()
+  await input.press("Escape")
+  await expect(line).toBeHidden()
+})
+
+for (const path of [
+  "/",
+  "/linije",
+  "/linije/31",
+  "/linije/109?stanica=selska",
+  "/stanice",
+  "/stanice/selska",
+  "/kvartovi",
+]) {
+  test(`${path} fits a 320px screen with text twice as large`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto(path)
+    // What a phone's text size setting does; WebKit here has no such setting.
+    await page.addStyleTag({
+      content: `
+        :is(.text-head, .text-body) { font-size: 32px !important }
+        .text-label { font-size: 24px !important }
+      `,
+    })
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(320)
+  })
+}
+
+test("the picked stop's next departures stay on one line on a 320px screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto("/linije/109?stanica=selska")
+  const row = page
+    .getByRole("listitem")
+    .filter({ hasText: "sve linije na ovoj stanici" })
+    .locator("p.whitespace-nowrap")
+  await expect(row).toHaveText(/\d\d:\d\d/u)
+  // The longest label, which shows only before a day without service.
+  const height = await row.evaluate((p: HTMLElement) => {
+    p.children[1].textContent = "u ponedjeljak"
+    return p.offsetHeight
+  })
+  expect(height).toBe(24)
+})
+
+/** Opens /karta with its scripts held back and the address field tapped. */
+const openKartaEarly = async (page: Page) => {
+  await page.route("**/api/geocode?*", (route) =>
+    route.fulfill({
+      json: ["Ilica 5, Donji grad", "Ilica 50, Donji grad"].map(
+        (display_name) => ({
+          display_name,
+          lat: JELACIC.latitude,
+          lon: JELACIC.longitude,
+          kind: "address",
+        })
+      ),
+    })
+  )
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto("/karta", { waitUntil: "commit" })
+  const input = page.getByRole("textbox", { name: "Polazište" })
+  await input.tap()
+  return { input, release }
+}
+
+test.describe("/karta before its scripts load", () => {
+  test("an address can be found and picked", async ({ page, problems }) => {
+    const { input, release } = await openKartaEarly(page)
+    await input.fill("Ilica 5")
+    await page.getByRole("button", { name: /^Ilica 50/u }).tap()
+    await expect(input).toHaveValue("Ilica 50, Donji grad")
+    await expect(page.getByText("rezultati")).toBeHidden()
+    release()
+    await expect(page).toHaveURL(/lat=45\.\d+&lon=15\.\d+/u)
+    await expect(input).toHaveValue("Ilica 50, Donji grad")
+    expect(problems).toEqual([])
+  })
+
+  test("the open list stays as it is when the page comes alive", async ({
+    page,
+  }) => {
+    const { input, release } = await openKartaEarly(page)
+    await input.fill("Ilica 5")
+    const row = page.getByRole("button", { name: /^Ilica 50/u })
+    await expect(row).toBeVisible()
+    const list = page.locator(".pop-enter").filter({ visible: true })
+    // It grows a little as it opens: measure it once it is still.
+    await list.evaluate((el) =>
+      Promise.all(el.getAnimations().map((animation) => animation.finished))
+    )
+    const [box, text] = [await list.boundingBox(), await list.innerText()]
+    release()
+    await expect(
+      page.getByRole("button", { name: "Očisti unos" })
+    ).toBeVisible()
+    await expect(list).toHaveCount(1)
+    expect(await list.innerText()).toBe(text)
+    await expect.poll(() => list.boundingBox()).toEqual(box)
+    await row.tap()
+    await expect(page).toHaveURL(/lat=/u)
+  })
+
+  test("the scripts take over the search: one request each, none lost", async ({
+    page,
+  }) => {
+    const { input, release } = await openKartaEarly(page)
+    const asked: Array<string> = []
+    const { promise: slow, resolve: answer } = Promise.withResolvers<void>()
+    await page.route("**/api/geocode?*", async (route) => {
+      const q = new URL(route.request().url()).searchParams.get("q")!
+      asked.push(q)
+      if (asked.length === 1) {
+        await slow
+      }
+      await route.fallback()
+    })
+    // The first search is still unanswered when the page comes alive.
+    await input.fill("Ilica 5")
+    await expect.poll(() => asked).toEqual(["Ilica 5"])
+    release()
+    await expect(
+      page.getByRole("button", { name: "Očisti unos" })
+    ).toBeVisible()
+    await expect(page.getByText("nema rezultata")).toHaveCount(0)
+    const row = page.getByRole("button", { name: /^Ilica 50/u })
+    await expect(row).toBeVisible()
+    await expect(page.getByText("tražim…")).toHaveCount(0)
+    answer()
+    expect(asked).toEqual(["Ilica 5", "Ilica 5"])
+
+    await input.fill("Savska")
+    await expect.poll(() => asked).toContain("Savska")
+    await input.fill("Vukovarska")
+    await expect.poll(() => asked).toContain("Vukovarska")
+    // Longer than the wait between a keystroke and its request.
+    await page.waitForTimeout(600)
+    expect(asked.slice(2)).toEqual(["Savska", "Vukovarska"])
+  })
+
+  test("my location can be picked", async ({ page, context }) => {
+    await context.grantPermissions(["geolocation"])
+    await context.setGeolocation(JELACIC)
+    const { release } = await openKartaEarly(page)
+    await page.getByRole("button", { name: "Moja lokacija" }).first().tap()
+    release()
+    await expect(page).toHaveURL(/lat=/u)
+  })
+})
+
 test("/karta: the minute turning during the load changes only the clock", async ({
   page,
   problems,
@@ -481,6 +763,12 @@ test("/karta: the minute turning during the load changes only the clock", async 
   const input = page.getByRole("textbox", { name: "Polazište" })
   await input.fill("Ilica 5")
   const field = await input.elementHandle()
+  // The button gets narrower when its font arrives, so measure it after that.
+  await page.waitForFunction(() =>
+    [...document.fonts].every(
+      (font) => font.family !== "heros" || font.status === "loaded"
+    )
+  )
   const before = await time.boundingBox()
   await page.evaluate(() => {
     // Every time shown from here on, frame by frame.

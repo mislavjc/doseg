@@ -12,8 +12,8 @@
     "268",
     "310"
   ],
-  "firstDeparture": "0:49",
-  "lastDeparture": "0:45",
+  "firstDeparture": "3:18",
+  "lastDeparture": "2:59",
   "directionGroups": 3,
   "lines": [
     {
@@ -308,8 +308,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 60,
-    "stations45": 185
+    "stations30": 59,
+    "stations45": 178
   },
   "prevSlug": "velika-kosnica",
   "nextSlug": "veliki-dol-30"

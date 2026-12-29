@@ -12,8 +12,8 @@
     "268",
     "290"
   ],
-  "firstDeparture": "0:51",
-  "lastDeparture": "0:42",
+  "firstDeparture": "3:01",
+  "lastDeparture": "2:11",
   "directionGroups": 3,
   "lines": [
     {
@@ -323,8 +323,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 47,
-    "stations45": 183
+    "stations30": 44,
+    "stations45": 164
   },
   "prevSlug": "ulica-platana",
   "nextSlug": "utrina"

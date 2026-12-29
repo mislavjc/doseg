@@ -129,6 +129,19 @@ class ServiceDateTests(unittest.TestCase):
             self.check_times(**kwargs)
         self.assertIn(message, err.getvalue())
 
+    def test_a_night_trip_does_not_start_a_stops_day(self):
+        def pages(*times):
+            for n, (first, last) in enumerate(times):
+                Path(f"data/stanice/{n}.json").write_text(
+                    json.dumps({"slug": str(n), "firstDeparture": first, "lastDeparture": last}))
+            return [f"{n}.json" for n in range(len(times))]
+
+        gate.check_stop_days(pages(("3:00", "2:59"), ("4:17", "0:24"), ("0:00", "0:00")))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            gate.check_stop_days(pages(("4:17", "0:24"), ("0:30", "1:30")))
+        self.assertIn("1 stops start their day before 3:00, first: 1 (0:30 to 1:30)", err.getvalue())
+
     def test_stop_times_must_cover_the_feed(self):
         self.check_times()
         self.refuses_times("cover 100 days, the feed 101", days=100)

@@ -14,8 +14,8 @@
     "241",
     "268"
   ],
-  "firstDeparture": "1:12",
-  "lastDeparture": "0:50",
+  "firstDeparture": "3:22",
+  "lastDeparture": "2:17",
   "directionGroups": 1,
   "lines": [
     {
@@ -828,8 +828,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 93,
-    "stations45": 316
+    "stations30": 91,
+    "stations45": 279
   },
   "prevSlug": "odra-novi-zagreb-istok",
   "nextSlug": "odra-svetog-izidora"

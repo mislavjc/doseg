@@ -19,6 +19,9 @@ import list from "./suspensions.json"
  * says what ZET says, and gives no times where the bus does not stop. /karta
  * directions do not use those stops.
  *
+ * The /karta reach area leaves out suspended lines and the stops in `unserved`:
+ * transit/src/otp.rs reads this list when the service starts.
+ *
  * scripts/compare-zet-timetables.ts finds lines whose times differ from ZET's.
  *
  * Nothing here is generated, so timetable refreshes neither read nor rewrite

@@ -14,7 +14,7 @@
     "177"
   ],
   "firstDeparture": "4:15",
-  "lastDeparture": "1:52",
+  "lastDeparture": "2:12",
   "directionGroups": 2,
   "lines": [
     {
@@ -538,7 +538,7 @@
   "reach": {
     "stations15": 29,
     "stations30": 75,
-    "stations45": 256
+    "stations45": 241
   },
   "prevSlug": "jankomir",
   "nextSlug": "jarun"

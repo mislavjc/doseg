@@ -91,6 +91,9 @@ nothing leaves the machine during a run:
   adds the production CSP, read from the `Caddyfile`, to every document.
 - Anything the fixture server has no recording for answers 504 and is listed
   when the run ends; `e2e/teardown.ts` fails the run on any such miss.
+- `e2e/upstream/preload.ts` also reports what Next finds wrong while rendering a
+  route ("Next.js encountered..."), which `next start` only logs behind a page
+  that answers 200. `e2e/teardown.ts` fails the run on it.
 - Overpass always answers 503 (a real answer makes `lib/overpass.ts` rewrite
   `data/poi-snapshot.json`), so POIs come from the committed snapshot.
   Plausible is answered with an empty 202 and never recorded.

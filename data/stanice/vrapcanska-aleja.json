@@ -24,7 +24,7 @@
     "177"
   ],
   "firstDeparture": "4:33",
-  "lastDeparture": "1:40",
+  "lastDeparture": "2:50",
   "directionGroups": 3,
   "lines": [
     {
@@ -2676,9 +2676,9 @@
     ]
   },
   "reach": {
-    "stations15": 86,
-    "stations30": 247,
-    "stations45": 498
+    "stations15": 85,
+    "stations30": 241,
+    "stations45": 465
   },
   "prevSlug": "vrapcanska-269",
   "nextSlug": "vrapce-zelj-stanica"

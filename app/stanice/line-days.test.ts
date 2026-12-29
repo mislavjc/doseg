@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { loadLineIndex } from "@/lib/line-data"
+import { loadLineData, loadLineIndex } from "@/lib/line-data"
 
-import { lineDays } from "./line-days"
+import { lineDays, weekdayTimes } from "./line-days"
 import { todayLabel } from "./line-today"
 
 const line = { first: "2026-12-28", days: "cun" }
@@ -37,5 +37,22 @@ describe("lineDays()", () => {
 
   it("does not know a stop the line does not have", () => {
     expect(lineDays(lines[0].broj, "Nigdje")).toBeNull()
+  })
+})
+
+describe("weekdayTimes()", () => {
+  it("has what the line's weekday timetable shows at its terminal", () => {
+    const { broj } = loadLineIndex().lines[0]
+    const { directions, timetable } = loadLineData(broj)!
+    const times = weekdayTimes(broj, directions[0].stops[0].name)
+    const shown = timetable.radniDan[0].flatMap(({ hour, minutes }) =>
+      minutes.map((m) => `${hour % 24}:${String(m).padStart(2, "0")}`)
+    )
+    expect(shown.length).toBeGreaterThan(0)
+    expect(shown.filter((time) => !times.has(time))).toEqual([])
+  })
+
+  it("is empty where the line does not stop", () => {
+    expect(weekdayTimes("nema", "Nigdje").size).toBe(0)
   })
 })

@@ -1,6 +1,6 @@
 import { getBajsData } from "./bajs"
 import type { BajsStation } from "./bajs"
-import { getRealtimeData } from "./gtfs-rt"
+import { getRealtimeData, waitForLive } from "./gtfs-rt"
 import type { TripRT } from "./gtfs-rt"
 import type { Itinerary, Leg, Place } from "./otp"
 import {
@@ -222,6 +222,7 @@ function onFoot({ origin, dest, departure }: DirectionsQuery) {
 }
 
 async function loadNetwork(useBajs: boolean): Promise<Network> {
+  const live = waitForLive()
   let graph = await getGraph(serviceDate())
   if (graph.patterns.length === 0) {
     // The feed has run out: use the day the reach map falls back to.
@@ -235,6 +236,7 @@ async function loadNetwork(useBajs: boolean): Promise<Network> {
       console.error("BAJS routing data unavailable:", error)
     }
   }
+  await live
   return { graph, stations, rtData: getRealtimeData(), now: secondsOfDay() }
 }
 

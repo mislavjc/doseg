@@ -71,6 +71,30 @@ describe("/api/geocode", () => {
     ])
   })
 
+  it("suggests the kvart before a street with a similar name", async () => {
+    const kvart = json({
+      features: [
+        {
+          properties: {
+            name: "Trešnjevka - jug",
+            city: "Zagreb",
+            osm_key: "boundary",
+          },
+          geometry: { coordinates: [15.9249, 45.7887] },
+        },
+      ],
+    })
+    stubSources(kvart, down)
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const { body } = await search("Trešnjevka")
+    expect(body).toMatchObject([
+      { display_name: "Park Stara Trešnjevka, Trešnjevka - sjever" },
+      { display_name: "Trešnjevka - jug, Zagreb" },
+      { display_name: "Trešnjevac, Trešnjevka - sjever" },
+      { display_name: "Trešnjevački trg, Trešnjevka - sjever" },
+    ])
+  })
+
   it.each<[string, Reply]>([
     ["replies with XML", xml],
     ["is unreachable", down],
@@ -110,4 +134,34 @@ describe("/api/geocode", () => {
     stubSources(json({ features: [] }), json([]))
     expect(await search("qwxqwx")).toEqual({ status: 200, body: [] })
   })
+})
+
+const nominatimItem = (
+  name: string,
+  address: Record<string, string>,
+  lat: string
+) => ({
+  name,
+  display_name: `${name}, Mjesni odbor Lanište, Grad Zagreb, 10173, Hrvatska`,
+  address: { city_district: "Zagreb", city: "Grad Zagreb", ...address },
+  lat,
+  lon: "15.94",
+})
+
+it("shortens Nominatim's names to place, street and town", async () => {
+  stubSources(
+    json({ features: [] }),
+    json([
+      nominatimItem("Arena Zagreb", { road: "Ulica Vice Vukova" }, "45.771"),
+      nominatimItem("Gradska četvrt Trešnjevka - jug", {}, "45.788"),
+      nominatimItem("", { road: "Lanište", house_number: "1" }, "45.775"),
+    ])
+  )
+  const { body } = await search("arena zagreb")
+  vi.unstubAllGlobals()
+  expect(body).toMatchObject([
+    { display_name: "Arena Zagreb, Ulica Vice Vukova, Zagreb" },
+    { display_name: "Trešnjevka - jug, Zagreb" },
+    { display_name: "Lanište 1, Zagreb" },
+  ])
 })

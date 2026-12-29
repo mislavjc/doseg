@@ -12,7 +12,7 @@
     "172"
   ],
   "firstDeparture": "4:17",
-  "lastDeparture": "1:54",
+  "lastDeparture": "2:08",
   "directionGroups": 2,
   "lines": [
     {
@@ -278,8 +278,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 62,
-    "stations45": 245
+    "stations30": 54,
+    "stations45": 211
   },
   "prevSlug": "cret-melinisce",
   "nextSlug": "crkva-s-mati-slobode"

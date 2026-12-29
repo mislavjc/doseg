@@ -12,8 +12,8 @@
     "241",
     "268"
   ],
-  "firstDeparture": "0:47",
-  "lastDeparture": "0:47",
+  "firstDeparture": "3:19",
+  "lastDeparture": "2:57",
   "directionGroups": 3,
   "lines": [
     {
@@ -332,8 +332,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 85,
-    "stations45": 275
+    "stations30": 75,
+    "stations45": 239
   },
   "prevSlug": "veliki-vrh",
   "nextSlug": "veslacka"

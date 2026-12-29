@@ -20,8 +20,8 @@
     "243",
     "268"
   ],
-  "firstDeparture": "0:35",
-  "lastDeparture": "1:55",
+  "firstDeparture": "3:33",
+  "lastDeparture": "2:45",
   "directionGroups": 3,
   "lines": [
     {
@@ -2068,8 +2068,8 @@
   },
   "reach": {
     "stations15": 52,
-    "stations30": 219,
-    "stations45": 545
+    "stations30": 218,
+    "stations45": 519
   },
   "prevSlug": "bukovje-mihanoviceva",
   "nextSlug": "bunticeva"

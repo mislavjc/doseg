@@ -17,11 +17,15 @@ export function NextTimes({
     `${hhmm(t)}${up?.depotTimes?.includes(t) ? "S" : ""}${up?.ends?.[t] ? "*" : ""}`
   if (now && !up) {
     return (
-      <p className="h-6 font-heros text-body text-ink-muted">nema polazaka</p>
+      <p className="min-h-6 font-heros text-body text-ink-muted">
+        nema polazaka
+      </p>
     )
   }
+  // The later times need no width at 12px, where the row must stay on one line,
+  // and five characters at 24px, where they may take a line of their own.
   return (
-    <p className="flex h-6 items-center gap-3 whitespace-nowrap">
+    <p className="flex min-h-6 flex-wrap items-center gap-x-3 whitespace-nowrap">
       <span
         className={clsx(
           "px-1.5 font-mono text-body font-bold tabular-nums",
@@ -35,7 +39,7 @@ export function NextTimes({
           <span className="font-heros text-body text-ink-2">
             {whenLabel(now, up)}
           </span>
-          <span className="min-w-0 truncate pl-1 font-mono text-label text-ink-muted tabular-nums">
+          <span className="min-w-[calc(10ch-72px)] flex-1 truncate indent-1 font-mono text-label text-ink-muted tabular-nums">
             {up.times
               .slice(1)
               .map((t) => label(t))

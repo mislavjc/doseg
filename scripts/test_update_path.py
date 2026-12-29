@@ -301,6 +301,7 @@ class DeployTests(Server):
               *"up -d --build"*) echo "$GIT_SHA" > "$ROOT/served"; ls data/linije > "$ROOT/built"
                 # Compose waits for the app because Caddy depends on it healthy.
                 if grep -q "$GIT_SHA" "$ROOT/bad"; then exit 1; fi;;
+              *"caddy reload"*) cat >> "$ROOT/caddy"; [[ "$*" != *--force* ]] || echo forced >> "$ROOT/caddy";;
               inspect*) echo healthy;;
               *"exec -T app"*) served=$(cat "$ROOT/served")
                 grep -q "$served" "$ROOT/bad" && status=degraded || status=ok
@@ -312,11 +313,11 @@ class DeployTests(Server):
     def deploy(self):
         return self.run_script(str(self.root / "deploy"))
 
-    def push(self, text, bad=False):
+    def push(self, text, bad=False, path="app.ts"):
         clone = self.root / "clone"
         if not clone.exists():
             self.git("clone", "-q", str(self.root / "origin.git"), str(clone), cwd=self.root)
-        (clone / "app.ts").write_text(text)
+        (clone / path).write_text(text)
         self.git("add", "-A", cwd=clone)
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", text, cwd=clone)
         self.git("push", "-q", "origin", "main", cwd=clone)
@@ -338,6 +339,14 @@ class DeployTests(Server):
         self.push("broken", bad=True)
         self.assertNotEqual(self.deploy().returncode, 0)
         self.assertEqual((self.served(), self.git("rev-parse", "HEAD")), (self.base, self.base))
+
+    def test_caddy_gets_every_new_config_and_the_old_one_back_on_rollback(self):
+        self.push("good\n", path="Caddyfile")
+        self.assertEqual(self.deploy().returncode, 0)
+        self.push("broken\n", bad=True, path="Caddyfile")
+        self.assertNotEqual(self.deploy().returncode, 0)
+        # Never forced: Caddy itself skips a config it already runs.
+        self.assertEqual(self.log("caddy"), ["good", "broken", "good"])
 
     def test_generated_files_that_main_lacks_are_not_built_in(self):
         self.write("data/linije/999.json", "rejected")

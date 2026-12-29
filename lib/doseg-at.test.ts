@@ -30,6 +30,7 @@ vi.mock("./stop-data", () => ({
     })),
   }),
   loadStopData: (slug: keyof typeof STOPS) => ({
+    name: slug,
     lines: STOPS[slug].map((broj): Partial<StopLine> => ({
       broj,
       mode: "bus",
@@ -40,6 +41,14 @@ vi.mock("./stop-data", () => ({
     window: { first: slug, last: slug },
   }),
   serviceWindow: (data: { window: object }) => data.window,
+}))
+
+/** Lines that leave at a stop's first and last departure, where not all do. */
+const LEAVES: Record<string, Array<string>> = {}
+
+vi.mock("@/app/stanice/line-days", () => ({
+  weekdayTimes: (broj: string, stop: string) =>
+    new Set(LEAVES[stop]?.includes(broj) ? [stop] : []),
 }))
 
 vi.mock("./suspensions.json", () => {
@@ -100,4 +109,17 @@ const count = (date: string) =>
 it("counts only the lines that run at a stop", () => {
   expect(count("2026-12-23")).toBe(3)
   expect(count("2026-12-24")).toBe(2)
+})
+
+it.each([
+  ["an unchanged line", ["109"], "Obična"],
+  ["a shortened line", ["128"], null],
+  ["a suspended line", ["236"], null],
+  ["both kinds of line", ["109", "128"], null],
+  ["no line we know of", [], null],
+])("with first and last departure by %s", (_, lines, first) => {
+  LEAVES["Obična"] = lines
+  expect(on("2026-12-24").window[0]).toBe(first)
+  expect(on("2026-12-23").window[0]).toBe("Obustavljena")
+  delete LEAVES["Obična"]
 })

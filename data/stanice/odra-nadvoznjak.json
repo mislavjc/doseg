@@ -16,8 +16,8 @@
     "311",
     "313"
   ],
-  "firstDeparture": "0:46",
-  "lastDeparture": "0:49",
+  "firstDeparture": "3:21",
+  "lastDeparture": "2:56",
   "directionGroups": 3,
   "lines": [
     {
@@ -1272,8 +1272,8 @@
   },
   "reach": {
     "stations15": 32,
-    "stations30": 108,
-    "stations45": 307
+    "stations30": 100,
+    "stations45": 268
   },
   "prevSlug": "odra-malomlacka",
   "nextSlug": "odra-novi-zagreb-istok"

@@ -14,8 +14,8 @@
     "241",
     "268"
   ],
-  "firstDeparture": "0:44",
-  "lastDeparture": "0:17",
+  "firstDeparture": "3:59",
+  "lastDeparture": "2:54",
   "directionGroups": 1,
   "lines": [
     {
@@ -956,8 +956,8 @@
   },
   "reach": {
     "stations15": 33,
-    "stations30": 107,
-    "stations45": 307
+    "stations30": 99,
+    "stations45": 265
   },
   "prevSlug": "bunticeva",
   "nextSlug": "buzin-novi-zagreb-istok-2"

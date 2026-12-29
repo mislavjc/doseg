@@ -629,8 +629,8 @@
   },
   "reach": {
     "stations15": 11,
-    "stations30": 30,
-    "stations45": 56
+    "stations30": 25,
+    "stations45": 46
   },
   "prevSlug": "kosirnikova-src-jel",
   "nextSlug": "kosnica-izbjeg-nas"

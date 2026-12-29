@@ -75,7 +75,7 @@ function Row({ line, stop }: LineMatch) {
             </span>
           )}
         </span>{" "}
-        <span className="shrink-0 font-mono text-label text-ink-muted tabular-nums">
+        <span className="max-w-[60%] shrink-0 text-right font-mono text-label text-ink-muted tabular-nums">
           <UnlessSuspended broj={line.broj}>
             {count && `${count} `}
             {wide && <span className="max-sm:sr-only">{wide} </span>}
@@ -132,7 +132,7 @@ function SectionList({ section }: { section: DirectorySection }) {
   const count = groups.reduce((n, g) => n + g.lines.length, 0)
   return (
     <section id={id} className="scroll-mt-4 pt-10">
-      <div className="flex items-baseline gap-3 border-b border-ink pb-2">
+      <div className="flex flex-wrap items-baseline gap-x-3 border-b border-ink pb-2">
         <Hook>{title}</Hook>
         <MonoLabel>{countLabel(count)}</MonoLabel>
         <MonoLabel className="ml-auto">koliko često</MonoLabel>

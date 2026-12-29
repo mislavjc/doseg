@@ -12,8 +12,8 @@
     "241",
     "268"
   ],
-  "firstDeparture": "0:46",
-  "lastDeparture": "0:47",
+  "firstDeparture": "3:20",
+  "lastDeparture": "2:56",
   "directionGroups": 2,
   "lines": [
     {
@@ -344,8 +344,8 @@
   },
   "reach": {
     "stations15": 26,
-    "stations30": 104,
-    "stations45": 292
+    "stations30": 98,
+    "stations45": 263
   },
   "prevSlug": "hrasce-mljekara",
   "nextSlug": "hrastovicka"

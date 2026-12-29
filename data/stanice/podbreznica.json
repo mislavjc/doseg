@@ -13,8 +13,8 @@
     "290",
     "330"
   ],
-  "firstDeparture": "1:05",
-  "lastDeparture": "0:40",
+  "firstDeparture": "3:15",
+  "lastDeparture": "2:10",
   "directionGroups": 1,
   "lines": [
     {
@@ -440,8 +440,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 52,
-    "stations45": 183
+    "stations30": 42,
+    "stations45": 163
   },
   "prevSlug": "podbrezje-okretiste",
   "nextSlug": "podfuscak"

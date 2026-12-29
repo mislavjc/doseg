@@ -15,7 +15,7 @@
     "168"
   ],
   "firstDeparture": "4:06",
-  "lastDeparture": "0:47",
+  "lastDeparture": "2:42",
   "directionGroups": 1,
   "lines": [
     {
@@ -679,7 +679,7 @@
   "reach": {
     "stations15": 39,
     "stations30": 139,
-    "stations45": 398
+    "stations45": 395
   },
   "prevSlug": "svilkovici-stenjevec",
   "nextSlug": "talani"

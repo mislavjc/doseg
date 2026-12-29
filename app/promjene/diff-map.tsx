@@ -16,6 +16,7 @@ import "maplibre-gl/dist/maplibre-gl.css"
 import { MAP_STYLE_URL } from "@/lib/map-styles"
 import { MapTile, MapTileButton } from "@/components/home/ui/controls"
 import { expandStop, INK, OLD, BLUE, KEPT, GROUND } from "./lib"
+import type { ChangeMapData, Pt } from "./lib"
 
 /**
  * Interactive diff map on real CARTO Positron vector tiles. The
@@ -31,23 +32,14 @@ const FLAG = "M5 21V15M5 15V3H20L16 9L20 15H5Z"
 const BAN =
   "M21 12C21 16.9706 16.9706 21 12 21C9.51472 21 7.26472 19.9926 5.63604 18.364C4.00736 16.7353 3 14.4853 3 12C3 7.02944 7.02944 3 12 3C14.4853 3 16.7353 4.00736 18.364 5.63604C19.9926 7.26472 21 9.51472 21 12Z M18 6L6 18"
 type LonLat = [number, number]
-type Pt = { lat: number; lon: number; name: string }
 
-const near = (a: Pt, b: Pt) => {
-  const dx = (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180) * 111_320
-  const dy = (a.lat - b.lat) * 110_540
-  return Math.hypot(dx, dy) < 220
-}
-
-const fcLine = (coords: Array<LonLat>) => ({
+const fcLines = (pieces: Array<Array<LonLat>>) => ({
   type: "FeatureCollection" as const,
-  features: [
-    {
-      type: "Feature" as const,
-      properties: {},
-      geometry: { type: "LineString" as const, coordinates: coords },
-    },
-  ],
+  features: pieces.map((coordinates) => ({
+    type: "Feature" as const,
+    properties: {},
+    geometry: { type: "LineString" as const, coordinates },
+  })),
 })
 const fcPts = (pts: Array<Pt>) => ({
   type: "FeatureCollection" as const,
@@ -101,16 +93,15 @@ function muteBasemap(map: MapLibreMap) {
 
 function endpointMarker(
   map: MapLibreMap,
-  p: Pt,
-  kind: "shared" | "new" | "old" | "old-origin",
+  p: ChangeMapData["ends"][number],
   centerLon: number
 ) {
   // Icon lives inside the name pill; the pill is offset from the point so the
   // station dot already on the line marks the exact spot.
   const onRight = p.lon > centerLon
-  const isNew = kind === "new",
-    isOld = kind === "old",
-    slate = isOld || kind === "old-origin"
+  const isNew = p.kind === "new",
+    isOld = p.kind === "closed",
+    slate = isOld || p.kind === "former"
   const fg = isNew ? "var(--ground)" : slate ? OLD : INK
   const pill = document.createElement("div")
   pill.className = "font-heros font-bold"
@@ -137,22 +128,6 @@ function endpointMarker(
     .setLngLat([p.lon, p.lat])
     .addTo(map)
 }
-
-type DiffMapProps = {
-  oldShape: Array<LonLat>
-  newShape: Array<LonLat>
-  shared: Pt
-  newTip: Pt
-  oldTip: Pt
-  allStops: Array<Pt>
-  added: Array<Pt>
-  removed: Array<Pt>
-  mode?: "diff" | "new" | "removed"
-  change?: "terminus" | "midroute"
-  stopConnected?: boolean
-  label?: string
-}
-type DiffData = Required<Omit<DiffMapProps, "label">>
 
 function createMap(container: HTMLDivElement, bounds: LngLatBounds) {
   const map = new MapLibreMap({
@@ -185,13 +160,13 @@ function fitToBounds(map: MapLibreMap, bounds: LngLatBounds) {
   })
 }
 
-function addSources(map: MapLibreMap, d: DiffData) {
+function addSources(map: MapLibreMap, d: ChangeMapData) {
   const addedNames = new Set(d.added.map((s) => s.name))
-  const kept = d.allStops.filter((s) => !addedNames.has(s.name))
-  map.addSource("old", { type: "geojson", data: fcLine(d.oldShape) })
-  map.addSource("new", { type: "geojson", data: fcLine(d.newShape) })
+  const kept = d.stops.filter((s) => !addedNames.has(s.name))
+  map.addSource("old", { type: "geojson", data: fcLines(d.before) })
+  map.addSource("new", { type: "geojson", data: fcLines(d.after) })
   map.addSource("kept", { type: "geojson", data: fcPts(kept) })
-  map.addSource("removed", { type: "geojson", data: fcPts(d.removed) })
+  map.addSource("removed", { type: "geojson", data: fcPts(d.closed) })
   map.addSource("added", { type: "geojson", data: fcPts(d.added) })
 }
 
@@ -304,43 +279,13 @@ function addStationLayers(map: MapLibreMap) {
   })
 }
 
-function addEndpointMarkers(map: MapLibreMap, d: DiffData, cl: number) {
-  const { shared, newTip, oldTip, mode, change } = d
-  // On loop lines the origin and terminus are the same stop, so the plain
-  // origin pill would stack under the icon pill. Drop it when they coincide.
-  if (mode === "removed") {
-    endpointMarker(map, oldTip, "old", cl)
-    if (!near(shared, oldTip)) {
-      endpointMarker(map, shared, "old-origin", cl)
-    }
-  } else if (mode === "new") {
-    endpointMarker(map, newTip, "new", cl)
-    if (!near(shared, newTip)) {
-      endpointMarker(map, shared, "shared", cl)
-    }
-  } else if (change === "midroute") {
-    // termini unchanged — both ends are plain labels; the reroute shows as the
-    // diverging blue/slate paths + the added/removed station dots in between.
-    endpointMarker(map, shared, "shared", cl)
-    if (!near(shared, newTip)) {
-      endpointMarker(map, newTip, "shared", cl)
-    }
-  } else {
-    endpointMarker(map, oldTip, "old", cl)
-    endpointMarker(map, newTip, "new", cl)
-    if (!near(shared, oldTip) && !near(shared, newTip)) {
-      endpointMarker(map, shared, "shared", cl)
-    }
-  }
-}
-
 function mountDiffMap(
   container: HTMLDivElement,
-  data: DiffData,
+  data: ChangeMapData,
   mapRef: RefObject<MapLibreMap | null>
 ) {
   const bounds = new LngLatBounds()
-  for (const [lon, lat] of [...data.oldShape, ...data.newShape]) {
+  for (const [lon, lat] of [...data.before, ...data.after].flat()) {
     bounds.extend([lon, lat])
   }
 
@@ -351,9 +296,11 @@ function mountDiffMap(
   map.on("load", () => {
     muteBasemap(map)
     addSources(map, data)
-    addRouteLayers(map, data.stopConnected)
+    addRouteLayers(map, data.approximate === true)
     addStationLayers(map)
-    addEndpointMarkers(map, data, bounds.getCenter().lng)
+    for (const end of data.ends) {
+      endpointMarker(map, end, bounds.getCenter().lng)
+    }
     fitToBounds(map, bounds)
   })
 
@@ -393,54 +340,14 @@ function ZoomControls({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
   )
 }
 
-function DiffMap({
-  oldShape,
-  newShape,
-  shared,
-  newTip,
-  oldTip,
-  allStops,
-  added,
-  removed,
-  mode = "diff",
-  change = "terminus",
-  stopConnected = false,
-  label,
-}: DiffMapProps) {
+function DiffMap({ map, label }: { map: ChangeMapData; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
 
-  useEffect(() => {
-    if (!ref.current) {
-      return
-    }
-    const data: DiffData = {
-      oldShape,
-      newShape,
-      shared,
-      newTip,
-      oldTip,
-      allStops,
-      added,
-      removed,
-      mode,
-      change,
-      stopConnected,
-    }
-    return mountDiffMap(ref.current, data, mapRef)
-  }, [
-    oldShape,
-    newShape,
-    shared,
-    newTip,
-    oldTip,
-    allStops,
-    added,
-    removed,
-    mode,
-    change,
-    stopConnected,
-  ])
+  useEffect(
+    () => (ref.current ? mountDiffMap(ref.current, map, mapRef) : undefined),
+    [map]
+  )
 
   return (
     <div
@@ -474,7 +381,7 @@ function DiffMap({
  * a page with many before/after maps would otherwise lose contexts; this keeps
  * only the few maps around the viewport alive.
  */
-export function LazyDiffMap(props: DiffMapProps) {
+export function LazyDiffMap(props: { map: ChangeMapData; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(false)
   useEffect(() => {

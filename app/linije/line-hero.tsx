@@ -413,10 +413,10 @@ export function LineHero({
 
 /** The line page opens with its departures, so the nav sits on its own above
  *  the title and the route map moves below the lede. */
-export function LineNav() {
+export function LineNav({ active = "linije" }: { active?: string }) {
   return (
     <header className="flex justify-center px-4 pt-[calc(env(safe-area-inset-top)_+_18px)] sm:px-16">
-      <SiteNav active="linije" />
+      <SiteNav active={active} />
     </header>
   )
 }

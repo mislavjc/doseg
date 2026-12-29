@@ -17,7 +17,23 @@ export const INK = color.ink,
   KEPT = "#A3A9B0"
 
 type LonLat = [number, number]
-type Pt = { lat: number; lon: number; name: string }
+export type Pt = { lat: number; lon: number; name: string }
+
+/** Everything the map of a change draws. `before` is the route that no longer
+ *  runs, `after` the one that does, each in one or more pieces. */
+export interface ChangeMapData {
+  before: Array<Array<LonLat>>
+  after: Array<Array<LonLat>>
+  /** Every stop on the route now, new ones included. */
+  stops: Array<Pt>
+  added: Array<Pt>
+  closed: Array<Pt>
+  /** Labelled ends: a new one, one no longer served, the far end of a line that
+   *  is gone, and one that did not change. */
+  ends: Array<Pt & { kind: "new" | "closed" | "former" | "plain" }>
+  /** The route joins the stops, since ZET gave no drawn one. */
+  approximate?: boolean
+}
 export interface Geom {
   line: string
   mode: "diff" | "new" | "removed"
@@ -224,7 +240,7 @@ export const hrWord = (n: number) =>
   n >= 0 && n < WORDS.length ? WORDS[n] : String(n)
 
 export const isTram = (l: string) =>
-  /^\d+$/u.test(l) && (+l <= 17 || (+l >= 31 && +l <= 34))
+  /^\d+$/u.test(l) && (+l <= 17 || (+l >= 31 && +l <= 35))
 const joinLines = (ls: Array<string>) =>
   ls.length <= 1
     ? (ls[0] ?? "")
@@ -325,3 +341,56 @@ export const TALLY = new Map<
     },
   })
 )
+
+const near = (a: Pt, b: Pt) => {
+  const dx = (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180) * 111_320
+  const dy = (a.lat - b.lat) * 110_540
+  return Math.hypot(dx, dy) < 220
+}
+
+function endsOf(geom: Geom): ChangeMapData["ends"] {
+  const { shared, newTip, oldTip, mode, change } = geom
+  // On loop lines the origin and terminus are the same stop, so the plain
+  // origin pill would stack under the other one. Drop it when they coincide.
+  if (mode === "removed") {
+    return [
+      { ...oldTip, kind: "closed" },
+      ...(near(shared, oldTip) ? [] : [{ ...shared, kind: "former" as const }]),
+    ]
+  }
+  if (mode === "new") {
+    return [
+      { ...newTip, kind: "new" },
+      ...(near(shared, newTip) ? [] : [{ ...shared, kind: "plain" as const }]),
+    ]
+  }
+  if (change === "midroute") {
+    // Same ends as before: the reroute shows as the paths that part and the
+    // added and removed stops in between.
+    return [
+      { ...shared, kind: "plain" },
+      ...(near(shared, newTip) ? [] : [{ ...newTip, kind: "plain" as const }]),
+    ]
+  }
+  return [
+    { ...oldTip, kind: "closed" },
+    { ...newTip, kind: "new" },
+    ...(near(shared, oldTip) || near(shared, newTip)
+      ? []
+      : [{ ...shared, kind: "plain" as const }]),
+  ]
+}
+
+const pieces = (shape: Array<LonLat>) => (shape.length > 0 ? [shape] : [])
+
+export function mapOfGeom(geom: Geom): ChangeMapData {
+  return {
+    before: pieces(geom.old.shape),
+    after: pieces(geom.new.shape),
+    stops: geom.newStops,
+    added: geom.addedStops,
+    closed: geom.removedStops,
+    ends: endsOf(geom),
+    approximate: geom.stopConnected,
+  }
+}

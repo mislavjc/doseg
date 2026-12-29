@@ -3,8 +3,6 @@
 import { Fragment, useMemo, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
-import dynamic from "next/dynamic"
-import { MountWhenNear } from "@/components/mount-when-near"
 import { IconCircleBanSign } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCircleBanSign"
 import {
   INK,
@@ -18,6 +16,7 @@ import {
   dateLabel,
   monthLabel,
   expandStop,
+  mapOfGeom,
   OTHER_TAG,
   TAG,
   TALLY,
@@ -33,22 +32,9 @@ import type {
   LineItem,
   TimelineModel,
 } from "./lib"
+import { ChangeMap } from "./change-map"
 import { searchKey } from "@/lib/normalize"
 import { plural } from "@/app/linije/copy"
-
-// Code-split maplibre-gl out of the initial /promjene bundle; MountWhenNear
-// holds the chunk fetch until the map is 200px from the viewport (the first
-// one sits just under the fold on a phone), and LazyDiffMap still defers
-// WebGL init until it scrolls in.
-const LazyDiffMap = dynamic(
-  () => import("./diff-map").then((m) => m.LazyDiffMap),
-  {
-    ssr: false,
-    loading: () => (
-      <div style={{ width: "100%", height: "clamp(360px, 44vw, 580px)" }} />
-    ),
-  }
-)
 
 /** Top-right "open in new tab" glyph, reused by every external link. */
 const ARROW = (
@@ -368,29 +354,7 @@ function LineMap({
           overflow: "hidden",
         }}
       >
-        <MountWhenNear
-          fallback={
-            <div
-              style={{ width: "100%", height: "clamp(360px, 44vw, 580px)" }}
-            />
-          }
-          rootMargin="200px"
-        >
-          <LazyDiffMap
-            oldShape={geom.old.shape}
-            newShape={geom.new.shape}
-            shared={geom.shared}
-            newTip={geom.newTip}
-            oldTip={geom.oldTip}
-            allStops={geom.newStops}
-            added={geom.addedStops}
-            removed={geom.removedStops}
-            mode={geom.mode}
-            change={geom.change}
-            stopConnected={geom.stopConnected}
-            label={aria}
-          />
-        </MountWhenNear>
+        <ChangeMap map={mapOfGeom(geom)} label={aria} />
       </div>
       {geom.stopConnected && (
         <div style={{ width: "100%", maxWidth: 556, paddingTop: 10 }}>
@@ -779,30 +743,32 @@ function StopLedger({
           {label}
         </button>
       )}
-      {show && (
-        <div
-          style={{ display: "flex", flexDirection: "column", paddingLeft: 19 }}
-        >
-          {months.map(([ym, rows]) => (
-            <div key={ym} style={{ display: "flex", flexDirection: "column" }}>
-              <span
-                className="font-mono"
-                style={{
-                  fontSize: 12,
-                  color: FAINT,
-                  paddingTop: 14,
-                  paddingBottom: 2,
-                }}
-              >
-                {monthLabel(ym)}
-              </span>
-              {rows.map((it) => (
-                <StopRow key={it.id} it={it} />
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      <div
+        style={{
+          display: show ? "flex" : "none",
+          flexDirection: "column",
+          paddingLeft: 19,
+        }}
+      >
+        {months.map(([ym, rows]) => (
+          <div key={ym} style={{ display: "flex", flexDirection: "column" }}>
+            <span
+              className="font-mono"
+              style={{
+                fontSize: 12,
+                color: FAINT,
+                paddingTop: 14,
+                paddingBottom: 2,
+              }}
+            >
+              {monthLabel(ym)}
+            </span>
+            {rows.map((it) => (
+              <StopRow key={it.id} it={it} />
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

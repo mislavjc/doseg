@@ -130,13 +130,20 @@ function trips(line: LineCalls, stop: string, dir: number, next?: string) {
   return Array.from(days, (digit) => perTable[Number.parseInt(digit, 36)])
 }
 
+const covers = (
+  { first, last }: { first: string; last: string | null },
+  day: number
+) => ordinal(first) <= day && (last === null || day <= ordinal(last))
+
 function reference(perDay: Array<Array<number>>, broj: string, shift: number) {
   const suspensions =
     shift === 0 ? suspensionsOf(broj).filter((s) => !s.notice) : []
-  const cancelled = (day: number) =>
-    suspensions.find(
-      ({ first, last }) =>
-        ordinal(first) <= day && (last === null || day <= ordinal(last))
+  const cancelled = (day: number) => suspensions.find((s) => covers(s, day))
+  /** Days for which ZET gives an interval and no times. */
+  const vague = (day: number) =>
+    shift === 0 &&
+    suspensionsOf(broj).some(
+      (s) => s.notice?.interval !== undefined && covers(s, day)
     )
   const first = FIRST + shift
   const last = LAST + shift
@@ -144,11 +151,13 @@ function reference(perDay: Array<Array<number>>, broj: string, shift: number) {
     const suspension = cancelled(day)
     return suspension
       ? suspension.partial !== undefined
-      : day < first || day > last
+      : day < first || day > last || vague(day)
   }
   const all = perDay
     .flatMap((minutes, i) =>
-      cancelled(first + i) ? [] : minutes.map((m) => leaves(first + i, m))
+      cancelled(first + i) || vague(first + i)
+        ? []
+        : minutes.map((m) => leaves(first + i, m))
     )
     .toSorted((a, b) => a.from - b.from || b.to - a.to)
   // Past the last day only a suspension keeps the answer known.
@@ -161,11 +170,14 @@ function reference(perDay: Array<Array<number>>, broj: string, shift: number) {
     const stop = stops.find((d) => d >= day) ?? Number.POSITIVE_INFINITY
     const next = all.find((d) => d.day > day)?.day
     const near = all.filter(
-      (d) => d.day < stop && (d.day === day || d.day === next)
+      (d) =>
+        // What is left of the night before an interval still holds.
+        (d.day < stop || (d.day === stop && vague(stop))) &&
+        (d.day === day || d.day === next)
     )
     return (instant: number): Answer | object => {
       const wall = (instant - startOf(day)) / MINUTE
-      if ((wall < 240 && unknown(day - 1)) || stop === day) {
+      if ((wall < 240 && unknown(day - 1)) || (stop === day && !vague(day))) {
         return { kind: "unknown", why: "timetable" }
       }
       const ahead = near.filter(

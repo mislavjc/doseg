@@ -6,7 +6,7 @@ import type { KeyboardEvent, MouseEvent, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 import type { LineStop } from "@/lib/generated/LineStop"
-import { noticeOn, passesBy, suspensionOn } from "@/lib/suspensions"
+import { noticeOn, passesBy, suspensionOn } from "@/lib/suspension-rules"
 
 import { currentNow, nextDepartures, serviceDateAt } from "./departures"
 import { useMyStop } from "./my-stop"
@@ -52,6 +52,13 @@ function Departures({ boarding }: { boarding: number }) {
       return (
         <p className="font-heros text-body text-ink-muted">
           privremeno ne staje ovdje
+        </p>
+      )
+    }
+    if (notice.notice?.interval !== undefined) {
+      return (
+        <p className="font-heros text-body text-ink-muted">
+          {notice.notice.interval}
         </p>
       )
     }

@@ -1,4 +1,5 @@
-import type { Change, ChangeList, Effect } from "./changes"
+import type { Change, ChangeList } from "./changes"
+import type { Suspension } from "./suspension-rules"
 import list from "./suspensions.json"
 
 export type { ShortTimetable } from "./changes"
@@ -20,14 +21,6 @@ export type { ShortTimetable } from "./changes"
  * Nothing here is generated, so timetable refreshes neither read nor rewrite it.
  */
 export const { checked: CHECKED, changes: CHANGES }: ChangeList = list
-
-/** What a change does to one line that the feed does not say. With neither
- *  `partial` nor `notice` the line does not run. */
-export interface Suspension extends Effect {
-  broj: string
-  first: string
-  last: string | null
-}
 
 function suspensionsIn(changes: Array<Change>): Array<Suspension> {
   return changes.flatMap(({ first, last, lines }) =>
@@ -53,53 +46,10 @@ export function suspensionsOf(broj: string): Array<Suspension> {
   return SUSPENSIONS.filter((s) => s.broj === broj)
 }
 
-/** How a line runs on a date, as the data-service attribute that hides the
- *  ordinary copy: see app/linije/ordinary-copy.tsx. */
-export function serviceOn(
-  suspensions: ReadonlyArray<Suspension>,
-  date: string
-): "ordinary" | "suspended" | "shortened" {
-  const suspension = suspensionOn(suspensions, date)
-  return suspension
-    ? suspension.partial
-      ? "shortened"
-      : "suspended"
-    : "ordinary"
-}
-
-/** The suspension in force on a service date, if any and if the date is known. */
-export function suspensionOn(
-  suspensions: ReadonlyArray<Suspension>,
-  date: string | null
-): Suspension | undefined {
-  return date === null
-    ? undefined
-    : suspensions.find((s) => !s.notice && inForce(s, date))
-}
-
-const inForce = ({ first, last }: Suspension, date: string) =>
-  first <= date && (last === null || date <= last)
-
-/** What ZET says about a line that still runs its timetable on a date. */
-export function noticeOn(
-  suspensions: ReadonlyArray<Suspension>,
-  date: string | null
-): Suspension | undefined {
-  return date === null
-    ? undefined
-    : suspensions.find((s) => s.notice && inForce(s, date))
-}
-
-/** Whether the line skips `stop` in the direction whose last stop is `end`;
- *  without `end`, whether it skips it both ways. */
-export function passesBy(
-  { partial, notice }: Suspension,
-  stop: string,
-  end?: string
-): boolean {
-  return (
-    (partial ?? notice)?.unserved.some(
-      (u) => u.stop === stop && (u.toward === undefined || u.toward === end)
-    ) === true
-  )
+/** For lists drawn in the browser, which cannot read this file without taking
+ *  the whole list along: when the line does not run, or not all of it. Nothing
+ *  for most lines. */
+export function listedSuspensions(broj: string): Array<Suspension> | undefined {
+  const suspensions = suspensionsOf(broj).filter((s) => !s.notice)
+  return suspensions.length > 0 ? suspensions : undefined
 }

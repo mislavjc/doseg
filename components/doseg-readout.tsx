@@ -4,6 +4,7 @@ import { LineBadge } from "@/app/statistika/editorial/blocks"
 import { Lollipop } from "@/app/statistika/editorial/pristup"
 import type { NearbyLine, NearbyStop } from "@/lib/doseg-at"
 import type { NearestBajs } from "@/lib/okolina"
+import { suspensionsOf } from "@/lib/suspensions"
 import { cn } from "@/lib/utils"
 
 /**
@@ -161,7 +162,7 @@ export function LineTable({
           </span>
           <span className="h-3 min-w-3 flex-1 border-b border-dotted border-hairline-strong" />
           <span className="max-w-3/5 shrink-0 text-right font-mono text-label text-ink">
-            <UnlessSuspended broj={l.broj}>
+            <UnlessSuspended suspensions={suspensionsOf(l.broj)}>
               {i === 0
                 ? `svakih ~${Math.round(l.peakMin)} min u špici`
                 : `~${Math.round(l.peakMin)} min`}

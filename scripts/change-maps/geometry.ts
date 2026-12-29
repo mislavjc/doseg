@@ -12,6 +12,7 @@ export interface Frame {
   /** Metres per CSS pixel. */
   mpp: number
   xy: (p: LonLat) => XY
+  lonLat: (p: XY) => LonLat
 }
 
 const LAT = 45.8
@@ -52,6 +53,14 @@ export function fitFrame(
       (mercatorX(lon) * M_PER_WORLD - (x0 + x1) / 2) / mpp + cx,
       (mercatorY(lat) * M_PER_WORLD - (y0 + y1) / 2) / mpp + cy,
     ],
+    lonLat: ([x, y]) => {
+      const mx = ((x - cx) * mpp + (x0 + x1) / 2) / M_PER_WORLD
+      const my = ((y - cy) * mpp + (y0 + y1) / 2) / M_PER_WORLD
+      return [
+        mx * 360 - 180,
+        (Math.atan(Math.sinh(Math.PI * (1 - 2 * my))) * 180) / Math.PI,
+      ]
+    },
   }
 }
 

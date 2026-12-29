@@ -1,22 +1,16 @@
 {
   "id": "10246-8",
   "alt": "Karta: tramvaj 8 od Zapruđa vozi novom prugom po Sarajevskoj cesti preko stanica Ukrajinska i Murati do Hrelića, na stanici Kamenarka.",
-  "fit": ["Most mladosti", "Kamenarka"],
+  "fit": [
+    "Zapruđe",
+    "Kamenarka"
+  ],
   "phone": {
-    "h": 440,
+    "h": 480,
     "pad": {
-      "t": 74,
+      "t": 136,
       "r": 60,
-      "b": 52,
-      "l": 60
-    }
-  },
-  "desktop": {
-    "h": 420,
-    "pad": {
-      "t": 70,
-      "r": 60,
-      "b": 52,
+      "b": 62,
       "l": 60
     }
   },
@@ -25,26 +19,35 @@
       "kind": "same",
       "line": "8",
       "toward": "Hrelić",
-      "to": "Zapruđe"
+      "to": "Zapruđe",
+      "tag": "8",
+      "note": "za Mihaljevac",
+      "leaves": "top",
+      "side": "left"
     },
     {
       "kind": "new",
       "line": "8",
       "toward": "Hrelić",
-      "from": "Zapruđe"
+      "from": "Zapruđe",
+      "say": "{length}\nnove pruge",
+      "side": "right"
     }
   ],
   "stops": [
     {
       "name": "Kamenarka",
       "text": "Hrelić",
-      "kind": "new",
-      "box": "new",
-      "side": "left"
+      "kind": "end",
+      "box": "end",
+      "side": "left",
+      "badge": "8",
+      "note": "zadnja stanica"
     },
     {
       "name": "Kamenarka",
-      "kind": "new"
+      "kind": "end",
+      "side": "right"
     },
     {
       "name": "Murati",
@@ -69,23 +72,15 @@
   ],
   "places": [
     "Travno",
-    "Sopot",
     "Jakuševec",
-    "Središće",
     "Dugave",
-    "Sloboština",
     "Bundek"
   ],
-  "streets": ["Sarajevska cesta", "Avenija Dubrovnik"],
-  "water": ["Sava"],
-  "legend": [
-    {
-      "kind": "new",
-      "text": "nova pruga"
-    },
-    {
-      "kind": "same",
-      "text": "postojeća pruga"
-    }
-  ]
+  "streets": [
+    "Sarajevska cesta"
+  ],
+  "water": [
+    "Sava"
+  ],
+  "legend": []
 }

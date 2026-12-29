@@ -1,23 +1,17 @@
 {
   "id": "9913-101",
   "alt": "Karta: autobus 101 od Britanskog trga vozi Pantovčakom i dalje novom trasom od Pantovčaka do Šestina.",
-  "fit": ["Britanski trg", "Šestine-centar"],
+  "fit": [
+    "Predsjednički dvori",
+    "Šestine-centar"
+  ],
   "phone": {
-    "h": 520,
+    "h": 440,
     "pad": {
-      "t": 44,
-      "r": 44,
-      "b": 44,
-      "l": 44
-    }
-  },
-  "desktop": {
-    "h": 520,
-    "pad": {
-      "t": 44,
-      "r": 44,
-      "b": 44,
-      "l": 44
+      "t": 70,
+      "r": 60,
+      "b": 100,
+      "l": 60
     }
   },
   "lines": [
@@ -25,21 +19,28 @@
       "kind": "same",
       "line": "101",
       "toward": "Šestine",
-      "to": "Pantovčak"
+      "to": "Pantovčak",
+      "tag": "101",
+      "note": "za Britanski trg",
+      "leaves": "bottom"
     },
     {
       "kind": "new",
       "line": "101",
       "toward": "Šestine",
-      "from": "Pantovčak"
+      "from": "Pantovčak",
+      "say": "{length}\nnove trase",
+      "side": "right"
     }
   ],
   "stops": [
     {
       "name": "Šestine-centar",
       "text": "Šestine",
-      "kind": "new",
-      "box": "new"
+      "kind": "end",
+      "box": "end",
+      "badge": "101",
+      "note": "zadnja stanica"
     },
     {
       "name": "Šestinski vijenac",
@@ -55,8 +56,7 @@
     },
     {
       "name": "Britanski trg",
-      "kind": "same",
-      "box": "plain"
+      "kind": "same"
     },
     {
       "name": "Predsjednički dvori",
@@ -65,40 +65,16 @@
     {
       "name": "Zelengaj",
       "kind": "same"
-    },
-    {
-      "name": "Goljak",
-      "kind": "same"
-    },
-    {
-      "name": "Pantovčak 82",
-      "kind": "same"
     }
   ],
   "places": [
     "Šestine",
-    "Mlinovi",
-    "Tuškanac",
-    "Zelengaj",
-    "Črnomerec",
-    "Sveti Duh",
-    "Gornji grad",
-    "Medveščak"
+    "Mlinovi"
   ],
-  "streets": ["Ilica", "Pantovčak", "Zelengaj"],
+  "streets": [
+    "Pantovčak"
+  ],
   "water": [],
-  "legend": [
-    {
-      "kind": "new",
-      "text": "novi dio trase"
-    },
-    {
-      "kind": "same",
-      "text": "ranija trasa"
-    },
-    {
-      "kind": "new-stop",
-      "text": "nova stanica"
-    }
-  ]
+  "legend": [],
+  "relief": true
 }

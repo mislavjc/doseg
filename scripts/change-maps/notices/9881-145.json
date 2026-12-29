@@ -1,30 +1,36 @@
 {
   "id": "9881-145",
   "alt": "Karta: ukinuta linija 145 vozila je od terminala Vrapčanska aleja do Oranica.",
-  "fit": ["Vrapčanska aleja", "Rob. Frangeša Mih.9", "Ratarska"],
+  "fit": [
+    "Vrapčanska aleja",
+    "Rob. Frangeša Mih.9",
+    "Ratarska"
+  ],
   "phone": {
-    "h": 420,
+    "h": 460,
     "pad": {
-      "t": 44,
+      "t": 60,
       "r": 50,
-      "b": 60,
+      "b": 70,
       "l": 30
     }
   },
   "desktop": {
-    "h": 420,
+    "h": 460,
     "pad": {
-      "t": 44,
-      "r": 44,
-      "b": 44,
-      "l": 44
+      "t": 60,
+      "r": 30,
+      "b": 70,
+      "l": 30
     }
   },
   "lines": [
     {
       "kind": "closed",
       "line": "geom/9881-145",
-      "toward": "old"
+      "toward": "old",
+      "say": "više ne vozi",
+      "side": "left"
     }
   ],
   "stops": [
@@ -33,7 +39,10 @@
       "kind": "closed",
       "box": "plain",
       "at": {
-        "phone": [52, 28]
+        "phone": [
+          46,
+          -26
+        ]
       }
     },
     {
@@ -41,7 +50,10 @@
       "kind": "closed",
       "box": "plain",
       "at": {
-        "phone": [2, -29]
+        "phone": [
+          12,
+          -27
+        ]
       }
     },
     {
@@ -57,8 +69,14 @@
       "text": "R. Frangeša Mih. 9",
       "kind": "closed",
       "at": {
-        "phone": [-6, 27],
-        "desktop": [0, 28]
+        "phone": [
+          -10,
+          33
+        ],
+        "desktop": [
+          0,
+          33
+        ]
       }
     },
     {
@@ -68,24 +86,12 @@
     }
   ],
   "places": [
-    "Vrapče",
-    "Oranice",
-    "Kustošija",
     "Malešnica",
-    "Jankomir",
-    "Prečko",
-    "Voltino"
+    "Oranice"
   ],
-  "streets": ["Ilica", "Zagrebačka cesta", "Aleja Bologne"],
+  "streets": [
+    "Ilica"
+  ],
   "water": [],
-  "legend": [
-    {
-      "kind": "closed",
-      "text": "ukinuta trasa"
-    },
-    {
-      "kind": "closed-stop",
-      "text": "stanica ukinute linije"
-    }
-  ]
+  "legend": []
 }

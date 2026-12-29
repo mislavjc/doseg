@@ -29,8 +29,7 @@ const archived = Object.entries(index).flatMap(([id, lines]) =>
 function cut({ w, h, labels }: MapFrame, column: number): Array<string> {
   const [left, right] = [(w - column) / 2, (w + column) / 2]
   return labels.flatMap((l) => {
-    const boxed = /^(?:box|tag)/u.test(l.kind)
-    const [x, y] = boxed ? [l.x + l.w / 2, l.y + l.h / 2] : [l.x, l.y]
+    const [x, y] = [l.x + l.w / 2, l.y + l.h / 2]
     const turn = ((l.angle ?? 0) * Math.PI) / 180
     const [sin, cos] = [Math.abs(Math.sin(turn)), Math.abs(Math.cos(turn))]
     const halfW = (l.w * cos + l.h * sin) / 2
@@ -52,13 +51,10 @@ describe("maps of changes", () => {
     expect(ids.filter((id) => !known.has(id))).toEqual([])
   })
 
-  it("share one look and have their images", () => {
-    expect(new Set(maps.map(({ map }) => map.look)).size).toBe(1)
-    const images = maps.flatMap(({ map: { id, look } }) =>
+  it("have their images", () => {
+    const images = maps.flatMap(({ map: { id } }) =>
       ["phone", "desktop"].flatMap((size) =>
-        ["2x.avif", "3x.avif", "2x.webp"].map(
-          (end) => `${id}-${look}-${size}@${end}`
-        )
+        ["2x.avif", "3x.avif", "2x.webp"].map((end) => `${id}-${size}@${end}`)
       )
     )
     expect(readdirSync(join(root, "public/promjene")).toSorted()).toEqual(

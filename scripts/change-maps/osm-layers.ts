@@ -29,7 +29,7 @@ const BOX = { w: 15.8, s: 45.68, e: 16.18, n: 45.9 }
 
 export type LonLat = [number, number]
 export type AreaKind = "building" | "water" | "wood" | "park" | "grass"
-export interface Area {
+interface Area {
   kind: AreaKind
   name?: string
   rings: Array<Array<LonLat>>

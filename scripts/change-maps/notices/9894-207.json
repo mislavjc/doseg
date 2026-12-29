@@ -1,74 +1,72 @@
 {
   "id": "9894-207",
   "alt": "Karta: kružna linija 207 s Kvaternikova trga sada skreće i do stanica Lašćinski Borovec, Vodosprema Lašćina i Lipovac I.",
-  "fit": ["Kvaternikov trg", "Gorice 69", "Rim 14a"],
+  "fit": [
+    "Srebrnjak",
+    "Rim 14a",
+    "Gorice 69",
+    "Bolnica Srebrnjak"
+  ],
   "phone": {
-    "h": 440,
+    "h": 480,
     "pad": {
-      "t": 44,
-      "r": 60,
-      "b": 44,
-      "l": 12
+      "t": 50,
+      "r": 90,
+      "b": 90,
+      "l": 20
     }
   },
   "desktop": {
-    "h": 440,
+    "h": 480,
     "pad": {
-      "t": 44,
-      "r": 44,
-      "b": 44,
-      "l": 44
+      "t": 50,
+      "r": 70,
+      "b": 90,
+      "l": 50
     }
   },
   "lines": [
     {
       "kind": "same",
       "line": "207",
-      "toward": "Kvaternikov trg"
+      "toward": "Kvaternikov trg",
+      "tag": "207",
+      "note": "za Kvaternikov trg",
+      "leaves": "bottom"
     },
     {
       "kind": "new",
       "line": "207",
       "toward": "Kvaternikov trg",
-      "from": [15.99177, 45.83258],
-      "to": [15.99186, 45.8326]
+      "from": [
+        15.99177,
+        45.83258
+      ],
+      "to": [
+        15.99186,
+        45.8326
+      ]
     }
   ],
   "stops": [
     {
       "name": "Lašćinski Borovec",
       "kind": "new",
-      "side": "right",
-      "at": {
-        "phone": [74, -10],
-        "desktop": [74, -10]
-      }
+      "side": "right"
     },
     {
       "name": "Vodosprema Lašćina",
       "kind": "new",
-      "side": "right",
-      "at": {
-        "phone": [77, 8],
-        "desktop": [77, 8]
-      }
+      "side": "right"
     },
     {
       "name": "Lipovac I.",
       "kind": "new",
-      "side": "right",
-      "at": {
-        "phone": [49, -2],
-        "desktop": [49, -2]
-      }
+      "side": "right"
     },
     {
       "name": "Kvaternikov trg",
-      "kind": "same",
-      "box": "plain",
-      "at": {
-        "phone": [0, 28]
-      }
+      "kind": "same"
     },
     {
       "name": "Srebrnjak",
@@ -95,8 +93,12 @@
       "kind": "same"
     }
   ],
-  "places": ["Maksimir", "Bukovac", "Remete", "Lašćina", "Bijenik", "Ravnice"],
-  "streets": ["Bijenička cesta", "Srebrnjak", "Maksimirska cesta"],
+  "places": [
+    "Bukovac"
+  ],
+  "streets": [
+    "Srebrnjak"
+  ],
   "water": [],
   "legend": [
     {
@@ -106,10 +108,6 @@
     {
       "kind": "same",
       "text": "ranija trasa"
-    },
-    {
-      "kind": "new-stop",
-      "text": "nova stanica"
     }
   ]
 }

@@ -17,18 +17,21 @@ export type LabelKind =
   | "street"
   | "water"
 
-/** "plan" is the pale city plan, "negative" the same city on Zagreb blue. */
-export type Look = "plan" | "negative"
-
 export interface MapLabel {
   kind: LabelKind
   text: string
-  /** Box: top-left corner. Everything else: centre of the text. */
+  /** Top-left corner; an angle turns the label about its centre. */
   x: number
   y: number
   w: number
   h: number
   angle?: number
+  /** Which side of the text touches its stop. Centred when missing. */
+  anchor?: "start" | "end"
+  /** Line number on a plate under the name. */
+  badge?: string
+  /** Plain words beside the plate. */
+  note?: string
 }
 
 /** One frame at 1 unit = 1 CSS pixel. It is cropped to its column, never
@@ -45,11 +48,13 @@ export type LegendKind = LineKind | "closed-stop" | "new-stop"
 
 export interface ChangeMapData {
   id: string
-  look: Look
   alt: string
   phone: MapFrame
   desktop: MapFrame
+  /** Empty when the map says it all on the line. */
   legend: Array<{ kind: LegendKind; text: string }>
+  /** Shaded with Copernicus elevation data, which asks for a credit. */
+  relief?: boolean
   /** What about the drawing is not exact. */
   note?: string
 }

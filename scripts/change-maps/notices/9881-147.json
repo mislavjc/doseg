@@ -1,30 +1,27 @@
 {
   "id": "9881-147",
   "alt": "Karta: ukinuta linija 147 vozila je od terminala Vrapčanska aleja do Dolca.",
-  "fit": ["Vrapčanska aleja", "Dolec", "Čileanska"],
+  "fit": [
+    "Vrapčanska aleja",
+    "Dolec",
+    "Čileanska"
+  ],
   "phone": {
-    "h": 280,
+    "h": 300,
     "pad": {
-      "t": 44,
+      "t": 60,
       "r": 16,
-      "b": 44,
+      "b": 60,
       "l": 16
-    }
-  },
-  "desktop": {
-    "h": 340,
-    "pad": {
-      "t": 44,
-      "r": 44,
-      "b": 44,
-      "l": 44
     }
   },
   "lines": [
     {
       "kind": "closed",
       "line": "geom/9881-147",
-      "toward": "old"
+      "toward": "old",
+      "say": "više ne vozi",
+      "side": "left"
     }
   ],
   "stops": [
@@ -40,7 +37,10 @@
       "box": "plain",
       "side": "below",
       "at": {
-        "phone": [22, 30]
+        "phone": [
+          14,
+          24
+        ]
       }
     },
     {
@@ -50,10 +50,7 @@
     },
     {
       "name": "Dudovec",
-      "kind": "closed",
-      "at": {
-        "phone": [26, -17]
-      }
+      "kind": "closed"
     },
     {
       "name": "Bolnička-Gospodska",
@@ -77,24 +74,12 @@
     }
   ],
   "places": [
-    "Vrapče",
     "Gajnice",
-    "Perjavica",
-    "Malešnica",
-    "Dolec",
-    "Podsused",
-    "Gornje Vrapče"
+    "Malešnica"
   ],
-  "streets": ["Bolnička cesta", "Ilica", "Aleja Bologne", "Samoborska cesta"],
+  "streets": [
+    "Samoborska cesta"
+  ],
   "water": [],
-  "legend": [
-    {
-      "kind": "closed",
-      "text": "ukinuta trasa"
-    },
-    {
-      "kind": "closed-stop",
-      "text": "stanica ukinute linije"
-    }
-  ]
+  "legend": []
 }

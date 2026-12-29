@@ -13,12 +13,21 @@ import { walkStreets } from "./streets"
 
 type Where = string | LonLat
 export type FrameSize = "phone" | "desktop"
+interface FrameSpec {
+  h: number
+  pad: Pad
+  /** Metres per pixel the frame may not go below. */
+  min?: number
+}
 export interface Notice {
   id: string
   alt: string
   fit: Array<Where>
-  phone: { h: number; pad: Pad }
-  desktop: { h: number; pad: Pad }
+  /** Slopes and 10 m contours, where the hill is part of the story. */
+  relief?: boolean
+  phone: FrameSpec
+  /** The phone's when missing. */
+  desktop?: FrameSpec
   points?: Record<
     string,
     LonLat | { streets: [string, string] } | { street: string; nearest: LonLat }
@@ -39,9 +48,13 @@ export interface Notice {
     from?: Where
     to?: Where
     detour?: string
-    /** Line numbers in a small box beside the line. */
+    /** Line numbers on a plate beside the line. */
     tag?: string
-    /** Plain words beside the line, such as "ne vozi". */
+    /** Words after the number, such as "za Lukšić". */
+    note?: string
+    /** Put the number where the line leaves the picture. */
+    leaves?: "top" | "bottom"
+    /** Words beside the line. {length} becomes "570 m" or "1,7 km". */
     say?: string
     side?: Side
   }>
@@ -51,6 +64,9 @@ export interface Notice {
     kind: StopKind
     box?: "new" | "end" | "plain"
     side?: Side
+    /** Line number and words under the name of an end stop. */
+    badge?: string
+    note?: string
     /** Label centre in pixels from the stop, where no side is free. */
     at?: Partial<Record<FrameSize, XY>>
     /** Draw the dot only, everywhere or in one size. */
@@ -117,6 +133,45 @@ export function resolver(n: Notice, layers: Layers): Resolve {
   }
 }
 
+export const lengthOf = (pts: Array<LonLat>) =>
+  pts.slice(1).reduce((sum, p, i) => sum + metres(pts[i], p), 0)
+
+export const inWords = (m: number) =>
+  m < 1000
+    ? `${Math.round(m / 10) * 10} m`
+    : `${(m / 1000).toFixed(1).replace(".", ",")} km`
+
+/** Where a-b crosses c-d, if it does. */
+function crossing(a: LonLat, b: LonLat, c: LonLat, d: LonLat): LonLat | null {
+  const [rx, ry] = [b[0] - a[0], b[1] - a[1]]
+  const [sx, sy] = [d[0] - c[0], d[1] - c[1]]
+  const det = rx * sy - ry * sx
+  const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / det
+  const u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / det
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1
+    ? [a[0] + rx * t, a[1] + ry * t]
+    : null
+}
+
+/**
+ * A street met on the far carriageway starts a few metres past the bus line.
+ * Start it where it crosses that line instead.
+ */
+function cutAt(path: Array<LonLat>, regular: Array<LonLat>): Array<LonLat> {
+  for (let i = 0; i < path.length - 1; i++) {
+    if (lengthOf(path.slice(0, i + 1)) > 40) {
+      break
+    }
+    for (let j = 0; j < regular.length - 1; j++) {
+      const at = crossing(path[i], path[i + 1], regular[j], regular[j + 1])
+      if (at) {
+        return [at, ...path.slice(i + 1)]
+      }
+    }
+  }
+  return path
+}
+
 type NoticeLine = Notice["lines"][number]
 
 function pathOf(
@@ -130,7 +185,9 @@ function pathOf(
     if (!d) {
       throw new Error(`${n.id}: no detour "${l.detour}"`)
     }
-    return walkStreets(layers, d.streets, d.leaves, d.rejoins)
+    const path = walkStreets(layers, d.streets, d.leaves, d.rejoins)
+    const { shape } = direction(d.regular.line, d.regular.toward)
+    return cutAt(cutAt(path, shape).toReversed(), shape).toReversed()
   }
   const { shape, stops } = direction(l.line ?? "", l.toward ?? "")
   const from = l.from === undefined ? 0 : locate(shape, at(l.from)).at

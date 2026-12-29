@@ -2,7 +2,7 @@
 import type { XY } from "./geometry"
 import type { LabelKind, MapLabel } from "../../app/promjene/map-types"
 
-interface Rect {
+export interface Rect {
   x: number
   y: number
   w: number
@@ -10,16 +10,39 @@ interface Rect {
 }
 export type Side = "right" | "left" | "above" | "below"
 
-/** Geist Mono 12 advances 7.2 px; Heros Bold 16 averages 8.9 px a letter. */
-function labelSize(kind: LabelKind, text: string) {
+export interface Extra {
+  badge?: string
+  note?: string
+}
+
+/** Width of a number plate: Geist Mono 12 advances 7.2 px. */
+const plate = (text: string) => Math.round(text.length * 7.2 + 10)
+
+/** Average advance of TeX Gyre Heros in Croatian names, per size and weight. */
+const ADVANCE: Partial<Record<LabelKind, number>> = {
+  "box-new": 8.9,
+  "box-end": 8.9,
+  "box-plain": 8.9,
+  say: 8.7,
+  place: 8.8,
+  "stop-new": 6.8,
+  "stop-closed": 6.8,
+}
+
+function labelSize(kind: LabelKind, text: string, extra: Extra = {}) {
   const rows = text.split("\n")
   const letters = Math.max(...rows.map((r) => r.length))
-  if (kind.startsWith("box")) {
-    return { w: Math.round(letters * 8.7 + 18), h: 28 }
+  const second =
+    (extra.badge ? plate(extra.badge) : 0) +
+    (extra.note ? extra.note.length * 6 + 6 : 0)
+  if (kind.startsWith("tag")) {
+    return { w: Math.round(plate(text) + second), h: 20 }
   }
-  return kind.startsWith("tag")
-    ? { w: Math.round(letters * 7.2 + 14), h: 20 }
-    : { w: Math.round(letters * 7.2 + 2), h: rows.length * 16 }
+  const w = Math.round(letters * (ADVANCE[kind] ?? 6.2) + 2)
+  if (kind.startsWith("box")) {
+    return { w: Math.max(w, second), h: second > 0 ? 44 : 22 }
+  }
+  return { w, h: rows.length * (kind === "say" ? 20 : 16) }
 }
 
 const tenth = (v: number) => Math.round(v * 10) / 10
@@ -40,14 +63,24 @@ export class LabelBoard {
   ) {}
 
   /** A hand-set spot: the label's centre, in pixels from the stop. */
-  fixed(kind: LabelKind, text: string, [x, y]: XY, [dx, dy]: XY) {
-    const { w, h } = labelSize(kind, text)
+  fixed(
+    kind: LabelKind,
+    text: string,
+    [x, y]: XY,
+    [dx, dy]: XY,
+    extra: Extra = {}
+  ) {
+    const { w, h } = labelSize(kind, text, extra)
     const r = { x: x + dx - w / 2, y: y + dy - h / 2, w, h }
-    const box = kind.startsWith("box")
-    this.keep(
-      { kind, text, w, h, x: box ? r.x : x + dx, y: box ? r.y : y + dy },
-      r
-    )
+    this.keep({ kind, text, ...extra, ...this.anchored(r, x) }, r)
+  }
+
+  /** Text starts or ends exactly at the side that faces its stop. */
+  private anchored(r: Rect, x: number) {
+    if (r.x >= x) {
+      return { ...r, anchor: "start" as const }
+    }
+    return r.x + r.w <= x ? { ...r, anchor: "end" as const } : r
   }
 
   private cost(r: Rect, gap: number, clear: number) {
@@ -82,12 +115,22 @@ export class LabelBoard {
   }
 
   /** Beside a stop. Returns false when only a colliding place was left. */
-  stop(kind: LabelKind, text: string, [x, y]: XY, side?: Side, must = true) {
-    const { w, h } = labelSize(kind, text)
-    const g = kind.startsWith("box") ? 13 : 11
+  stop(
+    kind: LabelKind,
+    text: string,
+    [x, y]: XY,
+    side?: Side,
+    must = true,
+    extra: Extra = {}
+  ) {
+    const { w, h } = labelSize(kind, text, extra)
+    const box = kind.startsWith("box")
+    const g = box ? 15 : 12
+    // A name with a plate under it keeps the name level with its stop.
+    const level = y - (box ? 11 : h / 2)
     const at: Array<[Side, number, number]> = [
-      ["right", x + g, y - h / 2],
-      ["left", x - g - w, y - h / 2],
+      ["right", x + g, level],
+      ["left", x - g - w, level],
       ["right", x + g - 2, y - h - 1],
       ["right", x + g - 2, y + 1],
       ["left", x - g + 2 - w, y - h - 1],
@@ -107,18 +150,7 @@ export class LabelBoard {
       return false
     }
     const { r } = best
-    const box = kind.startsWith("box")
-    this.keep(
-      {
-        kind,
-        text,
-        w,
-        h,
-        x: box ? r.x : r.x + w / 2,
-        y: box ? r.y : r.y + h / 2,
-      },
-      r
-    )
+    this.keep({ kind, text, ...extra, ...this.anchored(r, x) }, r)
     return best.c < 60 + (side ? 0 : 24)
   }
 
@@ -127,35 +159,30 @@ export class LabelBoard {
     kind: "tag" | "tag-same" | "say",
     text: string,
     route: Array<XY>,
-    side?: Side
+    side?: Side,
+    note?: string
   ) {
-    const { w, h } = labelSize("tag", text)
+    const { w, h } = labelSize(kind, text, { note })
     const spots = route.flatMap(([x, y], i) => {
       const off = Math.abs(i / route.length - 0.5) * 40
       return [10, 18, 26].flatMap((d) => [
         {
           r: { x: x + d, y: y - h / 2, w, h },
           off: off + d / 2 + (side === "left" ? 500 : 0),
+          left: false,
         },
         {
           r: { x: x - d - w, y: y - h / 2, w, h },
           off: off + d / 2 + (side === "right" ? 500 : 4),
+          left: true,
         },
       ])
     })
     const best = spots
-      .map((s) => ({ r: s.r, c: this.cost(s.r, 4, 4) + s.off }))
+      .map(({ r, off, left }) => ({ r, left, c: this.cost(r, 4, 4) + off }))
       .toSorted((a, b) => a.c - b.c)[0]
-    const box = kind !== "say"
     this.keep(
-      {
-        kind,
-        text,
-        x: best.r.x + (box ? 0 : w / 2),
-        y: best.r.y + (box ? 0 : h / 2),
-        w,
-        h,
-      },
+      { kind, text, note, ...best.r, anchor: best.left ? "end" : "start" },
       best.r
     )
   }
@@ -175,7 +202,7 @@ export class LabelBoard {
       return false
     }
     const { r } = best
-    this.keep({ kind, text, x: r.x + w / 2, y: r.y + h / 2, w, h }, r)
+    this.keep({ kind, text, ...r }, r)
     return true
   }
 
@@ -233,8 +260,8 @@ export class LabelBoard {
               l: {
                 kind,
                 text,
-                x: cx,
-                y: cy,
+                x: cx - w / 2,
+                y: cy - h / 2,
                 w,
                 h,
                 angle: Math.round(angle * 10) / 10,

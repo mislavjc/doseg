@@ -35,9 +35,13 @@ changed in ZET's stop and street names. The fields are explained in
   needs `data/osm/croatia.osm.pbf` (`scripts/setup-data.sh`), takes a minute the
   first time, and prints the names it had no room for. Look at both sizes.
   `side`, `at` and `quiet` move or hide one name.
-- `note` says under the map what about it is not exact.
-- `bun run build:change-maps --look negative` redraws every map in the other
-  look, white on Zagreb blue; `--look plan` brings the pale plan back.
+- Fit the change, not the whole line. `say` puts words beside a line, where
+  `{length}` becomes "570 m", measured on ZET's route. `leaves` names a line
+  where it leaves the picture, `badge` and `note` go under an end stop.
+- `relief` adds slopes, where the hill matters. Its elevation tile (46 MB, one
+  download) ends at 16 E; a map that crosses it stops with an error.
+- The top-level `note` says under the map what about it is not exact.
+- Commit the images and the JSON together: the city fades under each name.
 
 **End a change.** With a `last` day it ends by itself, nothing to do. When ZET
 ends an open one, set `last` to its last day. Delete the entry some time later.

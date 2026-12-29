@@ -1,42 +1,32 @@
 /**
  * Draw the maps for ZET changes.
  *
- *   bun scripts/change-maps/build.ts [--only 128-kliziste] [--look plan|negative]
+ *   bun scripts/change-maps/build.ts [--only 128-kliziste]
  *
  * In:  scripts/change-maps/notices/<id>.json   what changed, in stop and street names
  *      data/linije/<broj>.json                 ZET's route shapes and stops
  *      data/promjene/geom/<id>-<broj>.json     the same for a line that is gone
  *      data/osm/croatia.osm.pbf                the city
- * Out: public/promjene/<id>-<look>-<phone|desktop>@<2|3>x.<avif|webp>
+ * Out: public/promjene/<id>-<phone|desktop>@<2|3>x.<avif|webp>
  *      data/promjene/maps/<id>.json            lines, stops and placed labels
  *
- * `--look` redraws in the other look and removes the old images; without it a
- * map keeps the look the others have. It stops with a message when a stop,
- * street or junction is not found, so a path is never guessed.
+ * It stops with a message when a stop, street or junction is not found, so a
+ * path is never guessed. The images fade under each name, so an image and its
+ * JSON always go together.
  */
-import {
-  mkdirSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs"
+import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import sharp from "sharp"
 
-import type {
-  ChangeMapData,
-  Look,
-  StopKind,
-} from "../../app/promjene/map-types"
+import type { ChangeMapData, StopKind } from "../../app/promjene/map-types"
 import { argValue } from "../lib/args"
 import { readJson } from "../lib/json"
-import { baseSvg, PALETTES } from "./base-map"
+import { baseImage } from "./base-map"
 import { fitFrame, locate, roundedPath, simplify } from "./geometry"
 import type { Frame, XY } from "./geometry"
 import { densify, LabelBoard } from "./labels"
-import { geoLines, resolver } from "./notice"
+import { geoLines, inWords, lengthOf, resolver } from "./notice"
 import type { FrameSize, Notice } from "./notice"
 import { loadLayers } from "./osm-layers"
 import type { Layers } from "./osm-layers"
@@ -64,7 +54,7 @@ const round = (v: number) => Math.round(v * 10) / 10
 const gap = (a: XY, b: XY) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 type Stop = Notice["stops"][number] & { xy: XY }
-type Line = Notice["lines"][number] & { xy: Array<XY> }
+type Line = ReturnType<typeof geoLines>[number] & { xy: Array<XY> }
 
 /**
  * Slide a closed stop along its own closed line until it clears the stop where
@@ -105,6 +95,7 @@ const labelKind = (s: Stop) => {
   const kinds: Partial<Record<StopKind, "stop-closed" | "stop-new">> = {
     closed: "stop-closed",
     new: "stop-new",
+    end: "stop-new",
   }
   return kinds[s.kind] ?? "stop"
 }
@@ -127,19 +118,27 @@ function placeLabels(
   for (const s of first) {
     const spot = s.at?.[size]
     const text = s.text ?? s.name
+    const extra = { badge: s.badge, note: s.note }
     if (spot) {
-      board.fixed(labelKind(s), text, s.xy, spot)
-    } else if (!board.stop(labelKind(s), text, s.xy, s.side)) {
+      board.fixed(labelKind(s), text, s.xy, spot, extra)
+    } else if (!board.stop(labelKind(s), text, s.xy, s.side, true, extra)) {
       missed.push(`${s.name} (crowded)`)
     }
   }
   for (const l of lines) {
     const route = densify(l.xy, 5).filter((p) => inside(f, p))
     if (l.say !== undefined) {
-      board.tag("say", l.say, route, l.side)
+      const say = l.say.replace("{length}", inWords(lengthOf(l.pts)))
+      board.tag("say", say, route, l.side)
     }
     if (l.tag !== undefined) {
-      board.tag(l.kind === "same" ? "tag-same" : "tag", l.tag, route)
+      const edge = route.filter(
+        ([, y]) =>
+          l.leaves === undefined ||
+          (l.leaves === "top" ? y > 14 && y < 40 : y < f.h - 14 && y > f.h - 40)
+      )
+      const kind = l.kind === "same" ? "tag-same" : "tag"
+      board.tag(kind, l.tag, edge, l.side, l.note)
     }
   }
   for (const s of named.filter((x) => labelKind(x) === "stop")) {
@@ -174,10 +173,10 @@ const inside = ({ w, h }: Frame, [x, y]: XY, margin = 0) =>
 function drawFrame(n: Notice, layers: Layers, size: FrameSize) {
   const at = resolver(n, layers)
   const { w, safe } = SIZES[size]
-  const { h, pad } = n[size]
+  const { h, pad, min = 2 } = n[size] ?? n.phone
   const f = fitFrame(
     n.fit.map((p) => at(p)),
-    { w, h, safe, pad, minMpp: 3 }
+    { w, h, safe, pad, minMpp: min }
   )
   const geo = geoLines(n, layers, at)
   const lines = geo.map((l) => ({
@@ -225,8 +224,8 @@ function drawFrame(n: Notice, layers: Layers, size: FrameSize) {
   }
 }
 
-async function drawCity(svg: string, path: string, type: "avif" | "webp") {
-  const image = sharp(Buffer.from(svg), { unlimited: true })
+async function drawCity(png: Buffer, path: string, type: "avif" | "webp") {
+  const image = sharp(png)
   await (
     type === "avif"
       ? image.avif({ quality: 50, effort: 4, chromaSubsampling: "4:4:4" })
@@ -235,55 +234,42 @@ async function drawCity(svg: string, path: string, type: "avif" | "webp") {
   console.log(`  ${path} ${(statSync(path).size / 1024).toFixed(0)} KB`)
 }
 
-async function build(n: Notice, layers: Layers, look: Look) {
-  const phone = drawFrame(n, layers, "phone")
-  const desktop = drawFrame(n, layers, "desktop")
-  for (const file of readdirSync(IMAGES)) {
-    if (file.startsWith(`${n.id}-`)) {
-      rmSync(join(IMAGES, file))
-    }
+async function build(n: Notice, layers: Layers) {
+  const frames = {
+    phone: drawFrame(n, layers, "phone"),
+    desktop: drawFrame(n, layers, "desktop"),
   }
-  const images = Object.entries({ phone, desktop }).flatMap(
-    ([size, { frame }]) =>
-      FILES.map(([scale, type]) =>
-        drawCity(
-          baseSvg(layers, frame, PALETTES[look], scale),
-          join(IMAGES, `${n.id}-${look}-${size}@${scale}x.${type}`),
-          type
-        )
+  const images = Object.entries(frames).flatMap(([size, { frame, map }]) =>
+    FILES.map(async ([scale, type]) => {
+      const relief = n.relief ?? false
+      const png = await baseImage(layers, frame, scale, map.labels, relief)
+      await drawCity(
+        png,
+        join(IMAGES, `${n.id}-${size}@${scale}x.${type}`),
+        type
       )
+    })
   )
   await Promise.all(images)
   const data: ChangeMapData = {
     id: n.id,
-    look,
     alt: n.alt,
-    phone: phone.map,
-    desktop: desktop.map,
+    phone: frames.phone.map,
+    desktop: frames.desktop.map,
     legend: n.legend,
+    relief: n.relief,
     note: n.note,
   }
   writeFileSync(join(DATA, `${n.id}.json`), JSON.stringify(data))
 }
 
-/** The look asked for, else the one the maps have now. */
-function lookToDraw(): Look {
-  const asked = argValue("--look")
-  if (asked !== undefined && asked !== "plan" && asked !== "negative") {
-    throw new Error(`--look is plan or negative, not ${asked}`)
-  }
-  const [drawn] = readdirSync(DATA)
-  return asked ?? readJson<ChangeMapData>(join(DATA, drawn)).look
-}
-
 mkdirSync(IMAGES, { recursive: true })
 const only = argValue("--only")
-const look = lookToDraw()
 const layers = await loadLayers()
 const notices = readdirSync(NOTICES)
   .map((file) => readJson<Notice>(join(NOTICES, file)))
   .filter(({ id }) => only === undefined || id === only)
 for (const notice of notices) {
   // oxlint-disable-next-line no-await-in-loop -- one map's six images at a time is as much as sharp should hold
-  await build(notice, layers, look)
+  await build(notice, layers)
 }

@@ -96,6 +96,9 @@ export const test = base.extend<{ problems: PageProblems }>({
       }
       await routeThroughFixtures(page, new URL(baseURL).origin)
       await use(problems)
+      // Closing the page drops its routes, and a request it makes in that moment
+      // would reach the server.
+      await page.context().setOffline(true)
     },
     { auto: true },
   ],

@@ -73,6 +73,43 @@ pub fn fetch_and_build_graph(otp_url: &str, service_date: Option<&str>) -> Trans
     build_graph(&raw_patterns)
 }
 
+const DAY_SECONDS: i64 = 86_400;
+
+/// The transit graph of a calendar day, or None when nothing runs on it.
+/// `dates` are the day before, the day and the day after. ZET keeps the trips
+/// after midnight (24:00 to 29:59) under the day before, and a late trip can
+/// change to the first departures of the next one. Times count from the day's
+/// midnight: below 0 the evening before, from 86400 on the day after.
+#[allow(dead_code)]
+pub fn fetch_calendar_day_graph(otp_url: &str, dates: [&str; 3]) -> Option<TransitGraphJson> {
+    let [before, day, after] = dates.map(|date| fetch_patterns_for_date(otp_url, date));
+    let any_trip = day.iter().any(|p| !p.trips.is_empty());
+    any_trip.then(|| build_graph(&join_days(before, day, after)))
+}
+
+fn join_days(
+    before: Vec<RawPattern>,
+    mut day: Vec<RawPattern>,
+    after: Vec<RawPattern>,
+) -> Vec<RawPattern> {
+    for (patterns, shift) in [(before, -DAY_SECONDS), (after, DAY_SECONDS)] {
+        // OTP lists every pattern on every date, in the same order.
+        assert_eq!(patterns.len(), day.len(), "OTP patterns changed");
+        for (pattern, other) in day.iter_mut().zip(patterns) {
+            assert_eq!(pattern.stops.len(), other.stops.len());
+            for mut trip in other.trips {
+                for time in trip.stoptimes.iter_mut().flatten() {
+                    *time += shift;
+                }
+                if trip.stoptimes.iter().flatten().any(|&time| time >= 0) {
+                    pattern.trips.push(trip);
+                }
+            }
+        }
+    }
+    day
+}
+
 pub fn is_hrelic_tram(number: &str, name: &str) -> bool {
     number == "35" && name.contains("Hrelić")
 }
@@ -645,5 +682,33 @@ mod tests {
         assert_eq!(pattern.mode, "TRAM");
         assert_eq!(pattern.departures, [85_200.0, 85_200.0, 90_000.0]);
         assert_eq!(pattern.trip_ids, ["first", "second", "late"]);
+    }
+
+    #[test]
+    fn a_calendar_day_has_the_night_before_and_the_next_morning() {
+        let day = |trips: &[(&str, i64)]| {
+            let trips = trips
+                .iter()
+                .map(|&(id, dep)| RawTrip {
+                    gtfs_id: id.into(),
+                    stoptimes: vec![Some(dep), Some(dep + 600)],
+                })
+                .collect();
+            let stops = vec![stop("A", 45.8), stop("B", 45.81)];
+            vec![build_raw_pattern(None, None, None, None, stops, trips)]
+        };
+        let graph = build_graph(&join_days(
+            day(&[
+                ("evening", 80_000),
+                ("under way", 86_100),
+                ("night", 90_000),
+            ]),
+            day(&[("noon", 43_200)]),
+            day(&[("morning", 16_000)]),
+        ));
+        let pattern = &graph.patterns[0];
+        assert_eq!(pattern.departures, [-300.0, 3_600.0, 43_200.0, 102_400.0]);
+        assert_eq!(pattern.trip_ids, ["under way", "night", "noon", "morning"]);
+        assert_eq!(pattern.stop_offsets, [0.0, 600.0]);
     }
 }

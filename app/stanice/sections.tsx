@@ -45,9 +45,9 @@ import { ordinaryCopy } from "../linije/ordinary-copy"
  * no live "next departure" — headway only.
  */
 
-/** Class for a stop's times and intervals when its only line is one ZET has
+/** Class for a stop's times, intervals and reach when its only line is one ZET has
  *  suspended or shortened: see app/linije/ordinary-copy.ts. */
-function serviceCopy(data: StopPageData): string | undefined {
+export function serviceCopy(data: StopPageData): string | undefined {
   const broj = onlyChangedLine(data)
   return broj ? ordinaryCopy("runs", suspensionsOf(broj)) : undefined
 }

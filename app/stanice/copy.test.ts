@@ -14,6 +14,7 @@ import {
   stopDescription,
   stopTitle,
 } from "./copy"
+import { serviceCopy } from "./sections"
 
 // ---------------------------------------------------------------------------
 // lineHeadway()
@@ -217,6 +218,16 @@ describe("stopDescription()", () => {
     const [{ broj }] = SUSPENSIONS
     expect(on("109")).toMatch(/radnim danom od/u)
     expect(on(broj)).not.toMatch(/svakih|od \d/u)
+  })
+})
+
+describe("serviceCopy()", () => {
+  it("hides times and reach by date where the only line is a changed one", () => {
+    const stop = loadStopData("arena-centar-novi-zagreb-zapad")!
+    const only = (broj: string) =>
+      serviceCopy({ ...stop, lines: [{ ...stop.lines[0], broj }] })
+    expect(only(SUSPENSIONS[0].broj)).toMatch(/service=suspended.*hidden/u)
+    expect(only("109")).toBeUndefined()
   })
 })
 

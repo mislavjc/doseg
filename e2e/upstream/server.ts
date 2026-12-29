@@ -29,7 +29,9 @@ const UNAVAILABLE = new Set(["overpass-api.de", "overpass.kumi.systems"])
 
 type Recorded = { key: string; status: number; contentType: string | null }
 
-const misses = new Set<string>()
+/** What fails the run in global teardown: requests with no recording, and
+ * rendering errors the Next server logged (see preload.ts). */
+const problems = new Set<string>()
 /** Keys recorded in this run: a request seen twice replays the first answer,
  * so every page in one recording run sees the same data. */
 const recorded = new Set<string>()
@@ -143,12 +145,15 @@ function replay(paths: ReturnType<typeof fixturePaths>) {
 
 async function handle(req: IncomingMessage, res: ServerResponse) {
   const path = req.url ?? "/"
-  if (path === "/__misses") {
+  if (path === "/__problems") {
     if (req.method === "DELETE") {
-      misses.clear()
+      problems.clear()
+    }
+    if (req.method === "POST") {
+      problems.add((await readBody(req)).toString())
     }
     res.writeHead(200, { "content-type": "application/json" })
-    res.end(JSON.stringify([...misses]))
+    res.end(JSON.stringify([...problems]))
     return
   }
   const target = resolveTarget(path)
@@ -183,7 +188,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return
   }
   if (!hit) {
-    misses.add(key)
+    problems.add(`Not recorded: ${key}`)
     res.writeHead(504, { "content-type": "text/plain" })
     res.end(`no e2e fixture for ${key}`)
     return

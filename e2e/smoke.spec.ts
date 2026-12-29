@@ -22,6 +22,7 @@ const PAGES = [
   "/promjene",
   "/bajs",
   "/karta-tramvaja",
+  "/adresa/ilica-5",
   "/o-projektu",
 ]
 

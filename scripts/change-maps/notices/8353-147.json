@@ -1,0 +1,96 @@
+{
+  "id": "8353-147",
+  "alt": "Karta: nova linija 147 od terminala Vrapčanska aleja do Dolca.",
+  "fit": ["Vrapčanska aleja", "Dolec", "Čileanska"],
+  "phone": {
+    "h": 280,
+    "pad": {
+      "t": 44,
+      "r": 16,
+      "b": 44,
+      "l": 16
+    }
+  },
+  "desktop": {
+    "h": 340,
+    "pad": {
+      "t": 44,
+      "r": 44,
+      "b": 44,
+      "l": 44
+    }
+  },
+  "lines": [
+    {
+      "kind": "runs",
+      "line": "geom/9881-147",
+      "toward": "old"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Vrapčanska aleja",
+      "kind": "runs",
+      "box": "plain",
+      "side": "left"
+    },
+    {
+      "name": "Dolec",
+      "kind": "runs",
+      "box": "new",
+      "side": "below",
+      "at": {
+        "phone": [22, 30]
+      }
+    },
+    {
+      "name": "Bolnica Vrapče",
+      "kind": "runs",
+      "quiet": "phone"
+    },
+    {
+      "name": "Dudovec",
+      "kind": "runs",
+      "at": {
+        "phone": [26, -17]
+      }
+    },
+    {
+      "name": "Bolnička-Gospodska",
+      "kind": "runs",
+      "quiet": "phone"
+    },
+    {
+      "name": "Karažnik",
+      "kind": "runs",
+      "quiet": "phone"
+    },
+    {
+      "name": "Čileanska",
+      "kind": "runs",
+      "side": "above"
+    },
+    {
+      "name": "Stare Gajnice",
+      "kind": "runs",
+      "quiet": "phone"
+    }
+  ],
+  "places": [
+    "Vrapče",
+    "Gajnice",
+    "Perjavica",
+    "Malešnica",
+    "Dolec",
+    "Podsused",
+    "Gornje Vrapče"
+  ],
+  "streets": ["Bolnička cesta", "Ilica", "Aleja Bologne", "Samoborska cesta"],
+  "water": [],
+  "legend": [
+    {
+      "kind": "runs",
+      "text": "nova linija"
+    }
+  ]
+}

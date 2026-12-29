@@ -41,6 +41,10 @@ The Central icon package's preinstall license check wants
 - Regenerate both when the GTFS feed rolls (feed window is visible in
   `data/linije/index.json`), then commit the outputs — prod gets data and
   images via git → Docker, no upload step.
+- **Maps of ZET's changes** (`/promjene`, line pages) come from
+  `bun run build:change-maps`: one notice file each in
+  `scripts/change-maps/notices/`, the same OSM file as the heroes, images in
+  `public/promjene/`. How to add one: `docs/changes-list.md`.
 - **POI popup photos** come from `bun run build:poi-photos` — Overpass
   (POIs with a `wikidata` tag) → Wikidata P18 → Commons thumb URL + credit,
   written to `data/poi-photos.json` (keyed by OSM id, joined at runtime in

@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { parseJson } from "@/lib/json"
 
-import type { ChangeMapData } from "./lib"
+import type { ChangeMapData } from "./map-types"
 
 /** The map of a change in the list, if somebody drew one:
  *  data/promjene/maps/<id>.json. */

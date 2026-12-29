@@ -1,0 +1,128 @@
+{
+  "id": "8266-284",
+  "alt": "Karta: linija 284 iz Sesveta u pojedinim polascima vozi i dalje od Ivanje Reke do Dumovca.",
+  "fit": [
+    "Dumovec okretište",
+    "Ivanja Reka-okret.",
+    "Sesvete-izlaz",
+    "Ljudevita Posavskog"
+  ],
+  "phone": {
+    "h": 420,
+    "pad": {
+      "t": 44,
+      "r": 16,
+      "b": 44,
+      "l": 16
+    }
+  },
+  "desktop": {
+    "h": 420,
+    "pad": {
+      "t": 44,
+      "r": 44,
+      "b": 44,
+      "l": 44
+    }
+  },
+  "lines": [
+    {
+      "kind": "same",
+      "line": "284",
+      "toward": "Sesvete"
+    },
+    {
+      "kind": "new",
+      "line": "276",
+      "toward": "Dumovec",
+      "from": "Ivanja Reka-okret."
+    },
+    {
+      "kind": "new",
+      "line": "277",
+      "toward": "Sesvete",
+      "to": "Jelkovečka"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Dumovec okretište",
+      "text": "Dumovec",
+      "kind": "new",
+      "box": "new",
+      "at": {
+        "phone": [-28, -30]
+      }
+    },
+    {
+      "name": "Dumovec",
+      "kind": "new",
+      "quiet": true
+    },
+    {
+      "name": "Ranci",
+      "kind": "new"
+    },
+    {
+      "name": "Ferde Kocha",
+      "kind": "new",
+      "side": "above"
+    },
+    {
+      "name": "Ivice Lovinčića",
+      "kind": "new",
+      "at": {
+        "desktop": [-20, 20]
+      },
+      "quiet": "phone"
+    },
+    {
+      "name": "Sel.-Puđak Kate okr.",
+      "text": "Puđak Kate",
+      "kind": "new",
+      "side": "right"
+    },
+    {
+      "name": "Ivanja Reka-okret.",
+      "text": "Ivanja Reka",
+      "kind": "same",
+      "box": "plain",
+      "side": "left",
+      "at": {
+        "phone": [70, -32]
+      }
+    },
+    {
+      "name": "Sesvete-izlaz",
+      "text": "Sesvete",
+      "kind": "same",
+      "box": "plain"
+    },
+    {
+      "name": "Pirinova",
+      "kind": "same"
+    },
+    {
+      "name": "Ljudevita Posavskog",
+      "kind": "same"
+    }
+  ],
+  "places": ["Sesvetska Selnica", "Hrušćica", "Jelkovec", "Brestje", "Cerje"],
+  "streets": ["Savska cesta", "Zagrebačka cesta", "Slavonska avenija"],
+  "water": ["Sava"],
+  "legend": [
+    {
+      "kind": "new",
+      "text": "novi dio trase"
+    },
+    {
+      "kind": "same",
+      "text": "ranija trasa"
+    },
+    {
+      "kind": "new-stop",
+      "text": "nova stanica"
+    }
+  ],
+  "note": "Novi dio nacrtan je po trasama linija 276 i 277, koje voze istim stanicama."
+}

@@ -97,7 +97,7 @@ Each file below keeps a capped number of colour literals in TS/TSX; the cap can 
 | `app/statistika/bajs-station-map.tsx` | the same out-of-reach grey as `/karta`, in MapLibre paint |
 | `app/kvartovi/sections.tsx` | the two comparison-series blues in the kvart bars |
 | `app/api/og/home-card.tsx` | the counter-row separator dot from the Paper OG frame |
-| `app/promjene/*` | legacy: the diff map's own greys and shadows predate the tokens. Frozen; moving them onto `ink-faint`/`hairline` is a visible restyle of `/promjene`, so it ships with its own baselines |
+| `app/promjene/lib.ts`, `app/promjene/timeline.tsx` | legacy: the archive's own greys predate the tokens. Frozen; moving them onto `ink-faint`/`hairline` is a visible restyle of `/promjene`, so it ships with its own baselines |
 
 ## Surfaces, corners, borders
 

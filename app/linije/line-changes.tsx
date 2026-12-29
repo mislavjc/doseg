@@ -6,7 +6,6 @@ import Link from "next/link"
 import { ChangeMap } from "@/app/promjene/change-map"
 import {
   LABEL_LINK,
-  MapLegend,
   SectionLine,
   Sentence,
   SourceLink,
@@ -14,7 +13,7 @@ import {
   Track,
   Until,
 } from "@/app/promjene/change-parts"
-import type { ChangeMapData } from "@/app/promjene/lib"
+import type { ChangeMapData } from "@/app/promjene/map-types"
 import { dayFor, dayNumber, isMajor } from "@/lib/changes"
 import type { Change, LineView, Moment } from "@/lib/changes"
 import { cn } from "@/lib/utils"
@@ -223,13 +222,9 @@ export function LineChangeMap({ broj, views, map, served }: LineChangesData) {
         className="pt-10"
         before={<SectionLine title={`linija ${broj} dok traje izmjena`} />}
       >
-        {({ change }) => (
+        {() => (
           <div className="pt-4">
-            <ChangeMap
-              map={map}
-              label={`Karta: ${change.full?.title ?? change.title}`}
-            />
-            <MapLegend map={map} temporary />
+            <ChangeMap map={map} />
           </div>
         )}
       </Dated>

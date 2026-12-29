@@ -2,8 +2,6 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Metadata } from "next"
 import { cacheLife } from "next/cache"
-import { IconFlag1 } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconFlag1"
-import { IconCircleBanSign } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCircleBanSign"
 import { Footer } from "@/app/statistika/editorial/footer"
 import { Body, EditorialShell } from "@/app/statistika/editorial/primitives"
 import { cap } from "@/app/linije/copy"
@@ -19,12 +17,7 @@ import { CHANGES, CHECKED } from "@/lib/suspensions"
 import { cn } from "@/lib/utils"
 import { ChangeMap } from "./change-map"
 import { loadChangeMap } from "./change-maps"
-import {
-  Chips,
-  LABEL_LINK,
-  MapLegend as ChangeMapLegend,
-  SectionLine,
-} from "./change-parts"
+import { Chips, LABEL_LINK, SectionLine } from "./change-parts"
 import { ChangesBoard } from "./changes-board"
 import type { BoardData } from "./changes-board"
 import { dayNumeric } from "./changes-copy"
@@ -32,15 +25,10 @@ import { Timeline } from "./timeline"
 import {
   INK,
   FAINT,
-  OLD,
-  BLUE,
-  GROUND,
   HAIR,
-  KEPT,
   num,
   hrWord,
   entryId,
-  mapOfGeom,
   isTram,
   autoHeadline,
   normCategory,
@@ -92,19 +80,13 @@ type MapsFor = (id: string) => Array<MapEntryData>
 function loadMapsFor() {
   // id → { line: stat }
   const index = parseJson<GeomIndex>(readData("geom/index.json"))
-  const geoms = new Map<string, Geom>()
-  for (const id in index) {
-    for (const line in index[id]) {
-      geoms.set(
-        `${id}-${line}`,
-        parseJson<Geom>(readData(`geom/${id}-${line}.json`))
-      )
-    }
-  }
   const mapsFor: MapsFor = (id) =>
     Object.entries(index[id] ?? {}).flatMap(([line, stat]) => {
-      const geom = geoms.get(`${id}-${line}`)
-      return geom ? [{ line, geom, stat }] : []
+      const map = loadChangeMap(`${id}-${line}`)
+      const { stopConnected = false } = parseJson<Geom>(
+        readData(`geom/${id}-${line}.json`)
+      )
+      return map ? [{ line, map, stat, approximate: stopConnected }] : []
     })
   return { index, mapsFor }
 }
@@ -259,34 +241,6 @@ function buildModel(data: Data, cand: Candidates): TimelineModel {
   return { years, counts: { total, line: total - stop, stop, maps } }
 }
 
-const lineSw = (color: string, dash?: string) => (
-  <svg width={30} height={10} aria-hidden>
-    <line
-      x1={3}
-      y1={5}
-      x2={27}
-      y2={5}
-      stroke={color}
-      strokeWidth={4}
-      strokeLinecap="round"
-      strokeDasharray={dash}
-    />
-  </svg>
-)
-
-const dotSw = (fill: string, stroke: string) => (
-  <svg width={14} height={14} aria-hidden>
-    <circle
-      cx={7}
-      cy={7}
-      r={fill === GROUND ? 4 : 4.5}
-      fill={fill}
-      stroke={stroke}
-      strokeWidth={fill === GROUND ? 2 : 1.5}
-    />
-  </svg>
-)
-
 const Strong = ({ children }: { children: React.ReactNode }) => (
   <span style={{ color: INK, fontWeight: 500 }}>{children}</span>
 )
@@ -295,12 +249,6 @@ export const ensureStatic = "navigation"
 
 const PAGE_CSS = `
         html,body{overflow-x:clip;max-width:100%}
-        .diffmap .maplibregl-ctrl-group{border-radius:0;box-shadow:0 1px 3px rgba(15,23,42,.16)}
-        .diffmap .maplibregl-ctrl-group button{border-radius:0;width:30px;height:30px}
-        .diffmap .maplibregl-ctrl-group button+button{border-top:1px solid #E5E8EC}
-        .diffmap .maplibregl-ctrl-attrib{font-family:var(--font-mono),monospace;font-size:12px;background:rgba(255,255,255,.66)}
-        .diffmap .maplibregl-ctrl-attrib.maplibregl-compact,.diffmap .maplibregl-ctrl-attrib-button{border-radius:0}
-        .diffmap .maplibregl-cooperative-gesture-screen{font-family:var(--font-mono),monospace}
         .pr-search:focus-within{border-color:var(--zg-blue);box-shadow:inset 0 0 0 1px var(--zg-blue)}
         @media (max-width:640px){.pr-intro{padding-top:30px !important}}
         @media (max-width:520px){
@@ -308,75 +256,8 @@ const PAGE_CSS = `
           .pr-meta{gap:12px !important}
           .pr-finder-row{flex-direction:column !important;align-items:flex-start !important;gap:9px !important}
           .pr-seg{padding-top:11px !important;padding-bottom:9px !important}
-          .pr-legend-grid{grid-template-columns:1fr !important;row-gap:10px !important}
         }
       `
-
-function MapLegend() {
-  const legendItems: Array<[React.ReactNode, string]> = [
-    [lineSw(BLUE), "trasa danas"],
-    [lineSw(OLD, "0.1 5.2"), "prijašnja trasa"],
-    [dotSw(BLUE, GROUND), "novo stajalište"],
-    [dotSw(GROUND, OLD), "ukinuto stajalište"],
-    [dotSw(GROUND, KEPT), "stajalište na trasi"],
-    [<IconFlag1 key="f" size={19} color={BLUE} />, "novi kraj linije"],
-    [
-      <IconCircleBanSign key="x" size={19} color={OLD} />,
-      "ukinuti kraj linije",
-    ],
-  ]
-
-  return (
-    <div
-      style={{
-        width: "100%",
-        maxWidth: 556,
-        marginTop: 4,
-        border: `1px solid ${HAIR}`,
-        boxSizing: "border-box",
-        padding: "15px 18px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
-    >
-      <span className="font-mono" style={{ fontSize: 12, color: FAINT }}>
-        kako čitati kartu
-      </span>
-      <div
-        className="pr-legend-grid"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "max-content max-content",
-          justifyContent: "start",
-          columnGap: 40,
-          rowGap: 11,
-        }}
-      >
-        {legendItems.map(([icon, label]) => (
-          <span
-            key={label}
-            style={{ display: "flex", alignItems: "center", gap: 10 }}
-          >
-            <span
-              style={{
-                display: "flex",
-                width: 26,
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              {icon}
-            </span>
-            <span className="font-mono" style={{ fontSize: 12, color: INK }}>
-              {label}
-            </span>
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 /** The page is cached for an hour, so its HTML speaks of the right day. */
 // oxlint-disable-next-line require-await, typescript/require-await -- "use cache" needs an async function
@@ -444,7 +325,6 @@ function Newest({ model }: { model: TimelineModel }) {
     return null
   }
   const { top, rows } = found
-  const map = mapOfGeom(top.maps[0].geom)
   return (
     <>
       <div className="pt-5 lg:grid lg:grid-cols-[420px_620px] lg:justify-between lg:gap-x-8">
@@ -465,8 +345,7 @@ function Newest({ model }: { model: TimelineModel }) {
           </a>
         </div>
         <div className="pt-3 lg:pt-0">
-          <ChangeMap map={map} label={`Karta prije i poslije: ${top.title}`} />
-          <ChangeMapLegend map={map} />
+          <ChangeMap map={top.maps[0].map} />
         </div>
       </div>
       <ul className="pt-3 lg:max-w-[620px]">
@@ -517,7 +396,7 @@ function Archive({ model }: { model: TimelineModel }) {
           <Strong>{cap(hrWord(maps))}</Strong> ih ima kartu prije i poslije, a
           svaki opis vodi na službenu obavijest ZET-a.
         </p>
-        <Timeline model={model} legend={<MapLegend />} />
+        <Timeline model={model} />
         <Footnote />
       </div>
     </details>

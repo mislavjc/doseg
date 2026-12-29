@@ -1,0 +1,147 @@
+{
+  "id": "128-kliziste",
+  "alt": "Karta: linija 128 vozi od Črnomerca do Trsja, 128A od Lukšića do Prevoja. Između Trsja i Prevoja autobus ne vozi, stanice Bijenik - crkva i Čičkovina su zatvorene.",
+  "fit": ["Črnomerec", "Lukšić-okretište"],
+  "phone": {
+    "h": 580,
+    "pad": {
+      "t": 34,
+      "r": 112,
+      "b": 38,
+      "l": 80
+    }
+  },
+  "desktop": {
+    "h": 580,
+    "pad": {
+      "t": 34,
+      "r": 112,
+      "b": 38,
+      "l": 80
+    }
+  },
+  "points": {
+    "Prevoj": {
+      "streets": ["Bijenik", "Prevoj"]
+    }
+  },
+  "lines": [
+    {
+      "kind": "closed",
+      "line": "128",
+      "toward": "Lukšić",
+      "from": "Trsje",
+      "to": "Prevoj",
+      "say": "ne vozi"
+    },
+    {
+      "kind": "runs",
+      "line": "128",
+      "toward": "Lukšić",
+      "to": "Trsje",
+      "tag": "128"
+    },
+    {
+      "kind": "runs",
+      "line": "128",
+      "toward": "Lukšić",
+      "from": "Prevoj",
+      "tag": "128A"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Trsje",
+      "kind": "end",
+      "box": "end",
+      "side": "left"
+    },
+    {
+      "name": "Prevoj",
+      "kind": "end",
+      "box": "end",
+      "side": "left"
+    },
+    {
+      "name": "Bijenik - crkva",
+      "text": "Bijenik-crkva",
+      "kind": "closed",
+      "side": "right"
+    },
+    {
+      "name": "Čičkovina",
+      "kind": "closed",
+      "side": "right"
+    },
+    {
+      "name": "Črnomerec",
+      "kind": "end",
+      "box": "plain"
+    },
+    {
+      "name": "Lukšić-okretište",
+      "text": "Lukšić",
+      "kind": "end",
+      "box": "plain",
+      "side": "left"
+    },
+    {
+      "name": "Bolnica Sveti Duh",
+      "kind": "runs"
+    },
+    {
+      "name": "Orahovac",
+      "kind": "runs"
+    },
+    {
+      "name": "Čukovići",
+      "kind": "runs"
+    },
+    {
+      "name": "Viktora Vide",
+      "kind": "runs"
+    },
+    {
+      "name": "Treščak",
+      "kind": "runs"
+    },
+    {
+      "name": "Selišće",
+      "kind": "runs"
+    },
+    {
+      "name": "Trpučev breg",
+      "kind": "runs"
+    },
+    {
+      "name": "Lukšić",
+      "kind": "runs",
+      "quiet": true
+    }
+  ],
+  "places": [
+    "Kustošija",
+    "Črnomerec",
+    "Mikulići",
+    "Šestine",
+    "Lukšići",
+    "Pantovčak",
+    "Sveti Duh"
+  ],
+  "streets": ["Ilica", "Sveti Duh", "Bijenik"],
+  "water": [],
+  "legend": [
+    {
+      "kind": "runs",
+      "text": "vozi"
+    },
+    {
+      "kind": "closed",
+      "text": "ne vozi"
+    },
+    {
+      "kind": "closed-stop",
+      "text": "zatvorena stanica"
+    }
+  ]
+}

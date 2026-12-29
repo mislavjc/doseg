@@ -1,0 +1,104 @@
+{
+  "id": "9913-101",
+  "alt": "Karta: autobus 101 od Britanskog trga vozi Pantovčakom i dalje novom trasom od Pantovčaka do Šestina.",
+  "fit": ["Britanski trg", "Šestine-centar"],
+  "phone": {
+    "h": 520,
+    "pad": {
+      "t": 44,
+      "r": 44,
+      "b": 44,
+      "l": 44
+    }
+  },
+  "desktop": {
+    "h": 520,
+    "pad": {
+      "t": 44,
+      "r": 44,
+      "b": 44,
+      "l": 44
+    }
+  },
+  "lines": [
+    {
+      "kind": "same",
+      "line": "101",
+      "toward": "Šestine",
+      "to": "Pantovčak"
+    },
+    {
+      "kind": "new",
+      "line": "101",
+      "toward": "Šestine",
+      "from": "Pantovčak"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Šestine-centar",
+      "text": "Šestine",
+      "kind": "new",
+      "box": "new"
+    },
+    {
+      "name": "Šestinski vijenac",
+      "kind": "new"
+    },
+    {
+      "name": "Šestinski vrh",
+      "kind": "new"
+    },
+    {
+      "name": "Pantovčak",
+      "kind": "same"
+    },
+    {
+      "name": "Britanski trg",
+      "kind": "same",
+      "box": "plain"
+    },
+    {
+      "name": "Predsjednički dvori",
+      "kind": "same"
+    },
+    {
+      "name": "Zelengaj",
+      "kind": "same"
+    },
+    {
+      "name": "Goljak",
+      "kind": "same"
+    },
+    {
+      "name": "Pantovčak 82",
+      "kind": "same"
+    }
+  ],
+  "places": [
+    "Šestine",
+    "Mlinovi",
+    "Tuškanac",
+    "Zelengaj",
+    "Črnomerec",
+    "Sveti Duh",
+    "Gornji grad",
+    "Medveščak"
+  ],
+  "streets": ["Ilica", "Pantovčak", "Zelengaj"],
+  "water": [],
+  "legend": [
+    {
+      "kind": "new",
+      "text": "novi dio trase"
+    },
+    {
+      "kind": "same",
+      "text": "ranija trasa"
+    },
+    {
+      "kind": "new-stop",
+      "text": "nova stanica"
+    }
+  ]
+}

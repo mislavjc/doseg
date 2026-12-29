@@ -37,7 +37,7 @@ import {
   shortDay,
   startName,
 } from "./changes-copy"
-import type { ChangeMapData } from "./lib"
+import type { ChangeMapData } from "./map-types"
 
 const NOTICES = "https://www.zet.hr/aktualnosti/izmjene-u-prometu/31"
 

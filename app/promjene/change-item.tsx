@@ -12,14 +12,13 @@ import {
   Chips,
   FOCUS,
   LABEL_LINK,
-  MapLegend,
   Sentence,
   SourceLink,
   Track,
   Until,
 } from "./change-parts"
 import { fullDate, longDayGen } from "./changes-copy"
-import type { ChangeMapData } from "./lib"
+import type { ChangeMapData } from "./map-types"
 
 /** Columns of a change on a wide screen: lines, sentence, time track. */
 export const COLUMNS =
@@ -107,11 +106,7 @@ function Opened({
       <div className="lg:col-span-2 lg:col-start-2">
         {map && (
           <div className="pb-3">
-            <ChangeMap
-              map={map}
-              label={`Karta: ${change.full?.title ?? change.title}`}
-            />
-            <MapLegend map={map} temporary />
+            <ChangeMap map={map} />
           </div>
         )}
         <Facts change={change} today={today} />

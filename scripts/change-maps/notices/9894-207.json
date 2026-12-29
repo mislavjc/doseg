@@ -1,0 +1,115 @@
+{
+  "id": "9894-207",
+  "alt": "Karta: kružna linija 207 s Kvaternikova trga sada skreće i do stanica Lašćinski Borovec, Vodosprema Lašćina i Lipovac I.",
+  "fit": ["Kvaternikov trg", "Gorice 69", "Rim 14a"],
+  "phone": {
+    "h": 440,
+    "pad": {
+      "t": 44,
+      "r": 60,
+      "b": 44,
+      "l": 12
+    }
+  },
+  "desktop": {
+    "h": 440,
+    "pad": {
+      "t": 44,
+      "r": 44,
+      "b": 44,
+      "l": 44
+    }
+  },
+  "lines": [
+    {
+      "kind": "same",
+      "line": "207",
+      "toward": "Kvaternikov trg"
+    },
+    {
+      "kind": "new",
+      "line": "207",
+      "toward": "Kvaternikov trg",
+      "from": [15.99177, 45.83258],
+      "to": [15.99186, 45.8326]
+    }
+  ],
+  "stops": [
+    {
+      "name": "Lašćinski Borovec",
+      "kind": "new",
+      "side": "right",
+      "at": {
+        "phone": [74, -10],
+        "desktop": [74, -10]
+      }
+    },
+    {
+      "name": "Vodosprema Lašćina",
+      "kind": "new",
+      "side": "right",
+      "at": {
+        "phone": [77, 8],
+        "desktop": [77, 8]
+      }
+    },
+    {
+      "name": "Lipovac I.",
+      "kind": "new",
+      "side": "right",
+      "at": {
+        "phone": [49, -2],
+        "desktop": [49, -2]
+      }
+    },
+    {
+      "name": "Kvaternikov trg",
+      "kind": "same",
+      "box": "plain",
+      "at": {
+        "phone": [0, 28]
+      }
+    },
+    {
+      "name": "Srebrnjak",
+      "kind": "same"
+    },
+    {
+      "name": "Gorice 69",
+      "kind": "same"
+    },
+    {
+      "name": "Rim 14a",
+      "kind": "same"
+    },
+    {
+      "name": "Rim 60",
+      "kind": "same"
+    },
+    {
+      "name": "Bolnica Srebrnjak",
+      "kind": "same"
+    },
+    {
+      "name": "Bolnica Vuk Vrhovac",
+      "kind": "same"
+    }
+  ],
+  "places": ["Maksimir", "Bukovac", "Remete", "Lašćina", "Bijenik", "Ravnice"],
+  "streets": ["Bijenička cesta", "Srebrnjak", "Maksimirska cesta"],
+  "water": [],
+  "legend": [
+    {
+      "kind": "new",
+      "text": "novi dio trase"
+    },
+    {
+      "kind": "same",
+      "text": "ranija trasa"
+    },
+    {
+      "kind": "new-stop",
+      "text": "nova stanica"
+    }
+  ]
+}

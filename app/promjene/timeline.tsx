@@ -1,7 +1,7 @@
 "use client"
 
 import { Fragment, useMemo, useState } from "react"
-import type { CSSProperties, ReactNode } from "react"
+import type { CSSProperties } from "react"
 import Link from "next/link"
 import { IconCircleBanSign } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCircleBanSign"
 import {
@@ -16,17 +16,16 @@ import {
   dateLabel,
   monthLabel,
   expandStop,
-  mapOfGeom,
   OTHER_TAG,
   TAG,
   TALLY,
 } from "./lib"
 import type {
   Stat,
-  Geom,
   Source,
   Successor,
   FeaturedItem,
+  MapEntryData,
   LineRowItem,
   StopRowItem,
   LineItem,
@@ -313,17 +312,12 @@ function StatRows({ stat, approx }: { stat: Stat; approx?: boolean }) {
 }
 
 function LineMap({
-  geom,
-  stat,
+  entry: { map, stat, approximate },
   label,
-  title,
 }: {
-  geom: Geom
-  stat: Stat
+  entry: MapEntryData
   label?: string
-  title?: string
 }) {
-  const aria = `Karta prije i poslije${title ? `: ${title}` : ""}${geom.stopConnected ? " Shematski prikaz, trasa spojena kroz stajališta." : ""}`
   return (
     <div
       style={{
@@ -349,21 +343,13 @@ function LineMap({
       <div
         style={{
           width: "100%",
-          maxWidth: 1240,
+          maxWidth: 556,
           marginTop: label ? 12 : 26,
-          overflow: "hidden",
         }}
       >
-        <ChangeMap map={mapOfGeom(geom)} label={aria} />
+        <ChangeMap map={map} />
       </div>
-      {geom.stopConnected && (
-        <div style={{ width: "100%", maxWidth: 556, paddingTop: 10 }}>
-          <span className="font-mono" style={{ fontSize: 12, color: FAINT }}>
-            trasa spojena kroz stajališta · približan prikaz, ne i stvarna trasa
-          </span>
-        </div>
-      )}
-      <StatRows stat={stat} approx={geom.stopConnected} />
+      <StatRows stat={stat} approx={approximate} />
     </div>
   )
 }
@@ -441,7 +427,7 @@ function FeaturedHeader({ f }: { f: FeaturedItem }) {
 
 /** Featured change with at least one before/after map. Discontinued lines get the
  * obituary recolor (slate eyebrow + ban glyph) and a successor cross-link. */
-function FeaturedCard({ f, legend }: { f: FeaturedItem; legend?: ReactNode }) {
+function FeaturedCard({ f }: { f: FeaturedItem }) {
   return (
     <section
       style={{
@@ -453,20 +439,13 @@ function FeaturedCard({ f, legend }: { f: FeaturedItem; legend?: ReactNode }) {
       }}
     >
       <FeaturedHeader f={f} />
-      {/* legend is a JSX element created in the Page server component and passed in;
-          give its render position a key so it doesn't trip React's list key warning. */}
-      {legend !== null && legend !== undefined && (
-        <Fragment key="legend">{legend}</Fragment>
-      )}
       {/* Label each map with its line when the announcement spans multiple lines,
           even if only one has a map (e.g. 284 mapped, 277 gated as unreliable). */}
       {f.maps.map((m) => (
         <LineMap
           key={m.line}
-          geom={m.geom}
-          stat={m.stat}
+          entry={m}
           label={f.lines.length > 1 ? `linija ${m.line}` : undefined}
-          title={f.title}
         />
       ))}
     </section>
@@ -1019,9 +998,9 @@ function Finder({
   )
 }
 
-function renderLineItem(it: LineItem, legend?: ReactNode) {
+function renderLineItem(it: LineItem) {
   if (it.kind === "featured") {
-    return <FeaturedCard key={it.id} f={it} legend={legend} />
+    return <FeaturedCard key={it.id} f={it} />
   }
   if (it.removed) {
     return <ObituaryRow key={it.id} it={it} />
@@ -1116,13 +1095,7 @@ function NoResults({
   )
 }
 
-export function Timeline({
-  model,
-  legend,
-}: {
-  model: TimelineModel
-  legend?: ReactNode
-}) {
+export function Timeline({ model }: { model: TimelineModel }) {
   const [q, setQ] = useState("")
   const [seg, setSeg] = useState<Seg>("sve")
   const nq = searchKey(q.trim())
@@ -1159,10 +1132,6 @@ export function Timeline({
     ? `${num(shown)} ${plural(shown, "rezultat", "rezultata", "rezultata")}`
     : "najnovije gore"
   const ledgerOpen = nq !== "" || seg === "stajalište"
-  // Legend renders above the first VISIBLE before/after map.
-  const legendId = sections
-    .flatMap((s) => s.lineItems)
-    .find((it) => it.kind === "featured" && it.maps.length > 0)?.id
 
   return (
     <>
@@ -1180,9 +1149,7 @@ export function Timeline({
         sections.map(({ year, lineItems, stopItems }) => (
           <Fragment key={year}>
             <YearHeader year={year} tally={tallyOf(lineItems, stopItems)} />
-            {lineItems.map((it) =>
-              renderLineItem(it, it.id === legendId ? legend : undefined)
-            )}
+            {lineItems.map((it) => renderLineItem(it))}
             {stopItems.length > 0 && (
               <StopLedger items={stopItems} forceOpen={ledgerOpen} />
             )}

@@ -1,0 +1,100 @@
+{
+  "id": "9881-147",
+  "alt": "Karta: ukinuta linija 147 vozila je od terminala Vrapčanska aleja do Dolca.",
+  "fit": ["Vrapčanska aleja", "Dolec", "Čileanska"],
+  "phone": {
+    "h": 280,
+    "pad": {
+      "t": 44,
+      "r": 16,
+      "b": 44,
+      "l": 16
+    }
+  },
+  "desktop": {
+    "h": 340,
+    "pad": {
+      "t": 44,
+      "r": 44,
+      "b": 44,
+      "l": 44
+    }
+  },
+  "lines": [
+    {
+      "kind": "closed",
+      "line": "geom/9881-147",
+      "toward": "old"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Vrapčanska aleja",
+      "kind": "closed",
+      "box": "plain",
+      "side": "left"
+    },
+    {
+      "name": "Dolec",
+      "kind": "closed",
+      "box": "plain",
+      "side": "below",
+      "at": {
+        "phone": [22, 30]
+      }
+    },
+    {
+      "name": "Bolnica Vrapče",
+      "kind": "closed",
+      "quiet": "phone"
+    },
+    {
+      "name": "Dudovec",
+      "kind": "closed",
+      "at": {
+        "phone": [26, -17]
+      }
+    },
+    {
+      "name": "Bolnička-Gospodska",
+      "kind": "closed",
+      "quiet": "phone"
+    },
+    {
+      "name": "Karažnik",
+      "kind": "closed",
+      "quiet": "phone"
+    },
+    {
+      "name": "Čileanska",
+      "kind": "closed",
+      "side": "above"
+    },
+    {
+      "name": "Stare Gajnice",
+      "kind": "closed",
+      "quiet": "phone"
+    }
+  ],
+  "places": [
+    "Vrapče",
+    "Gajnice",
+    "Perjavica",
+    "Malešnica",
+    "Dolec",
+    "Podsused",
+    "Gornje Vrapče"
+  ],
+  "streets": ["Bolnička cesta", "Ilica", "Aleja Bologne", "Samoborska cesta"],
+  "water": [],
+  "legend": [
+    {
+      "kind": "closed",
+      "text": "ukinuta trasa"
+    },
+    {
+      "kind": "closed-stop",
+      "text": "stanica ukinute linije"
+    }
+  ]
+}

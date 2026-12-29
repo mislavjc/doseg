@@ -76,9 +76,7 @@ const colourLiteralCeiling = new Map(
   Object.entries({
     "app/api/og/home-card.tsx": 1,
     "app/kvartovi/sections.tsx": 2,
-    "app/promjene/diff-map.tsx": 11,
-    "app/promjene/lib.ts": 5,
-    "app/promjene/page.tsx": 3,
+    "app/promjene/lib.ts": 4,
     "app/promjene/timeline.tsx": 1,
     "app/statistika/bajs-station-map.tsx": 1,
     "components/home/map-canvas.tsx": 4,

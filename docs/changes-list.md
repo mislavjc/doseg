@@ -21,7 +21,23 @@ the list was last checked.
   One that skips stops gets `notice`, one that runs a shorter route gets
   `partial`. Our times and directions follow these three; a line with none of
   them only gets the note. Use the stop names from `data/linije/<broj>.json`.
-- A map is optional: `data/promjene/maps/<id>.json`, the `ChangeMapData` shape.
+- A map is optional. See below.
+
+**Draw its map.** Copy a file in `scripts/change-maps/notices/`, name it after
+the change's `id` (or `<notice id>-<line>` for the archive) and say what
+changed in ZET's stop and street names. The fields are explained in
+`scripts/change-maps/notice.ts`.
+
+- A line's `kind` is `same` (as before), `runs`, `new` (also a detour) or
+  `closed`. For a detour list ZET's streets in ZET's order; the script stops if
+  two do not meet.
+- `bun run build:change-maps --only <id>` writes the data and the images. It
+  needs `data/osm/croatia.osm.pbf` (`scripts/setup-data.sh`), takes a minute the
+  first time, and prints the names it had no room for. Look at both sizes.
+  `side`, `at` and `quiet` move or hide one name.
+- `note` says under the map what about it is not exact.
+- `bun run build:change-maps --look negative` redraws every map in the other
+  look, white on Zagreb blue; `--look plan` brings the pale plan back.
 
 **End a change.** With a `last` day it ends by itself, nothing to do. When ZET
 ends an open one, set `last` to its last day. Delete the entry some time later.

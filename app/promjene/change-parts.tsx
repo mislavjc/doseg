@@ -5,7 +5,6 @@ import type { Change } from "@/lib/changes"
 import { cn } from "@/lib/utils"
 
 import { dayNumeric, startName, untilLabel } from "./changes-copy"
-import type { ChangeMapData } from "./lib"
 
 /** Pieces of a change that /promjene and line pages share. No hooks. */
 
@@ -160,54 +159,5 @@ export function SourceLink({
       {prefix}
       {host(url)}
     </a>
-  )
-}
-
-const line = (className: string) => (
-  <span aria-hidden className={cn("w-5 shrink-0", className)} />
-)
-const DOTS =
-  "h-1 bg-[radial-gradient(circle,var(--ink-muted)_1.5px,transparent_2px)] bg-size-[6px_4px]"
-
-/** What the map's marks mean. `temporary` maps show what runs meanwhile. */
-export function MapLegend({
-  map: { before, closed, added },
-  temporary = false,
-}: {
-  map: ChangeMapData
-  temporary?: boolean
-}) {
-  const ring = "size-2.5 shrink-0 rounded-full border-2"
-  const items: Array<[ReactNode, string] | false> = [
-    [line("h-1 bg-zg-blue"), temporary ? "vozi" : "trasa danas"],
-    before.length > 0 && [
-      line(DOTS),
-      temporary ? "ne vozi" : "prijašnja trasa",
-    ],
-    added.length > 0 && [
-      <span key="n" aria-hidden className="size-2.5 rounded-full bg-zg-blue" />,
-      "nova stanica",
-    ],
-    closed.length > 0 && [
-      <span key="z" aria-hidden className={cn(ring, "border-ink-muted")} />,
-      "zatvorena stanica",
-    ],
-  ]
-  return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2.5">
-      {items.flatMap((item) =>
-        item === false
-          ? []
-          : [
-              <li
-                key={item[1]}
-                className="flex items-center gap-1.5 font-mono text-label text-ink-muted"
-              >
-                {item[0]}
-                {item[1]}
-              </li>,
-            ]
-      )}
-    </ul>
   )
 }

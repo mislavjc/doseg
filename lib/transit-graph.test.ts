@@ -75,3 +75,32 @@ it("tries again after a failed load instead of keeping another day", async () =>
   fetchSpy.mockResolvedValueOnce(Response.json({ data: { patterns: [] } }))
   expect(await getGraph("2027-01-12")).not.toBe(monday)
 })
+
+it("marks the stops a line skips under a ZET notice, by direction", async () => {
+  const stops = ["Glavni kolodvor", "Buzin", "Odra", "Dragonožec-škola"].map(
+    (name, i) => ({ name, lat: 45.8 - i / 50, lon: 15.98 })
+  )
+  const pattern = (direction: typeof stops) => ({
+    route: { mode: "BUS", shortName: "166", longName: "" },
+    stops: direction,
+    day: [
+      {
+        stoptimes: direction.map((_, i) => ({
+          scheduledArrival: 28_800 + i * 60,
+          scheduledDeparture: 28_800 + i * 60,
+        })),
+      },
+    ],
+  })
+  using fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    Response.json({
+      data: { patterns: [pattern(stops), pattern(stops.toReversed())] },
+    })
+  )
+  const { patterns } = await getGraph("2026-12-29")
+  expect(fetchSpy).toHaveBeenCalledOnce()
+  expect(patterns.map((p) => p.trips[0].skipped)).toEqual([
+    [false, true, true, false],
+    [false, true, false, false],
+  ])
+})

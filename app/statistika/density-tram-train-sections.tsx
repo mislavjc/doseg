@@ -184,8 +184,7 @@ export function TramSection({ freq }: { freq: FreqInsights }) {
             <strong className="font-medium text-ink">
               {freq.bestTramless}
             </strong>
-            . Broj tramvajskih linija je najjači prediktor rezultata - kvartovi
-            s više od 10 linija prosječno imaju rezultat{" "}
+            . Kvartovi s više od 10 linija prosječno imaju rezultat{" "}
             <strong className="font-medium text-ink">
               {freq.avgScoreWithManyTramLines}
             </strong>
@@ -233,7 +232,7 @@ export function HzTrainSection({ data }: { data: ScoreData }) {
     >
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <StatModuleTitle>HŽ vlak - neiskorišten potencijal</StatModuleTitle>
+          <StatModuleTitle>HŽ vlak</StatModuleTitle>
           <p className="mt-4 max-w-xl text-body text-ink-2">
             HŽ ima stanice u{" "}
             <strong className="font-medium text-ink">
@@ -293,15 +292,6 @@ function HzTrainStatStrip({
           <br className="hidden sm:block" /> željezničkoj mreži
         </div>
       </div>
-      <div className="flex flex-col border-l-2 border-hairline-strong py-1 pl-4">
-        <div className="font-sans text-head font-bold text-ink tabular-nums">
-          30-60 min
-        </div>
-        <div className="mt-2 text-body text-ink-muted">
-          interval HŽ
-          <br className="hidden sm:block" /> regionalnih vlakova
-        </div>
-      </div>
     </div>
   )
 }
@@ -319,27 +309,10 @@ function HzTrainBody({
         <strong className="font-medium text-ink">
           {withTrains.length} od {totalDistricts} kvartova
         </strong>{" "}
-        ima pristup željezničkoj mreži - ali vlak ne poboljšava 30-minutnu
-        dostupnost ni u jednoj od njih.
+        ima pristup željezničkoj mreži. Prosječni 30-minutni doseg vlak ni u
+        jednom ne povećava za cijeli postotak, iako pojedina putovanja,
+        primjerice između dva kolodvora, skraćuje.
       </p>
-      <p className="text-body text-ink-2">
-        Razlog je frekvencija. HŽ regionalni vlakovi voze svakih 30-60 minuta.
-        Uz prosječno čekanje od 15-30 minuta, putnik potroši većinu svog
-        30-minutnog budžeta samo čekajući na peronu. Kad vlak napokon stigne,
-        preostalo vrijeme nije dovoljno da bi značajno proširilo doseg u
-        usporedbi s tramvajem ili autobusom koji su već krenuli.
-      </p>
-      <div className="border border-hairline-strong bg-surface p-5">
-        <div className="mb-2 font-mono text-label font-bold text-ink-muted">
-          Tramvaj vs. vlak
-        </div>
-        <p className="text-body text-ink-2">
-          Tramvaj u vršnom satu dolazi svakih 7-10 minuta po liniji - a na
-          koridorima s više linija u istom smjeru i češće. Kad bi HŽ vozio
-          svakih 15 minuta, čekanje bi palo na ~7 min i vlak bi značajno
-          proširio doseg perifernih kvartova poput Sesveta i Velike Gorice.
-        </p>
-      </div>
     </div>
   )
 }

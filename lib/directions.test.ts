@@ -81,14 +81,15 @@ function line(
   }
 }
 
-/** What the panel would show for a trip asked for at `time` on January 12. */
+/** What the panel would show for a trip asked for at `time`. */
 async function directions(
   patterns: Array<ReturnType<typeof line>>,
   time: string,
   from = 0,
-  to = 8000
+  to = 8000,
+  date = "2027-01-12"
 ) {
-  vi.setSystemTime(new Date(`2027-01-12T${time}:00+01:00`))
+  vi.setSystemTime(new Date(`${date}T${time}:00+01:00`))
   vi.stubGlobal("fetch", () =>
     Promise.resolve(Response.json({ data: { patterns } }))
   )
@@ -208,6 +209,22 @@ it("does not walk across a gap in the streets", async () => {
     line("2", [0, 8000], [["day", "b", ["08:20", "08:45"]]]),
   ]
   expect(await directions(patterns, "08:00")).toMatchObject({ rides: ["2"] })
+})
+
+it("does not use a stop ZET's notice has the line skip", async () => {
+  const names = ["Glavni kolodvor", "Buzin", "Dragonožec-škola"]
+  const detour = line(
+    "166",
+    [0, 4000, 8000],
+    [["day", "a", ["08:10", "08:20", "08:30"]]]
+  )
+  detour.stops = detour.stops.map((s, i) => ({ ...s, name: names[i] }))
+  expect(
+    await directions([detour], "08:00", 0, 4000, "2026-12-29")
+  ).not.toMatchObject({ rides: ["166"] })
+  expect(
+    await directions([detour], "08:00", 0, 8000, "2026-12-29")
+  ).toMatchObject({ rides: ["166"], dolazak: "08:30" })
 })
 
 it("adds a live delay to today's run only", async () => {

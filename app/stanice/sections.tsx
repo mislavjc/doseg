@@ -16,23 +16,27 @@ import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadStopData, serviceWindow } from "@/lib/stop-data"
 import type { SiblingStop } from "@/lib/stop-data"
+import { suspensionsOf } from "@/lib/suspensions"
 
 import {
   arenaDirections,
   directionLabel,
   directionNote,
   dosegCopy,
-  introText,
+  introLines,
+  introService,
   lineHeadway,
   lineListProse,
   lineModeNoun,
   mostFrequentLine,
+  onlyChangedLine,
   serviceScope,
   subtitle,
 } from "./copy"
 import { lineDays } from "./line-days"
 import { LineToday } from "./line-today"
 import { cap, numberWordF, plural } from "../linije/copy"
+import { ordinaryCopy } from "../linije/ordinary-copy"
 
 /**
  * Server sections of the /stanice/[slug] page (Paper "Stanica Reljkovićeva —
@@ -40,6 +44,13 @@ import { cap, numberWordF, plural } from "../linije/copy"
  * the editorial kit. All copy is templated from the committed stop data, with
  * no live "next departure" — headway only.
  */
+
+/** Class for a stop's times and intervals when its only line is one ZET has
+ *  suspended or shortened: see app/linije/ordinary-copy.ts. */
+function serviceCopy(data: StopPageData): string | undefined {
+  const broj = onlyChangedLine(data)
+  return broj ? ordinaryCopy("runs", suspensionsOf(broj)) : undefined
+}
 
 // ── Naslov (breadcrumb + title + subtitle + lede) ───────────────────────────
 
@@ -66,7 +77,10 @@ export function Naslov({ data }: { data: StopPageData }) {
         {directions && `: ${directions}`}.
       </PageTitle>
       <Body className="mt-1 text-ink-muted">{subtitle(data)}</Body>
-      <Body className="mt-5 max-w-[520px]">{introText(data)}</Body>
+      <Body className="mt-5 max-w-[520px]">
+        {introLines(data)}{" "}
+        <span className={serviceCopy(data)}>{introService(data)}</span>
+      </Body>
     </>
   )
 }
@@ -86,18 +100,20 @@ export function Cinjenice({ data }: { data: StopPageData }) {
           href={`/kvartovi/${kvartSlug(data.kvart)}`}
         />
       )}
-      {window && (
-        <FactRow
-          label={`${serviceScope(data).toLowerCase()} · radni dan`}
-          value={`${window.first} · ${window.last}`}
-        />
-      )}
-      {mf && (
-        <FactRow
-          label="najčešća linija"
-          value={`${mf.line.broj} · ${mf.headway}`}
-        />
-      )}
+      <div className={serviceCopy(data)}>
+        {window && (
+          <FactRow
+            label={`${serviceScope(data).toLowerCase()} · radni dan`}
+            value={`${window.first} · ${window.last}`}
+          />
+        )}
+        {mf && (
+          <FactRow
+            label="najčešća linija"
+            value={`${mf.line.broj} · ${mf.headway}`}
+          />
+        )}
+      </div>
     </div>
   )
 }
@@ -338,6 +354,7 @@ export function buildFaq(data: StopPageData): Array<FaqItem> {
     items.push({
       q: `Kada radnim danom voze linije sa stanice ${data.name}?`,
       a: `${serviceScope(data)}: prvi polazak je u ${window.first}, a zadnji u ${window.last}.${freq}`,
+      className: serviceCopy(data),
     })
   }
 

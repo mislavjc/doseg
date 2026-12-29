@@ -55,7 +55,7 @@
       "name": "2",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        3,
         0,
         0,
         0,
@@ -78,7 +78,7 @@
         10,
         8,
         10,
-        13
+        10
       ],
       "headwayCv": 0.26,
       "peakHeadwayCv": 0.08,
@@ -99,7 +99,7 @@
       "name": "3",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -122,7 +122,7 @@
         8,
         9,
         9,
-        7
+        6
       ],
       "headwayCv": 0.06,
       "peakHeadwayCv": 0.02,
@@ -143,7 +143,7 @@
       "name": "4",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        4,
         0,
         0,
         0,
@@ -166,7 +166,7 @@
         10,
         12,
         10,
-        15
+        11
       ],
       "headwayCv": 0.12,
       "peakHeadwayCv": 0.13,
@@ -187,7 +187,7 @@
       "name": "5",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        5,
         0,
         0,
         0,
@@ -210,7 +210,7 @@
         9,
         9,
         9,
-        15
+        10
       ],
       "headwayCv": 0.12,
       "peakHeadwayCv": 0.04,
@@ -231,7 +231,7 @@
       "name": "6",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        4,
         0,
         0,
         1,
@@ -254,7 +254,7 @@
         10,
         11,
         11,
-        14
+        10
       ],
       "headwayCv": 0.3,
       "peakHeadwayCv": 0.0,
@@ -275,7 +275,7 @@
       "name": "7",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         1,
@@ -298,7 +298,7 @@
         12,
         12,
         13,
-        11
+        9
       ],
       "headwayCv": 0.18,
       "peakHeadwayCv": 0.07,
@@ -319,7 +319,7 @@
       "name": "8",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         0,
@@ -342,7 +342,7 @@
         10,
         8,
         10,
-        12
+        10
       ],
       "headwayCv": 0.12,
       "peakHeadwayCv": 0.0,
@@ -363,7 +363,7 @@
       "name": "9",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -386,7 +386,7 @@
         7,
         9,
         8,
-        8
+        7
       ],
       "headwayCv": 0.2,
       "peakHeadwayCv": 0.01,
@@ -407,7 +407,7 @@
       "name": "11",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        4,
         0,
         0,
         0,
@@ -430,7 +430,7 @@
         12,
         12,
         12,
-        16
+        12
       ],
       "headwayCv": 0.23,
       "peakHeadwayCv": 0.05,
@@ -451,7 +451,7 @@
       "name": "12",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         1,
@@ -474,7 +474,7 @@
         11,
         13,
         12,
-        11
+        9
       ],
       "headwayCv": 0.2,
       "peakHeadwayCv": 0.07,
@@ -495,7 +495,7 @@
       "name": "13",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -518,7 +518,7 @@
         6,
         6,
         8,
-        5
+        4
       ],
       "headwayCv": 0.16,
       "peakHeadwayCv": 0.08,
@@ -539,7 +539,7 @@
       "name": "14",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        5,
         0,
         0,
         0,
@@ -562,7 +562,7 @@
         10,
         10,
         10,
-        15
+        10
       ],
       "headwayCv": 0.22,
       "peakHeadwayCv": 0.01,
@@ -627,7 +627,7 @@
       "name": "17",
       "mode": "TRAM",
       "hourlyDepartures": [
-        0,
+        4,
         0,
         0,
         0,
@@ -650,7 +650,7 @@
         10,
         11,
         11,
-        16
+        12
       ],
       "headwayCv": 0.22,
       "peakHeadwayCv": 0.04,
@@ -671,6 +671,11 @@
       "name": "31",
       "mode": "TRAM",
       "hourlyDepartures": [
+        2,
+        4,
+        2,
+        2,
+        2,
         0,
         0,
         0,
@@ -689,12 +694,7 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        14
+        2
       ],
       "headwayCv": 0.02,
       "peakHeadwayCv": null,
@@ -715,6 +715,11 @@
       "name": "32",
       "mode": "TRAM",
       "hourlyDepartures": [
+        2,
+        2,
+        2,
+        4,
+        2,
         0,
         0,
         0,
@@ -733,12 +738,7 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        16
+        4
       ],
       "headwayCv": 0.0,
       "peakHeadwayCv": null,
@@ -759,6 +759,11 @@
       "name": "33",
       "mode": "TRAM",
       "hourlyDepartures": [
+        2,
+        2,
+        2,
+        2,
+        2,
         0,
         0,
         0,
@@ -777,12 +782,7 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        14
+        4
       ],
       "headwayCv": 0.04,
       "peakHeadwayCv": null,
@@ -803,6 +803,11 @@
       "name": "34",
       "mode": "TRAM",
       "hourlyDepartures": [
+        3,
+        2,
+        2,
+        2,
+        1,
         0,
         0,
         0,
@@ -821,12 +826,7 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        12
+        2
       ],
       "headwayCv": 0.01,
       "peakHeadwayCv": null,
@@ -847,6 +847,11 @@
       "name": "35",
       "mode": "TRAM",
       "hourlyDepartures": [
+        2,
+        2,
+        2,
+        2,
+        2,
         0,
         0,
         0,
@@ -865,12 +870,7 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        13
+        3
       ],
       "headwayCv": 0.0,
       "peakHeadwayCv": null,
@@ -1287,8 +1287,8 @@
       "name": "110",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
-        0,
+        4,
+        2,
         0,
         0,
         5,
@@ -1310,7 +1310,7 @@
         8,
         8,
         8,
-        14
+        8
       ],
       "headwayCv": 0.31,
       "peakHeadwayCv": 0.14,
@@ -1463,7 +1463,7 @@
       "name": "114",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         0,
@@ -1486,7 +1486,7 @@
         3,
         3,
         3,
-        5
+        3
       ],
       "headwayCv": 0.06,
       "peakHeadwayCv": 0.01,
@@ -1507,7 +1507,7 @@
       "name": "115",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        3,
         0,
         0,
         0,
@@ -1530,7 +1530,7 @@
         9,
         9,
         10,
-        10
+        7
       ],
       "headwayCv": 0.27,
       "peakHeadwayCv": 0.06,
@@ -1551,10 +1551,10 @@
       "name": "116",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
-        0,
-        0,
-        0,
+        2,
+        3,
+        2,
+        3,
         3,
         4,
         5,
@@ -1574,7 +1574,7 @@
         4,
         4,
         4,
-        13
+        3
       ],
       "headwayCv": 0.26,
       "peakHeadwayCv": 0.07,
@@ -1595,10 +1595,10 @@
       "name": "117",
       "mode": "BUS",
       "hourlyDepartures": [
+        1,
         0,
         0,
         0,
-        0,
         2,
         2,
         3,
@@ -1618,7 +1618,7 @@
         2,
         3,
         3,
-        3
+        2
       ],
       "headwayCv": 0.31,
       "peakHeadwayCv": 0.0,
@@ -1639,7 +1639,7 @@
       "name": "118",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        3,
         0,
         0,
         0,
@@ -1662,7 +1662,7 @@
         9,
         9,
         9,
-        8
+        5
       ],
       "headwayCv": 0.34,
       "peakHeadwayCv": 0.0,
@@ -1683,7 +1683,7 @@
       "name": "119",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -1706,7 +1706,7 @@
         2,
         2,
         2,
-        4
+        3
       ],
       "headwayCv": 0.32,
       "peakHeadwayCv": 0.2,
@@ -1727,7 +1727,7 @@
       "name": "120",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -1750,7 +1750,7 @@
         4,
         4,
         1,
-        3
+        2
       ],
       "headwayCv": 0.31,
       "peakHeadwayCv": 0.07,
@@ -1771,7 +1771,7 @@
       "name": "121",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -1794,7 +1794,7 @@
         5,
         5,
         6,
-        7
+        6
       ],
       "headwayCv": 0.31,
       "peakHeadwayCv": 0.27,
@@ -1859,7 +1859,7 @@
       "name": "123",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -1882,7 +1882,7 @@
         4,
         4,
         4,
-        5
+        4
       ],
       "headwayCv": 0.0,
       "peakHeadwayCv": 0.0,
@@ -1947,7 +1947,7 @@
       "name": "125",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        5,
         0,
         0,
         0,
@@ -1970,7 +1970,7 @@
         4,
         6,
         6,
-        11
+        6
       ],
       "headwayCv": 0.11,
       "peakHeadwayCv": 0.11,
@@ -1991,7 +1991,7 @@
       "name": "126",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -2014,7 +2014,7 @@
         6,
         6,
         6,
-        7
+        6
       ],
       "headwayCv": 0.03,
       "peakHeadwayCv": 0.0,
@@ -2035,7 +2035,7 @@
       "name": "127",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -2058,7 +2058,7 @@
         6,
         6,
         6,
-        7
+        6
       ],
       "headwayCv": 0.22,
       "peakHeadwayCv": 0.26,
@@ -2079,7 +2079,7 @@
       "name": "128",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -2102,7 +2102,7 @@
         6,
         6,
         6,
-        9
+        8
       ],
       "headwayCv": 0.26,
       "peakHeadwayCv": 0.21,
@@ -2123,7 +2123,7 @@
       "name": "129",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         0,
@@ -2146,7 +2146,7 @@
         3,
         2,
         3,
-        4
+        2
       ],
       "headwayCv": 0.3,
       "peakHeadwayCv": 0.0,
@@ -2915,10 +2915,10 @@
       "name": "149",
       "mode": "BUS",
       "hourlyDepartures": [
+        2,
         0,
         0,
         0,
-        0,
         2,
         3,
         4,
@@ -2938,7 +2938,7 @@
         2,
         2,
         2,
-        6
+        4
       ],
       "headwayCv": 0.23,
       "peakHeadwayCv": 0.0,
@@ -3047,7 +3047,7 @@
       "name": "159",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -3070,7 +3070,7 @@
         3,
         2,
         2,
-        3
+        2
       ],
       "headwayCv": 0.34,
       "peakHeadwayCv": 0.0,
@@ -3135,7 +3135,7 @@
       "name": "161",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         0,
@@ -3158,7 +3158,7 @@
         4,
         2,
         4,
-        4
+        2
       ],
       "headwayCv": 0.32,
       "peakHeadwayCv": 0.24,
@@ -3267,7 +3267,7 @@
       "name": "164",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -3290,7 +3290,7 @@
         3,
         2,
         2,
-        3
+        2
       ],
       "headwayCv": 0.22,
       "peakHeadwayCv": null,
@@ -3355,7 +3355,7 @@
       "name": "168",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -3378,7 +3378,7 @@
         2,
         2,
         2,
-        4
+        3
       ],
       "headwayCv": 0.3,
       "peakHeadwayCv": null,
@@ -3399,11 +3399,11 @@
       "name": "172",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
-        0,
-        0,
-        0,
-        11,
+        6,
+        4,
+        2,
+        2,
+        13,
         15,
         15,
         15,
@@ -3422,7 +3422,7 @@
         8,
         9,
         7,
-        21
+        5
       ],
       "headwayCv": 0.5,
       "peakHeadwayCv": 0.19,
@@ -3487,7 +3487,7 @@
       "name": "176",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         0,
@@ -3510,7 +3510,7 @@
         6,
         5,
         3,
-        4
+        2
       ],
       "headwayCv": 0.43,
       "peakHeadwayCv": 0.36,
@@ -3707,7 +3707,7 @@
       "name": "203",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         0,
@@ -3730,7 +3730,7 @@
         4,
         5,
         5,
-        6
+        4
       ],
       "headwayCv": 0.18,
       "peakHeadwayCv": 0.14,
@@ -3795,7 +3795,7 @@
       "name": "205",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         0,
@@ -3818,7 +3818,7 @@
         4,
         4,
         5,
-        6
+        4
       ],
       "headwayCv": 0.15,
       "peakHeadwayCv": 0.09,
@@ -3971,7 +3971,7 @@
       "name": "209",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -3994,7 +3994,7 @@
         5,
         6,
         4,
-        3
+        2
       ],
       "headwayCv": 0.35,
       "peakHeadwayCv": 0.14,
@@ -4015,7 +4015,7 @@
       "name": "210",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        3,
         0,
         0,
         0,
@@ -4038,7 +4038,7 @@
         4,
         4,
         4,
-        7
+        4
       ],
       "headwayCv": 0.18,
       "peakHeadwayCv": 0.0,
@@ -4103,7 +4103,7 @@
       "name": "212",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         1,
@@ -4126,7 +4126,7 @@
         6,
         6,
         6,
-        7
+        6
       ],
       "headwayCv": 0.05,
       "peakHeadwayCv": 0.0,
@@ -4235,7 +4235,7 @@
       "name": "215",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -4258,7 +4258,7 @@
         8,
         7,
         6,
-        5
+        4
       ],
       "headwayCv": 0.36,
       "peakHeadwayCv": 0.0,
@@ -4279,7 +4279,7 @@
       "name": "216",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -4302,7 +4302,7 @@
         1,
         2,
         2,
-        2
+        1
       ],
       "headwayCv": 0.33,
       "peakHeadwayCv": null,
@@ -4323,7 +4323,7 @@
       "name": "217",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        3,
         0,
         0,
         0,
@@ -4346,7 +4346,7 @@
         6,
         6,
         6,
-        9
+        6
       ],
       "headwayCv": 0.13,
       "peakHeadwayCv": 0.0,
@@ -4455,8 +4455,8 @@
       "name": "220",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
-        0,
+        3,
+        3,
         0,
         0,
         7,
@@ -4478,7 +4478,7 @@
         7,
         6,
         6,
-        11
+        5
       ],
       "headwayCv": 0.36,
       "peakHeadwayCv": 0.08,
@@ -4499,7 +4499,7 @@
       "name": "221",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -4522,7 +4522,7 @@
         8,
         6,
         6,
-        5
+        4
       ],
       "headwayCv": 0.28,
       "peakHeadwayCv": 0.12,
@@ -4587,7 +4587,7 @@
       "name": "223",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -4610,7 +4610,7 @@
         6,
         4,
         6,
-        7
+        6
       ],
       "headwayCv": 0.04,
       "peakHeadwayCv": 0.02,
@@ -4719,10 +4719,10 @@
       "name": "226",
       "mode": "BUS",
       "hourlyDepartures": [
+        1,
         0,
         0,
         0,
-        0,
         2,
         4,
         4,
@@ -4742,7 +4742,7 @@
         4,
         4,
         2,
-        5
+        4
       ],
       "headwayCv": 0.11,
       "peakHeadwayCv": 0.13,
@@ -4895,7 +4895,7 @@
       "name": "230",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        2,
         0,
         0,
         0,
@@ -4918,7 +4918,7 @@
         3,
         4,
         3,
-        5
+        3
       ],
       "headwayCv": 0.44,
       "peakHeadwayCv": 0.27,
@@ -4939,10 +4939,10 @@
       "name": "231",
       "mode": "BUS",
       "hourlyDepartures": [
+        1,
         0,
         0,
         0,
-        0,
         2,
         3,
         2,
@@ -4962,7 +4962,7 @@
         3,
         2,
         3,
-        3
+        2
       ],
       "headwayCv": 0.08,
       "peakHeadwayCv": 0.0,
@@ -5027,11 +5027,11 @@
       "name": "233",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
-        0,
-        0,
-        0,
-        1,
+        2,
+        3,
+        2,
+        3,
+        3,
         6,
         6,
         6,
@@ -5050,7 +5050,7 @@
         4,
         6,
         4,
-        17
+        5
       ],
       "headwayCv": 0.31,
       "peakHeadwayCv": 0.0,
@@ -5203,10 +5203,10 @@
       "name": "237",
       "mode": "BUS",
       "hourlyDepartures": [
+        1,
         0,
         0,
         0,
-        0,
         3,
         3,
         3,
@@ -5226,7 +5226,7 @@
         3,
         2,
         2,
-        4
+        3
       ],
       "headwayCv": 0.11,
       "peakHeadwayCv": 0.05,
@@ -5335,10 +5335,10 @@
       "name": "241",
       "mode": "BUS",
       "hourlyDepartures": [
+        1,
         0,
         0,
         0,
-        0,
         2,
         2,
         2,
@@ -5358,7 +5358,7 @@
         1,
         1,
         2,
-        3
+        2
       ],
       "headwayCv": 0.12,
       "peakHeadwayCv": null,
@@ -5555,7 +5555,7 @@
       "name": "263",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -5578,7 +5578,7 @@
         4,
         4,
         2,
-        3
+        2
       ],
       "headwayCv": 0.34,
       "peakHeadwayCv": 0.41,
@@ -5687,7 +5687,7 @@
       "name": "268",
       "mode": "BUS",
       "hourlyDepartures": [
-        1,
+        4,
         2,
         2,
         2,
@@ -5710,7 +5710,7 @@
         8,
         8,
         8,
-        8
+        5
       ],
       "headwayCv": 0.24,
       "peakHeadwayCv": 0.04,
@@ -5731,8 +5731,8 @@
       "name": "269",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
-        0,
+        1,
+        1,
         0,
         1,
         4,
@@ -5754,7 +5754,7 @@
         6,
         5,
         4,
-        5
+        3
       ],
       "headwayCv": 0.36,
       "peakHeadwayCv": 0.04,
@@ -5819,7 +5819,7 @@
       "name": "271",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         1,
@@ -5842,7 +5842,7 @@
         2,
         2,
         1,
-        3
+        2
       ],
       "headwayCv": 0.18,
       "peakHeadwayCv": null,
@@ -6171,7 +6171,7 @@
       "name": "279",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -6194,7 +6194,7 @@
         6,
         6,
         6,
-        5
+        4
       ],
       "headwayCv": 0.16,
       "peakHeadwayCv": 0.0,
@@ -6303,7 +6303,7 @@
       "name": "282",
       "mode": "BUS",
       "hourlyDepartures": [
-        0,
+        1,
         0,
         0,
         0,
@@ -6326,7 +6326,7 @@
         4,
         2,
         4,
-        4
+        3
       ],
       "headwayCv": 0.15,
       "peakHeadwayCv": 0.35,
@@ -6435,10 +6435,10 @@
       "name": "290",
       "mode": "BUS",
       "hourlyDepartures": [
+        1,
         0,
         0,
         0,
-        0,
         3,
         4,
         3,
@@ -6458,7 +6458,7 @@
         3,
         4,
         3,
-        4
+        3
       ],
       "headwayCv": 0.02,
       "peakHeadwayCv": 0.0,
@@ -8770,7 +8770,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0,
         1,
         0,
@@ -8790,7 +8790,7 @@
         0,
         0,
         0,
-        1
+        0
       ],
       "headwayCv": null,
       "peakHeadwayCv": null,

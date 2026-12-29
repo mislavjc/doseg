@@ -1,7 +1,7 @@
 import { responseJson } from "./json"
 import { snapToStreet, walksFrom } from "./street-path"
 import type { StreetSnap } from "./street-path"
-import { suspensionOn, suspensionsOf } from "./suspensions"
+import { noticeOn, passesBy, suspensionOn, suspensionsOf } from "./suspensions"
 import type { TransitMode } from "./transit"
 import { getWalkGraph } from "./walk-graph"
 
@@ -26,6 +26,8 @@ export interface Trip {
   id: string
   arrivals: Array<number>
   departures: Array<number>
+  /** Whether ZET's notice in force has the line skip each stop. */
+  skipped?: Array<boolean>
 }
 
 interface StopNode {
@@ -125,11 +127,15 @@ function extractPatternStops(
 /** Every trip of a pattern that runs on the calendar day or the next morning. */
 function collectTrips(p: OtpPattern, date: string): Array<Trip> {
   const suspensions = suspensionsOf(p.route?.shortName ?? "")
+  const end = p.stops[p.stops.length - 1].name ?? ""
   const trips: Array<Trip> = []
   for (const { field, offset } of SERVICE_DAYS) {
     if (suspensionOn(suspensions, addDays(date, offset))) {
       continue
     }
+    const notice = noticeOn(suspensions, addDays(date, offset))
+    const skipped =
+      notice && p.stops.map((s) => passesBy(notice, s.name ?? "", end))
     const shift = offset * DAY_SECONDS
     for (const { gtfsId, stoptimes } of p[field] ?? []) {
       const arrivals: Array<number> = []
@@ -147,7 +153,7 @@ function collectTrips(p: OtpPattern, date: string): Array<Trip> {
         departures[departures.length - 1] >= 0
       ) {
         const id = (gtfsId ?? "").replace(/^[^:]*:/u, "")
-        trips.push({ id, arrivals, departures })
+        trips.push({ id, arrivals, departures, skipped })
       }
     }
   }

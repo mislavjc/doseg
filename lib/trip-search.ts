@@ -93,6 +93,7 @@ export function nextTrip(
     }
     if (
       trip.departures[stopIdx] >= time &&
+      !trip.skipped?.[stopIdx] &&
       (!best || trip.departures[stopIdx] < best.departures[stopIdx])
     ) {
       best = trip
@@ -167,20 +168,16 @@ function linkStations(
   return links
 }
 
+function stationNode({ lat, lon, name }: BajsStation): SearchNode {
+  return { lat, lon, name, street: snapToStreet(getWalkGraph(), { lat, lon }) }
+}
+
 /** Earliest arrival over every run in the timetable, or null when no vehicle
  * or bike gets the rider there. Walking the whole way is not considered. */
 export function searchTrip(query: TripQuery): FoundTrip | null {
   const { graph, departure, rtData, now, stations } = query
   const streets = getWalkGraph()
-  const nodes: Array<SearchNode> = [
-    ...graph.stops,
-    ...stations.map(({ lat, lon, name }) => ({
-      lat,
-      lon,
-      name,
-      street: snapToStreet(streets, { lat, lon }),
-    })),
-  ]
+  const nodes = [...graph.stops, ...stations.map((s) => stationNode(s))]
   const links = stations.length > 0 ? linkStations(graph, stations) : null
   const access = walksFrom(streets, query.origin, query.maxWalkSeconds, nodes)
   const egress = walksFrom(streets, query.dest, query.maxWalkSeconds, nodes)
@@ -207,6 +204,9 @@ export function searchTrip(query: TripQuery): FoundTrip | null {
         continue
       }
       for (let i = stopIdx + 1; i < pattern.stopIndices.length; i++) {
+        if (trip.skipped?.[i]) {
+          continue
+        }
         reach(trip.arrivals[i] + liveDelay(trip, i, rtData, now), {
           kind: "TRANSIT",
           from: node,

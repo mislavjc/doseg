@@ -5,7 +5,12 @@ import type { ReactNode } from "react"
 import { currentNow } from "@/app/linije/departures"
 import { suspendedLabel } from "@/app/linije/suspension-note"
 import { useClock } from "@/app/linije/use-clock"
-import { suspensionOn, suspensionsOf } from "@/lib/suspensions"
+import {
+  noticeOn,
+  passesBy,
+  suspensionOn,
+  suspensionsOf,
+} from "@/lib/suspensions"
 
 import type { LineDays } from "./line-days"
 
@@ -46,7 +51,11 @@ export function LineToday({
     return children
   }
   const { date } = currentNow(clock)
-  const suspension = suspensionOn(suspensionsOf(broj), date)
+  const suspensions = suspensionsOf(broj)
+  const notice = noticeOn(suspensions, date)
+  const suspension =
+    suspensionOn(suspensions, date) ??
+    (notice && passesBy(notice, stop) ? notice : undefined)
   return suspension
     ? suspendedLabel(suspension, date, stop)
     : ((line && todayLabel(line, date)) ?? children)

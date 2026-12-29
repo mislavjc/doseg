@@ -403,10 +403,12 @@
       "lines": [
         {
           "broj": "6",
+          "detour": true,
           "note": "Petkom, vikendom i blagdanom policija može zaustaviti tramvaje između Trga bana J. Jelačića i Glavnog kolodvora. Linija 6 tada vozi preko Jurišićeve, Trga žrtava fašizma i Držićeve."
         },
         {
           "broj": "13",
+          "detour": true,
           "note": "Petkom, vikendom i blagdanom policija može zaustaviti tramvaje između Trga bana J. Jelačića i Glavnog kolodvora. Linija 13 tada vozi od Kvaternikova trga preko Trga žrtava fašizma, Glavnog kolodvora, Savske ceste i Ulice grada Vukovara."
         }
       ],
@@ -688,30 +690,37 @@
       "lines": [
         {
           "broj": "1",
+          "detour": true,
           "note": "Trasa u oba smjera: Zapadni kolodvor, Jukićeva, Vodnikova, Glavni kolodvor, Draškovićeva, Trg žrtava fašizma, Borongaj. Vremena i stanice na ovoj stranici to ne uključuju."
         },
         {
           "broj": "6",
+          "detour": true,
           "note": "Trasa u oba smjera: Črnomerec, Ulica Republike Austrije, Glavni kolodvor, Autobusni kolodvor, Sopot. Vremena i stanice na ovoj stranici to ne uključuju."
         },
         {
           "broj": "11",
+          "detour": true,
           "note": "Trasa u oba smjera: Črnomerec, Ulica Republike Austrije, Glavni kolodvor, Draškovićeva, Vlaška, Maksimirska, Dubec. Vremena i stanice na ovoj stranici to ne uključuju."
         },
         {
           "broj": "12",
+          "detour": true,
           "note": "Trasa u oba smjera: Ljubljanica, Ulica grada Vukovara, Držićeva, Šubićeva, Dubrava. Vremena i stanice na ovoj stranici to ne uključuju."
         },
         {
           "broj": "13",
+          "detour": true,
           "note": "Trasa u oba smjera: Žitnjak, Ulica grada Vukovara, Savska, Vodnikova, Glavni kolodvor, Ulica kneza Mislava, Trg žrtava fašizma, Šubićeva, Kvaternikov trg. Vremena i stanice na ovoj stranici to ne uključuju."
         },
         {
           "broj": "14",
+          "detour": true,
           "note": "Trasa u oba smjera: Trg žrtava fašizma, Ulica kneza Mislava, Glavni kolodvor, Vodnikova, Savska, Arena Zagreb, Zapruđe. Vremena i stanice na ovoj stranici to ne uključuju."
         },
         {
           "broj": "17",
+          "detour": true,
           "note": "Trasa u oba smjera: Prečko, Savska, Vodnikova, Glavni kolodvor, Ulica kneza Mislava, Trg žrtava fašizma, Borongaj. Vremena i stanice na ovoj stranici to ne uključuju."
         }
       ]

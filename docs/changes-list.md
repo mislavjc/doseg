@@ -25,6 +25,9 @@ the list was last checked.
   instead of departures on those days. Use the stop names from `data/linije/<broj>.json`.
 - For a detour set `"kind": "trasa"`. Without it, or stops in `notice`, the check
   of live vehicles (`scripts/watch_vehicles.py`) reports the line as off route.
+- When our times or stops do not include a detour and only the note says so, give
+  the line `"detour": true`: on those days the notice stands above its departures.
+  Not when the feed already runs the detour, as for 295 and 308.
 - A map is optional. See below.
 
 **Draw its map.** Copy a file in `scripts/change-maps/notices/`, name it after

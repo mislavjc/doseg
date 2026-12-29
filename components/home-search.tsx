@@ -410,6 +410,8 @@ function renderResult(r: Result) {
 /** The field's text, including any typed before the page finished loading. */
 function useSearchText(runSearch: (value: string) => void) {
   const [value, setValue] = useState("")
+  // Base UI opens the list on a keystroke it saw; early text had none.
+  const [open, setOpen] = useState(false)
   const type = (next: string) => {
     setValue(next)
     runSearch(next)
@@ -418,9 +420,10 @@ function useSearchText(runSearch: (value: string) => void) {
   useEarlyInput(inputRef, (early) => {
     if (early) {
       type(early)
+      setOpen(true)
     }
   })
-  return { inputRef, value, type }
+  return { inputRef, value, type, open, setOpen }
 }
 
 function Suggestions() {
@@ -440,7 +443,7 @@ function Suggestions() {
 export function HomeSearch() {
   const router = useRouter()
   const { results, notice, runSearch, retry, loadIndex } = useHomeSearch()
-  const { inputRef, value, type } = useSearchText(runSearch)
+  const { inputRef, value, type, open, setOpen } = useSearchText(runSearch)
   // Base UI auto-highlights on keystrokes only; address rows that arrive
   // async (geocode fetch) can leave the list with NO highlight, making
   // Enter a no-op. Track the highlight so Enter can fall back to the top row.
@@ -465,6 +468,8 @@ export function HomeSearch() {
       autoHighlight
       value={value}
       onValueChange={type}
+      open={open}
+      onOpenChange={setOpen}
       onItemHighlighted={(item) => {
         highlightedRef.current = item
       }}

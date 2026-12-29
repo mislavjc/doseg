@@ -88,7 +88,7 @@ class VehicleTests(unittest.TestCase):
         positions = watch.underway(self.table, seen)
         self.assertEqual(set(positions), {"1", "2", "3"})
         self.assertEqual(list(watch.astray(self.table, positions)), [])
-        self.assertEqual(list(watch.unvisited(self.table, positions)), [])
+        self.assertEqual(list(watch.unvisited(self.table, seen, positions)), [])
 
     def test_a_line_dark_for_two_days_is_reported(self):
         found = watch.dark_lines(self.table, self.seen(self.run_of({"2", "3"})), nobody)
@@ -156,11 +156,12 @@ class VehicleTests(unittest.TestCase):
     def test_a_detour_and_a_shortened_route_are_reported(self):
         detour = watch.underway(self.table, self.seen(self.run_of({"1"}, east=0.01)))
         self.assertEqual([item.kind for item in watch.astray(self.table, detour)], ["elsewhere"])
-        short = watch.underway(self.table, self.seen(self.run_of({"2"}, stop_at=4)))
+        cut = self.seen(self.run_of({"2"}, stop_at=4))
+        short = watch.underway(self.table, cut)
         self.assertEqual(list(watch.astray(self.table, short)), [])
-        found = list(watch.unvisited(self.table, short))
+        found = list(watch.unvisited(self.table, cut, short))
         self.assertEqual([item.kind for item in found], ["unvisited"])
-        self.assertIn("Stop 4 to Stop 7", found[0].text)
+        self.assertIn("between Stop 4 and Stop 7", found[0].text)
 
     def test_live_vehicles_as_a_whole(self):
         here = {str(trip): (45.8, 16.0) for trip in range(60)}

@@ -49,11 +49,14 @@ WINDOW = 96
 # A split line shows as buses stuck on one trip with ever longer delays.
 FEW_MOVING, MANY_STUCK = 0.3, 0.3
 # A vehicle this far from every route of its line is somewhere else; ZET's
-# positions are within 3 m of the route half the time and 30 m nearly always.
-ASTRAY = 250
-NEAR = 150
-MIN_ASTRAY_TRIPS, ASTRAY_SHARE = 3, 0.3
-MIN_EXPECTED, MIN_STRETCH = 8, 3
+# positions are within 6 m of the route three times in four.
+ASTRAY, NEAR = 200, 150
+SAME_PLACE = 500
+MIN_ASTRAY_TRIPS, ASTRAY_SHARE = 3, 0.1
+# Positions a part of the route should have had before none means something.
+MIN_EXPECTED = 20
+# ZET often drops a bus one or two stops before the end.
+MIN_SECTIONS = 3
 # Share of the scheduled trips that should have a position right now.
 MIN_LIVE_SHARE, MIN_RUNNING = 0.5, 40
 # How reliably a line must have been seen before.
@@ -299,51 +302,72 @@ def underway(table, seen):
 
 
 def astray(table, positions):
-    """Lines whose vehicles are regularly away from every route we show for them."""
+    """Places where a line's vehicles keep leaving every route we show for it."""
     for line, trips in positions.items():
         paths = [table.shapes[shape] for shape in table.routes[line] if shape in table.shapes]
         if not paths:
             continue
-        off = {}
-        for trip, points in trips.items():
-            far = [point for point in points if all(distance(point, path) > ASTRAY for path in paths)]
-            if far:
-                off[trip] = far
-        if len(off) >= MIN_ASTRAY_TRIPS and len(off) / len(trips) >= ASTRAY_SHARE:
-            lat, lon = off[next(reversed(off))][0]
-            yield Finding(line, "elsewhere", f"{len(off)} of {len(trips)} trips with positions were more than "
-                          f"{ASTRAY} m from the route we show, for example at {lat}, {lon}.")
+        for direction in sorted({table.trips[trip].direction for trip in trips}):
+            same_way = [trip for trip in trips if table.trips[trip].direction == direction]
+            off = [(trip, point) for trip in same_way for point in trips[trip]
+                   if all(distance(point, path) > ASTRAY for path in paths)]
+            # One lost bus wanders; a detour takes different trips to the same place.
+            place, there = None, set()
+            for _, centre in off:
+                near = {trip for trip, point in off if math.hypot(*metres(centre, point)) <= SAME_PLACE}
+                if len(near) > len(there):
+                    place, there = centre, near
+            if len(there) >= MIN_ASTRAY_TRIPS and len(there) / len(same_way) >= ASTRAY_SHARE:
+                stop = min(table.stops.values(), key=lambda stop: math.hypot(*metres(place, stop[1:])))[0]
+                last = table.stops[table.trips[same_way[0]].stops[-1][0]][0]
+                yield Finding(line, "elsewhere", f"{len(there)} of {len(same_way)} trips towards {last} were seen over "
+                              f"{ASTRAY} m from the route we show, near {stop} ({place[0]}, {place[1]}).")
 
 
-def unvisited(table, positions):
-    """Stretches of a line's route where its vehicles should have been seen and never were."""
+def sections(table, trip):
+    """The route between each two stops, as cut from the trip's shape."""
+    path = table.shapes[table.trips[trip].shape]
+    cuts, start = [], 0
+    for stop, _ in table.trips[trip].stops:
+        place = table.stops[stop][1:]
+        start = min(range(start, len(path)), key=lambda index: math.hypot(*metres(place, path[index])))
+        cuts.append(start)
+    return [path[first:last + 1] if last > first else [path[first]] * 2 for first, last in zip(cuts, cuts[1:])]
+
+
+def unvisited(table, seen, positions):
+    """Parts of a line's route where its vehicles should have been seen and never were."""
     for line, trips in positions.items():
         patterns = defaultdict(list)
-        for trip, points in trips.items():
-            patterns[(table.trips[trip].direction, tuple(stop for stop, _ in table.trips[trip].stops))].append(trip)
-        for (_, stops), runs in patterns.items():
-            points = [point for trip in runs for point in trips[trip]]
+        for trip in trips:
+            if table.trips[trip].shape in table.shapes:
+                patterns[tuple(stop for stop, _ in table.trips[trip].stops)].append(trip)
+        for stops, runs in patterns.items():
             times = [at for _, at in table.trips[runs[0]].stops]
-            total = times[-1] - times[0]
-            if total <= 0:
+            points, expected = [], [0] * (len(stops) - 1)
+            for trip in runs:
+                # ZET often recognises a bus only some stops into its trip.
+                first = min(sequence for _, sequence, delay in seen.trips[trip]["passed"]
+                            if sequence > 1 and moving(sequence, delay)) - 1
+                left = times[-1] - times[first]
+                if left > 0:
+                    points += trips[trip]
+                    for index in range(first, len(expected)):
+                        expected[index] += len(trips[trip]) * (times[index + 1] - times[index]) / left
+            if sum(expected) < MIN_EXPECTED:
                 continue
-            expected = [len(points) * (after - at) / total for at, after in zip(times, times[1:])] + [0]
-            empty = []
-            for index, stop in enumerate(stops):
-                _, *place = table.stops[stop]
-                seen_here = any(math.hypot(*metres(place, point)) <= NEAR for point in points)
-                empty.append(not seen_here)
+            missing = [all(distance(point, section) > NEAR for point in points)
+                       for section in sections(table, runs[0])]
             index = 0
-            while index < len(stops):
+            while index < len(missing):
                 end = index
-                while end < len(stops) and empty[end]:
+                while end < len(missing) and missing[end]:
                     end += 1
-                hoped = sum(expected[index:end - 1])
-                if end - index >= MIN_STRETCH and hoped >= MIN_EXPECTED:
-                    names = [table.stops[stop][0] for stop in stops[index:end]]
-                    yield Finding(line, "unvisited", f"no vehicle near {names[0]} to {names[-1]} ({len(names)} stops, "
-                                  f"direction {table.stops[stops[-1]][0]}) among {len(points)} positions of "
-                                  f"{len(runs)} trips; about {hoped:.0f} were expected there.")
+                due = sum(expected[index:end])
+                if due >= MIN_EXPECTED and end - index >= MIN_SECTIONS:
+                    yield Finding(line, "unvisited", f"no vehicle between {table.stops[stops[index]][0]} and "
+                                  f"{table.stops[stops[end]][0]} (towards {table.stops[stops[-1]][0]}) among "
+                                  f"{len(points)} positions of {len(runs)} trips; about {due:.0f} were expected.")
                 index = max(end, index + 1)
 
 
@@ -432,7 +456,7 @@ def compare(table, now, entries):
     found += suspended_but_running(table, seen, entries, today)
     positions = {line: trips for line, trips in underway(table, seen).items() if not away(line, today)}
     found += astray(table, positions)
-    found += unvisited(table, positions)
+    found += unvisited(table, seen, positions)
     return seen, found, unsure
 
 

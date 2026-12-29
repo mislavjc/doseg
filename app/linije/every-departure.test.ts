@@ -131,7 +131,8 @@ function trips(line: LineCalls, stop: string, dir: number, next?: string) {
 }
 
 function reference(perDay: Array<Array<number>>, broj: string, shift: number) {
-  const suspensions = shift === 0 ? suspensionsOf(broj) : []
+  const suspensions =
+    shift === 0 ? suspensionsOf(broj).filter((s) => !s.notice) : []
   const cancelled = (day: number) =>
     suspensions.find(
       ({ first, last }) =>

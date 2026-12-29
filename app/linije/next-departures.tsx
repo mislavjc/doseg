@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { noticeOn, passesBy } from "@/lib/suspensions"
 import type { Suspension } from "@/lib/suspensions"
 
 import {
@@ -11,7 +12,14 @@ import {
 } from "./departures"
 import type { Now } from "./departures"
 import { EndsNote, NextTimes, shownEnds } from "./next-times"
-import { serviceDayNote, shortSchedule, suspensionOf } from "./service-day"
+import {
+  runs,
+  serviceDayNote,
+  shortSchedule,
+  suspensionOf,
+  tableKeyOn,
+  tableRows,
+} from "./service-day"
 import type { LineSchedule } from "./service-day"
 import { boardingLabel, shortenedAt, shortLabel } from "./stop-times"
 import type { LineCalls, StopBoard } from "./stop-times"
@@ -68,16 +76,14 @@ function ShortRow({
   now,
   dir,
   suspension,
-  partial,
 }: {
   line: LineCalls
   board: StopBoard
   now: Now | null
   dir: number
-  suspension: Suspension
-  partial: NonNullable<Suspension["partial"]>
+  suspension: Parameters<typeof shortenedAt>[1]
 }) {
-  const at = shortenedAt(line, partial, dir, board.stop)
+  const at = shortenedAt(line, suspension, dir, board.stop)
   return typeof at === "string" ? (
     <SentenceRow label={`smjer ${line.directions[dir].headsign}`}>
       {at}
@@ -99,23 +105,29 @@ function StopRows({
   board,
   now,
   suspension,
+  notice,
 }: {
   line: LineCalls
   board: StopBoard
   now: Now | null
   suspension?: Suspension
+  notice?: Suspension
 }) {
-  const partial = suspension?.partial
-  return line.directions.map(({ headsign }, dir) =>
-    partial && board.service[dir] === "boards" ? (
+  return line.directions.map(({ headsign, end }, dir) =>
+    notice &&
+    board.service[dir] !== "skips" &&
+    passesBy(notice, board.stop, end) ? (
+      <SentenceRow key={headsign} label={`smjer ${headsign}`}>
+        privremeno ne staje ovdje
+      </SentenceRow>
+    ) : suspension?.partial && board.service[dir] === "boards" ? (
       <ShortRow
         key={headsign}
         line={line}
         board={board}
         now={now}
         dir={dir}
-        suspension={suspension}
-        partial={partial}
+        suspension={{ ...suspension, partial: suspension.partial }}
       />
     ) : board.service[dir] === "boards" ? (
       board.boardings.map((boarding, i) =>
@@ -139,6 +151,23 @@ function StopRows({
   )
 }
 
+/** What is unusual about the timetable of a day, unless ZET's own words above
+ *  the departures already say it. */
+function dayNote(schedule: LineSchedule, date: string, today: string) {
+  const suspension = suspensionOf(schedule, date)
+  if (suspension) {
+    const sheet = suspension.partial?.timetables[0]
+    return sheet
+      ? serviceDayNote(shortSchedule(sheet, schedule, suspension), date, today)
+      : null
+  }
+  const notice = noticeOn(schedule.suspensions ?? [], date)?.notice
+  const idle = !runs(tableRows(schedule, tableKeyOn(schedule, date)))
+  return idle && notice?.standIn !== undefined
+    ? null
+    : serviceDayNote(schedule, date, today)
+}
+
 export function NextDepartures({
   schedule,
   terminals,
@@ -159,13 +188,9 @@ export function NextDepartures({
   const date = now && serviceDateAt(schedule, now)
   const suspension = suspensionOf(schedule, date)
   const partial = suspension?.partial
-  const noted = partial
-    ? shortSchedule(partial.timetables[0], schedule, suspension)
-    : schedule
-  const note =
-    now && date !== null && (partial || !suspension)
-      ? serviceDayNote(noted, date, now.date)
-      : null
+  const notice = noticeOn(schedule.suspensions ?? [], date)
+  const said = suspension ?? notice
+  const note = now && date !== null ? dayNote(schedule, date, now.date) : null
   return (
     <div>
       <div className="flex justify-between border-b border-ink pb-2.5">
@@ -181,9 +206,9 @@ export function NextDepartures({
           </time>
         )}
       </div>
-      {suspension && date !== null && (
+      {said && date !== null && (
         <div className="border-b border-hairline-strong py-3">
-          <SuspensionNote suspension={suspension} date={date} />
+          <SuspensionNote suspension={said} date={date} />
         </div>
       )}
       {picker}
@@ -194,8 +219,9 @@ export function NextDepartures({
             board={board}
             now={now}
             suspension={suspension}
+            notice={notice}
           />
-        ) : partial ? (
+        ) : suspension && partial ? (
           partial.timetables.flatMap((timetable) =>
             timetable.ends.map(({ name }, i) => (
               <DepartureRow

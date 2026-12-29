@@ -6,7 +6,7 @@ import type { KeyboardEvent, MouseEvent, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 import type { LineStop } from "@/lib/generated/LineStop"
-import { suspensionOn } from "@/lib/suspensions"
+import { noticeOn, passesBy, suspensionOn } from "@/lib/suspensions"
 
 import { currentNow, nextDepartures, serviceDateAt } from "./departures"
 import { useMyStop } from "./my-stop"
@@ -45,10 +45,21 @@ function Departures({ boarding }: { boarding: number }) {
   const answer = now && board && nextDepartures(board.schedule, boarding, now)
   const date = now && board && serviceDateAt(board.schedule, now)
   const suspension = board ? suspensionOf(board.schedule, date) : undefined
+  const notice = noticeOn(line.suspensions ?? [], date)
+  if (board && notice) {
+    const { end } = line.directions[board.boardings[boarding].dir]
+    if (passesBy(notice, board.stop, end)) {
+      return (
+        <p className="font-heros text-body text-ink-muted">
+          privremeno ne staje ovdje
+        </p>
+      )
+    }
+  }
   if (board && suspension?.partial) {
     const at = shortenedAt(
       line,
-      suspension.partial,
+      { ...suspension, partial: suspension.partial },
       board.boardings[boarding].dir,
       board.stop
     )
@@ -254,13 +265,16 @@ function DirectionColumn({
   const { line, stop: picked, board, clock } = useMyStop()
   const date = clock && currentNow(clock).date
   const suspension = suspensionOn(line.suspensions ?? [], date)
+  const notice = noticeOn(line.suspensions ?? [], date)
   const { stops } = direction
+  const { end } = line.directions[dir]
   const total = stops.at(-1)?.offsetMin ?? 0
   const transfers = stops.map(({ name, tramInterchange }, i) => {
-    if (suspension?.partial?.unserved.includes(name) && date !== null) {
+    const skipping = suspension ?? notice
+    if (skipping && date !== null && passesBy(skipping, name, end)) {
       return name === picked
         ? undefined
-        : suspendedLabel(suspension, date, name)
+        : suspendedLabel(skipping, date, name, end)
     }
     const trams = tramInterchange.filter(
       (t) => !stops[i - 1]?.tramInterchange.includes(t)

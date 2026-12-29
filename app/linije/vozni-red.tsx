@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { noticeOn } from "@/lib/suspensions"
 import type { Suspension } from "@/lib/suspensions"
 import { cn } from "@/lib/utils"
 
@@ -280,6 +281,21 @@ function useTimetable(lineSchedule: LineSchedule, terminals: Array<string>) {
   }
 }
 
+/** Said above a timetable that does not cover today. */
+function UnknownToday({
+  schedule,
+  now,
+}: {
+  schedule: LineSchedule
+  now: Now | null
+}) {
+  return now ? (
+    <p className="pb-3 font-heros text-body text-ink-2">
+      {serviceDayNote(schedule, now.date, now.date)}
+    </p>
+  ) : null
+}
+
 /** One timetable with its tabs, per day type and direction. */
 function Timetable({
   schedule,
@@ -300,6 +316,7 @@ function Timetable({
   const date = now && serviceDateAt(schedule, now)
   const today = date === null ? null : tableKeyOn(schedule, date)
   const suspension = suspensionOf(schedule, date)
+  const standIn = noticeOn(schedule.suspensions ?? [], date)?.notice?.standIn
   const active =
     [picked, today].find((key) => groups.some((g) => g.key === key)) ??
     groups[0].key
@@ -310,11 +327,7 @@ function Timetable({
 
   return (
     <div>
-      {now && today === UNKNOWN && (
-        <p className="pb-3 font-heros text-body text-ink-2">
-          {serviceDayNote(schedule, now.date, now.date)}
-        </p>
-      )}
+      {today === UNKNOWN && <UnknownToday schedule={schedule} now={now} />}
       {toggles.length > 1 && (
         <div className="pb-3">
           <SmjerToggle labels={toggles} active={activeDir} onSelect={setDir} />
@@ -357,7 +370,9 @@ function Timetable({
               <SuspensionNote suspension={suspension} date={date} />
             ) : (
               <p className="font-mono text-label text-ink-faint">
-                ne vozi {group.on}
+                {standIn
+                  ? `${group.on} vozi linija ${standIn}`
+                  : `ne vozi ${group.on}`}
               </p>
             )}
             <div className="pt-3">

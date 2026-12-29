@@ -14,6 +14,13 @@ import list from "./suspensions.json"
  * two. The feed's times describe the whole route, so the page shows ZET's own
  * timetables instead, copied from its PDFs (pdftotext -layout).
  *
+ * `notice` is for a line that keeps its times but goes another way, skips
+ * stops, or has trips under another number: the page keeps the feed's times,
+ * says what ZET says, and gives no times where the bus does not stop. /karta
+ * directions do not use those stops.
+ *
+ * scripts/compare-zet-timetables.ts finds lines whose times differ from ZET's.
+ *
  * Nothing here is generated, so timetable refreshes neither read nor rewrite
  * it. Entries in the past have no effect and can go.
  */
@@ -27,10 +34,22 @@ export interface Suspension {
   partial?: {
     /** What runs instead. Links to `timetables` follow it. */
     note: string
-    /** Stops of the line, as the feed names them, that it does not reach. */
-    unserved: Array<string>
+    unserved: Array<UnservedStop>
     timetables: Array<ShortTimetable>
   }
+  notice?: {
+    note: string
+    /** Line that runs the departures on days on which this one has none. */
+    standIn?: string
+    unserved: Array<UnservedStop>
+  }
+}
+
+/** A stop the line does not call at. `toward` is the last stop of the
+ *  direction, for one that is closed one way only. As the feed names them. */
+interface UnservedStop {
+  stop: string
+  toward?: string
 }
 
 /** One ZET timetable of what runs instead: departures from both ends, which
@@ -38,7 +57,8 @@ export interface Suspension {
 export interface ShortTimetable {
   broj: string
   url: string
-  /** As ZET names them; `stop` where the feed's name differs. */
+  /** As ZET names them; `stop` where the feed's name differs. One end when
+   *  the bus runs in a circle. */
   ends: Array<{ name: string; stop?: string }>
   /** Stops of the line that this bus reaches and the line itself does not. */
   stops?: Array<string>
@@ -73,7 +93,32 @@ export function suspensionOn(
 ): Suspension | undefined {
   return date === null
     ? undefined
-    : suspensions.find(
-        (s) => s.first <= date && (s.last === null || date <= s.last)
-      )
+    : suspensions.find((s) => !s.notice && inForce(s, date))
+}
+
+const inForce = ({ first, last }: Suspension, date: string) =>
+  first <= date && (last === null || date <= last)
+
+/** What ZET says about a line that still runs its timetable on a date. */
+export function noticeOn(
+  suspensions: ReadonlyArray<Suspension>,
+  date: string | null
+): Suspension | undefined {
+  return date === null
+    ? undefined
+    : suspensions.find((s) => s.notice && inForce(s, date))
+}
+
+/** Whether the line skips `stop` in the direction whose last stop is `end`;
+ *  without `end`, whether it skips it both ways. */
+export function passesBy(
+  { partial, notice }: Suspension,
+  stop: string,
+  end?: string
+): boolean {
+  return (
+    (partial ?? notice)?.unserved.some(
+      (u) => u.stop === stop && (u.toward === undefined || u.toward === end)
+    ) === true
+  )
 }

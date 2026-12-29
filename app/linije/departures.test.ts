@@ -6,13 +6,12 @@ import { loadLineData } from "@/lib/line-data"
 import {
   currentNow,
   hhmm,
-  nextDeparture,
+  nextDepartures,
   tableMinute,
-  upcomingDepartures,
   serviceDateAt,
   whenLabel,
 } from "./departures"
-import { pinnedLine } from "./pinned-line"
+import { pinnedLine, upcoming } from "./pinned-line"
 import type { LineSchedule } from "./service-day"
 
 const day = (...hm: Array<[number, Array<number>]>) =>
@@ -73,7 +72,7 @@ describe("Sarajevska tram service", () => {
   it("marks the 35 depot run after midnight on Saturday night", () => {
     const { timetable } = pinnedLine("35")
     expect(
-      upcomingDepartures(scheduled(timetable), 1, at("2026-12-20T04:29:00"))
+      upcoming(scheduled(timetable), 1, at("2026-12-20T04:29:00"))
     ).toMatchObject({
       times: [270, 323, 1434],
       depotTimes: [323],
@@ -85,7 +84,7 @@ describe("Sarajevska tram service", () => {
 /** Next departure from one terminal at a local wall-clock time, as shown. */
 function next(tt: LineTimetable, dir: number, iso: string) {
   const now = at(iso)
-  const up = upcomingDepartures(scheduled(tt), dir, now)
+  const up = upcoming(scheduled(tt), dir, now)
   if (!up) {
     throw new Error("no departure")
   }
@@ -119,28 +118,43 @@ describe("currentNow()", () => {
 })
 
 describe("ZET overnight service", () => {
-  it("skips the spring gap and counts elapsed minutes across both DST transitions", () => {
-    const spring = currentNow(new Date("2026-03-29T00:59:00Z"))
-    const autumn = currentNow(new Date("2026-10-25T00:59:00Z"))
+  // ZET moves night departures on the spot when the clocks change.
+  it.each([
+    ["2026-03-29T00:59:00Z", "spring"],
+    ["2026-10-25T00:59:00Z", "autumn"],
+  ])("does not guess night departures when the clocks change (%s)", (iso) => {
+    const now = currentNow(new Date(iso))
     const timetable = { ...night, subota: [day([26, [20]], [27, [5]])] }
-    expect(upcomingDepartures(scheduled(timetable), 0, spring)).toMatchObject({
-      times: [185],
-      ahead: 6,
-    })
-    expect(upcomingDepartures(scheduled(timetable), 0, autumn)).toMatchObject({
-      times: [185],
-      ahead: 66,
+    expect(nextDepartures(scheduled(timetable), 0, now)).toEqual({
+      kind: "unknown",
+      why: "clocks",
     })
   })
+  it.each([
+    ["2026-03-29T00:30:00Z", 150],
+    ["2026-10-25T00:30:00Z", 210],
+  ])(
+    "counts real minutes to the day service that follows (%s)",
+    (iso, ahead) => {
+      const now = currentNow(new Date(iso))
+      const timetable = { ...weekdayOnly, nedjelja: [day([5, [0]])] }
+      expect(upcoming(scheduled(timetable), 0, now)).toMatchObject({
+        times: [300],
+        ahead,
+      })
+    }
+  )
   it.each(["31", "32", "33", "34", "172", "233"])(
     "keeps line %s running after 04:00",
     (broj) => {
       const { timetable } = pinnedLine(broj)
       const now = at("2026-12-13T04:00:00")
       for (const [i, rows] of timetable.subota.entries()) {
-        const first = nextDeparture(rows, 28 * 60)
-        expect(first).not.toBeNull()
-        expect(upcomingDepartures(scheduled(timetable), i, now)).toMatchObject({
+        const first = rows
+          .flatMap((r) => r.minutes.map((m) => r.hour * 60 + m))
+          .find((t) => t >= 28 * 60)
+        expect(first).toBeDefined()
+        expect(upcoming(scheduled(timetable), i, now)).toMatchObject({
           dayOffset: 0,
           serviceDay: "subota",
           serviceMinute: first,
@@ -153,9 +167,11 @@ describe("ZET overnight service", () => {
     (time) => {
       const { timetable } = pinnedLine("172")
       const now = at(`2026-12-13T${time}:00`)
-      expect(
-        upcomingDepartures(scheduled(timetable), 1, now)?.times.map(hhmm)
-      ).toEqual(["04:15", "05:20", "05:55"])
+      expect(upcoming(scheduled(timetable), 1, now)?.times.map(hhmm)).toEqual([
+        "04:15",
+        "05:20",
+        "05:55",
+      ])
       expect(tableMinute(scheduled(timetable), now, "subota", 28, 28)).toBe(
         now.minute + 1440
       )
@@ -177,13 +193,12 @@ describe("ZET overnight service", () => {
   it("shows Zagreb departures from Borongaj at 12:02 UTC", () => {
     const now = currentNow(new Date("2026-12-12T12:02:00Z"))
     expect(
-      upcomingDepartures(scheduled(pinnedLine("269").timetable), 0, now)
-        ?.times[0]
+      upcoming(scheduled(pinnedLine("269").timetable), 0, now)?.times[0]
     ).toBe(13 * 60 + 15)
   })
 })
 
-describe("upcomingDepartures() and whenLabel()", () => {
+describe("nextDepartures() and whenLabel()", () => {
   it("returns the next three on the running day", () => {
     expect(next(weekdayOnly, 0, "2026-12-08T10:41:00")).toEqual({
       times: ["10:46", "10:53", "11:00"],
@@ -231,9 +246,7 @@ describe("upcomingDepartures() and whenLabel()", () => {
       subota: [[]],
       nedjelja: [[]],
     }
-    expect(
-      upcomingDepartures(scheduled(empty), 0, at("2026-12-08T10:00:00"))
-    ).toBeNull()
+    expect(upcoming(scheduled(empty), 0, at("2026-12-08T10:00:00"))).toBeNull()
   })
 })
 
@@ -265,7 +278,7 @@ describe("days that do not run the ordinary timetable", () => {
   )
   const seen = (iso: string) => {
     const now = at(iso)
-    const up = upcomingDepartures(schedule, 0, now, 1)!
+    const up = upcoming(schedule, 0, now, 1)!
     return [serviceDateAt(schedule, now), hhmm(up.times[0]), whenLabel(now, up)]
   }
 
@@ -302,13 +315,11 @@ describe("days that do not run the ordinary timetable", () => {
       ),
       variants: [[[], []]],
     })
-    expect(
-      upcomingDepartures(school, 0, at("2026-12-24T09:00:00"))
-    ).toMatchObject({ dayOffset: 8 })
+    expect(upcoming(school, 0, at("2026-12-24T09:00:00"))).toMatchObject({
+      dayOffset: 8,
+    })
     const now = at("2026-12-24T09:00:00")
-    expect(whenLabel(now, upcomingDepartures(school, 0, now)!)).toBe(
-      "1. siječnja"
-    )
+    expect(whenLabel(now, upcoming(school, 0, now)!)).toBe("1. siječnja")
   })
 
   it("marks only the table that is running", () => {
@@ -318,9 +329,34 @@ describe("days that do not run the ordinary timetable", () => {
   })
 })
 
-describe("nextDeparture()", () => {
-  it("finds the first departure at or after a minute", () => {
-    expect(nextDeparture(weekdayOnly.radniDan[0], 10 * 60 + 46)).toBe(646)
-    expect(nextDeparture(weekdayOnly.radniDan[0], 12 * 60)).toBeNull()
+const known = (first: string, last: string): LineSchedule => ({
+  ...scheduled({
+    radniDan: [day([5, [0]])],
+    subota: [day([6, [0]])],
+    nedjelja: [day([7, [0]])],
+  }),
+  feedDates: { first, last },
+})
+
+describe("days without a timetable", () => {
+  const unknown = { kind: "unknown", why: "timetable" }
+
+  it.each([
+    "2026-12-20T23:00:00",
+    "2026-12-21T03:59:00",
+    "2027-04-01T00:00:00",
+  ])("admits it does not know at %s", (iso) => {
+    const schedule = known("2026-12-21", "2027-01-31")
+    expect(nextDepartures(schedule, 0, at(iso))).toEqual(unknown)
+  })
+
+  it("does not go past the last day", () => {
+    const schedule = known("2026-12-21", "2027-01-31")
+    expect(upcoming(schedule, 0, at("2027-01-31T06:00:00"))?.times).toEqual([
+      420,
+    ])
+    expect(nextDepartures(schedule, 0, at("2027-01-31T08:00:00"))).toEqual(
+      unknown
+    )
   })
 })

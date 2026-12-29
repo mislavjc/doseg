@@ -1,14 +1,20 @@
-import type { HourRow } from "@/lib/generated/HourRow"
-
 import {
   addDays,
   dayMonth,
   tableKeyOn,
   tableRows,
+  UNKNOWN,
   WEEKDAY_ACC,
   weekdayOf,
 } from "./service-day"
 import type { LineSchedule, TableKey, TimetableRow } from "./service-day"
+
+/**
+ * The one place that decides which departure a rider sees next. Everything
+ * shown as "next" on line pages comes from nextDepartures(): a departure with
+ * the table and service day it was read from, "none", or "unknown". What must
+ * hold is listed and checked by .claude/skills/verify-departures.
+ */
 
 export interface Now {
   /** Zagreb calendar date, "2026-12-28". */
@@ -18,9 +24,14 @@ export interface Now {
 }
 
 const DAY = 24 * 60
-/** How far to look for the next departure: past the longest school holiday a
- *  line can sit out inside one timetable. */
-const HORIZON_DAYS = 31
+const MINUTE_MS = 60_000
+/** Days without a departure after which a line counts as not running, not as
+ *  a line whose next timetable we lack. */
+const WEEK = 7
+/** On both days the clocks change, times until 2:00 are certain. */
+const CLOCKS_CHANGE = 2 * 60
+/** The first trams and buses of the day service leave from 4:00. */
+const NIGHT_ENDS = 4 * 60
 export const TIME_ZONE = "Europe/Zagreb"
 const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: TIME_ZONE,
@@ -50,7 +61,7 @@ export function serviceDateAt(schedule: LineSchedule, now: Now): string {
   const yesterday = addDays(now.date, -1)
   const minutesOn = (date: string) =>
     tableRows(schedule, tableKeyOn(schedule, date)).flatMap((rows) =>
-      departureMinutes(rows)
+      rows.flatMap((r) => r.minutes.map((m) => r.hour * 60 + m))
     )
   const stillOut = minutesOn(yesterday).some((t) => t >= DAY + now.minute)
   const started = minutesOn(now.date).some((t) => t <= now.minute)
@@ -76,112 +87,176 @@ export function tableMinute(
   return key === tableKeyOn(schedule, now.date) ? now.minute : null
 }
 
-/** One direction's departures as service-day minutes, ascending. */
-function departureMinutes(rows: Array<HourRow>): Array<number> {
-  return rows
-    .flatMap((r) => r.minutes.map((m) => r.hour * 60 + m))
-    .toSorted((a, b) => a - b)
+/** The instant a day begins in Zagreb, which is one or two hours ahead of UTC. */
+function midnight(date: string): number {
+  const summer = Date.parse(`${date}T00:00:00Z`) - 2 * 60 * MINUTE_MS
+  return currentNow(new Date(summer)).date === date
+    ? summer
+    : summer + 60 * MINUTE_MS
 }
 
-/** First departure at or after `fromMin` in one direction, or null. */
-export function nextDeparture(
-  rows: Array<HourRow>,
-  fromMin: number
-): number | null {
-  return departureMinutes(rows).find((t) => t >= fromMin) ?? null
-}
-
-export interface Upcoming {
-  times: Array<number>
-  depotTimes?: Array<number>
-  /** Last stop of the trips that do not run to the end of the line, by time. */
-  ends?: Record<number, string>
-  dayOffset: number
-  serviceDay: TableKey
-  serviceMinute: number
+export interface Departure {
+  /** Minutes on the wall clock of the day it leaves. */
+  time: number
+  /** Minutes until then. */
   ahead: number
+  /** Calendar days until then. */
+  dayOffset: number
+  /** Where it was read: the service day, its table and the minutes in it. */
+  serviceDate: string
+  table: TableKey
+  serviceMinute: number
+  /** Runs to the Dubrava depot. */
+  depot?: true
+  /** Last stop, when it is not the end of the line. */
+  end?: string
 }
 
-function elapsedMinutes(now: Now, dayOffset: number, minute: number) {
-  const ahead = dayOffset * DAY + minute - now.minute
-  const after = (minutes: number) =>
-    currentNow(new Date(now.instant + minutes * 60_000)).minute
-  const projected = after(ahead)
-  if (projected === minute) {
-    return ahead
+export type Answer =
+  | { kind: "next"; departures: Array<Departure> }
+  /** The timetable is known and has no departure. */
+  | { kind: "none" }
+  /** No timetable for that day, or a night on which the clocks change. */
+  | { kind: "unknown"; why: "timetable" | "clocks" }
+
+interface Candidate extends Pick<
+  Departure,
+  "time" | "serviceDate" | "table" | "serviceMinute"
+> {
+  row: TimetableRow
+  /** Real minutes from midnight: the earliest and the latest it can leave. */
+  from: number
+  to: number
+}
+
+/**
+ * Departures of one direction that leave on calendar day `date`: those of its
+ * own service day before 24:00 and those of the previous one after it.
+ *
+ * On the two days a year with 23 or 25 hours, ZET adjusts night departures on
+ * the spot and does not publish them ("bit će prilagođeni sukladno uputama
+ * nadležne prometne službe", March 2025), so after the change they can leave
+ * by either clock. Day service keeps to the clock on the wall.
+ */
+function departuresOn(
+  schedule: LineSchedule,
+  dir: number,
+  date: string,
+  shift: number
+): Array<Candidate> {
+  const from = (serviceDate: string, spill: number) => {
+    const table = tableKeyOn(schedule, serviceDate)
+    return (tableRows(schedule, table)[dir] ?? []).flatMap((row) =>
+      row.minutes.flatMap((m): Array<Candidate> => {
+        const serviceMinute = row.hour * 60 + m
+        const time = serviceMinute - spill
+        if (time < 0 || (spill === 0 && time >= DAY)) {
+          return []
+        }
+        const wall = time + shift
+        const atNight = spill > 0 || time < NIGHT_ENDS
+        return [
+          {
+            time,
+            serviceDate,
+            table,
+            serviceMinute,
+            row,
+            ...(shift === 0 || time < CLOCKS_CHANGE
+              ? { from: time, to: time }
+              : atNight
+                ? {
+                    from: Math.max(CLOCKS_CHANGE, Math.min(time, wall)),
+                    to: Math.max(time, wall),
+                  }
+                : { from: wall, to: wall }),
+          },
+        ]
+      })
+    )
   }
-  const drift = ((projected - minute + DAY * 1.5) % DAY) - DAY / 2
-  const adjusted = ahead - drift
-  return adjusted >= 0 && after(adjusted) === minute ? adjusted : null
+  return [...from(addDays(date, -1), DAY), ...from(date, 0)].toSorted(
+    (a, b) => a.from - b.from || b.to - a.to
+  )
 }
 
-export function upcomingDepartures(
+function departureOf(
+  { time, serviceDate, table, serviceMinute, row }: Candidate,
+  ahead: number,
+  dayOffset: number
+): Departure {
+  const minute = time % 60
+  const end = row.ends?.[minute]
+  return {
+    time,
+    ahead,
+    dayOffset,
+    serviceDate,
+    table,
+    serviceMinute,
+    ...(row.dubravaDepot?.includes(minute) && { depot: true }),
+    ...(end !== undefined && { end }),
+  }
+}
+
+/** The next departures of one direction: up to `count`, all on the first
+ *  calendar day that has one, since later ones are shown without their day. */
+export function nextDepartures(
   schedule: LineSchedule,
   dir: number,
   now: Now,
   count = 3
-): Upcoming | null {
-  for (let dayOffset = 0; dayOffset <= HORIZON_DAYS; dayOffset++) {
+): Answer {
+  const noTimetable: Answer = { kind: "unknown", why: "timetable" }
+  if (
+    now.minute < NIGHT_ENDS &&
+    tableKeyOn(schedule, addDays(now.date, -1)) === UNKNOWN
+  ) {
+    return noTimetable
+  }
+  let begins = midnight(now.date)
+  for (let dayOffset = 0; ; dayOffset++) {
     const date = addDays(now.date, dayOffset)
-    const previous = tableKeyOn(schedule, addDays(date, -1))
-    const today = tableKeyOn(schedule, date)
-    const previousRows = tableRows(schedule, previous)[dir] ?? []
-    const todayRows = tableRows(schedule, today)[dir] ?? []
-    const from = dayOffset === 0 ? now.minute : 0
-    const overnight = departureMinutes(previousRows)
-      .filter((t) => t >= DAY + from)
-      .map((t) => t - DAY)
-    const regular = departureMinutes(todayRows).filter(
-      (t) => t >= from && t < DAY
-    )
-    const times: Array<number> = []
-    let ahead = 0
-    for (const t of [...overnight, ...regular].toSorted((a, b) => a - b)) {
-      const elapsed = elapsedMinutes(now, dayOffset, t)
-      if (elapsed === null) {
-        continue
-      }
-      if (times.length === 0) {
-        ahead = elapsed
-      }
-      times.push(t)
-      if (times.length === count) {
-        break
-      }
+    if (tableKeyOn(schedule, date) === UNKNOWN) {
+      return dayOffset > WEEK ? { kind: "none" } : noTimetable
     }
-    if (times.length > 0) {
-      const spilled = overnight.includes(times[0])
-      const rowOf = (t: number): TimetableRow | undefined => {
-        const spill = overnight.includes(t)
-        const hour = Math.floor(t / 60) + (spill ? 24 : 0)
-        return (spill ? previousRows : todayRows).find((r) => r.hour === hour)
-      }
-      const depotTimes = times.filter((t) =>
-        rowOf(t)?.dubravaDepot?.includes(t % 60)
-      )
-      const ends = Object.fromEntries(
-        times.flatMap((t) => {
-          const end = rowOf(t)?.ends?.[t % 60]
-          return end ? [[t, end]] : []
-        })
+    if (date > schedule.feedDates.last) {
+      // Only a suspension without a known end gets here.
+      return { kind: "none" }
+    }
+    const ends = midnight(addDays(date, 1))
+    const shift = (ends - begins) / MINUTE_MS - DAY
+    // Whole minutes: a departure stays "sada" until its minute is over.
+    const passed = Math.floor((now.instant - begins) / MINUTE_MS)
+    // Two trips in the same minute are one time to a rider.
+    const left = departuresOn(schedule, dir, date, shift).filter(
+      ({ to, time }, i, all) =>
+        to >= passed && all.findIndex((d) => d.time === time) === i
+    )
+    const unsure = left.findIndex(({ from, to }) => from !== to)
+    if (unsure === 0) {
+      return { kind: "unknown", why: "clocks" }
+    }
+    if (left.length > 0) {
+      const sure = left.slice(
+        0,
+        unsure === -1 ? count : Math.min(count, unsure)
       )
       return {
-        times,
-        ...(depotTimes.length > 0 && { depotTimes }),
-        ...(Object.keys(ends).length > 0 && { ends }),
-        ahead,
-        dayOffset,
-        serviceDay: spilled ? previous : today,
-        serviceMinute: times[0] + (spilled ? DAY : 0),
+        kind: "next",
+        departures: sure.map((d) => departureOf(d, d.from - passed, dayOffset)),
       }
     }
+    begins = ends
   }
-  return null
 }
 
 /** "za 4 min", "za 1 h 20 min", "noćas", "sutra", "u ponedjeljak",
  *  "7. siječnja" from a week ahead on. */
-export function whenLabel(now: Now, up: Upcoming): string {
+export function whenLabel(
+  now: Now,
+  up: Pick<Departure, "ahead" | "dayOffset" | "serviceMinute">
+): string {
   const { ahead } = up
   if (ahead === 0) {
     return "sada"

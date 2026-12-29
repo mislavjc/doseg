@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { expect, test } from "./test"
+import { expect, test, timetableMorning } from "./test"
 
 // Runs on an Android phone (Chromium) and an iPhone (WebKit).
 
@@ -34,6 +34,10 @@ const scriptsOf = async (page: Page, path: string) =>
       /\/_next\/static\/chunks\/[\w.~-]+\.js/gu
     )
   )
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(timetableMorning())
+})
 
 for (const which of ["every script", "only the line page's own scripts"]) {
   test(`a line page comes alive after ${which} failed twice`, async ({

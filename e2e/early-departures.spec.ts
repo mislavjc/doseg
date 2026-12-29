@@ -1,6 +1,6 @@
 import type { Page, Route } from "@playwright/test"
 
-import { expect, test } from "./test"
+import { expect, test, timetableMorning } from "./test"
 
 // The inline script of app/linije/early in a real browser, under the
 // production CSP: app/linije/early/script.test.tsx covers every line and date.
@@ -9,6 +9,10 @@ const TIME = /^\d\d:\d\d[S*]*$/u
 test.use({
   viewport: { width: 390, height: 844 },
   timezoneId: "America/New_York",
+})
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(timetableMorning())
 })
 
 /** Holds the page's scripts back until the returned function is called. */

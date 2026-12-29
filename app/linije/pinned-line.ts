@@ -1,3 +1,6 @@
+import { nextDepartures } from "./departures"
+import type { Now } from "./departures"
+import type { LineSchedule } from "./service-day"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -13,4 +16,27 @@ export function pinnedLine(broj: string): LinePageData {
       "utf8"
     )
   )
+}
+
+/** The next departures as columns, which tests can read at a glance. */
+export function upcoming(
+  schedule: LineSchedule,
+  dir: number,
+  now: Now,
+  count = 3
+) {
+  const answer = nextDepartures(schedule, dir, now, count)
+  if (answer.kind !== "next") {
+    return null
+  }
+  const { departures } = answer
+  const [{ ahead, dayOffset, table, serviceMinute }] = departures
+  return {
+    times: departures.map(({ time }) => time),
+    depotTimes: departures.flatMap(({ time, depot }) => (depot ? time : [])),
+    ahead,
+    dayOffset,
+    serviceDay: table,
+    serviceMinute,
+  }
 }

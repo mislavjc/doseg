@@ -111,9 +111,21 @@ describe("serviceDayNote()", () => {
     )
   })
 
-  it.each(["2026-12-20", "2027-04-01"])("admits %s is unknown", (date) => {
-    expect(note(date)).toBe(
-      "Za danas nemamo ZET-ov raspored, pa prikazujemo uobičajeni vozni red."
+  it.each([
+    ["2026-12-20", "Za danas nemamo ZET-ov raspored."],
+    [
+      "2027-04-01",
+      "Za danas nemamo ZET-ov raspored. Zadnji je vrijedio do 31. ožujka.",
+    ],
+  ])("admits %s is unknown", (date, expected) => {
+    expect(note(date)).toBe(expected)
+  })
+
+  it("says when the timetable is an old one, on ordinary days", () => {
+    const old = { ...schedule, published: "2026-12-27" }
+    expect(serviceDayNote(old, "2027-01-28", "2027-01-28")).toBeNull()
+    expect(serviceDayNote(old, "2027-02-02", "2027-02-02")).toBe(
+      "Raspored je od 27. prosinca, ZET ga je otad mogao promijeniti."
     )
   })
 })

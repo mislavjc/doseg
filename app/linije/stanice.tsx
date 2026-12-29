@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils"
 import type { LineStop } from "@/lib/generated/LineStop"
 import { noticeOn, passesBy, suspensionOn } from "@/lib/suspensions"
 
-import { currentNow, serviceDateAt, upcomingDepartures } from "./departures"
+import { currentNow, nextDepartures, serviceDateAt } from "./departures"
 import { useMyStop } from "./my-stop"
-import { EndsNote, NextTimes } from "./next-times"
+import { EndsNote, NextTimes, shownEnds } from "./next-times"
 import { shortSchedule, suspensionOf } from "./service-day"
 import { ordinaryCopy } from "./ordinary-copy"
 import { SmjerToggle } from "./smjer-toggle"
@@ -42,7 +42,7 @@ export interface ListedDirection {
 function Departures({ boarding }: { boarding: number }) {
   const { line, board, clock } = useMyStop()
   const now = clock && currentNow(clock)
-  const up = now && board && upcomingDepartures(board.schedule, boarding, now)
+  const answer = now && board && nextDepartures(board.schedule, boarding, now)
   const date = now && board && serviceDateAt(board.schedule, now)
   const suspension = board ? suspensionOf(board.schedule, date) : undefined
   const notice = noticeOn(line.suspensions ?? [], date)
@@ -72,10 +72,10 @@ function Departures({ boarding }: { boarding: number }) {
         </p>
         <NextTimes
           now={now}
-          up={
+          answer={
             now &&
-            upcomingDepartures(
-              shortSchedule(at.timetable, board.schedule),
+            nextDepartures(
+              shortSchedule(at.timetable, board.schedule, suspension),
               at.end,
               now
             )
@@ -91,8 +91,8 @@ function Departures({ boarding }: { boarding: number }) {
           {suspendedLabel(suspension, date)}
         </p>
       )}
-      <NextTimes now={now} up={up} />
-      <EndsNote ends={Object.values(up?.ends ?? {})} />
+      <NextTimes now={now} answer={answer} />
+      <EndsNote ends={shownEnds(answer)} />
     </>
   )
 }

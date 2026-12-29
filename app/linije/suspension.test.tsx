@@ -230,6 +230,87 @@ describe("a stop of line 128", () => {
   })
 })
 
+/** The top of a line page, as text. */
+const top = (broj: string, iso: string, stop?: string) => {
+  const own = loadLineData(broj)!
+  const ownCalls: LineCalls = {
+    ...calls,
+    stopTimes: own.stopTimes,
+    directions: own.directions.map(({ headsign, stops }) => ({
+      headsign,
+      end: stops[stops.length - 1].name,
+    })),
+    suspensions: suspensionsOf(broj),
+  }
+  return renderToStaticMarkup(
+    <NextDepartures
+      schedule={{
+        timetable: own.timetable,
+        specialDays: own.specialDays,
+        feedDates: index.feedDates,
+        suspensions: ownCalls.suspensions,
+      }}
+      terminals={own.directions.map(({ stops }) => stops[0].name)}
+      line={ownCalls}
+      board={stop === undefined ? null : stopBoard(ownCalls, stop)}
+      clock={at(iso)}
+      picker={null}
+    />
+  )
+    .replaceAll(/<h2.*?<\/time>/gu, "")
+    .replaceAll(/<[^>]+>/gu, "|")
+    .replaceAll(/\|+/gu, "|")
+}
+
+describe("line 150, a loop by day during Advent", () => {
+  it("shows ZET's times for the loop and for the evening", () => {
+    const html = top("150", "2026-12-29T09:20:00")
+    expect(html).toContain("|150 · s terminala Trg bana J. Jelačića|09:45|")
+    expect(html).toContain("|150 · s terminala Garaža Tuškanac|16:50|")
+    expect(html.split("|150|")).toHaveLength(2)
+  })
+
+  it("has the loop at its first stop and none at a closed one", () => {
+    const board = ["Trg bana J. Jelačića", "Markov trg", "Kamenita vrata"].map(
+      (stop) => top("150", "2026-12-29T09:20:00", stop)
+    )
+    expect(board[0]).toContain("|150 · kružno|09:45|")
+    expect(board[1]).toContain("privremeno ne staje ovdje")
+    expect(board[2]).toContain(
+      "|smjer Trg bana J. Jelačića|staje ovdje, vremena samo s terminala|"
+    )
+  })
+
+  it("goes back to the feed after Jan 9", () => {
+    expect(top("150", "2027-01-10T09:20:00")).not.toContain("Advent")
+  })
+})
+
+describe("a line that keeps its times under a ZET notice", () => {
+  it("shows the notice above ordinary departures", () => {
+    const html = top("166", "2026-12-29T09:20:00")
+    expect(html).toContain("radova na nadvožnjaku Odra")
+    expect(html).toMatch(/s terminala Glavni kolodvor\|\d\d:\d\d/u)
+  })
+
+  it("has no times at a closed stop, in the closed direction only", () => {
+    const times = (stop: string) =>
+      top("166", "2026-12-29T09:20:00", stop).match(/\|\d\d:\d\d\|/gu)
+    expect(times("Odra")).toBeNull()
+    expect(times("Buzin")).toHaveLength(1)
+    expect(top("112", "2026-12-29T09:20:00", "Lučko")).not.toMatch(
+      /\d\d:\d\d|ovdje je zadnja/u
+    )
+  })
+
+  it("names the line that runs 219's weekend trips", () => {
+    const sunday = top("219", "2027-01-03T09:20:00")
+    expect(sunday).toContain("vozi linija 229")
+    expect(sunday).not.toContain("Linija danas ne vozi.")
+    expect(top("166", "2027-01-03T09:20:00")).toContain("Linija danas ne vozi.")
+  })
+})
+
 const hidden = (broj: string) =>
   buildFaq(loadLineData(broj)!)
     .filter((item) => item.className)

@@ -29,10 +29,11 @@ health() {
   docker compose exec -T isochrone curl -sf --max-time 10 http://localhost:3001/health
 }
 
-# Removed first: after a replacement cut off half way, Compose sees two OTP containers and fails.
+# A replacement cut off half way leaves two OTP containers, and Compose then fails.
+interrupted=
 rebuild() {
-  docker compose rm -sf otp isochrone &&
-    docker compose up -d --force-recreate --wait --wait-timeout 600 otp isochrone
+  if [ -n "$interrupted" ]; then docker compose rm -sf isochrone otp; fi
+  docker compose up -d --force-recreate --wait --wait-timeout 600 otp isochrone
 }
 
 roll_service_day() {
@@ -125,7 +126,7 @@ restore() {
 
 # Also runs when the SSH session is cut, so it must not write to a closed stdout.
 undo() {
-  { restore && rebuild && rm -f "$APPLYING"; } > /dev/null 2>&1 || true
+  { interrupted=1 && restore && rebuild && rm -f "$APPLYING"; } > /dev/null 2>&1 || true
 }
 
 apply() {
@@ -194,6 +195,7 @@ fi
 if [ -e "$APPLYING" ]; then
   echo "::warning::The last refresh was interrupted; going back to the previous feeds first."
   restore
+  interrupted=1
 fi
 
 case "${1:-}" in

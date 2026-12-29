@@ -493,8 +493,8 @@
   },
   "reach": {
     "stations15": 5,
-    "stations30": 23,
-    "stations45": 40
+    "stations30": 15,
+    "stations45": 29
   },
   "prevSlug": "scitarjevo-i",
   "nextSlug": "scitarjevo-iii"

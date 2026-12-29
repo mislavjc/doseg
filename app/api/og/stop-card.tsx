@@ -3,6 +3,7 @@ import { join } from "node:path"
 import type { ImageResponse } from "next/og"
 
 import { plural } from "@/app/linije/copy"
+import { onlyChangedLine } from "@/app/stanice/copy"
 import type { LineHeroMeta } from "@/lib/line-data"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 
@@ -21,6 +22,11 @@ const MAP_H = 470
 /** Facts line: lines + reach (the moat) when present, else service window. */
 function factsText(data: StopPageData): string {
   const lines = `${data.lineCount} ${plural(data.lineCount, "linija", "linije", "linija")}`
+  // Chats keep a card for weeks, so a stop whose only line ZET has changed gets
+  // neither reach nor times.
+  if (onlyChangedLine(data)) {
+    return `${lines} · vozni red`
+  }
   if (data.reach) {
     return `${lines} · ${data.reach.stations30} ${plural(data.reach.stations30, "stanica", "stanice", "stanica")} za 30 min`
   }

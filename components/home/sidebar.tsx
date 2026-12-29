@@ -9,6 +9,7 @@ import {
   OutsideContent,
   ReachContent,
   RouteContent,
+  RouteTooFar,
 } from "./panel-content"
 import type { PanelContentProps } from "./panel-content"
 import { SearchFields } from "./search-fields"
@@ -58,7 +59,6 @@ export function Sidebar({
   poiLayers,
   onTogglePoi,
   districtCtx,
-  departedAt,
   onBackToReach,
   onRetry,
   location,
@@ -83,7 +83,6 @@ export function Sidebar({
         {mode === "route" || mode === "route-loading" ? (
           <RouteContent
             itinerary={mode === "route" ? panel.itinerary : null}
-            departedAt={departedAt}
             loading={mode === "route-loading"}
           />
         ) : (
@@ -92,6 +91,7 @@ export function Sidebar({
             {mode === "empty" && <EmptyContent location={location} />}
             {mode === "loading" && <LoadingContent />}
             {mode === "outside" && <OutsideContent />}
+            {mode === "no-route" && <RouteTooFar />}
             {(mode === "error" || mode === "route-error") && (
               <ErrorContent route={mode === "route-error"} onRetry={onRetry} />
             )}

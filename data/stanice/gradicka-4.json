@@ -271,8 +271,8 @@
   },
   "reach": {
     "stations15": 16,
-    "stations30": 31,
-    "stations45": 55
+    "stations30": 25,
+    "stations45": 43
   },
   "prevSlug": "gradici-novo-naselje",
   "nextSlug": "gradicka-5"

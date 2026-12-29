@@ -16,6 +16,7 @@ export type PanelState =
   | { mode: "outside"; origin: LatLon }
   | { mode: "route-loading"; origin: LatLon; dest: LatLon }
   | { mode: "route-error"; origin: LatLon; dest: LatLon }
+  | { mode: "no-route"; origin: LatLon; dest: LatLon }
   | { mode: "route"; origin: LatLon; dest: LatLon; itinerary: Itinerary }
 
 export type Poi = {

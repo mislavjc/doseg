@@ -52,7 +52,6 @@ export type PanelContentProps = {
   poiLayers: Record<string, boolean>
   onTogglePoi: (key: MapPoiCategory) => void
   districtCtx: DistrictContext | null
-  departedAt: Date | null
   onBackToReach: () => void
   onRetry: () => void
   location: MyLocation
@@ -416,18 +415,15 @@ function LegRow({
 
 export function RouteSummary({
   itinerary,
-  departedAt,
   hideHeadline = false,
 }: {
   itinerary: Itinerary
-  departedAt: Date | null
   /** Mobile: the answer bar already shows the total-time headline, so skip it. */
   hideHeadline?: boolean
 }) {
   const minutes = Math.round(itinerary.duration / 60)
-  const arrival = departedAt
-    ? new Date(departedAt.getTime() + itinerary.duration * 1000)
-    : null
+  const start = new Date(itinerary.startTime)
+  const arrival = new Date(itinerary.startTime + itinerary.duration * 1000)
   return (
     <div className="flex flex-col gap-1">
       {!hideHeadline && (
@@ -436,9 +432,7 @@ export function RouteSummary({
         </p>
       )}
       <p className="font-heros text-body text-ink-muted">
-        {departedAt && arrival
-          ? `Polazak ${formatClock(departedAt)}, dolazak ${formatClock(arrival)} · `
-          : ""}
+        {`Polazak ${formatClock(start)}, dolazak ${formatClock(arrival)} · `}
         {transfersLabel(itinerary.transfers)}
       </p>
     </div>
@@ -511,11 +505,9 @@ export function RouteTooFar({
 
 export function RouteContent({
   itinerary,
-  departedAt,
   loading,
 }: {
   itinerary: Itinerary | null
-  departedAt: Date | null
   loading: boolean
 }) {
   if (loading || !itinerary) {
@@ -527,7 +519,7 @@ export function RouteContent({
   const colors = legLineColors(itinerary.legs)
   return (
     <>
-      <RouteSummary itinerary={itinerary} departedAt={departedAt} />
+      <RouteSummary itinerary={itinerary} />
       <JourneyStrip legs={itinerary.legs} colors={colors} />
       {/* Long itineraries scroll here — summary/strip above stay pinned. */}
       <div className="edge-fade min-h-0 grow overflow-y-auto">

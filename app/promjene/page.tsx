@@ -1,17 +1,36 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Metadata } from "next"
+import { cacheLife } from "next/cache"
 import { IconFlag1 } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconFlag1"
 import { IconCircleBanSign } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCircleBanSign"
-import { Breadcrumb } from "@/app/statistika/editorial/blocks"
-import { Hero } from "@/app/statistika/editorial/hero"
 import { Footer } from "@/app/statistika/editorial/footer"
+import { Body, EditorialShell } from "@/app/statistika/editorial/primitives"
 import { cap } from "@/app/linije/copy"
+import { currentNow } from "@/app/linije/departures"
+import { LineNav } from "@/app/linije/line-hero"
+import type { Change, ChangeList, Moment } from "@/lib/changes"
+import { getDataDir } from "@/lib/data-dir"
+import { formatHrDate } from "@/lib/hr-date"
 import { parseJson } from "@/lib/json"
+import { loadLineIndex } from "@/lib/line-data"
+import { readJsonCached } from "@/lib/page-data"
+import { CHANGES, CHECKED } from "@/lib/suspensions"
+import { cn } from "@/lib/utils"
+import { ChangeMap } from "./change-map"
+import { loadChangeMap } from "./change-maps"
+import {
+  Chips,
+  LABEL_LINK,
+  MapLegend as ChangeMapLegend,
+  SectionLine,
+} from "./change-parts"
+import { ChangesBoard } from "./changes-board"
+import type { BoardData } from "./changes-board"
+import { dayNumeric } from "./changes-copy"
 import { Timeline } from "./timeline"
 import {
   INK,
-  MUTE,
   FAINT,
   OLD,
   BLUE,
@@ -21,6 +40,7 @@ import {
   num,
   hrWord,
   entryId,
+  mapOfGeom,
   isTram,
   autoHeadline,
   normCategory,
@@ -41,7 +61,10 @@ import type {
 } from "./lib"
 
 /**
- * /promjene — announcement-driven changelog of ZET network changes. ZET's
+ * /promjene: what ZET changes today and next (lib/suspensions.json, drawn by
+ * changes-board.tsx), then the permanent changes since 2017.
+ *
+ * Those are an announcement-driven changelog of ZET network changes. ZET's
  * official notice is the source of truth (title, summary, source link, effective
  * date); GTFS only draws the before/after map. Entries are curated/verified in
  * data/promjene/entries.json; geometry comes from data/promjene/geom/. The page
@@ -57,9 +80,9 @@ type DatedCand = Cand & { date: string }
 const approx = (c: Cand) => !c.datePrecise && c.source === "wayback"
 
 export const metadata: Metadata = {
-  title: "Promjene i izmjene ZET-ovih linija: nove i preusmjerene | Doseg",
+  title: "ZET izmjene u prometu danas: linije i datumi | Doseg",
   description:
-    "Kronologija promjena u mreži zagrebačkog ZET-a od 2017.: produljene i preusmjerene linije, nove i ukinute linije, izmještena stajališta, uz službene obavijesti i karte prije/poslije.",
+    "Koje ZET linije danas voze drukčije, do kada traje svaka izmjena i što slijedi u iduća dva tjedna. Uz sve trajne promjene linija od 2017., s kartama i ZET-ovim obavijestima.",
   alternates: { canonical: "/promjene" },
 }
 
@@ -355,62 +378,149 @@ function MapLegend() {
   )
 }
 
-function Intro({
-  total,
-  line,
-  stop,
-  maps,
-}: {
-  total: number
-  line: number
-  stop: number
-  maps: number
-}) {
+/** The page is cached for an hour, so its HTML speaks of the right day. */
+// oxlint-disable-next-line require-await, typescript/require-await -- "use cache" needs an async function
+async function servedMoment(): Promise<Moment> {
+  "use cache"
+  cacheLife("hours")
+  const { date, minute } = currentNow()
+  return { date, minute }
+}
+
+/** A change without what only line pages use: ZET's times and the closed stops
+ *  of each line. */
+function forBoard(change: Change): Change {
+  const lines = change.lines.map(({ broj, partial }) => ({
+    broj,
+    partial: partial && {
+      unserved: [],
+      timetables: partial.timetables.map(({ broj: number, url }) => ({
+        broj: number,
+        url,
+        ends: [],
+        tables: { radniDan: [], subota: [], nedjelja: [] },
+      })),
+    },
+  }))
+  return { ...change, lines }
+}
+
+/** e2e pins its own, so that an edit of the list moves no screenshot. */
+function boardData(served: Moment): BoardData {
+  const { checked, changes } = readJsonCached<ChangeList>(
+    join(getDataDir(), "changes.json")
+  ) ?? { checked: CHECKED, changes: CHANGES }
+  const maps = Object.fromEntries(
+    changes.flatMap(({ id }) => {
+      const map = loadChangeMap(id)
+      return map ? [[id, map]] : []
+    })
+  )
+  return {
+    checked,
+    maps,
+    served,
+    pages: loadLineIndex().lines.map((l) => l.broj),
+    changes: changes.filter((c) => c.listed !== false).map((c) => forBoard(c)),
+  }
+}
+
+/** The newest permanent change with a map, and the ones since. */
+function newest({ years }: TimelineModel) {
+  const lines = years.flatMap((y) => y.lineItems)
+  const top = lines.find((it) => it.kind === "featured" && it.maps.length > 0)
+  if (top?.kind !== "featured") {
+    return null
+  }
+  const rows = [...lines, ...years.flatMap((y) => y.stopItems)]
+    .filter((it) => it.kind !== "featured" && it.date >= top.date)
+    .toSorted((a, b) => b.date.localeCompare(a.date))
+  return { top, rows: rows.slice(0, 4) }
+}
+
+function Newest({ model }: { model: TimelineModel }) {
+  const found = newest(model)
+  if (!found) {
+    return null
+  }
+  const { top, rows } = found
+  const map = mapOfGeom(top.maps[0].geom)
   return (
-    <div
-      className="pr-intro"
-      style={{
-        width: "100%",
-        maxWidth: 556,
-        display: "flex",
-        flexDirection: "column",
-        gap: 16,
-        paddingTop: 64,
-      }}
-    >
-      <Breadcrumb trail={[{ label: "doseg.hr" }, { label: "promjene" }]} />
-      <span className="font-mono" style={{ fontSize: 12, color: BLUE }}>
-        promjene u mreži
-      </span>
-      <h1
-        className="font-heros"
-        style={{
-          margin: 0,
-          fontWeight: 700,
-          fontSize: 16,
-          lineHeight: "22px",
-          color: INK,
-        }}
+    <>
+      <div className="pt-5 lg:grid lg:grid-cols-[420px_620px] lg:justify-between lg:gap-x-8">
+        <div>
+          <p className="font-mono text-label text-zg-blue">
+            {formatHrDate(top.date)} · {top.mode.toLowerCase()}{" "}
+            {top.lines.join(" i ")}
+          </p>
+          <h3 className="pt-1 font-heros text-head font-bold text-ink">
+            {top.title}
+          </h3>
+          <Body className="pt-1.5">{top.summary}</Body>
+          <a
+            href={top.source.url}
+            className={cn("inline-block pt-2", LABEL_LINK)}
+          >
+            izvor: zet.hr
+          </a>
+        </div>
+        <div className="pt-3 lg:pt-0">
+          <ChangeMap map={map} label={`Karta prije i poslije: ${top.title}`} />
+          <ChangeMapLegend map={map} />
+        </div>
+      </div>
+      <ul className="pt-3 lg:max-w-[620px]">
+        {rows.map((it) => (
+          <li
+            key={it.id}
+            className="flex border-b border-hairline py-3.5 last:border-b-0"
+          >
+            <span className="w-18 shrink-0 pt-1 font-mono text-label text-ink-faint">
+              {dayNumeric(it.date)}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+              <Chips numbers={it.lines} />
+              {it.kind !== "featured" && (
+                <a
+                  href={it.url}
+                  className="font-heros text-body text-ink-2 transition-colors hover:text-zg-blue"
+                >
+                  {it.title}
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** Every permanent change since 2017, folded: it is all in the HTML. */
+function Archive({ model }: { model: TimelineModel }) {
+  const { total, line, stop, maps } = model.counts
+  return (
+    <details>
+      <summary
+        className={cn(
+          "inline-flex h-12 cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden",
+          LABEL_LINK
+        )}
       >
-        Što se promijenilo u ZET-u.
-      </h1>
-      <p
-        className="font-heros"
-        style={{
-          margin: 0,
-          fontSize: 16,
-          lineHeight: "24px",
-          color: MUTE,
-          maxWidth: 560,
-        }}
-      >
-        Od 2017. bilježimo trajne promjene u ZET-ovoj mreži, njih{" "}
-        <Strong>{num(total)}</Strong>: <Strong>{num(line)}</Strong> na linijama,{" "}
-        <Strong>{num(stop)}</Strong> na stajalištima.{" "}
-        <Strong>{cap(hrWord(maps))}</Strong> ih ima kartu prije i poslije, a
-        svaki opis vodi na službenu obavijest ZET-a.
-      </p>
-    </div>
+        sve trajne promjene od 2017.
+      </summary>
+      <div className="flex flex-col items-center pt-6">
+        <p className="w-full max-w-[556px] font-heros text-body text-ink-muted">
+          Od 2017. bilježimo trajne promjene u ZET-ovoj mreži, njih{" "}
+          <Strong>{num(total)}</Strong>: <Strong>{num(line)}</Strong> na
+          linijama, <Strong>{num(stop)}</Strong> na stajalištima.{" "}
+          <Strong>{cap(hrWord(maps))}</Strong> ih ima kartu prije i poslije, a
+          svaki opis vodi na službenu obavijest ZET-a.
+        </p>
+        <Timeline model={model} legend={<MapLegend />} />
+        <Footnote />
+      </div>
+    </details>
   )
 }
 
@@ -439,44 +549,29 @@ function Footnote() {
   )
 }
 
-export default function Page() {
+export default async function Page() {
   const data = parseJson<Data>(readData("entries.json"))
   const cand = parseJson<Candidates>(readData("candidates.json"))
   const model = buildModel(data, cand)
-  const { total, line, stop, maps } = model.counts
-  const updated = data.entries.reduce((m, e) => (e.date > m ? e.date : m), "")
-
-  const legend = <MapLegend />
-
+  const board = boardData(await servedMoment())
   return (
-    <>
+    <EditorialShell>
       <style dangerouslySetInnerHTML={{ __html: PAGE_CSS }} />
-
-      <Hero active="promjene" mapPosition="center 40%" />
-
-      <main
-        id="main-content"
-        tabIndex={-1}
-        style={{
-          background: "var(--ground)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          paddingBottom: 88,
-          paddingInline: 16,
-          boxSizing: "border-box",
-          overflowX: "hidden",
-          maxWidth: "100vw",
-        }}
-      >
-        <Intro total={total} line={line} stop={stop} maps={maps} />
-
-        <Timeline model={model} legend={legend} />
-
-        <Footnote />
-      </main>
-
-      <Footer updated={updated} />
-    </>
+      <LineNav active="promjene" />
+      <ChangesBoard data={board}>
+        <section aria-label="trajne promjene" className="pt-14">
+          <SectionLine title="trajne promjene">
+            <span className="font-mono text-label text-ink-faint">
+              od 2017.
+            </span>
+          </SectionLine>
+          <Newest model={model} />
+          <Archive model={model} />
+        </section>
+      </ChangesBoard>
+      <div className="pt-14">
+        <Footer updated={board.checked.slice(0, 10)} />
+      </div>
+    </EditorialShell>
   )
 }

@@ -12,6 +12,30 @@
   },
   "entries": [
     {
+      "id": "produljenje-8-hrelic",
+      "noticeId": "10246",
+      "lines": [
+        "8",
+        "35"
+      ],
+      "mode": "Tramvaj",
+      "kind": "produljena",
+      "date": "2026-12-10",
+      "permanent": true,
+      "title": "Tramvaj 8 produljen do Hrelića.",
+      "summary": "Nova pruga na Sarajevskoj cesti ima tri nove stanice: Ukrajinska, Murati i Kamenarka. Noću do Hrelića vozi nova linija 35 s Kvaternikovog trga.",
+      "source": {
+        "publisher": "ZET",
+        "label": "Službena obavijest ZET-a",
+        "title": "Tramvajska pruga na Sarajevskoj cesti puštena u promet",
+        "url": "https://www.zet.hr/aktualnosti/vijesti/tramvajska-pruga-na-sarajevskoj-cesti-pustena-u-promet/10246",
+        "published": "2026-12-10"
+      },
+      "maps": [
+        "8"
+      ]
+    },
+    {
       "id": "produljenje-101-sestine",
       "lines": [
         "101"

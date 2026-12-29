@@ -62,5 +62,18 @@
       "newTipName": "Šestine",
       "relacija": "Britanski trg – Šestine"
     }
+  },
+  "10246": {
+    "8": {
+      "mode": "diff",
+      "change": "terminus",
+      "len_old_km": 8.1,
+      "len_new_km": 9.7,
+      "added": 3,
+      "removed": 0,
+      "oldTipName": "Zapruđe",
+      "newTipName": "Hrelić",
+      "relacija": "Mihaljevac – Hrelić"
+    }
   }
 }

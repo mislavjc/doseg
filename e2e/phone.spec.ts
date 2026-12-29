@@ -584,7 +584,9 @@ for (const path of [
   "/linije/109?stanica=selska",
   "/stanice",
   "/stanice/selska",
+  "/linije/128",
   "/kvartovi",
+  "/promjene",
 ]) {
   test(`${path} fits a 320px screen with text twice as large`, async ({
     page,

@@ -29,8 +29,10 @@ services:
       - DATA_DIR=/app/data
       - RT_DB_DIR=/app/rt-db
       - PORT=3001
+      - SUSPENSIONS=/app/suspensions.json
     volumes:
       - ./data:/app/data
+      - ./lib/suspensions.json:/app/suspensions.json:ro
       - rt_db:/app/rt-db
     depends_on:
       otp:

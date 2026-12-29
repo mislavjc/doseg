@@ -49,8 +49,10 @@ jobs:
             # build starts beside the old one as app-next, and Caddy turns to it
             # while app itself is replaced. Caddy reloads in place, through stdin
             # because its mount still shows the file from before `git reset`.
+            # Without --force it skips a config it already runs: every reload can
+            # cut off a visitor who is just connecting.
             switch_over() {
-              docker compose exec -T caddy caddy reload --force --adapter caddyfile --config - < Caddyfile
+              docker compose exec -T caddy caddy reload --adapter caddyfile --config - < Caddyfile
               DOCKER_BUILDKIT=1 docker compose build
               docker rm -f app-next 2>/dev/null || true
               docker compose run -d --no-deps --name app-next app

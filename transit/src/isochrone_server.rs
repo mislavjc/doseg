@@ -579,6 +579,9 @@ fn compute_travel_times(
 
                 // Use stop_indices to get destination stop keys
                 for i in (sp.stop_idx + 1)..pattern.stop_indices.len() {
+                    if pattern.closed.contains(&i) {
+                        continue;
+                    }
                     let dest_idx = pattern.stop_indices[i];
                     let dest_key = &graph.stops[dest_idx].key;
                     let mut travel_time = board_time + (pattern.stop_offsets[i] - board_offset);
@@ -3605,6 +3608,19 @@ fn fetch_feed_end_epoch(otp_url: &str) -> Option<i64> {
     resp["data"]["serviceTimeRange"]["end"].as_i64()
 }
 
+/// What ZET says about its lines that the feed leaves out. The map works
+/// without it, only with lines that do not run.
+fn load_suspensions() -> Vec<otp::Suspension> {
+    let path = std::env::var("SUSPENSIONS").unwrap_or_else(|_| "lib/suspensions.json".to_string());
+    let list = std::fs::read_to_string(&path)
+        .map_err(|e| e.to_string())
+        .and_then(|json| serde_json::from_str(&json).map_err(|e| e.to_string()));
+    list.unwrap_or_else(|e| {
+        eprintln!("Warning: {path}: {e}. Suspended lines count as running.");
+        Vec::new()
+    })
+}
+
 #[tokio::main]
 async fn main() {
     let otp_url = otp::otp_url_from_env();
@@ -3628,6 +3644,12 @@ async fn main() {
         let now = unix_now();
         ((now + zagreb_offset(now)) as u64) / 86400
     };
+    // The pages describe ordinary service, so a pinned day keeps every line.
+    let suspensions = if pinned.is_none() {
+        load_suspensions()
+    } else {
+        Vec::new()
+    };
     let t0 = Instant::now();
     let mut svc_days = pinned.as_deref().map_or(today_days, |date| {
         (0..100_000)
@@ -3638,7 +3660,9 @@ async fn main() {
         let date = date_string(svc_days);
         println!("Loading transit graph from OTP at {otp_url} for {date}...");
         let (before, after) = (date_string(svc_days - 1), date_string(svc_days + 1));
-        if let Some(graph) = otp::fetch_calendar_day_graph(&otp_url, [&before, &date, &after]) {
+        if let Some(graph) =
+            otp::fetch_calendar_day_graph(&otp_url, [&before, &date, &after], &suspensions)
+        {
             if pinned.is_none() && svc_days != today_days {
                 println!(
                     "  today has no scheduled service — fell back to {date}. Refresh the GTFS feed."

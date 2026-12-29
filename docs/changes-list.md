@@ -23,6 +23,8 @@ the list was last checked.
   them only gets the note. When ZET gives only how often it runs, put that in
   `notice.interval` ("u novogodišnjoj noći svakih 20 minuta"): the page shows it
   instead of departures on those days. Use the stop names from `data/linije/<broj>.json`.
+- For a detour set `"kind": "trasa"`. Without it, or stops in `notice`, the check
+  of live vehicles (`scripts/watch_vehicles.py`) reports the line as off route.
 - A map is optional. See below.
 
 **Draw its map.** Copy a file in `scripts/change-maps/notices/`, name it after

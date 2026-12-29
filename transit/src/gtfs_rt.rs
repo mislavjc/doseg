@@ -190,7 +190,10 @@ pub struct RtSnapshot {
 }
 
 pub struct SnapshotVehicle {
+    pub trip_id: String,
     pub route_id: String,
+    /// (latitude, longitude)
+    pub position: Option<(f32, f32)>,
     pub speed_mps: Option<f32>,
     pub occupancy_status: Option<i32>,
 }
@@ -415,7 +418,7 @@ fn fetch_and_parse(url: &str, timeout: Duration) -> Option<FeedParseResult> {
                 let occupancy = vp.occupancy_status;
 
                 vehicles.insert(
-                    raw_tid,
+                    raw_tid.clone(),
                     VehicleRT {
                         route_id: raw_rid.clone(),
                         speed_mps,
@@ -424,7 +427,9 @@ fn fetch_and_parse(url: &str, timeout: Duration) -> Option<FeedParseResult> {
                 );
 
                 snapshot_vehicles.push(SnapshotVehicle {
+                    trip_id: raw_tid,
                     route_id: raw_rid,
+                    position: vp.position.as_ref().map(|p| (p.latitude, p.longitude)),
                     speed_mps,
                     occupancy_status: occupancy,
                 });

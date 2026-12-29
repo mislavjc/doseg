@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { expect, test } from "./test"
+import { expect, test, timetableMorning } from "./test"
 
 // Runs on the committed timetable, so it asserts behaviour, never exact times:
 // app/linije/stop-times.test.ts covers those.
@@ -18,6 +18,10 @@ async function open(page: Page, path: string) {
 }
 
 test.use({ viewport: { width: 320, height: 660 }, hasTouch: true })
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(timetableMorning())
+})
 
 test("a stop tapped in the list answers in place, at the top and next time", async ({
   page,

@@ -49,7 +49,16 @@ async function startServer() {
       response.end(JSON.stringify(live.build))
       return
     }
-    const page = await fetch(BASE_URL + path, { redirect: "manual" })
+    // Without these a tap gets HTML, and Next loads the page anew instead.
+    const next = Object.entries(request.headers).filter(
+      ([name]) => name === "rsc" || name.startsWith("next-")
+    )
+    const page = await fetch(BASE_URL + path, {
+      redirect: "manual",
+      headers: Object.fromEntries(
+        next.map(([name, value]) => [name, String(value)])
+      ),
+    })
     const headers = Object.fromEntries(page.headers)
     delete headers["content-encoding"]
     delete headers["content-length"]
@@ -323,7 +332,9 @@ test("a tap in an open tab ends on the new timetable", async ({
 })
 
 const at = (clock: string) => new Date(`2026-12-28T${clock}:00+01:00`)
-const note = (page: Page) => page.getByText(/^Nema veze/u)
+// Next keeps the page before a tap in the document, hidden.
+const note = (page: Page) =>
+  page.getByText(/^Nema veze/u).filter({ visible: true })
 
 /** Line 109, open and confirmed at 9:00. */
 async function openAtNine(page: Page, site: Site) {
@@ -380,6 +391,7 @@ test("a tap within 10 minutes of the last check does not wait", async ({
   site,
 }) => {
   await openAtNine(page, site)
+  await page.evaluate(() => Object.assign(window, { sameTab: true }))
   silence(site)
   await page.clock.setFixedTime(at("09:09"))
   await page.locator('a[href="/linije"]:visible').first().click()
@@ -387,6 +399,7 @@ test("a tap within 10 minutes of the last check does not wait", async ({
   await expect(page.locator('a[href="/linije/109"]').first()).toBeVisible()
   // Nor does it start to wait when the server stays silent.
   await page.waitForTimeout(6000)
+  expect(await page.evaluate(() => "sameTab" in window)).toBe(true)
   await expect(page.locator('a[href="/linije/109"]').first()).toBeVisible()
   await expect(note(page)).toHaveCount(0)
 })
@@ -403,16 +416,28 @@ test("without a signal an open tab says when its times were checked", async ({
   await expect(note(page)).toContainText("zadnji put provjeren u 09:00.")
   await expect(time(page)).toBeVisible()
 
-  // A page opened by a tap was not on the screen: only its top shows. The page
-  // itself arrives here; the answer about the build is no answer.
   site.live.down = false
+  await page.getByRole("button", { name: "Pokušaj ponovno" }).click()
+  await expect(note(page)).toHaveCount(0)
+  await expect(time(page)).toBeVisible()
+})
+
+test("a page opened by a tap shows only its top when nobody can be asked", async ({
+  page,
+  site,
+}) => {
+  await openAtNine(page, site)
+  // The page itself arrives, the answer about the build is no answer.
   site.live.build = { build: "", storedPages: true }
+  await page.evaluate(() => Object.assign(window, { sameTab: true }))
+  await page.clock.setFixedTime(at("09:30"))
   await page.locator('a[href="/linije"]:visible').first().click()
   await expect(page).toHaveURL(/\/linije$/u)
   await expect(note(page)).toHaveText(
     "Nema veze, pa ne možemo provjeriti vozni red. Pokušaj ponovno"
   )
   await expect(page.locator('a[href="/linije/109"]').first()).toBeHidden()
+  expect(await page.evaluate(() => "sameTab" in window)).toBe(true)
 
   site.live.build = null
   await page.getByRole("button", { name: "Pokušaj ponovno" }).click()

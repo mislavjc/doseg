@@ -220,6 +220,81 @@ test.describe("on a phone set to another timezone", () => {
   })
 })
 
+const ROUTE = {
+  startTime: Date.parse(E2E_NOW),
+  duration: 3060,
+  walkDistance: 2885,
+  bikeDistance: 0,
+  transfers: 0,
+  legs: ["WALK", "WALK", "WALK", "WALK", "WALK", "TRAM", "WALK"].map(
+    (mode, i) => ({
+      mode,
+      route: mode === "TRAM" ? "4" : undefined,
+      from: { name: `Stanica ${i}`, lat: 45.8131, lon: 15.9775 },
+      to: { name: `Stanica ${i + 1}`, lat: 45.7997, lon: 15.9493 },
+      duration: 437,
+      distance: 400,
+      legGeometry: {
+        points: "",
+        coords: [
+          [15.9775, 45.8131],
+          [15.9493, 45.7997],
+        ],
+      },
+    })
+  ),
+}
+const ROUTE_URL =
+  "/karta?lat=45.81310&lon=15.97750&t=08:00&dlat=45.79970&dlon=15.94930"
+
+test("/karta: going back from a route shows the reach even if it was still loading", async ({
+  page,
+}) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/api/isochrone?*", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.route("**/api/route?*", (route) => route.fulfill({ json: ROUTE }))
+  await page.route("**/api/reverse?*", (route) =>
+    route.fulfill({ json: { display_name: "Zagreb" } })
+  )
+  await page.goto(ROUTE_URL)
+  await page.getByRole("button", { name: "Natrag na doseg" }).tap()
+  release()
+  await expect(sheetToggle(page)).toContainText(/\d+ km² za 30 min/u)
+})
+
+test("/karta: going back after swapping a route never shows the old reach", async ({
+  page,
+}) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  const reach = page.waitForResponse("**/api/isochrone?*")
+  await page.route("**/api/isochrone?*", async (route) => {
+    if (!route.request().url().includes("lat=45.800")) {
+      await route.fallback()
+      return
+    }
+    await held
+    await route.fulfill({ body: await (await reach).body() })
+  })
+  await page.route("**/api/route?*", (route) => route.fulfill({ json: ROUTE }))
+  await page.route("**/api/reverse?*", (route) =>
+    route.fulfill({ json: { display_name: "Zagreb" } })
+  )
+  await page.goto(ROUTE_URL)
+  await reach
+  await page
+    .getByRole("button", { name: "Zamijeni polazište i odredište" })
+    .tap()
+  const back = page.getByRole("button", { name: "Natrag na doseg" })
+  await back.tap()
+  await expect(back).toBeHidden()
+  await expect(sheetToggle(page)).not.toContainText("km²")
+  release()
+  await expect(sheetToggle(page)).toContainText(/\d+ km² za 30 min/u)
+})
+
 test("home: recent lines and stops replace the examples without a shift", async ({
   page,
 }) => {

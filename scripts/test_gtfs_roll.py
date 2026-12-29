@@ -272,6 +272,8 @@ if [ "$2" = exec ]; then
 elif [ "$4" = --no-deps ]; then
   echo "$@" >> rollover
   cp today health
+elif [ "$2" = rm ]; then
+  exit 0
 else
   echo rebuild >> log
   test "$FAIL" != 1

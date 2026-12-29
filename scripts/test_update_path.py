@@ -115,8 +115,10 @@ class RefreshTests(Server):
             if [ "$2" = exec ]; then cat "$ROOT/health"; exit; fi
             case "$*" in
               *--no-deps*) echo day >> "$ROOT/log"; sed -i "s/[0-9-]\\{10\\}/$(TZ=Europe/Zagreb date +%F)/" "$ROOT/health";;
+              *"rm -sf isochrone otp"*) rm -f "$ROOT/two-containers";;
               *) echo rebuild >> "$ROOT/log"
-                 if [ -f "$ROOT/hang" ]; then rm "$ROOT/hang"; touch "$ROOT/hanging"; exec sleep 60; fi
+                 if [ -f "$ROOT/two-containers" ]; then exit 1; fi
+                 if [ -f "$ROOT/hang" ]; then rm "$ROOT/hang"; touch "$ROOT/hanging" "$ROOT/two-containers"; exec sleep 60; fi
                  cat data/gtfs/zet.zip data/gtfs/hzpp-zagreb.zip | sha256sum > "$ROOT/serving";;
             esac""")
         self.tool("curl", """
@@ -298,11 +300,12 @@ class DeployTests(Server):
         self.tool("sleep", "")
         self.tool("docker", """
             case "$*" in
-              *"up -d --build"*) echo "$GIT_SHA" > "$ROOT/served"; ls data/linije > "$ROOT/built"
+              *"up -d --build"*) echo "$GIT_SHA" | tee "$ROOT/served" >> "$ROOT/replaced"; ls data/linije > "$ROOT/built"
                 # Compose waits for the app because Caddy depends on it healthy.
                 if grep -q "$GIT_SHA" "$ROOT/bad"; then exit 1; fi;;
               *"caddy reload"*) cat >> "$ROOT/caddy"; [[ "$*" != *--force* ]] || echo forced >> "$ROOT/caddy";;
-              inspect*) echo healthy;;
+              *build*) [ ! -f "$ROOT/nobuild" ] || exit 1;;
+              inspect*) grep -qs "$GIT_SHA" "$ROOT/dead" && echo unhealthy || echo healthy;;
               *"exec -T app"*) served=$(cat "$ROOT/served")
                 grep -q "$served" "$ROOT/bad" && status=degraded || status=ok
                 printf '{"status":"%s","commit":"%s"}' "$status" "$served";;
@@ -337,6 +340,18 @@ class DeployTests(Server):
         self.git("reset", "-q", "--hard", "origin/main")
         (self.root / "served").write_text(self.git("rev-parse", "HEAD"))
         self.push("broken", bad=True)
+        self.assertNotEqual(self.deploy().returncode, 0)
+        self.assertEqual((self.served(), self.git("rev-parse", "HEAD")), (self.base, self.base))
+
+    def test_a_build_that_never_answers_does_not_replace_the_old_app(self):
+        (self.root / "dead").write_text(self.push("out of memory"))
+        self.assertNotEqual(self.deploy().returncode, 0)
+        self.assertEqual(set(self.log("replaced")), {self.base})
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.base)
+
+    def test_a_failed_build_returns_the_checkout_to_the_served_commit(self):
+        self.push("does not build")
+        (self.root / "nobuild").touch()
         self.assertNotEqual(self.deploy().returncode, 0)
         self.assertEqual((self.served(), self.git("rev-parse", "HEAD")), (self.base, self.base))
 

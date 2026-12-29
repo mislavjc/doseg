@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
 import { IconQuickSearch } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconQuickSearch"
@@ -13,6 +13,7 @@ import {
   dayFor,
   freshUntil,
   numbersOf,
+  partOf,
   plusDays,
   WINDOW,
 } from "@/lib/changes"
@@ -337,6 +338,45 @@ export interface BoardData {
   served: Moment
 }
 
+/** Marks HTML made for another part of the day (data-part) before the first
+ *  paint. What it says of today stays invisible until React has the clock. */
+const HIDE_OLD = `(p=>{const [d,h]=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Zagreb",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).format(new Date).split(" ");p.toggleAttribute("data-old",p.dataset.part!==d+(+h<5?" night":" day"))})(document.currentScript.parentElement)`
+
+const OF_TODAY = "group-data-old/board:invisible"
+
+function Dated({
+  now,
+  served,
+  children,
+}: {
+  now: Moment
+  served: Moment
+  children: ReactNode
+}) {
+  const board = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (now !== served) {
+      delete board.current?.dataset.old
+    }
+  }, [now, served])
+  return (
+    <div
+      ref={board}
+      data-part={partOf(served)}
+      className="group/board mx-auto w-full max-w-[1112px] px-4"
+      style={trackToday(now.date)}
+    >
+      <script
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{
+          __html: typeof window === "undefined" ? HIDE_OLD : "",
+        }}
+      />
+      {children}
+    </div>
+  )
+}
+
 /** Top of /promjene: what applies today and what comes next, for all lines or
  *  the one the rider types. `children` are the permanent changes. */
 export function ChangesBoard({
@@ -357,10 +397,7 @@ export function ChangesBoard({
   const shown = broj === undefined ? all : agenda(changes, now, broj)
   const page = broj !== undefined && pages.includes(broj) ? broj : undefined
   return (
-    <div
-      className="mx-auto w-full max-w-[1112px] px-4"
-      style={trackToday(today)}
-    >
+    <Dated now={now} served={served}>
       <header className="pt-10 lg:flex lg:items-end lg:justify-between lg:gap-8 lg:pt-14">
         <div className="lg:max-w-[620px]">
           <Breadcrumb
@@ -369,8 +406,10 @@ export function ChangesBoard({
               { label: "izmjene u prometu" },
             ]}
           />
-          <PageTitle className="mt-4">{heading(checked, today)}</PageTitle>
-          <Body className="mt-1 text-ink-muted">
+          <PageTitle className={cn("mt-4", OF_TODAY)}>
+            {heading(checked, today)}
+          </PageTitle>
+          <Body className={cn("mt-1 text-ink-muted", OF_TODAY)}>
             {lead(all, checked, today)}
           </Body>
           {!fresh && (
@@ -388,20 +427,22 @@ export function ChangesBoard({
         broj={broj}
         parts={forLine(broj ?? "", shown, checked, today)}
       />
-      <Now now={shown} today={today} fresh={fresh}>
-        {(change, guides) => (
-          <ChangeItem
-            key={change.id}
-            change={change}
-            broj={broj}
-            map={maps[change.id]}
-            today={dayFor(change, now)}
-            pages={pages}
-            guides={guides}
-          />
-        )}
-      </Now>
-      <Next next={shown.next} today={today} fresh={fresh} broj={broj} />
+      <div className={OF_TODAY}>
+        <Now now={shown} today={today} fresh={fresh}>
+          {(change, guides) => (
+            <ChangeItem
+              key={change.id}
+              change={change}
+              broj={broj}
+              map={maps[change.id]}
+              today={dayFor(change, now)}
+              pages={pages}
+              guides={guides}
+            />
+          )}
+        </Now>
+        <Next next={shown.next} today={today} fresh={fresh} broj={broj} />
+      </div>
       {page !== undefined && (
         <Link
           href={`/linije/${page}`}
@@ -411,7 +452,9 @@ export function ChangesBoard({
         </Link>
       )}
       <div hidden={broj !== undefined}>{children}</div>
-      <Source checked={checked} now={now} />
-    </div>
+      <div className={OF_TODAY}>
+        <Source checked={checked} now={now} />
+      </div>
+    </Dated>
   )
 }

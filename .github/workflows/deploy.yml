@@ -57,23 +57,30 @@ jobs:
             # Without --force it skips a config it already runs: every reload can
             # cut off a visitor who is just connecting.
             switch_over() {
-              docker compose exec -T caddy caddy reload --adapter caddyfile --config - < Caddyfile
-              DOCKER_BUILDKIT=1 docker compose build
+              docker compose exec -T caddy caddy reload --adapter caddyfile --config - < Caddyfile || return 1
+              DOCKER_BUILDKIT=1 docker compose build || return 1
               docker rm -f app-next 2>/dev/null || true
               docker compose run -d --no-deps --name app-next app
-              for i in $(seq 1 60); do
+              for i in $(seq 1 120); do
                 [ "$(docker inspect -f '{{.State.Health.Status}}' app-next)" = healthy ] && break
                 sleep 1
               done
+              # A build that cannot answer beside the old app never replaces it.
+              if [ "$(docker inspect -f '{{.State.Health.Status}}' app-next)" != healthy ]; then
+                docker rm -f app-next
+                return 1
+              fi
               # Compose fails when the app is unhealthy; the check below decides.
               docker compose up -d --build --remove-orphans || true
               docker rm -f app-next
             }
-            switch_over
+            shipped=1
+            switch_over || shipped=0
             docker image prune -f
 
             # Poll health checks (up to 2 minutes)
             for i in $(seq 1 24); do
+              [ "$shipped" = 1 ] || break
               # Ask the app container itself: http://localhost goes through
               # Caddy, whose only site is $DOMAIN, so it never reaches the app.
               if docker compose exec -T app node -e "fetch('http://localhost:3000/api/health').then(r=>r.text()).then(t=>process.stdout.write(t))" 2>/dev/null | grep -qF "{\"status\":\"ok\",\"commit\":\"$GIT_SHA\"}"; then
@@ -89,5 +96,5 @@ jobs:
             echo "Health check failed — rolling back to $PREV_SHA"
             git reset --hard "$PREV_SHA"
             export GIT_SHA="$PREV_SHA"
-            switch_over
+            switch_over || docker compose up -d --build --remove-orphans
             exit 1

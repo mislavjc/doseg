@@ -147,6 +147,14 @@ export function dayFor(change: Pick<Change, "night">, now: Moment): string {
     : now.date
 }
 
+/** The part of a day in which the list stays as it is: "2026-12-30 night" until
+ *  the first trams, then "2026-12-30 day". */
+export const partOf = ({ date, minute }: Moment) =>
+  `${date} ${minute < NIGHT_ENDS ? "night" : "day"}`
+
+export const minutesLeft = ({ minute }: Moment) =>
+  (minute < NIGHT_ENDS ? NIGHT_ENDS : 24 * 60) - minute
+
 interface Spell {
   first: string
   last: string

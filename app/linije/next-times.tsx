@@ -22,6 +22,8 @@ export function NextTimes({
       </p>
     )
   }
+  // The later times need no width at 12px, where the row must stay on one line,
+  // and five characters at 24px, where they may take a line of their own.
   return (
     <p className="flex min-h-6 flex-wrap items-center gap-x-3 whitespace-nowrap">
       <span
@@ -37,7 +39,7 @@ export function NextTimes({
           <span className="font-heros text-body text-ink-2">
             {whenLabel(now, up)}
           </span>
-          <span className="min-w-[5ch] flex-1 truncate pl-1 font-mono text-label text-ink-muted tabular-nums">
+          <span className="min-w-[calc(10ch-72px)] flex-1 truncate indent-1 font-mono text-label text-ink-muted tabular-nums">
             {up.times
               .slice(1)
               .map((t) => label(t))

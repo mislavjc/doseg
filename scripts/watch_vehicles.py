@@ -39,11 +39,15 @@ SLOT = 1800
 SNAPSHOT = 300
 # ZET sends delays of many hours for a bus logged on to the wrong trip.
 PLAUSIBLE_DELAY = 1800
-# Lines with this many scheduled vehicles are judged on one day, others on two.
-MANY_VEHICLES = 4
+# A line is dark after this many hours without a moving vehicle, half as many
+# when at least MANY_VEHICLES were due, and MIN_SLOTS half-hours with a departure.
 LONG, SHORT = 48, 24
+MANY_VEHICLES = 4
 MIN_SLOTS = {LONG: 24, SHORT: 14}
-ALMOST_NONE = 0.1
+# How far back we read, so a line that rests at weekends stays on the list.
+WINDOW = 96
+# A split line shows as buses stuck on one trip with ever longer delays.
+FEW_MOVING, MANY_STUCK = 0.3, 0.3
 # A vehicle this far from every route of its line is somewhere else; ZET's
 # positions are within 3 m of the route half the time and 30 m nearly always.
 ASTRAY = 250
@@ -52,8 +56,9 @@ MIN_ASTRAY_TRIPS, ASTRAY_SHARE = 3, 0.3
 MIN_EXPECTED, MIN_STRETCH = 8, 3
 # Share of the scheduled trips that should have a position right now.
 MIN_LIVE_SHARE, MIN_RUNNING = 0.5, 40
-# How reliably a line was seen on its worst quarter of the previous 28 days.
-BASELINE_DAYS, BASELINE_SHARE = 28, 0.8
+# How reliably a line must have been seen before.
+PERIODS, PERIOD_DAYS, BASELINE_SHARE = 2, 28, 0.8
+BASELINE_DAYS = PERIODS * PERIOD_DAYS
 
 
 class Trip(NamedTuple):
@@ -73,7 +78,7 @@ class Timetable:
                 self.services[day].add(service)
         first = min(self.services)
         self.like = {}
-        for back in range(-1, BASELINE_DAYS + 4):
+        for back in range(-1, BASELINE_DAYS + WINDOW // 24 + 2):
             day = today - timedelta(back)
             self.like[day] = day if day >= first else self.ordinary(day)
         wanted = set().union(*(self.services[day] for day in self.like.values()))
@@ -150,11 +155,13 @@ class Seen:
         found = Counter(at // SLOT for at in self.snapshots)
         # An outage or restart is a gap in our data, not in ZET's service.
         self.covered = {slot for slot, count in found.items() if count >= SLOT // SNAPSHOT - 2}
-        self.moved = defaultdict(set)
+        self.moved, self.stuck = defaultdict(set), defaultdict(set)
         for data in self.trips.values():
             for at, sequence, delay in data["passed"]:
                 if moving(sequence, delay):
                     self.moved[data["line"]].add(at)
+                elif abs(delay) > PLAUSIBLE_DELAY:
+                    self.stuck[data["line"]].add(at)
 
 
 class Finding(NamedTuple):
@@ -179,41 +186,54 @@ def share(slots, moved):
 
 
 def dark_lines(table, seen, away):
-    """Lines with departures and no moving vehicle: (line, kind, hours, share, slots, trips)."""
+    """Lines with departures but no moving vehicle, or mostly vehicles stuck on a
+    trip: (kind, hours, half-hours judged, trips)."""
+    slots, vehicles, trips = defaultdict(set), defaultdict(lambda: defaultdict(set)), defaultdict(list)
+    for line, trip, slot, day in departures(table, seen.start, seen.end - HOUR):
+        if slot in seen.covered and slot + 1 in seen.covered and not away(line, day):
+            slots[line].add(slot)
+            vehicles[line][slot].add((day, table.trips[trip].block))
+            trips[line].append(slot)
     found = {}
-    for hours, minimum in MIN_SLOTS.items():
-        slots, vehicles, trips = defaultdict(set), defaultdict(set), Counter()
-        for line, trip, slot, day in departures(table, seen.end - hours * HOUR, seen.end - HOUR):
-            if slot in seen.covered and slot + 1 in seen.covered and not away(line, day):
-                slots[line].add(slot)
-                vehicles[line].add((day, table.trips[trip].block))
-                trips[line] += 1
-        for line, wanted in slots.items():
-            if len(wanted) < minimum:
-                continue
-            moved = {at // SLOT for at in seen.moved[line]}
-            part = share(wanted, moved)
-            many = len(vehicles[line]) >= MANY_VEHICLES
-            if part == 0 and (hours == LONG or many) or part <= ALMOST_NONE and hours == LONG and many:
-                found[line] = ("none" if part == 0 else "few", hours, part, len(wanted), trips[line])
+    for line, due in slots.items():
+        last = max(seen.moved[line], default=0)
+        since = [slot for slot in due if slot > last // SLOT]
+        for hours, minimum in MIN_SLOTS.items():
+            blocks = set().union(*(vehicles[line][slot] for slot in since if slot * SLOT >= seen.end - hours * HOUR))
+            # The first departure missed may come hours after the last vehicle.
+            if (last < seen.end - hours * HOUR and len(since) >= minimum
+                    and min(since) * SLOT < seen.end - hours * HOUR * 0.7
+                    and (hours == LONG or len(blocks) >= MANY_VEHICLES)):
+                found[line] = ("none", hours, len(since), sum(slot in since for slot in trips[line]))
+                break
+        recent = [slot for slot in due if slot * SLOT >= seen.end - LONG * HOUR]
+        if line in found or len(recent) < MIN_SLOTS[LONG]:
+            continue
+        moving_in = Counter(at // SLOT for at in seen.moved[line])
+        stuck_in = Counter(at // SLOT for at in seen.stuck[line] - seen.moved[line])
+        if (sum(moving_in[slot] > 1 for slot in recent) <= FEW_MOVING * len(recent)
+                and sum(stuck_in[slot] > 1 for slot in recent) >= MANY_STUCK * len(recent)):
+            found[line] = ("stuck", LONG, len(recent), sum(slot in recent for slot in trips[line]))
     return found
 
 
 def baseline(table, history, busy, line, now):
-    """The line's share on its worst quarter of recent days, and how many days that rests on."""
+    """The line's share on the worst quarter of its days, in the better of the last two
+    four-week periods: a line that has been dark for weeks was still reliable before."""
     covered = {at // SLOT for points in busy for at, _ in points}
     moved = {at // SLOT for at, delay in history if delay != 0 and abs(delay) <= PLAUSIBLE_DELAY}
-    until = local(now - LONG * HOUR).date()
-    shares = []
-    for back in range(1, BASELINE_DAYS + 1):
-        slots = {int(leaves // SLOT) for trip, leaves, _ in table.on(until - timedelta(back))
-                 if table.trips[trip].line == line}
-        slots = {slot for slot in slots if slot in covered}
-        if len(slots) >= 4:
-            shares.append(share(slots, moved))
-    if len(shares) < 5:
-        return 0, len(shares)
-    return sorted(shares)[len(shares) // 4], len(shares)
+    until = local(now - WINDOW * HOUR).date()
+    best = 0
+    for period in range(PERIODS):
+        shares = []
+        for back in range(period * PERIOD_DAYS + 1, (period + 1) * PERIOD_DAYS + 1):
+            slots = {int(leaves // SLOT) for trip, leaves, _ in table.on(until - timedelta(back))
+                     if table.trips[trip].line == line} & covered
+            if len(slots) >= 4:
+                shares.append(share(slots, moved))
+        if len(shares) >= 4:
+            best = max(best, sorted(shares)[len(shares) // 4])
+    return best
 
 
 def suspended_but_running(table, seen, entries, today):
@@ -223,24 +243,25 @@ def suspended_but_running(table, seen, entries, today):
             continue
         since = max(seen.end - SHORT * HOUR,
                     datetime.fromisoformat(entry["first"]).replace(tzinfo=ZAGREB).timestamp())
-        closed = set(entry.get("partial", {}).get("unserved", []))
+        partial = entry.get("partial", {"unserved": [], "timetables": []})
+        closed = set(partial["unserved"]) - {stop for other in partial["timetables"] for stop in other.get("stops", [])}
         trips, stops = set(), Counter()
         for trip, data in seen.trips.items():
             if data["line"] != entry["broj"] or trip not in table.trips:
                 continue
-            route = table.trips[trip].stops
-            passed = {sequence for at, sequence, delay in data["passed"]
+            route = [table.stops[stop][0] for stop, _ in table.trips[trip].stops]
+            passed = {sequence - 1 for at, sequence, delay in data["passed"]
                       if at >= since and moving(sequence, delay) and 1 < sequence <= len(route)}
-            names = {table.stops[route[sequence - 1][0]][0] for sequence in passed}
-            if closed:
-                names &= closed
-            if names and (closed or len(passed) > 1):
+            shut = [index for index, name in enumerate(route) if name in closed]
+            # A bus turning round can be placed at the first closed stop, so one is not enough.
+            through = shut and passed and min(passed) < shut[0] and max(passed) > shut[-1]
+            inside = passed & set(shut) if closed else passed
+            if through or len(inside) > 1:
                 trips.add(trip)
-                stops.update(names)
-        # A bus turning round can be placed at the first closed stop.
-        if len(trips) >= 2 and (not closed or len(stops) >= 3):
+                stops.update(route[index] for index in inside or passed)
+        if len(trips) >= 2:
             where = ", ".join(name for name, _ in stops.most_common(3))
-            shown = "as not stopping there" if closed else "as not running"
+            shown = "as cut short there" if closed else "as not running"
             yield Finding(entry["broj"], "running", f"{len(trips)} trips passed {where} in the last {SHORT} h, but we "
                           f"show the line {shown} (lib/suspensions.json, {entry['source']}).")
 
@@ -370,8 +391,9 @@ def poll_vehicles(times=3, pause=45):
 
 def compare(table, now, entries):
     """Every mismatch by line, and the lines too unreliable to judge."""
-    seen = Seen([fetch(f"/api/rt/trips-seen?from={start}&to={start + LONG * HOUR // 2}")
-                 for start in (now - LONG * HOUR, now - LONG * HOUR // 2)], now - LONG * HOUR, now)
+    start = now - WINDOW * HOUR
+    seen = Seen([fetch(f"/api/rt/trips-seen?from={at}&to={at + SHORT * HOUR}")
+                 for at in range(start, now, SHORT * HOUR)], start, now)
     known = sum(trip in table.trips for trip in seen.trips)
     if seen.trips and known < len(seen.trips) / 2:
         sys.exit("::error::Most live trips are not in this timetable; nothing was compared")
@@ -382,25 +404,30 @@ def compare(table, now, entries):
 
     found, unsure = [], []
     suspects = dark_lines(table, seen, away)
-    since = now - (BASELINE_DAYS + LONG // 24 + 1) * 24 * HOUR
+    since = now - (BASELINE_DAYS + WINDOW // 24 + 1) * 24 * HOUR
 
     def history(line):
-        points = fetch(f"/api/rt/history?route={line}&from={since}&to={now}")["points"]
-        time.sleep(1)
+        points = []
+        for at in range(since, now, 10 * 24 * HOUR):
+            points += fetch(f"/api/rt/history?route={line}&from={at}&to={min(at + 10 * 24 * HOUR, now)}")["points"]
+            time.sleep(1)
         return [(point["ts"], point["maxDelay"]) for point in points]
+
     if suspects:
         departing = Counter(table.trips[trip].line for trip, _, _ in table.on(local(now).date()))
         busy = [history(line) for line, _ in departing.most_common(4)]
-    for line, (kind, hours, part, slots, trips) in sorted(suspects.items()):
-        usual, days = baseline(table, history(line), busy, line, now)
+    for line, (kind, hours, slots, trips) in sorted(suspects.items()):
+        usual = baseline(table, history(line), busy, line, now)
         if usual < BASELINE_SHARE:
             unsure.append(line)
             continue
         last = max(seen.moved[line], default=None)
-        text = (f"{trips} departures in the last {hours} h, but a moving vehicle in {part:.0%} of the {slots} half-hours "
-                f"with one. Usually at least {usual:.0%} (previous {days} days). "
-                + (f"Last seen {local(last):%b %-d %H:%M}." if last else f"Not seen for {LONG} h or longer."))
-        found.append(Finding(line, kind, text))
+        when = f"since {local(last):%b %-d %H:%M}" if last else f"for {WINDOW} h or longer"
+        what = (f"no moving vehicle {when}, with {trips} departures due in that time" if kind == "none" else
+                f"most of the last {hours} h only vehicles stuck on one trip with delays over "
+                f"{PLAUSIBLE_DELAY // 60} min, with {trips} departures due")
+        found.append(Finding(line, kind, f"{what}. Before that it was seen in at least {usual:.0%} of the half-hours "
+                                         f"with a departure on three days of four."))
     today = local(now).date()
     found += suspended_but_running(table, seen, entries, today)
     positions = {line: trips for line, trips in underway(table, seen).items() if not away(line, today)}
@@ -411,7 +438,7 @@ def compare(table, now, entries):
 
 KINDS = {
     "none": "No vehicle seen. Unconfirmed: ZET may have stopped the line, or its buses send no data.",
-    "few": "Almost no vehicles seen. Unconfirmed: the line may run differently, or its buses send wrong data.",
+    "stuck": "Vehicles do not follow the timetable. Unconfirmed: the line may be split, shortened or rerouted.",
     "running": "Vehicles run where we say none do.",
     "elsewhere": "Vehicles away from the route we show. Probably a detour.",
     "unvisited": "Vehicles stay away from part of the route we show. Probably shortened, split or detoured.",

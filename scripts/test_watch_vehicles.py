@@ -24,7 +24,7 @@ def feed(path, lines):
                     trip = f"{line}-{vehicle}-{hour}-{half}"
                     trips.append(f"{line},all,{trip},0,{line}{vehicle},road")
                     times += [f"{trip},{hour:02}:{half + hour % 5 + 2 * stop:02}:00,s{stop},{stop + 1}" for stop in range(STOPS)]
-    days = [TODAY + timedelta(day) for day in range(-60, 30)]
+    days = [TODAY + timedelta(day) for day in range(-70, 30)]
     files = {
         "routes.txt": ["route_id,route_type"] + [f"{line},3" for line in lines],
         "trips.txt": ["route_id,service_id,trip_id,direction_id,block_id,shape_id"] + trips,
@@ -95,6 +95,15 @@ class VehicleTests(unittest.TestCase):
         self.assertEqual(set(found), {"1"})
         self.assertEqual(found["1"][:2], ("none", 48))
 
+    def test_buses_stuck_on_one_trip_are_reported(self):
+        trip = next(trip for trip, data in self.table.trips.items() if data.line == "1")
+        running = self.run_of({"2", "3"})
+        running["trips"][trip] = {"routeId": "1", "positions": [],
+                                  "passed": [(at, 4, 9000) for at in running["snapshots"]]}
+        running["trips"]["ghost"] = {"routeId": "1", "positions": [], "passed": [(NOW - 47 * HOUR, 3, 60)]}
+        found = watch.dark_lines(self.table, self.seen(running), nobody)
+        self.assertEqual({line: item[0] for line, item in found.items()}, {"1": "stuck"})
+
     def test_one_dark_day_counts_only_for_a_line_with_many_vehicles(self):
         day_before = drive(self.table, {"1", "2", "3"}, NOW - 48 * HOUR, NOW - 24 * HOUR)
         today = self.run_of({"3"}, hours=24)
@@ -118,10 +127,15 @@ class VehicleTests(unittest.TestCase):
     def test_baseline_is_low_for_lines_that_often_drop_out(self):
         start = NOW - 32 * 24 * HOUR
         minutes = [(at, 60) for at in range(start, NOW, 600)]
-        self.assertEqual(watch.baseline(self.table, minutes, [minutes], "1", NOW), (1.0, 28))
+        self.assertEqual(watch.baseline(self.table, minutes, [minutes], "1", NOW), 1.0)
         patchy = [(at, delay) for at, delay in minutes if watch.local(at).day % 3]
-        self.assertLess(watch.baseline(self.table, patchy, [minutes], "1", NOW)[0], 0.8)
-        self.assertEqual(watch.baseline(self.table, [], [[]], "1", NOW), (0, 0))
+        self.assertLess(watch.baseline(self.table, patchy, [minutes], "1", NOW), 0.8)
+        self.assertEqual(watch.baseline(self.table, [], [[]], "1", NOW), 0)
+
+    def test_a_line_dark_for_weeks_was_still_reliable_before(self):
+        everyone = [(at, 60) for at in range(NOW - 60 * 24 * HOUR, NOW, 600)]
+        before = [point for point in everyone if point[0] < NOW - 30 * 24 * HOUR]
+        self.assertEqual(watch.baseline(self.table, before, [everyone], "1", NOW), 1.0)
 
     def test_vehicles_on_a_suspended_line_are_reported(self):
         entry = {"broj": "1", "first": "2027-01-01", "last": None, "source": "https://x"}
@@ -133,7 +147,7 @@ class VehicleTests(unittest.TestCase):
 
     def test_vehicles_past_the_closed_stops_of_a_shortened_line_are_reported(self):
         entry = {"broj": "1", "first": "2027-01-01", "last": None, "source": "https://x",
-                 "partial": {"unserved": ["Stop 4", "Stop 5", "Stop 6", "Stop 7"]}}
+                 "partial": {"unserved": ["Stop 4", "Stop 5", "Stop 6", "Stop 7"], "timetables": []}}
         short = self.seen(self.run_of({"1"}, stop_at=4))
         self.assertEqual(list(watch.suspended_but_running(self.table, short, [entry], TODAY)), [])
         whole = self.seen(self.run_of({"1"}))

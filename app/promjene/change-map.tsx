@@ -324,7 +324,8 @@ export function ChangeMap({ map }: { map: ChangeMapData }) {
       <div
         role="img"
         aria-label={alt}
-        className="relative h-(--phone) overflow-hidden min-[512px]:h-(--desktop)"
+        // With larger text the page's margins grow; the map keeps its width.
+        className="relative h-(--phone) overflow-hidden max-[511px]:mx-[min(0px,16px-1rem)] min-[512px]:h-(--desktop)"
         style={{
           ["--phone" as string]: `${phone.h}px`,
           ["--desktop" as string]: `${desktop.h}px`,

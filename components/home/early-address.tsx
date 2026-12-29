@@ -5,6 +5,9 @@ import type { ReactNode } from "react"
 
 const never = () => () => {}
 
+/** Sent to the input when React runs it: the script lets go of everything. */
+export const TAKEN_OVER = "doseg:preuzeto"
+
 /**
  * Finds and takes an address while the page's scripts are still loading, which
  * on a slow phone is most of the wait. It copies its rows out of the hidden
@@ -19,6 +22,8 @@ const SCRIPT = `(function (words, kinds) {
   var results = []
   var timer
   var asked = 0
+  var over = new AbortController()
+  var until = { signal: over.signal }
   function fit() {
     var box = list.firstElementChild && list.firstElementChild.firstElementChild
     if (box && view) {
@@ -26,9 +31,6 @@ const SCRIPT = `(function (words, kinds) {
     }
   }
   function draw(note) {
-    if (!list.isConnected) {
-      return
-    }
     if (!list.firstElementChild) {
       list.append(sample.cloneNode(true))
     }
@@ -64,11 +66,11 @@ const SCRIPT = `(function (words, kinds) {
     }
     draw(results.length ? "" : words.searching)
     timer = setTimeout(function () {
-      fetch("/api/geocode?q=" + encodeURIComponent(query))
+      fetch("/api/geocode?q=" + encodeURIComponent(query), until)
         .then(function (res) { return res.ok ? res.json() : Promise.reject() })
         .then(function (found) { return [found.slice(0, 5), words.none] }, function () { return [[], words.failed] })
         .then(function (answer) {
-          if (mine === asked && list.isConnected) {
+          if (mine === asked && !over.signal.aborted) {
             results = answer[0]
             input.dataset.found = JSON.stringify(results)
             if (document.activeElement === input) {
@@ -87,14 +89,14 @@ const SCRIPT = `(function (words, kinds) {
     input.dataset.pick = index
     input.blur()
   }
-  input.addEventListener("input", search)
-  input.addEventListener("focus", function () { draw() })
-  input.addEventListener("blur", function () { list.replaceChildren() })
+  input.addEventListener("input", search, until)
+  input.addEventListener("focus", function () { draw() }, until)
+  input.addEventListener("blur", function () { list.replaceChildren() }, until)
   input.addEventListener("keydown", function (event) {
-    if (list.isConnected && event.key === "Enter" && results.length) {
+    if (event.key === "Enter" && results.length) {
       pick(0)
     }
-  })
+  }, until)
   list.addEventListener("pointerdown", function (event) { event.preventDefault() })
   list.addEventListener("click", function (event) {
     var row = event.target.closest("button")
@@ -103,9 +105,13 @@ const SCRIPT = `(function (words, kinds) {
     }
   })
   if (view) {
-    view.addEventListener("resize", fit)
-    view.addEventListener("scroll", fit)
+    view.addEventListener("resize", fit, until)
+    view.addEventListener("scroll", fit, until)
   }
+  input.addEventListener("${TAKEN_OVER}", function () {
+    clearTimeout(timer)
+    over.abort()
+  }, until)
   if (document.activeElement === input) {
     draw()
   }

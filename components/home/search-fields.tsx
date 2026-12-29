@@ -17,7 +17,7 @@ import { GEOCODE_KIND_META } from "@/lib/poi"
 import { useAddressSearch } from "@/lib/use-address-search"
 import type { GeocodeSuggestion } from "@/lib/use-address-search"
 import { useEarlyInput } from "@/lib/use-early-input"
-import { EarlyAddress } from "./early-address"
+import { EarlyAddress, TAKEN_OVER } from "./early-address"
 import type { LatLon } from "./reach-state"
 import {
   DestSquare,
@@ -367,6 +367,7 @@ function useEarlyAddress(
   onPick: (picked: GeocodeSuggestion | undefined) => void
 ) {
   const take = useEffectEvent((input: HTMLInputElement) => {
+    input.dispatchEvent(new Event(TAKEN_OVER))
     const { found, pick } = input.dataset
     const results = parseJson<Array<GeocodeSuggestion>>(found ?? "[]")
     if (pick !== undefined) {

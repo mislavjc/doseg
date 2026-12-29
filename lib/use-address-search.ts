@@ -11,7 +11,7 @@ export type GeocodeSuggestion = {
 
 function useDebouncedFetch(query: string, onResults: () => void) {
   const [data, setData] = useState<Array<GeocodeSuggestion>>([])
-  const [pending, setPending] = useState(false)
+  const [answered, setAnswered] = useState("")
   const [failed, setFailed] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -30,7 +30,6 @@ function useDebouncedFetch(query: string, onResults: () => void) {
     timerRef.current = setTimeout(() => {
       const controller = new AbortController()
       abortRef.current = controller
-      setPending(true)
       setFailed(false)
       fetch(`/api/geocode?q=${encodeURIComponent(query)}`, {
         signal: controller.signal,
@@ -45,7 +44,7 @@ function useDebouncedFetch(query: string, onResults: () => void) {
           if (!controller.signal.aborted) {
             const r = Array.isArray(d) ? d : []
             setData(r)
-            setPending(false)
+            setAnswered(query)
             if (r.length > 0) {
               onResults()
             }
@@ -54,7 +53,7 @@ function useDebouncedFetch(query: string, onResults: () => void) {
         .catch((error: unknown) => {
           if (!(error instanceof DOMException && error.name === "AbortError")) {
             setData([])
-            setPending(false)
+            setAnswered(query)
             setFailed(true)
           }
         })
@@ -78,7 +77,7 @@ function useDebouncedFetch(query: string, onResults: () => void) {
   }, [])
 
   const results = query.length < 2 ? [] : data
-  const loading = query.length >= 2 && pending
+  const loading = query.length >= 2 && answered !== query
   return { results, loading, failed: failed && !loading, cancel, seed: setData }
 }
 

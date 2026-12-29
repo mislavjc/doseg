@@ -615,6 +615,10 @@ test.describe("/karta before its scripts load", () => {
     const row = page.getByRole("button", { name: /^Ilica 50/u })
     await expect(row).toBeVisible()
     const list = page.locator(".pop-enter").filter({ visible: true })
+    // It grows a little as it opens: measure it once it is still.
+    await list.evaluate((el) =>
+      Promise.all(el.getAnimations().map((animation) => animation.finished))
+    )
     const [box, text] = [await list.boundingBox(), await list.innerText()]
     release()
     await expect(
@@ -622,9 +626,46 @@ test.describe("/karta before its scripts load", () => {
     ).toBeVisible()
     await expect(list).toHaveCount(1)
     expect(await list.innerText()).toBe(text)
-    expect(await list.boundingBox()).toEqual(box)
+    await expect.poll(() => list.boundingBox()).toEqual(box)
     await row.tap()
     await expect(page).toHaveURL(/lat=/u)
+  })
+
+  test("the scripts take over the search: one request each, none lost", async ({
+    page,
+  }) => {
+    const { input, release } = await openKartaEarly(page)
+    const asked: Array<string> = []
+    const { promise: slow, resolve: answer } = Promise.withResolvers<void>()
+    await page.route("**/api/geocode?*", async (route) => {
+      const q = new URL(route.request().url()).searchParams.get("q")!
+      asked.push(q)
+      if (asked.length === 1) {
+        await slow
+      }
+      await route.fallback()
+    })
+    // The first search is still unanswered when the page comes alive.
+    await input.fill("Ilica 5")
+    await expect.poll(() => asked).toEqual(["Ilica 5"])
+    release()
+    await expect(
+      page.getByRole("button", { name: "Očisti unos" })
+    ).toBeVisible()
+    await expect(page.getByText("nema rezultata")).toHaveCount(0)
+    const row = page.getByRole("button", { name: /^Ilica 50/u })
+    await expect(row).toBeVisible()
+    await expect(page.getByText("tražim…")).toHaveCount(0)
+    answer()
+    expect(asked).toEqual(["Ilica 5", "Ilica 5"])
+
+    await input.fill("Savska")
+    await expect.poll(() => asked).toContain("Savska")
+    await input.fill("Vukovarska")
+    await expect.poll(() => asked).toContain("Vukovarska")
+    // Longer than the wait between a keystroke and its request.
+    await page.waitForTimeout(600)
+    expect(asked.slice(2)).toEqual(["Savska", "Vukovarska"])
   })
 
   test("my location can be picked", async ({ page, context }) => {

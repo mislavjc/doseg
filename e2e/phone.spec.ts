@@ -569,6 +569,33 @@ test("home: text typed before the page finished loading gets its suggestions", a
   await expect(line).toBeHidden()
 })
 
+for (const path of [
+  "/",
+  "/linije",
+  "/linije/31",
+  "/linije/109?stanica=selska",
+  "/stanice",
+  "/stanice/selska",
+  "/kvartovi",
+]) {
+  test(`${path} fits a 320px screen with text twice as large`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto(path)
+    // What a phone's text size setting does; WebKit here has no such setting.
+    await page.addStyleTag({
+      content: `
+        :is(.text-head, .text-body) { font-size: 32px !important }
+        .text-label { font-size: 24px !important }
+      `,
+    })
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(320)
+  })
+}
+
 test("/karta: the minute turning during the load changes only the clock", async ({
   page,
   problems,

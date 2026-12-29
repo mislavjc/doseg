@@ -241,7 +241,7 @@ export function Frekvencija({ data }: { data: LinePageData }) {
     : Array.from({ length: 20 }, (_, i) => i + 4)
   const max = Math.max(...hist, 1)
   return (
-    <div className="flex items-end justify-between gap-px">
+    <div className="-mx-4 flex items-end justify-between gap-px overflow-x-auto px-4">
       {hours.map((h) => {
         const count = hist[h]
         const height = count > 0 ? Math.max((count / max) * 84, 6) : 2

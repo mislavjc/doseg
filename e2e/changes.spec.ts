@@ -62,6 +62,38 @@ test("without a recent check the page stops speaking of today", async ({
   await expect(page.getByRole("link", { name: "provjeri" })).toBeVisible()
 })
 
+test.describe("HTML from another day", () => {
+  const today = /vrijedi danas/u
+
+  for (const [when, instant, shown] of [
+    ["on its own day", "2026-11-24T23:59:00+01:00", true],
+    ["after midnight", "2026-11-25T00:01:00+01:00", false],
+  ] as const) {
+    test(`before scripts run, ${when}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(instant))
+      const { promise: held, resolve: release } = Promise.withResolvers<void>()
+      await page.route("**/_next/static/**/*.js*", async (route) => {
+        await held
+        await route.fallback()
+      })
+      await page.goto("/promjene", { waitUntil: "commit" })
+      const title = page.locator("h1")
+      const list = page.getByRole("region", { name: today })
+      await expect(
+        page.getByRole("region", { name: "trajne promjene" })
+      ).toBeVisible()
+      await expect(title).toBeVisible({ visible: shown })
+      await expect(list).toBeVisible({ visible: shown })
+      release()
+      await expect(title).toBeVisible()
+      await expect(title).toHaveText(
+        `ZET izmjene u prometu, ${shown ? 24 : 25}. studenoga.`
+      )
+      await expect(list).toBeVisible()
+    })
+  }
+})
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
 

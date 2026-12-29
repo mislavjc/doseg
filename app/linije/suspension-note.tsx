@@ -1,5 +1,5 @@
-import { passesBy } from "@/lib/suspensions"
-import type { Suspension } from "@/lib/suspensions"
+import { passesBy } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import { dayMonth, WEEKDAY_GEN, weekdayOf } from "./service-day"
 

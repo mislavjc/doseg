@@ -61,6 +61,13 @@ const breaks = [
     reference,
   ],
   [
+    "an interval is read as times",
+    SERVICE_DAY,
+    "? tableKeyOn(schedule, date)\n    : INTERVAL",
+    "? tableKeyOn(schedule, date)\n    : tableKeyOn(schedule, date)",
+    "bunx vitest run app/linije/suspension.test.tsx",
+  ],
+  [
     "times are those of the stop after",
     STOP_TIMES,
     "gaps.slice(0, position)",

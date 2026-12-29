@@ -1,4 +1,4 @@
-import type { Suspension } from "@/lib/suspensions"
+import type { Suspension } from "@/lib/suspension-rules"
 
 const HIDDEN = {
   /** What the bus does on ordinary days: how often, first and last. */

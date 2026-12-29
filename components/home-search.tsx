@@ -15,6 +15,7 @@ import { PlatformLabel } from "@/components/platform-label"
 import { responseJson } from "@/lib/json"
 import { matchesWords, searchKey, searchWords } from "@/lib/normalize"
 import { STOP_ALIASES } from "@/lib/stop-aliases"
+import type { Suspension } from "@/lib/suspension-rules"
 import { useEarlyInput } from "@/lib/use-early-input"
 
 /**
@@ -40,6 +41,7 @@ type Result = {
   /** Outline-chip text; defaults to "stanica" for stop rows. */
   chip?: string
   direction?: string
+  suspensions?: Array<Suspension>
 }
 
 interface Name {
@@ -55,7 +57,13 @@ const indexName = (s: string): Name => ({
 type IndexedStop = SearchIndexPayload["stops"][number] & { search: Name }
 
 type SearchIndex = {
-  lines: Array<{ broj: string; label: string; terminals: Array<Name> }>
+  lines: Array<
+    Pick<Result, "suspensions"> & {
+      broj: string
+      label: string
+      terminals: Array<Name>
+    }
+  >
   kvartovi: Array<{ slug: string; name: string; search: Name }>
   stops: Array<IndexedStop>
   aliases: Array<{ alias: string; stop: IndexedStop }>
@@ -71,6 +79,7 @@ function buildIndex(payload: SearchIndexPayload): SearchIndex {
       broj: l.broj,
       label: `${l.terminals[0]} - ${l.terminals[1]}`,
       terminals: l.terminals.map((t) => indexName(t)),
+      suspensions: l.suspensions,
     })),
     kvartovi: (payload.kvartovi ?? []).map(({ slug, name }) => ({
       slug,
@@ -98,6 +107,7 @@ const lineResult = (l: SearchIndex["lines"][number]): Result => ({
   broj: l.broj,
   label: l.label,
   meta: null,
+  suspensions: l.suspensions,
 })
 
 const stopResult = (s: IndexedStop): Result => ({
@@ -398,7 +408,9 @@ function renderResult(r: Result) {
           <span className="font-heros text-body text-ink">{r.label}</span>
           {(r.meta ?? r.broj) !== null && (
             <span className="font-mono text-label text-ink-faint">
-              <UnlessSuspended broj={r.broj ?? ""}>{r.meta}</UnlessSuspended>
+              <UnlessSuspended suspensions={r.suspensions ?? []}>
+                {r.meta}
+              </UnlessSuspended>
             </span>
           )}
         </span>

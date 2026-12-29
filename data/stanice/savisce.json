@@ -684,8 +684,8 @@
   },
   "reach": {
     "stations15": 33,
-    "stations30": 101,
-    "stations45": 299
+    "stations30": 100,
+    "stations45": 288
   },
   "prevSlug": "savica-i",
   "nextSlug": "savska"

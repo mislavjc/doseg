@@ -725,8 +725,8 @@
   },
   "reach": {
     "stations15": 24,
-    "stations30": 64,
-    "stations45": 218
+    "stations30": 61,
+    "stations45": 196
   },
   "prevSlug": "milace",
   "nextSlug": "millerova"

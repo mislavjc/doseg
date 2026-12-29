@@ -256,8 +256,8 @@ def in_force(entry, day):
 
 def replaced(entry):
     """Whether the feed's departures of the line do not apply: it is suspended, split
-    or shortened, or another line runs them on some days."""
-    return bool(entry.get("suspended") or "partial" in entry or "standIn" in entry.get("notice", {}))
+    or shortened, another line runs them on some days, or ZET gives only an interval."""
+    return bool(entry.get("suspended") or "partial" in entry or entry.get("notice", {}).keys() & {"standIn", "interval"})
 
 
 def rerouted(entry):

@@ -173,6 +173,11 @@ class VehicleTests(unittest.TestCase):
         seen = self.seen(self.run_of({"1"}))
         self.assertEqual(list(watch.suspended_but_running(self.table, seen, [note, detour], TODAY)), [])
 
+    def test_an_interval_replaces_the_departures_but_not_the_route(self):
+        entry = {"notice": {"interval": "svakih 20 minuta", "unserved": []}}
+        self.assertTrue(watch.replaced(entry))
+        self.assertFalse(watch.rerouted(entry))
+
     def test_a_change_can_apply_on_some_days_only(self):
         entry = {"first": "2026-11-28", "last": "2027-01-07", "on": {"weekdays": [0, 5, 6], "dates": ["2027-01-06"]}}
         days = [day for day in range(1, 9) if watch.in_force(entry, date(2027, 1, day))]

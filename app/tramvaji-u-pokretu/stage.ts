@@ -1,8 +1,8 @@
-import type { Mark, Point, TramMap } from "./geometry"
+import { nearestOn } from "./geometry"
+import type { Point, TramMap } from "./geometry"
+import type { Fonts, Picked } from "./names"
+import { hasNumbers, Scene } from "./scene"
 import type { Skeleton } from "./skeleton"
-import { Labels } from "./labels"
-import type { Fonts, TextColours } from "./labels"
-import { Renderer } from "./renderer"
 import type { TramLight, View } from "./view"
 
 /**
@@ -11,11 +11,6 @@ import type { TramLight, View } from "./view"
  * than a pixel a second, so a few frames a second look the same as sixty and
  * leave the phone's battery alone.
  */
-
-export interface Chosen {
-  lines: ReadonlySet<string> | null
-  stop: string | null
-}
 
 export type Hit = { stop: string } | { broj: string } | null
 
@@ -28,7 +23,6 @@ export interface Insets {
 export interface StageOptions {
   /** Takes the gestures and keys. */
   surface: HTMLElement
-  colours: TextColours
   fonts: Fonts
   /** Trams under way at a moment of the map's clock. */
   tramsAt: (time: number) => Array<TramLight>
@@ -37,39 +31,34 @@ export interface StageOptions {
   onHit: (hit: Hit) => void
 }
 
-const MAX_K = 72
-/** Where a tap on a bundle seen from afar lands. */
-const CLOSE_K = 24
+const MAX_K = 40
+/** Where a tap on the network seen from afar lands. */
+const CLOSE_K = 9
+/** Where a stop is shown with its neighbours. */
+const STOP_K = 14
+/** Pixels around a street that still count as a tap on it. */
+const STREET_PX = 24
 const TAP_PX = 9
 const REACH_PX = 22
-const FLIGHT_MS = 650
+const FLIGHT_MS = 380
+const NUMBERS_MS = 180
 /** Map units a tram covers in a minute, roughly. */
 const TRAM_SPEED = 1.7
-const CENTRE = { x0: -24, x1: 27, y0: -11, y1: 45 }
+const CENTRE = { x0: -24.5, x1: 26.5, y0: -9, y1: 45 }
 
 const MIDDLE: Point = { x: 0, y: 0 }
 
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-function distanceToSegment(p: Point, a: Point, b: Point): number {
-  const [dx, dy] = [b.x - a.x, b.y - a.y]
-  const len = dx * dx + dy * dy
-  const t =
-    len === 0
-      ? 0
-      : Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len))
-  return Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y)
-}
-
 export class Stage {
-  private renderer: Renderer
-  private labels: Labels
+  private scene: Scene
+  private ground: CanvasRenderingContext2D
+  private moving: CanvasRenderingContext2D
   private view: View = { x: 0, y: 0, k: 1 }
   private size = { width: 1, height: 1, ratio: 1 }
   private insets: Insets = { top: 48, left: 0, bottom: 150 }
-  private chosen: Chosen = { lines: null, stop: null }
-  private dim = 0
+  private picked: Picked = { line: null, stop: null }
   private bounds: { x0: number; x1: number; y0: number; y1: number }
   private flight: { from: View; to: View; start: number } | null = null
   private drift: { vx: number; vy: number } | null = null
@@ -80,45 +69,36 @@ export class Stage {
   private frame = 0
   private timer: ReturnType<typeof setTimeout> | undefined
   private lastDraw = 0
-  private textStale = true
+  private stale = true
   private home = true
   private stopListening = new AbortController()
 
   constructor(
     private canvas: HTMLCanvasElement,
-    private text: HTMLCanvasElement,
+    private trams: HTMLCanvasElement,
     private map: TramMap,
-    private skeleton: Skeleton,
+    skeleton: Skeleton,
     private options: StageOptions
   ) {
-    const context = text.getContext("2d")
-    if (!context) {
+    const [ground, moving, measure] = [
+      canvas.getContext("2d", { alpha: false }),
+      trams.getContext("2d"),
+      document.createElement("canvas").getContext("2d"),
+    ]
+    if (!ground || !moving || !measure) {
       throw new Error("no 2d canvas")
     }
-    this.renderer = this.newRenderer()
-    this.labels = new Labels(
-      map,
-      skeleton,
-      context,
-      options.fonts,
-      options.colours
-    )
-    const all = Object.values(map.ribbons).flatMap(({ samples }) => samples)
+    this.ground = ground
+    this.moving = moving
+    this.scene = new Scene(map, skeleton, options.fonts, measure)
+    const all = Object.values(map.tracks).flatMap(({ samples }) => samples)
     this.bounds = {
-      x0: Math.min(...all.map((p) => p.x)) - 3,
-      x1: Math.max(...all.map((p) => p.x)) + 3,
-      y0: Math.min(...all.map((p) => p.y)) - 3,
-      y1: Math.max(...all.map((p) => p.y)) + 3,
+      x0: Math.min(...all.map((p) => p.x)) - 2,
+      x1: Math.max(...all.map((p) => p.x)) + 2,
+      y0: Math.min(...all.map((p) => p.y)) - 4,
+      y1: Math.max(...all.map((p) => p.y)) + 5,
     }
     this.listen()
-  }
-
-  private newRenderer() {
-    return new Renderer(this.canvas, this.map, {
-      colours: this.skeleton.colours,
-      ink: this.options.colours.ink,
-      water: this.skeleton.water,
-    })
   }
 
   private listen() {
@@ -139,33 +119,18 @@ export class Stage {
     on("wheel", (e) => this.wheel(e))
     on("keydown", (e) => this.key(e))
     document.addEventListener("visibilitychange", () => this.wake(), { signal })
-    this.canvas.addEventListener(
-      "webglcontextlost",
-      (e) => e.preventDefault(),
-      {
-        signal,
-      }
-    )
-    this.canvas.addEventListener(
-      "webglcontextrestored",
-      () => {
-        this.renderer = this.newRenderer()
-        this.applySize()
-      },
-      { signal }
-    )
   }
 
   // --- camera -------------------------------------------------------------
 
-  private fit(b: Stage["bounds"], pad = 14): View {
+  private fit(b: Stage["bounds"], pad = 14, padY = pad): View {
     const { width, height } = this.size
     const { top, bottom, left } = this.insets
-    const room = Math.max(80, height - top - bottom - pad * 2)
+    const room = Math.max(80, height - top - bottom - padY * 2)
     const k = Math.min(
       (width - left - pad * 2) / (b.x1 - b.x0),
       room / (b.y1 - b.y0),
-      CLOSE_K
+      STOP_K
     )
     return {
       k,
@@ -189,7 +154,7 @@ export class Stage {
 
   private set(view: View) {
     this.view = this.clamp(view)
-    this.textStale = true
+    this.stale = true
     this.wake()
   }
 
@@ -218,7 +183,7 @@ export class Stage {
   }
 
   showLine(broj: string) {
-    const { samples } = this.map.ribbons[broj]
+    const { samples } = this.map.tracks[broj]
     this.home = false
     this.flyTo(
       this.fit(
@@ -228,7 +193,8 @@ export class Stage {
           y0: Math.min(...samples.map((p) => p.y)),
           y1: Math.max(...samples.map((p) => p.y)),
         },
-        36
+        24,
+        32
       )
     )
   }
@@ -240,26 +206,26 @@ export class Stage {
     if (!mark) {
       return
     }
-    const { dots } = mark
     this.home = false
-    const k = Math.max(CLOSE_K * 0.8, this.view.k)
+    const k = Math.max(STOP_K, this.view.k)
     this.flyTo({
       k,
-      x: (dots[0].x + dots[dots.length - 1].x) / 2 - this.insets.left / 2 / k,
-      y:
-        (dots[0].y + dots[dots.length - 1].y) / 2 +
-        (this.insets.bottom - this.insets.top) / 2 / k,
+      x: mark.x - this.insets.left / 2 / k,
+      y: mark.y + (this.insets.bottom - this.insets.top) / 2 / k,
     })
   }
 
   /** Moves only if a panel has covered the stop. */
   reveal(stop: string) {
-    const [dot] = this.map.marks.find((m) => m.stop === stop)?.dots ?? []
+    const mark = this.map.marks.find((m) => m.stop === stop)
+    if (!mark) {
+      return
+    }
     const { x, y, k } = this.view
     const { width, height } = this.size
     const at = {
-      x: (dot.x - x) * k + width / 2,
-      y: (dot.y - y) * k + height / 2,
+      x: (mark.x - x) * k + width / 2,
+      y: (mark.y - y) * k + height / 2,
     }
     const { top, left, bottom } = this.insets
     if (
@@ -401,7 +367,7 @@ export class Stage {
     }
     const p = { x: x + at.x / k, y: y + at.y / k }
     const hit = this.hit(p)
-    if (hit === "bundle") {
+    if (hit === "closer") {
       this.home = false
       this.flyTo({
         x: p.x,
@@ -413,33 +379,29 @@ export class Stage {
     this.options.onHit(hit)
   }
 
-  private hit(p: Point): Hit | "bundle" {
-    const { k } = this.view
-    const reach = REACH_PX / k
-    const [mark] = this.map.marks
-      .filter(({ hub }) => k >= (hub ? 7 : 11))
-      .map((m: Mark) => ({
-        stop: m.stop,
-        d: distanceToSegment(p, m.dots[0], m.dots[m.dots.length - 1]),
-      }))
-      .filter(({ d }) => d <= Math.max(0.6, reach))
-      .toSorted((a, b) => a.d - b.d)
-    if (mark !== undefined) {
-      return { stop: mark.stop }
+  private hit(p: Point): Hit | "closer" {
+    const { view, picked, scene } = this
+    const far = picked.line === null && !hasNumbers(view.k)
+    const under = far ? null : scene.tramAt(p, view, 0)
+    if (under !== null) {
+      return { broj: under }
     }
-    const lines = Object.values(this.map.ribbons)
-      .map(({ broj, samples }) => ({
-        broj,
-        d: Math.min(
-          ...samples.slice(1).map((s, i) => distanceToSegment(p, samples[i], s))
-        ),
-      }))
-      .filter(({ d }) => d <= Math.max(0.5, reach * 0.7))
-      .toSorted((a, b) => a.d - b.d)
-    if (k < 13 && lines.length > 2) {
-      return "bundle"
+    const stop = scene.stopAt(p, view, picked, far ? 0 : REACH_PX)
+    if (stop !== null) {
+      return { stop }
     }
-    return lines.length > 0 ? { broj: lines[0].broj } : null
+    const tram = far ? null : scene.tramAt(p, view, TAP_PX)
+    if (tram !== null) {
+      return { broj: tram }
+    }
+    return far && this.onStreet(p) ? "closer" : null
+  }
+
+  private onStreet(p: Point): boolean {
+    const reach = STREET_PX / this.view.k
+    return Object.values(this.map.tracks).some(({ samples }) =>
+      samples.slice(1).some((b, i) => nearestOn(p, samples[i], b).d < reach)
+    )
   }
 
   private wheel(e: WheelEvent) {
@@ -504,31 +466,25 @@ export class Stage {
 
   private applySize() {
     const { width, height, ratio } = this.size
-    this.renderer.resize(width, height, Math.min(2, ratio))
-    this.text.width = Math.round(width * ratio)
-    this.text.height = Math.round(height * ratio)
-    this.textStale = true
+    for (const [canvas, c] of [
+      [this.canvas, this.ground],
+      [this.trams, this.moving],
+    ] as const) {
+      canvas.width = Math.round(width * ratio)
+      canvas.height = Math.round(height * ratio)
+      c.setTransform(ratio, 0, 0, ratio, 0, 0)
+    }
+    this.scene.numbers = hasNumbers(this.view.k) ? 1 : 0
+    this.stale = true
     this.draw(performance.now())
     this.wake()
   }
 
-  choose(chosen: Chosen) {
-    if (chosen.lines === null) {
-      // Keep what was dimmed until it has faded back in.
-      this.chosen = {
-        ...chosen,
-        lines: this.dim > 0 ? this.chosen.lines : null,
-      }
-      this.releasing = true
-    } else {
-      this.chosen = chosen
-      this.releasing = false
-    }
-    this.textStale = true
+  choose(picked: Picked) {
+    this.picked = picked
+    this.stale = true
     this.wake()
   }
-
-  private releasing = false
 
   /** Draw soon: something changed. */
   wake() {
@@ -548,7 +504,13 @@ export class Stage {
     if (this.frame || document.hidden) {
       return
     }
-    if (this.flight || this.drift || this.pointers.size > 0 || this.textStale) {
+    if (
+      this.flight ||
+      this.drift ||
+      this.pointers.size > 0 ||
+      this.stale ||
+      (this.scene.busy && !reducedMotion())
+    ) {
       this.wake()
       return
     }
@@ -583,7 +545,7 @@ export class Stage {
         x: from.x + (to.x - from.x) * w,
         y: from.y + (to.y - from.y) * w,
       }
-      this.textStale = true
+      this.stale = true
       if (t === 1) {
         this.flight = null
       }
@@ -594,17 +556,17 @@ export class Stage {
       const slow = Math.exp(-dt / 320)
       this.drift =
         Math.hypot(vx, vy) < 0.02 ? null : { vx: vx * slow, vy: vy * slow }
-      this.textStale = true
+      this.stale = true
     }
-    const goal = this.releasing || !this.chosen.lines ? 0 : 1
-    if (this.dim !== goal) {
-      const step = reducedMotion() ? 1 : dt / 200
-      this.dim +=
-        Math.sign(goal - this.dim) * Math.min(step, Math.abs(goal - this.dim))
-      this.textStale = true
-    } else if (this.releasing) {
-      this.releasing = false
-      this.chosen = { ...this.chosen, lines: null }
+    const goal = hasNumbers(this.view.k) ? 1 : 0
+    const { numbers } = this.scene
+    if (numbers !== goal) {
+      const step = reducedMotion() ? 1 : dt / NUMBERS_MS
+      this.scene.numbers =
+        numbers < goal
+          ? Math.min(goal, numbers + step)
+          : Math.max(goal, numbers - step)
+      this.stale = true
     }
   }
 
@@ -612,26 +574,23 @@ export class Stage {
     const dt = Math.min(64, Math.max(1, time - this.lastDraw))
     this.lastDraw = time
     this.advance(time, dt)
-    const { width, height, ratio } = this.size
-    this.renderer.draw(
-      {
-        view: this.view,
-        trams: this.options.tramsAt(this.options.now()),
-        selected: this.chosen.lines,
-        dim: this.dim,
-      },
-      width,
-      height,
-      Math.min(2, ratio)
-    )
-    if (this.textStale) {
-      this.textStale = this.labels.draw(
-        this.view,
-        this.size,
-        this.chosen,
-        reducedMotion() ? 1 : dt / 160
-      )
+    const { scene, view, size, picked } = this
+    if (this.stale) {
+      this.stale = false
+      scene.drawGround(this.ground, view, size, picked)
     }
+    // While the numbers fade in or out the ground changes on the next frame.
+    this.stale = scene.numbers > 0 && scene.numbers < 1
+    const trams = this.options.tramsAt(this.options.now())
+    scene.drawTrams(
+      this.moving,
+      view,
+      size,
+      picked,
+      trams,
+      time,
+      reducedMotion()
+    )
   }
 
   destroy() {

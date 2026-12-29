@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { RefObject } from "react"
 
-import { color } from "@/lib/design-tokens"
-
 import { MapClock } from "./clock"
 import type { TramMap } from "./geometry"
 import type { Schedule } from "./schedule"
@@ -12,6 +10,30 @@ import type { Hit, Insets, StageOptions } from "./stage"
 
 const MINUTE_MS = 60_000
 
+/** The line someone follows, kept for the next visit. */
+const KEPT = "tramvaji-u-pokretu:linija"
+
+function keptLine(map: TramMap): Hit {
+  try {
+    const broj = localStorage.getItem(KEPT)
+    return broj !== null && broj in map.tracks ? { broj } : null
+  } catch {
+    return null
+  }
+}
+
+function keepLine(broj: string | null) {
+  try {
+    if (broj === null) {
+      localStorage.removeItem(KEPT)
+    } else {
+      localStorage.setItem(KEPT, broj)
+    }
+  } catch {
+    // Without storage the page simply opens on the centre.
+  }
+}
+
 const minuteOf = (time: number) => Math.floor(time / MINUTE_MS) * MINUTE_MS
 
 function fontsOf(element: Element) {
@@ -20,6 +42,7 @@ function fontsOf(element: Element) {
   return {
     name: `bold 16px ${family("--font-heros")}`,
     small: `12px ${family("--font-mono")}`,
+    smallBold: `bold 12px ${family("--font-mono")}`,
   }
 }
 
@@ -34,7 +57,7 @@ function insetsFor(controls: HTMLElement | null): Insets {
 
 export interface StageRefs {
   canvas: RefObject<HTMLCanvasElement | null>
-  text: RefObject<HTMLCanvasElement | null>
+  trams: RefObject<HTMLCanvasElement | null>
   /** Lies over both canvases and takes the gestures. */
   surface: RefObject<HTMLDivElement | null>
   controls: RefObject<HTMLDivElement | null>
@@ -44,7 +67,7 @@ type Wiring = Pick<StageOptions, "tramsAt" | "now" | "pace" | "onHit">
 
 /** Opens the stage once the fonts are in; answers with the way to close it. */
 function openStage(
-  { canvas, text, surface, controls }: StageRefs,
+  { canvas, trams, surface, controls }: StageRefs,
   skeleton: Skeleton,
   map: TramMap,
   wiring: Wiring,
@@ -53,8 +76,8 @@ function openStage(
   let gone = false
   let stage: Stage | null = null
   const observer = new ResizeObserver(() => {
-    if (text.current) {
-      const { clientWidth, clientHeight } = text.current
+    if (trams.current) {
+      const { clientWidth, clientHeight } = trams.current
       stage?.resize(clientWidth, clientHeight, insetsFor(controls.current))
     }
   })
@@ -63,22 +86,16 @@ function openStage(
     await Promise.allSettled(
       Object.values(fonts).map((font) => document.fonts.load(font, "Čž"))
     )
-    if (gone || !canvas.current || !text.current || !surface.current) {
+    if (gone || !canvas.current || !trams.current || !surface.current) {
       return
     }
     try {
-      stage = new Stage(canvas.current, text.current, map, skeleton, {
+      stage = new Stage(canvas.current, trams.current, map, skeleton, {
         ...wiring,
         surface: surface.current,
         fonts,
-        colours: {
-          ink: color.ink,
-          muted: color.inkMuted,
-          chosen: color.zgBlue,
-          paper: color.ground,
-        },
       })
-      observer.observe(text.current)
+      observer.observe(trams.current)
     } catch {
       stage = null
     }
@@ -101,17 +118,24 @@ export function useStage(
   map: TramMap,
   schedule: Schedule
 ) {
-  const { canvas, text, surface, controls } = refs
+  const { canvas, trams, surface, controls } = refs
   const stage = useRef<Stage | null>(null)
   const latest = useRef(schedule)
   const [clock] = useState(() => new MapClock())
-  const [choice, setChoice] = useState<Hit>(null)
+  const [choice, choose] = useState<Hit>(null)
   const [time, setTime] = useState<number | null>(null)
   const [broken, setBroken] = useState(false)
 
+  const setChoice = useCallback((next: Hit) => {
+    choose(next)
+    if (!next || "broj" in next) {
+      keepLine(next && next.broj)
+    }
+  }, [])
+
   useEffect(() => {
     const close = openStage(
-      { canvas, text, surface, controls },
+      { canvas, trams, surface, controls },
       skeleton,
       map,
       {
@@ -128,13 +152,14 @@ export function useStage(
         stage.current = opened
         setBroken(opened === null)
         setTime(minuteOf(clock.now()))
+        choose(keptLine(map))
       }
     )
     return () => {
       close()
       stage.current = null
     }
-  }, [canvas, text, surface, controls, skeleton, map, clock])
+  }, [canvas, trams, surface, controls, skeleton, map, clock, setChoice])
 
   useEffect(() => {
     latest.current = schedule
@@ -144,7 +169,7 @@ export function useStage(
   useEffect(() => {
     stage.current?.choose({
       stop: choice && "stop" in choice ? choice.stop : null,
-      lines: choice && "broj" in choice ? new Set([choice.broj]) : null,
+      line: choice && "broj" in choice ? choice.broj : null,
     })
   }, [choice])
 

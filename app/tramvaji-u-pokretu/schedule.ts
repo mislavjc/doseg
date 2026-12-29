@@ -3,14 +3,21 @@ import { useEffect, useState } from "react"
 import { addDays } from "@/app/linije/service-day"
 import { responseJson } from "@/lib/json"
 
-import { DAY_STARTS, serviceMoment } from "./clock"
+import { serviceMoment } from "./clock"
 import type { TramLight } from "./view"
-import { activity, DAY, tramsAt, tripsOn } from "./trips"
+import { DAY, tramsAt, tripsOn } from "./trips"
 import type { StopPlaces, Timetable, Trip } from "./trips"
 
 const MINUTE_MS = 60_000
 /** Trips of the day before can still be out until this minute. */
 const LAST_NIGHT = 4 * 60
+
+export type Service =
+  | { kind: "loading" }
+  | { kind: "running"; trams: number }
+  /** No day tram is out; the next one starts then. */
+  | { kind: "none"; next: { date: string; minute: number } }
+  | { kind: "unknown" }
 
 /** Trips by service day, decoded when a day is first needed. */
 export class Schedule {
@@ -48,11 +55,27 @@ export class Schedule {
       : trams
   }
 
-  /** Trams under way through service day `date`, every ten minutes. */
-  curve(date: string): Array<number> {
-    return this.timetable
-      ? activity(this.on(date), DAY_STARTS, DAY_STARTS + DAY, 10)
-      : []
+  /** Lines with a tram on service day `date`. */
+  running(date: string): ReadonlySet<string> {
+    return new Set(this.on(date).map(({ broj }) => broj))
+  }
+
+  /** What the map can say about a moment. */
+  service(time: number): Service {
+    if (!this.timetable) {
+      return { kind: "loading" }
+    }
+    const trams = this.tramsAt(time).length
+    if (trams > 0) {
+      return { kind: "running", trams }
+    }
+    const { now } = serviceMoment(time)
+    const today = this.on(now.date).find(({ times }) => times[0] >= now.minute)
+    const date = today ? now.date : addDays(now.date, 1)
+    const next = today ?? this.on(date).at(0)
+    return next
+      ? { kind: "none", next: { date, minute: next.times[0] } }
+      : { kind: "unknown" }
   }
 }
 

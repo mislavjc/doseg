@@ -17,12 +17,12 @@ export interface Trip {
   nth: number
   broj: string
   forward: boolean
-  /** Service-day minute at each stop, and its distance along the ribbon. */
+  /** Service-day minute at each stop, and its distance along the track. */
   times: Array<number>
   at: Array<number>
 }
 
-/** Distance along each line's ribbon of every stop drawn on it. */
+/** Distance along each line's track of every stop drawn on it. */
 export type StopPlaces = Record<string, Map<string, number>>
 
 export type Timetable = Record<string, LineCalls>
@@ -34,14 +34,14 @@ const STAND = 0.35
 /** Minutes in which a tram appears at its first stop or leaves at its last. */
 const FADE = 0.4
 
-export function stopPlaces({ marks, ribbons }: TramMap): StopPlaces {
+export function stopPlaces({ marks, tracks }: TramMap): StopPlaces {
   return Object.fromEntries(
-    Object.keys(ribbons).map((broj) => [
+    Object.keys(tracks).map((broj) => [
       broj,
       new Map(
-        marks.flatMap(({ stop, dots }) =>
-          dots
-            .filter((dot) => dot.broj === broj)
+        marks.flatMap(({ stop, lines }) =>
+          lines
+            .filter((line) => line.broj === broj)
             .map(({ s }): [string, number] => [stop, s])
         )
       ),
@@ -180,19 +180,4 @@ export function tramsAt(trips: Array<Trip>, minute: number): Array<TramLight> {
     })
   }
   return trams
-}
-
-/** How many trams are under way, sampled every `step` minutes. */
-export function activity(
-  trips: Array<Trip>,
-  from: number,
-  to: number,
-  step: number
-): Array<number> {
-  return Array.from({ length: Math.ceil((to - from) / step) }, (_, i) => {
-    const minute = from + i * step
-    return trips.filter(
-      ({ times }) => times[0] <= minute && minute <= times[times.length - 1]
-    ).length
-  })
 }

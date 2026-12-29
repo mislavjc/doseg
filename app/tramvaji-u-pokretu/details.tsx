@@ -13,17 +13,13 @@ import { atStop } from "@/app/linije/stop-choice"
 import { boardingLabel, stopBoard } from "@/app/linije/stop-times"
 import type { LineCalls } from "@/app/linije/stop-times"
 
-import { isLight } from "./labels"
 import type { Timetable } from "./trips"
 
 /** What a tapped stop or line has to say, at the moment the map shows. */
 
-function LineChip({ broj, colour }: { broj: string; colour: string }) {
+function LineChip({ broj }: { broj: string }) {
   return (
-    <span
-      className={`flex h-6 min-w-8 shrink-0 items-center justify-center font-mono text-label font-bold ${isLight(colour) ? "text-ink" : "text-ground"}`}
-      style={{ background: colour }}
-    >
+    <span className="flex h-6 min-w-8 shrink-0 items-center justify-center bg-zg-blue font-mono text-label font-bold text-ground tabular-nums">
       {broj}
     </span>
   )
@@ -45,7 +41,7 @@ function Frame({
   return (
     <section
       aria-label={title}
-      className="flex max-h-[38svh] flex-col bg-ground shadow-panel md:max-h-[52svh]"
+      className="flex max-h-[32svh] flex-col bg-ground shadow-panel md:max-h-[52svh]"
     >
       <div className="flex items-start gap-3 pt-3 pl-4">
         {chip}
@@ -116,7 +112,6 @@ export function StopDetails({
   name,
   lines,
   timetable,
-  colours,
   now,
   live,
   onClose,
@@ -125,7 +120,6 @@ export function StopDetails({
   name: string
   lines: Array<string>
   timetable: Timetable
-  colours: Record<string, string>
   now: Now
   live: boolean
   onClose: () => void
@@ -144,7 +138,7 @@ export function StopDetails({
               aria-label={`linija ${broj}, cijeli vozni red`}
               className="-m-2.5 self-start p-2.5"
             >
-              <LineChip broj={broj} colour={colours[broj]} />
+              <LineChip broj={broj} />
             </Link>
             <Departures line={timetable[broj]} stop={stop} now={now} />
           </li>
@@ -158,7 +152,6 @@ export function LineDetails({
   broj,
   line,
   trams,
-  colour,
   now,
   live,
   onClose,
@@ -166,7 +159,6 @@ export function LineDetails({
   broj: string
   line: LineCalls
   trams: number
-  colour: string
   now: Now
   live: boolean
   onClose: () => void
@@ -177,7 +169,7 @@ export function LineDetails({
         .map(({ headsign }) => headsign)
         .toReversed()
         .join(" - ")}
-      chip={<LineChip broj={broj} colour={colour} />}
+      chip={<LineChip broj={broj} />}
       note={`${trams} ${plural(trams, "tramvaj", "tramvaja", "tramvaja")} na pruzi, ${whenNote(now, live)}`}
       onClose={onClose}
     >

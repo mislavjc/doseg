@@ -8,7 +8,7 @@ import type { MapClock, Pace, ServiceMoment } from "./clock"
 import { LineStrip, MapHeader } from "./controls"
 import type { NamedStop } from "./controls"
 import { LineDetails, StopDetails } from "./details"
-import { buildTramMap } from "./geometry"
+import { buildTramMap, linesAt } from "./geometry"
 import type { TramMap } from "./geometry"
 import type { TramLight } from "./view"
 import { Schedule, useTimetable } from "./schedule"
@@ -18,13 +18,6 @@ import { stopPlaces } from "./trips"
 import type { Timetable } from "./trips"
 import { useStage } from "./use-stage"
 import type { StageRefs } from "./use-stage"
-
-function linesAt(map: TramMap, stop: string): Array<string> {
-  const lines = map.marks
-    .filter((mark) => mark.stop === stop)
-    .flatMap(({ dots }) => dots.map(({ broj }) => broj))
-  return [...new Set(lines)].toSorted((a, b) => Number(a) - Number(b))
-}
 
 function namedStops(map: TramMap, { names }: Skeleton): Array<NamedStop> {
   return [...new Set(map.marks.map(({ stop }) => stop))]
@@ -56,7 +49,7 @@ function Details({
   live: boolean
   onClose: () => void
 }) {
-  const { colours, names } = skeleton
+  const { names } = skeleton
   if ("stop" in choice) {
     const { stop } = choice
     return (
@@ -66,7 +59,6 @@ function Details({
         name={names[stop] ?? stop}
         lines={linesAt(map, stop)}
         timetable={timetable}
-        colours={colours}
         now={moment.now}
         live={live}
         onClose={onClose}
@@ -79,7 +71,6 @@ function Details({
       broj={broj}
       line={timetable[broj]}
       trams={trams.filter((tram) => tram.broj === broj).length}
-      colour={colours[broj]}
       now={moment.now}
       live={live}
       onClose={onClose}
@@ -89,9 +80,9 @@ function Details({
 
 function Canvases({
   canvas,
-  text,
+  trams,
   surface,
-}: Pick<StageRefs, "canvas" | "text" | "surface">) {
+}: Pick<StageRefs, "canvas" | "trams" | "surface">) {
   return (
     <>
       <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
@@ -104,7 +95,7 @@ function Canvases({
         className="absolute inset-0 cursor-grab touch-none -outline-offset-2 focus-visible:outline-2 focus-visible:outline-zg-blue active:cursor-grabbing"
       >
         <canvas
-          ref={text}
+          ref={trams}
           aria-hidden
           className="pointer-events-none size-full"
         />
@@ -113,7 +104,7 @@ function Canvases({
   )
 }
 
-/** What stands in for the map where WebGL2 is missing. */
+/** What stands in for the map where nothing can be drawn. */
 function NoMap() {
   return (
     <p className="absolute inset-x-4 top-1/3 text-center font-heros text-body text-ink-2">
@@ -140,19 +131,29 @@ function useMapState(refs: StageRefs, skeleton: Skeleton) {
       fly((to) => to.reveal(stop))
     }
   }, [fly, stop])
+  const broj = choice && "broj" in choice ? choice.broj : null
+  useEffect(() => {
+    if (broj !== null) {
+      fly((to) => to.showLine(broj))
+    }
+  }, [fly, broj])
   const moment = serviceMoment(time ?? 0)
   const { date } = moment
-  const counts = useMemo(() => schedule.curve(date), [schedule, date])
-  const trams = timetable && time !== null ? schedule.tramsAt(time) : null
-  return { ...stage, map, timetable, moment, counts, trams }
+  const running = useMemo(
+    () => (timetable ? schedule.running(date) : null),
+    [schedule, timetable, date]
+  )
+  const at = time ?? 0
+  const service = schedule.service(at)
+  return { ...stage, map, timetable, moment, running, service, schedule }
 }
 
 export function MovingMap({ skeleton }: { skeleton: Skeleton }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const text = useRef<HTMLCanvasElement>(null)
+  const trams = useRef<HTMLCanvasElement>(null)
   const surface = useRef<HTMLDivElement>(null)
   const controls = useRef<HTMLDivElement>(null)
-  const state = useMapState({ canvas, text, surface, controls }, skeleton)
+  const state = useMapState({ canvas, trams, surface, controls }, skeleton)
   const { choice, setChoice, time, fly, map, moment } = state
   const [{ live, pace }, setRunning] = useState<Running>({
     live: true,
@@ -165,7 +166,7 @@ export function MovingMap({ skeleton }: { skeleton: Skeleton }) {
 
   return (
     <>
-      <Canvases canvas={canvas} text={text} surface={surface} />
+      <Canvases canvas={canvas} trams={trams} surface={surface} />
       {state.broken && <NoMap />}
       <MapHeader
         stops={stops}
@@ -189,7 +190,7 @@ export function MovingMap({ skeleton }: { skeleton: Skeleton }) {
             map={map}
             skeleton={skeleton}
             timetable={state.timetable}
-            trams={state.trams ?? []}
+            trams={state.schedule.tramsAt(time ?? 0)}
             moment={moment}
             live={live}
             onClose={() => setChoice(null)}
@@ -197,21 +198,16 @@ export function MovingMap({ skeleton }: { skeleton: Skeleton }) {
         )}
         <div className="relative bg-ground px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
           <LineStrip
-            colours={skeleton.colours}
+            lines={Object.keys(skeleton.lines)}
+            running={state.running}
             chosen={choice && "broj" in choice ? choice.broj : null}
-            onChoose={(broj) => {
-              setChoice(broj === null ? null : { broj })
-              if (broj !== null) {
-                fly((to) => to.showLine(broj))
-              }
-            }}
+            onChoose={(broj) => setChoice(broj === null ? null : { broj })}
           />
           <TimeBar
             moment={time === null ? null : moment}
             live={live}
             pace={pace}
-            counts={state.counts}
-            trams={state.trams?.length ?? null}
+            service={state.service}
             onMinute={(minute) =>
               change((clock) =>
                 clock.set(shifted(time ?? 0, minute - moment.minute))

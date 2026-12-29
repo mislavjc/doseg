@@ -3,35 +3,47 @@
 import { IconExpand } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconExpand"
 import { IconMinimize } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconMinimize"
 import { IconQuickSearch } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconQuickSearch"
+import { clsx } from "clsx"
 import Link from "next/link"
 
-import { isLight } from "./labels"
-
-/** The strip of lines: a legend that is also the way to pick one. */
+/** Every line by number, to follow one. Those with no tram on the day shown
+ *  are pale. */
 export function LineStrip({
-  colours,
+  lines,
+  running,
   chosen,
   onChoose,
 }: {
-  colours: Record<string, string>
+  lines: Array<string>
+  /** Null until the timetable has arrived. */
+  running: ReadonlySet<string> | null
   chosen: string | null
   onChoose: (broj: string | null) => void
 }) {
   return (
-    <div role="group" aria-label="linije" className="flex gap-0.5">
-      {Object.entries(colours).map(([broj, colour]) => (
-        <button
-          key={broj}
-          type="button"
-          aria-pressed={broj === chosen}
-          aria-label={`linija ${broj}`}
-          onClick={() => onChoose(broj === chosen ? null : broj)}
-          className={`h-9 min-w-0 flex-1 font-mono text-label font-bold transition-opacity duration-200 ${isLight(colour) ? "text-ink" : "text-ground"} ${chosen !== null && chosen !== broj ? "opacity-30" : ""}`}
-          style={{ background: colour }}
-        >
-          {broj}
-        </button>
-      ))}
+    <div role="group" aria-label="linije" className="flex">
+      {lines.map((broj) => {
+        const off = running !== null && !running.has(broj)
+        return (
+          <button
+            key={broj}
+            type="button"
+            aria-pressed={broj === chosen}
+            aria-label={`linija ${broj}${off ? ", taj dan ne vozi" : ""}`}
+            onClick={() => onChoose(broj === chosen ? null : broj)}
+            className={clsx(
+              "h-11 min-w-0 flex-1 font-mono text-label font-bold tabular-nums transition-colors duration-150",
+              broj === chosen
+                ? "bg-zg-blue text-ground"
+                : off
+                  ? "text-ink-ghost"
+                  : "text-zg-blue hover:bg-chip-blue"
+            )}
+          >
+            {broj}
+          </button>
+        )
+      })}
     </div>
   )
 }

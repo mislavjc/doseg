@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { loadLineData, loadLineIndex } from "@/lib/line-data"
 
-import { buildTramMap, sampleAt } from "./geometry"
+import { buildTramMap, nearestOn, sampleAt } from "./geometry"
 import { loadSkeleton } from "./skeleton"
 import { loadTimetable } from "./timetable"
 import { stopPlaces, tramsAt, tripsOn } from "./trips"
@@ -41,14 +41,21 @@ function sharedTrack(): Array<[string, Set<string>]> {
   return [...hops]
 }
 
-/** How far apart the map draws the lines that run between two stops. */
-function widthOf(hop: string, lines: Set<string>): number {
+/** Lines that part at a corner leave the street by its rounding. */
+const CORNER = 3.4
+
+/** How far the first line, midway between two stops, is from the others. */
+function widthOf(hop: string, [first, ...others]: Array<string>): number {
   const [a, b] = hop.split("|")
-  const middles = [...lines].map((broj) =>
-    sampleAt(map.ribbons[broj], (at(broj, a) + at(broj, b)) / 2)
-  )
+  const middle = sampleAt(map.tracks[first], (at(first, a) + at(first, b)) / 2)
   return Math.max(
-    ...middles.map((p) => Math.hypot(p.x - middles[0].x, p.y - middles[0].y))
+    0,
+    ...others.map((broj) => {
+      const { samples } = map.tracks[broj]
+      return Math.min(
+        ...samples.slice(1).map((p, i) => nearestOn(middle, samples[i], p).d)
+      )
+    })
   )
 }
 
@@ -61,9 +68,6 @@ const orderly = ({ times, at: along, forward }: Trip) =>
 describe("the hand-made tram map against ZET's data", () => {
   it("draws every day tram and no other line", () => {
     expect(Object.keys(skeleton.lines).toSorted()).toEqual(dayTrams.toSorted())
-    expect(Object.keys(skeleton.colours).toSorted()).toEqual(
-      dayTrams.toSorted()
-    )
   })
 
   it.each(dayTrams)("line %s has its stops, in order both ways", (broj) => {
@@ -79,21 +83,21 @@ describe("the hand-made tram map against ZET's data", () => {
     const [out] = stopsOf(broj)
     expect(at(broj, out[0])).toBeCloseTo(0, 5)
     expect(at(broj, out[out.length - 1])).toBeCloseTo(
-      map.ribbons[broj].length,
+      map.tracks[broj].length,
       5
     )
   })
 
   it("draws each stop once per line", () => {
-    const seen = map.marks.flatMap(({ stop, dots }) =>
-      dots.map(({ broj }) => `${broj} ${stop}`)
+    const seen = map.marks.flatMap(({ stop, lines }) =>
+      lines.map(({ broj }) => `${broj} ${stop}`)
     )
     expect(new Set(seen).size).toBe(seen.length)
   })
 
-  it("runs lines side by side where they share track", () => {
+  it("runs lines on one street where they share track", () => {
     const apart = sharedTrack().filter(
-      ([hop, lines]) => !(widthOf(hop, lines) <= 7.5)
+      ([hop, lines]) => !(widthOf(hop, [...lines]) <= CORNER)
     )
     expect(apart).toEqual([])
   })

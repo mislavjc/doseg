@@ -2,64 +2,56 @@
 
 import { IconPause } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconPause"
 import { clsx } from "clsx"
+import Link from "next/link"
 
 import { plural } from "@/app/linije/copy"
 import { hhmm } from "@/app/linije/departures"
-import { dayMonth } from "@/app/linije/service-day"
+import type { Now } from "@/app/linije/departures"
+import { longDay } from "@/app/linije/service-day"
 
 import { DAY_STARTS, PACES } from "./clock"
 import type { Pace, ServiceMoment } from "./clock"
+import type { Service } from "./schedule"
 
 const DAY = 24 * 60
 const HOURS = [6, 12, 18, 24]
 
-/** The day as a hill of trams under way, with the moment shown on it. */
-function DayCurve({
-  counts,
+/** The day is a street too, and the time is the plate that runs on it. */
+function DayStreet({
   moment,
   onChange,
 }: {
-  counts: Array<number>
   /** Null until the page is running. */
   moment: ServiceMoment | null
   onChange: (minute: number) => void
 }) {
-  const top = Math.max(1, ...counts)
-  const line = counts
-    .map((n, i) => `L${i} ${(100 - (n / top) * 100).toFixed(1)}`)
-    .join("")
   const minute = moment?.minute ?? DAY_STARTS
-  const at = (minute - DAY_STARTS) / DAY
+  const at = ((minute - DAY_STARTS) / DAY) * 100
   return (
     <div className="relative h-11 touch-none has-focus-visible:outline-2 has-focus-visible:outline-zg-blue">
-      <svg
+      <span
         aria-hidden
-        className="absolute inset-0 size-full"
-        preserveAspectRatio="none"
-        viewBox="0 0 144 100"
-      >
-        <path className="fill-track" d={`M0 100${line}L144 100Z`} />
-        <path
-          className="fill-ink-ghost"
-          d={`M0 100${line}L144 100Z`}
-          style={{ clipPath: `inset(0 ${(1 - at) * 100}% 0 0)` }}
-        />
-      </svg>
+        className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 bg-blue-pale"
+      />
       {HOURS.map((hour) => (
         <span
           key={hour}
           aria-hidden
-          className="absolute -bottom-4 -translate-x-1/2 font-mono text-label text-ink-faint"
+          className="absolute -bottom-3 -translate-x-1/2 font-mono text-label text-ink-faint tabular-nums"
           style={{ left: `${((hour * 60 - DAY_STARTS) / DAY) * 100}%` }}
         >
           {hour}
         </span>
       ))}
-      <span
-        aria-hidden
-        className="absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 bg-zg-blue"
-        style={{ left: `${at * 100}%` }}
-      />
+      {moment && (
+        <span
+          aria-hidden
+          className="absolute top-1/2 flex h-6 w-13 -translate-1/2 items-center justify-center bg-zg-blue font-mono text-label font-bold text-ground tabular-nums"
+          style={{ left: `clamp(26px, ${at}%, 100% - 26px)` }}
+        >
+          {hhmm(moment.now.minute)}
+        </span>
+      )}
       <input
         type="range"
         aria-label="vrijeme na karti"
@@ -77,11 +69,7 @@ function DayCurve({
 
 function Paces({ pace, onPace }: { pace: Pace; onPace: (pace: Pace) => void }) {
   return (
-    <div
-      role="group"
-      aria-label="brzina"
-      className="flex not-first:ml-auto [button+&]:ml-0"
-    >
+    <div role="group" aria-label="brzina" className="ml-auto flex">
       {PACES.map((p) => (
         <button
           key={p}
@@ -103,12 +91,42 @@ function Paces({ pace, onPace }: { pace: Pace; onPace: (pace: Pace) => void }) {
   )
 }
 
+/** How many trams the map shows and where it knows them from; or, when it
+ *  shows none, why. */
+function Status({ service, now }: { service: Service; now: Now }) {
+  if (service.kind === "loading") {
+    return "učitavam vozni red"
+  }
+  if (service.kind === "unknown") {
+    return "Za taj dan još nemamo vozni red."
+  }
+  if (service.kind === "none") {
+    const { date, minute } = service.next
+    const day = date === now.date ? "" : " sutra"
+    return (
+      <>
+        <span className="text-ink">
+          Dnevni tramvaji sada ne voze. Prvi kreće{day} u {hhmm(minute)}.
+        </span>{" "}
+        <Link
+          href="/linije"
+          prefetch={false}
+          className="text-zg-blue hover:text-navy"
+        >
+          Noćne linije
+        </Link>
+      </>
+    )
+  }
+  const { trams } = service
+  return `${trams} ${plural(trams, "tramvaj", "tramvaja", "tramvaja")} po voznom redu ZET-a, ne po GPS-u`
+}
+
 export function TimeBar({
   moment,
   live,
   pace,
-  counts,
-  trams,
+  service,
   onMinute,
   onPace,
   onLive,
@@ -117,43 +135,31 @@ export function TimeBar({
   moment: ServiceMoment | null
   live: boolean
   pace: Pace
-  counts: Array<number>
-  /** Null until the timetable has arrived. */
-  trams: number | null
+  service: Service
   onMinute: (minute: number) => void
   onPace: (pace: Pace) => void
   onLive: () => void
 }) {
   return (
     <div className="flex flex-col">
-      <div className="flex h-11 items-center gap-2">
-        <span className="min-w-[5ch] font-heros text-head font-bold text-ink tabular-nums">
-          {moment && hhmm(moment.now.minute)}
-        </span>
-        <span
-          className={clsx(
-            "min-w-0 truncate font-mono text-label text-ink-muted",
-            !live && "max-md:hidden"
-          )}
-        >
-          {moment && dayMonth(moment.now.date)}
+      <DayStreet moment={moment} onChange={onMinute} />
+      <div className="mt-3 flex h-11 items-center">
+        <span className="min-w-0 truncate font-mono text-label text-ink-muted">
+          {moment && longDay(moment.date)}
         </span>
         {!live && (
           <button
             type="button"
             onClick={onLive}
-            className="ml-auto h-11 px-2 font-mono text-label font-bold text-zg-blue hover:text-navy"
+            className="h-11 px-3 font-mono text-label font-bold text-zg-blue hover:text-navy"
           >
             sada
           </button>
         )}
         <Paces pace={pace} onPace={onPace} />
       </div>
-      <DayCurve counts={counts} moment={moment} onChange={onMinute} />
-      <p className="mt-5 min-h-4 font-mono text-label text-ink-muted">
-        {trams === null
-          ? "učitavam vozni red"
-          : `${trams} ${plural(trams, "tramvaj", "tramvaja", "tramvaja")} po voznom redu ZET-a, ne po GPS-u`}
+      <p className="min-h-4 font-mono text-label text-ink-muted">
+        {moment && <Status service={service} now={moment.now} />}
       </p>
     </div>
   )

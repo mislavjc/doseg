@@ -4,7 +4,6 @@ import json from "@/data/tramvaji-u-pokretu/kostur.json"
 
 /** The hand-made skeleton of the map, checked on the server as it is read. */
 
-const lanes = z.record(z.string(), z.number())
 const point = z.tuple([z.number(), z.number()])
 
 const stop = z.object({
@@ -15,8 +14,6 @@ const stop = z.object({
   /** Side of the name; a stop drawn twice is named once. */
   name: z.enum(["up", "over", "down", "left", "right", "none"]).optional(),
   hub: z.boolean().optional(),
-  /** Lanes that differ here from the corridor's own. */
-  lanes: lanes.optional(),
 })
 
 const corridor = z.object({
@@ -24,25 +21,33 @@ const corridor = z.object({
   y: z.number().optional(),
   /** A point on a corridor that runs south-east at 45 degrees. */
   diag: point.optional(),
-  lanes,
   stops: z.array(stop),
 })
 
 const skeletonSchema = z.object({
-  colours: z.record(z.string(), z.string()),
-  water: z.string(),
   /** Points the river runs through, west to east. */
   sava: z.array(point),
   /** Full names of stops that ZET shortens. */
   names: z.record(z.string(), z.string()),
+  /** The squares of Lenuci's horseshoe: x, y, width and height. */
+  parks: z.array(z.tuple([z.number(), z.number(), z.number(), z.number()])),
+  /** Street names, the middle of the stretch each may stand along and its
+   *  length. */
+  streets: z.array(
+    z.object({
+      text: z.string(),
+      x: z.number(),
+      y: z.number(),
+      long: z.number(),
+      side: z.enum(["above", "below", "left", "right"]),
+    })
+  ),
   corridors: z.record(z.string(), corridor),
   lines: z.record(
     z.string(),
     z.object({
       start: z.number(),
-      path: z.array(
-        z.union([z.string(), z.object({ to: z.string(), r: z.number() })])
-      ),
+      path: z.array(z.string()),
       end: z.number(),
     })
   ),
@@ -50,7 +55,9 @@ const skeletonSchema = z.object({
 
 export type Skeleton = z.infer<typeof skeletonSchema>
 export type Corridor = z.infer<typeof corridor>
-export type SkeletonStop = z.infer<typeof stop>
+type SkeletonStop = z.infer<typeof stop>
+export type NameSide = NonNullable<SkeletonStop["name"]>
+export type Street = Skeleton["streets"][number]
 
 export function loadSkeleton(): Skeleton {
   return skeletonSchema.parse(json)

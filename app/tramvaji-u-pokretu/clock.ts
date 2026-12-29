@@ -7,7 +7,7 @@ import type { Now } from "@/app/linije/departures"
  * its pace.
  */
 
-export const PACES = [0, 1, 20, 120] as const
+export const PACES = [0, 1, 20, 60] as const
 export type Pace = (typeof PACES)[number]
 
 const MINUTE_MS = 60_000

@@ -6,10 +6,11 @@
 //! Retention policy:
 //! - `snapshots` (route-level, every 60s): kept 1 year, then compacted to `hourly_agg`
 //! - `stop_delays` (per-stop, every 5 min): kept 6 months, then deleted
+//! - `vehicle_positions` (every 5 min): kept 7 days, then deleted
 //! - `hourly_agg`: kept forever
 //! - `alerts`: kept forever
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 use rusqlite::{Connection, params};
@@ -129,6 +130,15 @@ impl RtDb {
                 occupancy_level INTEGER NOT NULL,
                 count           INTEGER NOT NULL,
                 PRIMARY KEY (ts, route_id, occupancy_level)
+            ) WITHOUT ROWID;
+
+            CREATE TABLE IF NOT EXISTS vehicle_positions (
+                ts       INTEGER NOT NULL,
+                trip_id  TEXT    NOT NULL,
+                route_id TEXT    NOT NULL,
+                lat      REAL    NOT NULL,
+                lon      REAL    NOT NULL,
+                PRIMARY KEY (ts, trip_id)
             ) WITHOUT ROWID;
 
             CREATE TABLE IF NOT EXISTS bajs_usage (
@@ -394,6 +404,19 @@ impl RtDb {
             }
         }
 
+        // Vehicle positions (every 5 min, same cadence as stop_delays)
+        if write_stops {
+            let mut stmt = tx.prepare_cached(
+                "INSERT OR IGNORE INTO vehicle_positions (ts, trip_id, route_id, lat, lon)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+            )?;
+            for v in &snap.vehicles {
+                if let Some((lat, lon)) = v.position {
+                    stmt.execute(params![ts, &v.trip_id, &v.route_id, lat, lon])?;
+                }
+            }
+        }
+
         // Occupancy snapshots (every 5 min, same cadence as stop_delays)
         if write_stops {
             let mut counts: HashMap<(&str, i32), i64> = HashMap::new();
@@ -495,6 +518,12 @@ impl RtDb {
             Err(e) => eprintln!("RT DB: vehicle data cleanup failed: {e}"),
         }
 
+        match self.cleanup_old_positions(now_ts - 7 * 86400) {
+            Ok(0) => {}
+            Ok(n) => eprintln!("RT DB: cleaned {n} old vehicle position rows"),
+            Err(e) => eprintln!("RT DB: vehicle position cleanup failed: {e}"),
+        }
+
         let one_year_ago = now_ts - 365 * 86400;
         match self.compact(one_year_ago) {
             Ok(0) => {}
@@ -509,6 +538,13 @@ impl RtDb {
             Ok(n) => eprintln!("RT DB: cleaned {n} old bajs flow rows"),
             Err(e) => eprintln!("RT DB: bajs flow cleanup failed: {e}"),
         }
+    }
+
+    fn cleanup_old_positions(&self, cutoff: i64) -> rusqlite::Result<usize> {
+        self.conn.execute(
+            "DELETE FROM vehicle_positions WHERE ts < ?1",
+            params![cutoff],
+        )
     }
 
     fn cleanup_old_bajs_flow(&self, cutoff: i64) -> rusqlite::Result<usize> {
@@ -592,6 +628,23 @@ pub struct StopsResponse {
     pub route: String,
     pub ts: i64,
     pub trips: Vec<TripStops>,
+}
+
+#[derive(Default, Serialize)]
+pub struct TripSeen {
+    #[serde(rename = "routeId")]
+    pub route_id: String,
+    /// (snapshot time, stop last passed, delay there)
+    pub passed: Vec<(i64, i32, i32)>,
+    /// (snapshot time, latitude, longitude)
+    pub positions: Vec<(i64, f64, f64)>,
+}
+
+#[derive(Serialize)]
+pub struct TripsSeenResponse {
+    /// Times with any live data, so an outage is not read as missing vehicles.
+    pub snapshots: BTreeSet<i64>,
+    pub trips: BTreeMap<String, TripSeen>,
 }
 
 #[derive(Serialize)]
@@ -733,6 +786,48 @@ pub fn query_stops(conn: &Connection, route: &str, ts: i64) -> rusqlite::Result<
         ts: snap_ts,
         trips,
     })
+}
+
+/// What each trip was seen doing between `from` and `to`, for the watchdog.
+/// The lowest `stop_sequence` in a snapshot is the stop the vehicle last
+/// passed; ZET adds predictions for later stops, which prove nothing.
+pub fn query_trips_seen(
+    conn: &Connection,
+    from: i64,
+    to: i64,
+) -> rusqlite::Result<TripsSeenResponse> {
+    let mut snapshots: BTreeSet<i64> = BTreeSet::new();
+    let mut trips: BTreeMap<String, TripSeen> = BTreeMap::new();
+
+    let mut stmt = conn.prepare_cached(
+        "SELECT ts, route_id, trip_id, MIN(stop_sequence), delay
+         FROM stop_delays WHERE ts >= ?1 AND ts < ?2
+         GROUP BY ts, trip_id",
+    )?;
+    let mut rows = stmt.query(params![from, to])?;
+    while let Some(row) = rows.next()? {
+        let ts = row.get(0)?;
+        snapshots.insert(ts);
+        let trip = trips.entry(row.get(2)?).or_default();
+        trip.route_id = row.get(1)?;
+        trip.passed.push((ts, row.get(3)?, row.get(4)?));
+    }
+
+    let mut stmt = conn.prepare_cached(
+        "SELECT ts, route_id, trip_id, lat, lon
+         FROM vehicle_positions WHERE ts >= ?1 AND ts < ?2",
+    )?;
+    let mut rows = stmt.query(params![from, to])?;
+    while let Some(row) = rows.next()? {
+        let ts = row.get(0)?;
+        snapshots.insert(ts);
+        let trip = trips.entry(row.get(2)?).or_default();
+        trip.route_id = row.get(1)?;
+        let round = |degrees: f64| (degrees * 1e5).round() / 1e5;
+        trip.positions
+            .push((ts, round(row.get(3)?), round(row.get(4)?)));
+    }
+    Ok(TripsSeenResponse { snapshots, trips })
 }
 
 pub fn query_alerts(conn: &Connection, from: i64, to: i64) -> rusqlite::Result<AlertsResponse> {
@@ -1454,7 +1549,9 @@ pub fn spawn_writer_thread(db_path: std::path::PathBuf, rx: std::sync::mpsc::Rec
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gtfs_rt::{RtSnapshot, SnapshotAlert, SnapshotStopTime, SnapshotTrip};
+    use crate::gtfs_rt::{
+        RtSnapshot, SnapshotAlert, SnapshotStopTime, SnapshotTrip, SnapshotVehicle,
+    };
 
     fn make_snapshot(ts: i64) -> RtSnapshot {
         RtSnapshot {
@@ -1803,6 +1900,42 @@ mod tests {
             query_bajs_measured_span(&db.conn),
             Some((hour, hour + 3600))
         );
+    }
+
+    #[test]
+    fn test_trips_seen_reports_stops_passed_and_positions() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut db = RtDb::open(&dir.path().join("test-rt.db")).unwrap();
+        let ts = 1_710_720_000;
+        for at in [ts, ts + 60, ts + 300, ts + 600] {
+            let mut snap = make_snapshot(at);
+            snap.vehicles.push(SnapshotVehicle {
+                trip_id: "trip_9".into(),
+                route_id: "9".into(),
+                position: Some((45.8, 15.97)),
+                speed_mps: None,
+                occupancy_status: None,
+            });
+            db.ingest(&snap);
+        }
+
+        let seen = query_trips_seen(&db.conn, ts, ts + 600).unwrap();
+        assert_eq!(
+            seen.snapshots.into_iter().collect::<Vec<_>>(),
+            vec![ts, ts + 300],
+            "every 5 min, and `to` is exclusive"
+        );
+        assert_eq!(seen.trips["trip_1"].route_id, "6");
+        assert_eq!(
+            seen.trips["trip_1"].passed,
+            vec![(ts, 1, 30), (ts + 300, 1, 30)],
+            "predictions for later stops are left out"
+        );
+        assert_eq!(seen.trips["trip_2"].passed[0], (ts, 3, -30));
+        assert_eq!(seen.trips["trip_9"].passed.len(), 0);
+        assert_eq!(seen.trips["trip_9"].positions[1], (ts + 300, 45.8, 15.97));
+
+        assert_eq!(db.cleanup_old_positions(ts + 300).unwrap(), 1);
     }
 
     #[test]

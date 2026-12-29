@@ -5,7 +5,11 @@ name: Health watchdog
 #    with zero symptoms elsewhere) or no live fetch at all since a restart, and
 #  - a rotting feed (runway shrinking because weekly rolls fail, e.g. the
 #    Jul 2026 OTP heap OOM that failed two Monday rolls in a row).
-# On any breach it fails the run AND opens/refreshes a GitHub issue, which
+#  - live vehicles missing or frozen although fetches succeed, and
+#  - lines whose vehicles do not do what we show riders. These go to an issue of
+#    their own (scripts/watch_vehicles.py), one entry per line, and do not fail
+#    the run: most need a person to check ZET first.
+# On any other breach it fails the run AND opens/refreshes a GitHub issue, which
 # generates a notification even when Actions failure emails go unnoticed.
 
 on:
@@ -57,6 +61,16 @@ jobs:
         if: "!cancelled()"
         run: python3 scripts/watch_suspensions.py
 
+      # The daily copy of the feed the server routes on (backup-rt-db.yml).
+      - name: Compare live vehicles with the timetable
+        id: vehicles
+        if: "!cancelled()"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -fsS --retry 3 --max-time 120 -o "$RUNNER_TEMP/zet.zip" https://data.doseg.hr/gtfs/zet.zip
+          python3 scripts/watch_vehicles.py "$RUNNER_TEMP/zet.zip" --publish
+
       # A long ZET outage must not hide the checks below.
       - name: Probe public app health
         if: "!cancelled()"
@@ -103,11 +117,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROBLEMS: ${{ steps.judge.outputs.problems }}
           SUSPENSIONS: ${{ steps.suspensions.outputs.problems }}
+          VEHICLES: ${{ steps.vehicles.outputs.problems }}
         run: |
           TITLE="Health watchdog: doseg.hr degraded"
           BODY="Watchdog run failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-          ${PROBLEMS:+Found: $PROBLEMS. }${SUSPENSIONS:+Due for review: $SUSPENSIONS. }Check RT staleness, runway, fallback, public health and GTFS publication (missing review after 2h, blocked CI, or pages out of sync after 24h). For new weekend feeds awaiting generation, deadlines start at Monday's scheduled refresh. Inspect update-data.yml and deploy.yml runs before approving the current refresh."
+          ${PROBLEMS:+Found: $PROBLEMS. }${VEHICLES:+Live vehicles: $VEHICLES. }${SUSPENSIONS:+Due for review: $SUSPENSIONS. }Check RT staleness, runway, fallback, public health and GTFS publication (missing review after 2h, blocked CI, or pages out of sync after 24h). For new weekend feeds awaiting generation, deadlines start at Monday's scheduled refresh. Inspect update-data.yml and deploy.yml runs before approving the current refresh."
           EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number')
           if [ -n "$EXISTING" ]; then
             gh issue comment "$EXISTING" --repo "$GITHUB_REPOSITORY" --body "$BODY"

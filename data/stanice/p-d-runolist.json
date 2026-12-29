@@ -1651,8 +1651,8 @@
   },
   "reach": {
     "stations15": 3,
-    "stations30": 6,
-    "stations45": 6
+    "stations30": 4,
+    "stations45": 5
   },
   "prevSlug": "p-d-graficar",
   "nextSlug": "pakracka"

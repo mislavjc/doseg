@@ -17,6 +17,14 @@ describe("searchAdrese()", () => {
     })
   })
 
+  it("puts a street with the typed word before one with a similar stem", () => {
+    expect(searchAdrese("trešnjevka").map((h) => [h.label, h.loose])).toEqual([
+      ["Park Stara Trešnjevka", false],
+      ["Trešnjevac", true],
+      ["Trešnjevački trg", true],
+    ])
+  })
+
   it.each([
     ["Ilica 10, Zagreb", "Ilica 10"],
     ["ilica 10 zagreb", "Ilica 10"],

@@ -1,7 +1,7 @@
 import { adresaSlug, centroid, loadAdrese } from "@/lib/adresa"
 import type { AdresaStreet, ResolvedAdresa } from "@/lib/adresa"
 import { districtAt } from "@/lib/district-at"
-import { norm } from "@/lib/normalize"
+import { searchKey } from "@/lib/normalize"
 
 /**
  * Address autocomplete over the baked DGU index (data/adrese.json from
@@ -19,6 +19,12 @@ interface IndexedStreet extends AdresaStreet {
   words: Array<string>
 }
 
+/** Words without case, diacritics or punctuation. */
+const wordsOf = (s: string) =>
+  searchKey(s)
+    .split(/[\s,.]+/u)
+    .filter(Boolean)
+
 let indexed: Array<IndexedStreet> | null = null
 function loadIndex(): Array<IndexedStreet> {
   if (indexed && process.env.NODE_ENV === "production") {
@@ -26,8 +32,8 @@ function loadIndex(): Array<IndexedStreet> {
   }
   // oxlint-disable-next-line oxc/no-map-spread -- loadAdrese() objects are the shared page-data cache; mutating them would leak index fields into adresa pages
   indexed = loadAdrese().map((s) => {
-    const nameNorm = norm(s.name)
-    return { ...s, nameNorm, words: nameNorm.split(/\s+/u) }
+    const words = wordsOf(s.name)
+    return { ...s, nameNorm: words.join(" "), words }
   })
   return indexed
 }
@@ -91,28 +97,55 @@ function streetHit(street: IndexedStreet): AdresaHit {
   }
 }
 
-export function searchAdrese(raw: string): Array<AdresaHit> {
-  const q = norm(raw.trim())
-  if (q.length < 3) {
-    return []
-  }
+interface AddressQuery {
+  streetTokens: Array<string>
+  houseNum: string | null
+  /** The town after the number or the comma: "ilica 10, zagreb". */
+  place: string
+}
 
-  // Trailing house number ("savska 25", "ilica 5a") splits off; a digits-only
-  // query is a line lookup, not an address — the client never sends one.
-  const tokens = q.split(/\s+/u)
-  const last = tokens.at(-1)
-  const houseNum = /^\d+[a-z]?$/u.test(last ?? "") ? last : null
-  const streetTokens = houseNum ? tokens.slice(0, -1) : tokens
-  if (streetTokens.length === 0) {
+/** Splits "Ilica br. 10 a, 10000 Zagreb" into street, number and town. A
+ *  digits-only query is a line lookup, not an address, and has no street. */
+function parseAddress(raw: string): AddressQuery {
+  const full = raw.replaceAll(/\b\d{5}\b/gu, " ")
+  const numbered =
+    /^(.*[^\s,])[\s,]+(\d+)\s*([a-z]?)(\/\d+)?(?![\p{L}\d.])(\D*)$/iu.exec(full)
+  if (numbered) {
+    const [, street, digits, letter, part = "", rest] = numbered
+    return {
+      streetTokens: wordsOf(street.replace(/\s(?:br|broj)\.?$/iu, "")),
+      houseNum: `${digits}${letter.toLowerCase()}${part}`,
+      place: wordsOf(rest).join(" "),
+    }
+  }
+  const [street, ...rest] = full.split(",")
+  return {
+    streetTokens: wordsOf(street),
+    houseNum: null,
+    place: wordsOf(rest.join(" ")).join(" "),
+  }
+}
+
+export function searchAdrese(raw: string): Array<AdresaHit> {
+  const { streetTokens, houseNum, place } = parseAddress(raw)
+  if (raw.trim().length < 3 || streetTokens.length === 0) {
     return []
   }
 
   const joined = streetTokens.join(" ")
+  // The same street name in several towns: the one typed goes first.
+  const elsewhere = (s: IndexedStreet) =>
+    place !== "" && wordsOf(s.naselje).join(" ") !== place ? 1 : 0
+  const lacksNumber = (s: IndexedStreet) =>
+    houseNum !== null && !s.addrs.some(([hn]) => hn === houseNum) ? 1 : 0
   const matched = loadIndex()
     .filter((s) => matchesStreet(s, streetTokens))
     .toSorted(
       (a, b) =>
-        rank(a, joined) - rank(b, joined) || a.name.length - b.name.length
+        rank(a, joined) - rank(b, joined) ||
+        a.name.length - b.name.length ||
+        elsewhere(a) - elsewhere(b) ||
+        lacksNumber(a) - lacksNumber(b)
     )
 
   const hits: Array<AdresaHit> = []

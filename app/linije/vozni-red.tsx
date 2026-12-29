@@ -15,14 +15,15 @@ import type { Now } from "./departures"
 import { useMyStop } from "./my-stop"
 import { EndsNote } from "./next-times"
 import {
+  INTERVAL,
   isSpecial,
   longDay,
   runs,
   serviceDayNote,
   shortSchedule,
   suspensionOf,
-  tableKeyOn,
   tableRows,
+  timesKeyOn,
   UNKNOWN,
 } from "./service-day"
 import type { LineSchedule, TableKey, TimetableRow } from "./service-day"
@@ -63,7 +64,7 @@ function dayGroups(
   if (!date || !isSpecial(schedule, date)) {
     return DAY_GROUPS
   }
-  const key = tableKeyOn(schedule, date)
+  const key = timesKeyOn(schedule, date)
   const usual = DAY_GROUPS.find((group) => group.key === key)
   const day = date === now.date ? `danas, ${longDay(date)}` : longDay(date)
   return [
@@ -296,6 +297,15 @@ function UnknownToday({
   ) : null
 }
 
+/** What a day without a table has instead. */
+function withoutTable({ key, on }: DayGroup, notice: Suspension["notice"]) {
+  return key === INTERVAL
+    ? notice?.interval
+    : notice?.standIn
+      ? `${on} vozi linija ${notice.standIn}`
+      : `ne vozi ${on}`
+}
+
 /** One timetable with its tabs, per day type and direction. */
 function Timetable({
   schedule,
@@ -314,9 +324,9 @@ function Timetable({
   const activeDir = dir < heads.length ? dir : 0
   const groups = dayGroups(schedule, now)
   const date = now && serviceDateAt(schedule, now)
-  const today = date === null ? null : tableKeyOn(schedule, date)
+  const today = date === null ? null : timesKeyOn(schedule, date)
   const suspension = suspensionOf(schedule, date)
-  const standIn = noticeOn(schedule.suspensions ?? [], date)?.notice?.standIn
+  const notice = noticeOn(schedule.suspensions ?? [], date)?.notice
   const active =
     [picked, today].find((key) => groups.some((g) => g.key === key)) ??
     groups[0].key
@@ -370,9 +380,7 @@ function Timetable({
               <SuspensionNote suspension={suspension} date={date} />
             ) : (
               <p className="font-mono text-label text-ink-faint">
-                {standIn
-                  ? `${group.on} vozi linija ${standIn}`
-                  : `ne vozi ${group.on}`}
+                {withoutTable(group, notice)}
               </p>
             )}
             <div className="pt-3">

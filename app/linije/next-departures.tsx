@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { noticeOn, passesBy } from "@/lib/suspension-rules"
+import { intervalOn, noticeOn, passesBy } from "@/lib/suspension-rules"
 import type { Suspension } from "@/lib/suspension-rules"
 
 import {
@@ -49,6 +49,11 @@ function DepartureRow({
   schedule: LineSchedule
   dir: number
 }) {
+  const interval =
+    now && intervalOn(schedule.suspensions, serviceDateAt(schedule, now))
+  if (interval) {
+    return <SentenceRow label={label}>{interval}</SentenceRow>
+  }
   const answer = now && nextDepartures(schedule, dir, now)
   return (
     <div className="flex min-w-0 flex-col gap-1.5 border-b border-hairline-strong py-3">
@@ -162,7 +167,8 @@ function dayNote(schedule: LineSchedule, date: string, today: string) {
   }
   const notice = noticeOn(schedule.suspensions ?? [], date)?.notice
   const idle = !runs(tableRows(schedule, tableKeyOn(schedule, date)))
-  return idle && notice?.standIn !== undefined
+  return notice?.interval !== undefined ||
+    (idle && notice?.standIn !== undefined)
     ? null
     : serviceDayNote(schedule, date, today)
 }

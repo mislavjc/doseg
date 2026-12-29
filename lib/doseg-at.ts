@@ -80,7 +80,11 @@ function callsAt(
   const suspension = suspensionOn(suspensions, date)
   const notice = noticeOn(suspensions, date)
   if (!suspension) {
-    return notice && passesBy(notice, stop) ? "none" : "ordinary"
+    return notice && passesBy(notice, stop)
+      ? "none"
+      : notice?.notice?.interval === undefined
+        ? "ordinary"
+        : "changed"
   }
   const { partial } = suspension
   const replaced = partial?.timetables.some((t) => t.stops?.includes(stop))

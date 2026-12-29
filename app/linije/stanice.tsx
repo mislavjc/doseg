@@ -55,6 +55,13 @@ function Departures({ boarding }: { boarding: number }) {
         </p>
       )
     }
+    if (notice.notice?.interval !== undefined) {
+      return (
+        <p className="font-heros text-body text-ink-muted">
+          {notice.notice.interval}
+        </p>
+      )
+    }
   }
   if (board && suspension?.partial) {
     const at = shortenedAt(

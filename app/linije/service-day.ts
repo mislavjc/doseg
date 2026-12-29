@@ -2,9 +2,9 @@ import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import type { SpecialDays } from "@/lib/generated/SpecialDays"
-import { suspensionOn } from "@/lib/suspension-rules"
-import type { Suspension } from "@/lib/suspension-rules"
+import { intervalOn, suspensionOn } from "@/lib/suspension-rules"
 import type { ShortTimetable } from "@/lib/suspensions"
+import type { Suspension } from "@/lib/suspension-rules"
 
 /** One hour of departures. `ends` names the last stop of the trips, by minute,
  *  that do not run to the end of the line. */
@@ -34,6 +34,8 @@ export type TableKey = string
 const SUSPENDED: TableKey = "obustava"
 /** No table: the day is outside the feed, or ZET runs the line in another way. */
 export const UNKNOWN: TableKey = "nepoznato"
+/** No table: ZET gives an interval instead of times. */
+export const INTERVAL: TableKey = "razmak"
 
 /** Calendar date `days` after an ISO date. */
 export function addDays(date: string, days: number): string {
@@ -75,6 +77,14 @@ export function tableKeyOn(schedule: LineSchedule, date: string): TableKey {
     : (schedule.specialDays.dates[date] ?? ordinaryKey(date))
 }
 
+/** The table whose times hold on a date: that of tableKeyOn, unless ZET gives
+ *  only an interval. */
+export function timesKeyOn(schedule: LineSchedule, date: string): TableKey {
+  return intervalOn(schedule.suspensions, date) === undefined
+    ? tableKeyOn(schedule, date)
+    : INTERVAL
+}
+
 /** Departures of one table, per direction. */
 export function tableRows(
   { timetable, specialDays }: LineSchedule,
@@ -92,7 +102,8 @@ export function runs(rows: Array<Array<HourRow>>): boolean {
 export function isSpecial(schedule: LineSchedule, date: string): boolean {
   return (
     date in schedule.specialDays.dates ||
-    suspensionOf(schedule, date) !== undefined
+    suspensionOf(schedule, date) !== undefined ||
+    intervalOn(schedule.suspensions, date) !== undefined
   )
 }
 

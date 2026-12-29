@@ -45,6 +45,14 @@ export function noticeOn(
     : suspensions.find((s) => s.notice && inForce(s, date))
 }
 
+/** The interval ZET gives for a date instead of times, if it does. */
+export function intervalOn(
+  suspensions: ReadonlyArray<Suspension> | undefined,
+  date: string | null
+): string | undefined {
+  return noticeOn(suspensions ?? [], date)?.notice?.interval
+}
+
 /** Whether the line skips `stop` in the direction whose last stop is `end`;
  *  without `end`, whether it skips it both ways. */
 export function passesBy(

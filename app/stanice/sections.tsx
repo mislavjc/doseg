@@ -207,7 +207,7 @@ export function DosegOdavde({ data }: { data: StopPageData }) {
       <SectionHeader eyebrow="doseg odavde" hook={copy.hook}>
         {copy.lede}
       </SectionHeader>
-      <div className="flex gap-6 sm:gap-10">
+      <div className="flex flex-wrap gap-6 sm:gap-10">
         {bands.map(([label, count]) => (
           <div key={label} className="flex-1 border-t-2 border-zg-blue pt-3">
             <p className="font-mono text-label text-ink-faint">{label}</p>

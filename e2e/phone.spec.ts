@@ -573,6 +573,51 @@ test("home: text typed before the page finished loading gets its suggestions", a
   await expect(line).toBeHidden()
 })
 
+for (const path of [
+  "/",
+  "/linije",
+  "/linije/31",
+  "/linije/109?stanica=selska",
+  "/stanice",
+  "/stanice/selska",
+  "/kvartovi",
+]) {
+  test(`${path} fits a 320px screen with text twice as large`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto(path)
+    // What a phone's text size setting does; WebKit here has no such setting.
+    await page.addStyleTag({
+      content: `
+        :is(.text-head, .text-body) { font-size: 32px !important }
+        .text-label { font-size: 24px !important }
+      `,
+    })
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(320)
+  })
+}
+
+test("the picked stop's next departures stay on one line on a 320px screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto("/linije/109?stanica=selska")
+  const row = page
+    .getByRole("listitem")
+    .filter({ hasText: "sve linije na ovoj stanici" })
+    .locator("p.whitespace-nowrap")
+  await expect(row).toHaveText(/\d\d:\d\d/u)
+  // The longest label, which shows only before a day without service.
+  const height = await row.evaluate((p: HTMLElement) => {
+    p.children[1].textContent = "u ponedjeljak"
+    return p.offsetHeight
+  })
+  expect(height).toBe(24)
+})
+
 /** Opens /karta with its scripts held back and the address field tapped. */
 const openKartaEarly = async (page: Page) => {
   await page.route("**/api/geocode?*", (route) =>

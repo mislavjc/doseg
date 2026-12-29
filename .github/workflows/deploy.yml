@@ -45,11 +45,22 @@ jobs:
             # health gate below can tell the new build from the old one.
             export GIT_SHA=$(git rev-parse HEAD)
 
-            # Reload Caddy in place, so it never stops answering. The file goes in
-            # through stdin: the container's mount still shows the one from before
-            # `git reset`. Before the app is replaced, so Caddy holds requests meanwhile.
-            reload_caddy() {
-              docker compose exec -T caddy caddy reload --force --adapter caddyfile --config - < Caddyfile
+            # Replace the app without a moment in which nobody answers: the new
+            # build starts beside the old one as app-next, and Caddy turns to it
+            # while app itself is replaced. Caddy reloads in place, through stdin
+            # because its mount still shows the file from before `git reset`.
+            switch_over() {
+              docker compose exec -T caddy caddy reload --force --adapter caddyfile --config - < Caddyfile || return 1
+              DOCKER_BUILDKIT=1 docker compose build || return 1
+              docker rm -f app-next 2>/dev/null || true
+              docker compose run -d --no-deps --name app-next app
+              for i in $(seq 1 60); do
+                [ "$(docker inspect -f '{{.State.Health.Status}}' app-next)" = healthy ] && break
+                sleep 1
+              done
+              # Compose fails when the app is unhealthy; the check below decides.
+              docker compose up -d --build --remove-orphans || true
+              docker rm -f app-next
             }
             docker rm -f doseg-regen-otp doseg-regen-reach >/dev/null 2>&1 || true # left by a killed run
 
@@ -57,9 +68,8 @@ jobs:
             # app is replaced. Usually they are the same and nothing restarts.
             shipped=1
             DOCKER_BUILDKIT=1 docker compose build &&
-              reload_caddy &&
               bash scripts/refresh-gtfs.sh --activate "$GIT_SHA" &&
-              docker compose up -d --remove-orphans || shipped=0
+              switch_over || shipped=0
             docker image prune -f
 
             # Poll health checks (up to 2 minutes)
@@ -81,6 +91,5 @@ jobs:
             bash scripts/refresh-gtfs.sh --activate "$PREV_SHA" || true
             git reset --hard "$PREV_SHA"
             export GIT_SHA="$PREV_SHA"
-            reload_caddy || true
-            docker compose up -d --build --remove-orphans
+            switch_over || docker compose up -d --build --remove-orphans
             exit 1

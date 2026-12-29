@@ -32,14 +32,20 @@ export function CestaPitanja({ items }: { items: Array<FaqItem> }) {
   )
 }
 
+/** Structured data cannot follow the date as the page does, so an answer that
+ *  is hidden while ZET has changed a line (it has a class) stays out of it. */
 export function faqJsonLd(items: Array<FaqItem>) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: items.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
-    })),
+    mainEntity: items.flatMap((item) =>
+      item.className
+        ? []
+        : {
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: { "@type": "Answer", text: item.a },
+          }
+    ),
   }
 }

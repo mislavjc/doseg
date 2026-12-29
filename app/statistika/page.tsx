@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { formatHrDate } from "@/lib/hr-date"
 import { loadScores, loadTravelMatrix } from "./stat-data"
 import {
   computeEditorialFacts,
@@ -61,6 +62,7 @@ export default function StatistikaPage() {
         <Matrica
           districts={travelMatrix.districts}
           matrix={travelMatrix.matrix}
+          date={formatHrDate(travelMatrix.date)}
         />
       )}
       {data && <Jutro rows={computeEvening(data)} />}

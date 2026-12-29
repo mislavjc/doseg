@@ -129,7 +129,7 @@ class Server(unittest.TestCase):
 SERVER = """
     case "$*" in
       *"exec -T isochrone"*) cat "$ROOT/health"; exit;;
-      *--no-deps*) echo day >> "$ROOT/log"; sed -i "s/[0-9-]\\{10\\}/$(TZ=Europe/Zagreb date +%F)/" "$ROOT/health"; exit;;
+      *"--no-deps --force-recreate"*) echo day >> "$ROOT/log"; sed -i "s/[0-9-]\\{10\\}/$(TZ=Europe/Zagreb date +%F)/" "$ROOT/health"; exit;;
       *"force-recreate --wait"*) echo rebuild >> "$ROOT/log"
         if [ -f "$ROOT/hang" ]; then rm "$ROOT/hang"; touch "$ROOT/hanging"; exec sleep 60; fi
         cat data/gtfs/zet.zip data/gtfs/hzpp-zagreb.zip | sha256sum > "$ROOT/serving"
@@ -376,7 +376,10 @@ class DeployTests(Server):
         self.tool("docker", SERVER + """
             case "$*" in
               *build*) ls data/linije > "$ROOT/built"; [ ! -f "$ROOT/nobuild" ] || exit 1;;&
-              *"up -d"*orphans) echo "$GIT_SHA" > "$ROOT/served";;
+              *"up -d --build"*) echo "$GIT_SHA" > "$ROOT/served"
+                # Compose waits for the app because Caddy depends on it healthy.
+                if grep -q "$GIT_SHA" "$ROOT/bad"; then exit 1; fi;;
+              inspect*) echo healthy;;
               *"exec -T app"*) served=$(cat "$ROOT/served")
                 grep -q "$served" "$ROOT/bad" && status=degraded || status=ok
                 printf '{"status":"%s","commit":"%s"}' "$status" "$served";;

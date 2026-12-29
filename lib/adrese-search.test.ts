@@ -16,4 +16,19 @@ describe("searchAdrese()", () => {
       kind: "ulica",
     })
   })
+
+  it.each([
+    ["Ilica 10, Zagreb", "Ilica 10"],
+    ["ilica 10 zagreb", "Ilica 10"],
+    ["Ilica 10, 10000 Zagreb", "Ilica 10"],
+    ["Ilica br. 10", "Ilica 10"],
+    ["Ilica, 10", "Ilica 10"],
+    ["Bogdanovačka ulica 8/1", "Bogdanovačka ulica 8/1"],
+    ["Medjimurska ulica 20", "Međimurska ulica 20"],
+    ["ulica 24. prosinca 12", "Ulica 24. prosinca 12"],
+    ["Ulica 9. maja", "Ulica 9. maja"],
+    ["Ilica, Zagreb", "Ilica"],
+  ])("finds %s", (query, label) => {
+    expect(searchAdrese(query)[0]?.label).toBe(label)
+  })
 })

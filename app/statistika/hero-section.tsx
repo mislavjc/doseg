@@ -105,7 +105,7 @@ function HzEditorialStat({ data }: { data: ScoreData }) {
   return (
     <EditorialStat
       value={String(districtsWithTrains)}
-      detail={`Od ${data.districts.length} kvartova imaju vlak, uz ${cityTrainBoost(data)}% doprinosa dosegu zbog rijetkih intervala.`}
+      detail={`Od ${data.districts.length} kvartova imaju vlak, uz ${cityTrainBoost(data)}% prosječnog doprinosa dosegu.`}
     />
   )
 }

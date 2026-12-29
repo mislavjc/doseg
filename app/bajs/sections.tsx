@@ -607,15 +607,13 @@ export function Zakljucak({
         <Hook>Bajs ne prevozi grad, dopunjuje ga.</Hook>
         <Body>
           {morning
-            ? `U ${hourLabel(morning.hour)} krene oko ${num(morning.avgStarts)} vožnji i grad se pomakne prema poslu. `
+            ? `U ${hourLabel(morning.hour)} krene oko ${num(morning.avgStarts)} vožnji. `
             : ""}
-          Navečer se bicikli vrate, ali ne na iste stanice s kojih su otišli.
           {relocations
-            ? ` Kombi ih vraća danju, najviše u ${hourLabel(relocations.busiestHour)}, oko ${bikes(relocations.perDay)} dnevno.`
-            : " Kombi ih zatim vraća natrag."}{" "}
-          Ujutro sve krene ispočetka.
+            ? `Kombi premješta bicikle, najviše u ${hourLabel(relocations.busiestHour)}, oko ${bikes(relocations.perDay)} dnevno.`
+            : ""}
           {emptiest
-            ? ` ${emptiest.name} je u tom ciklusu prazna ${Math.round((emptiest.emptyShare ?? 0) * 100)} % vremena.`
+            ? ` ${emptiest.name} je prazna ${Math.round((emptiest.emptyShare ?? 0) * 100)} % vremena.`
             : ""}
         </Body>
         <Hook as="p" className="text-zg-blue">

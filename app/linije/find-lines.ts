@@ -1,4 +1,4 @@
-import { norm } from "@/lib/normalize"
+import { searchKey } from "@/lib/normalize"
 import { STOP_ALIASES } from "@/lib/stop-aliases"
 
 export interface DirectoryLine {
@@ -19,7 +19,7 @@ const AROUND_NUMBER =
   /^(?:zet|bus|autobus|tram|tramvaj|linija|broj|vozni|red|stanice)$/u
 
 const words = (s: string) =>
-  norm(s)
+  searchKey(s)
     .split(/[^a-z0-9]+/u)
     .filter(Boolean)
 

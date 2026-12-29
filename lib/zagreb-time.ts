@@ -39,7 +39,7 @@ export function zagrebTimeToday(time: string): Date {
 /** Current date in Zagreb as a GTFS service date, "YYYY-MM-DD". Matches the
  * plain-calendar-date rule the Rust isochrone server uses to pick its service
  * day, so both engines route on the same schedule. */
-function serviceDate(): string {
+export function serviceDate(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: TZ })
 }
 

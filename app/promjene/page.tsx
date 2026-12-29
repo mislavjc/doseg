@@ -7,6 +7,7 @@ import { Body, EditorialShell } from "@/app/statistika/editorial/primitives"
 import { cap } from "@/app/linije/copy"
 import { currentNow } from "@/app/linije/departures"
 import { LineNav } from "@/app/linije/line-hero"
+import { minutesLeft } from "@/lib/changes"
 import type { Change, ChangeList, Moment } from "@/lib/changes"
 import { getDataDir } from "@/lib/data-dir"
 import { formatHrDate } from "@/lib/hr-date"
@@ -259,12 +260,23 @@ const PAGE_CSS = `
         }
       `
 
-/** The page is cached for an hour, so its HTML speaks of the right day. */
+/** Next prerenders nothing that lives shorter, in seconds. */
+const SHORTEST = 300
+
+/** The page is made anew every hour, and never served past midnight or the end
+ *  of the night, when what it says of today stops being true. HTML made in the
+ *  last minutes before that, or kept by a browser, is up to HIDE_OLD in
+ *  changes-board.tsx. */
 // oxlint-disable-next-line require-await, typescript/require-await -- "use cache" needs an async function
 async function servedMoment(): Promise<Moment> {
   "use cache"
-  cacheLife("hours")
-  const { date, minute } = currentNow()
+  const { date, minute, instant } = currentNow()
+  const left =
+    minutesLeft({ date, minute }) * 60 - (Math.floor(instant / 1000) % 60)
+  cacheLife({
+    revalidate: Math.min(left, 3600),
+    expire: Math.max(left, SHORTEST),
+  })
   return { date, minute }
 }
 

@@ -428,6 +428,7 @@ class DeployTests(Server):
         self.assertEqual(set(self.log("replaced")), {self.base})
         self.assertEqual((self.served(), self.serving()), (self.base, self.old))
         self.assertEqual(self.log(), ["rebuild"] * 2)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.base)
 
     def next_feed(self):
         new = zet(self.root / "zet", "000401")
@@ -463,6 +464,12 @@ class DeployTests(Server):
         (self.root / "nobuild").touch()
         self.assertNotEqual(self.deploy().returncode, 0)
         self.assertEqual((self.log(), self.git("rev-parse", "HEAD")), ([], self.base))
+
+    def test_a_failed_build_returns_the_checkout_to_the_served_commit(self):
+        self.push("does not build")
+        (self.root / "nobuild").touch()
+        self.assertNotEqual(self.deploy().returncode, 0)
+        self.assertEqual((self.served(), self.git("rev-parse", "HEAD")), (self.base, self.base))
 
     def test_caddy_gets_every_new_config_and_the_old_one_back_on_rollback(self):
         self.push("good\n", path="Caddyfile")

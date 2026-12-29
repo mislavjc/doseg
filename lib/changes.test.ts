@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 
-import { agenda, isMajor, lineViews } from "./changes"
+import { agenda, isMajor, lineViews, minutesLeft, partOf } from "./changes"
 import type { Change } from "./changes"
 
 const change = (id: string, rest: Partial<Change>): Change => ({
@@ -54,6 +54,18 @@ it("keeps a night change until the trams of the morning after", () => {
   expect(on("2026-12-31", 4 * 60).current).toContain("night")
   expect(on("2026-12-31", 5 * 60).current).not.toContain("night")
   expect(on("2026-12-28", 4 * 60).current).not.toContain("night")
+})
+
+const at = (minute: number) => {
+  const now = { date: "2026-12-30", minute }
+  return [partOf(now), minutesLeft(now)]
+}
+
+it("cuts a day where the list can change", () => {
+  expect(at(0)).toEqual(["2026-12-30 night", 300])
+  expect(at(299)).toEqual(["2026-12-30 night", 1])
+  expect(at(300)).toEqual(["2026-12-30 day", 1140])
+  expect(at(1439)).toEqual(["2026-12-30 day", 1])
 })
 
 it("follows a change that applies on some days only", () => {

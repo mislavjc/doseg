@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils"
 
 import {
   currentNow,
+  nextDepartures,
   serviceDateAt,
   tableMinute,
-  upcomingDepartures,
 } from "./departures"
 import type { Now } from "./departures"
 import { useMyStop } from "./my-stop"
@@ -18,10 +18,12 @@ import {
   isSpecial,
   longDay,
   runs,
+  serviceDayNote,
   shortSchedule,
   suspensionOf,
   tableKeyOn,
   tableRows,
+  UNKNOWN,
 } from "./service-day"
 import type { LineSchedule, TableKey, TimetableRow } from "./service-day"
 import { SmjerToggle } from "./smjer-toggle"
@@ -279,6 +281,21 @@ function useTimetable(lineSchedule: LineSchedule, terminals: Array<string>) {
   }
 }
 
+/** Said above a timetable that does not cover today. */
+function UnknownToday({
+  schedule,
+  now,
+}: {
+  schedule: LineSchedule
+  now: Now | null
+}) {
+  return now ? (
+    <p className="pb-3 font-heros text-body text-ink-2">
+      {serviceDayNote(schedule, now.date, now.date)}
+    </p>
+  ) : null
+}
+
 /** One timetable with its tabs, per day type and direction. */
 function Timetable({
   schedule,
@@ -303,12 +320,14 @@ function Timetable({
   const active =
     [picked, today].find((key) => groups.some((g) => g.key === key)) ??
     groups[0].key
-  const upcoming = heads.map(
-    (_, i) => now && upcomingDepartures(schedule, i, now, 1)
-  )
+  const next = heads.map((_, i) => {
+    const answer = now && nextDepartures(schedule, i, now, 1)
+    return answer?.kind === "next" ? answer.departures[0] : null
+  })
 
   return (
     <div>
+      {today === UNKNOWN && <UnknownToday schedule={schedule} now={now} />}
       {toggles.length > 1 && (
         <div className="pb-3">
           <SmjerToggle labels={toggles} active={activeDir} onSelect={setDir} />
@@ -340,8 +359,10 @@ function Timetable({
                 heads={heads}
                 now={now}
                 dayKey={group.key}
-                nextDeps={upcoming.map((up) =>
-                  up?.serviceDay === group.key ? up.serviceMinute : null
+                nextDeps={next.map((departure) =>
+                  departure?.table === group.key
+                    ? departure.serviceMinute
+                    : null
                 )}
                 activeDir={activeDir}
               />
@@ -390,7 +411,7 @@ function ShortTimetables({
               {`Linija ${broj}: ${ends.map(({ name }) => name).join(" - ")}`}
             </h3>
             <Timetable
-              schedule={shortSchedule(timetable, schedule)}
+              schedule={shortSchedule(timetable, schedule, suspension)}
               heads={heads}
               toggles={heads}
             />

@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest"
 import { loadLineData, loadLineIndex } from "@/lib/line-data"
 import { suspensionsOf } from "@/lib/suspensions"
 
-import { currentNow, upcomingDepartures, whenLabel } from "./departures"
+import { currentNow, whenLabel } from "./departures"
 import { NextDepartures } from "./next-departures"
+import { upcoming } from "./pinned-line"
 import { buildFaq } from "./sections"
 import { tableKeyOn, tableRows } from "./service-day"
 import type { LineSchedule } from "./service-day"
@@ -64,7 +65,7 @@ const schedule: LineSchedule = {
 const at = (iso: string) => new Date(`${iso}+01:00`)
 const next = (s: LineSchedule, iso: string) => {
   const now = currentNow(at(iso))
-  const up = upcomingDepartures(s, 0, now)!
+  const up = upcoming(s, 0, now)!
   return [up.times[0], whenLabel(now, up)]
 }
 const page = (iso: string) =>

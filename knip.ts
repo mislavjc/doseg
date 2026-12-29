@@ -12,10 +12,15 @@ const config: KnipConfig = {
     // Bundled by scripts/lib/early-script.ts, by path.
     "app/linije/early/show.tsx",
     "app/linije/early/jsx-runtime.ts",
+    // Run by hand: see .claude/skills/verify-departures.
+    "app/linije/every-minute.tla.ts",
+    ".claude/skills/verify-departures/break.ts",
     // Named by its wrangler.jsonc.
     "workers/zet-relay/index.ts",
     // Read and checked by path from check.ts, which the verify:update script runs.
     ".claude/skills/verify-timetable-update/model.tla.ts",
+    // Bundled by workers/outage-fallback/save.ts, run by hand (see its README).
+    "workers/outage-fallback/{index,save,upload}.ts",
   ],
   project: ["**/*.{ts,tsx,mjs,css}"],
   includeEntryExports: true,
@@ -24,6 +29,8 @@ const config: KnipConfig = {
   ignoreIssues: {
     "lib/generated/**": ["exports", "types"],
     "app/linije/early/*": ["exports", "duplicates"],
+    // tla calls what a model exports.
+    "app/linije/every-minute.tla.ts": ["exports"],
     // The model checker calls every export by name.
     ".claude/skills/verify-timetable-update/model.tla.ts": ["exports"],
   },

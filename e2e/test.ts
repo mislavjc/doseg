@@ -1,3 +1,4 @@
+import { parseJson } from "../lib/json"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -63,6 +64,15 @@ async function routeThroughFixtures(page: Page, appOrigin: string) {
       })
     }
   )
+}
+
+/** 8:00 on an ordinary weekday of the committed timetable, which moves on
+ *  while E2E_NOW stays: outside its days line pages show no departures. */
+export function timetableMorning(): Date {
+  const { serviceDates } = parseJson<{ serviceDates: { radniDan: string } }>(
+    readFileSync("data/linije/index.json", "utf8")
+  )
+  return new Date(`${serviceDates.radniDan}T08:00:00+01:00`)
 }
 
 /** Console errors, uncaught page errors and CSP violations seen by a page. */

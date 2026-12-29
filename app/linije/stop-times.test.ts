@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { currentNow, hhmm, upcomingDepartures } from "./departures"
+import { currentNow, hhmm } from "./departures"
 import { distanceLabel, nearestStop } from "./nearest-stop"
-import { pinnedLine } from "./pinned-line"
+import { pinnedLine, upcoming } from "./pinned-line"
 import { tableKeyOn, tableRows } from "./service-day"
 import {
   boardingAt,
@@ -115,7 +115,7 @@ describe("stopBoard()", () => {
       },
     }
     const { schedule } = stopBoard(line2, "C")!
-    const up = upcomingDepartures(schedule, 0, at("2027-01-08T00:01:00"))
+    const up = upcoming(schedule, 0, at("2027-01-08T00:01:00"))
     expect(up).toMatchObject({ times: [4], ahead: 3, serviceMinute: 1444 })
   })
 })
@@ -168,7 +168,7 @@ describe("departures from Selska on line 109", () => {
     const now = at("2026-11-24T08:00:00")
     expect(
       [0, 1].map((dir) =>
-        upcomingDepartures(pinned.schedule, dir, now)!.times.map((t) => hhmm(t))
+        upcoming(pinned.schedule, dir, now)!.times.map((t) => hhmm(t))
       )
     ).toEqual([
       ["08:07", "08:15", "08:40"],

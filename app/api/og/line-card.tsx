@@ -3,7 +3,7 @@ import { join } from "node:path"
 import type { ImageResponse } from "next/og"
 
 import { buildOverlay } from "@/app/linije/line-hero"
-import { peakRange, serviceSpan } from "@/app/linije/copy"
+import { peakRange, serviceSpan, unevenPeak } from "@/app/linije/copy"
 import type { LinePageData } from "@/lib/generated/LinePageData"
 import { loadHeroMeta } from "@/lib/line-data"
 import { suspensionsOf } from "@/lib/suspensions"
@@ -74,7 +74,7 @@ export function renderLineOgCard(data: LinePageData): ImageResponse | null {
     return null
   }
   const routeSrc = overlaySvg(data)
-  const range = peakRange(data)
+  const range = unevenPeak(data) ? null : peakRange(data)
   // Chats keep a card for weeks, so a line ZET has changed gets no times.
   const facts =
     suspensionsOf(data.broj).length > 0

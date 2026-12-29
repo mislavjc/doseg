@@ -1,8 +1,15 @@
 import { districtAt } from "@/lib/district-at"
 import { loadScores, reachKm2 } from "@/lib/district-scores"
 import { fastDistKm, walkMin } from "@/lib/geo"
+import type { StopIndexEntry } from "@/lib/generated/StopIndexEntry"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadStopData, loadStopIndex, serviceWindow } from "@/lib/stop-data"
+import {
+  noticeOn,
+  passesBy,
+  suspensionOn,
+  suspensionsOf,
+} from "@/lib/suspensions"
 
 /**
  * Doseg readout for a geocoded point: the kvart the point falls in (with its
@@ -33,7 +40,8 @@ export interface NearbyLine {
   mode: "tram" | "bus"
   isNight: boolean
   /** Best (smallest) peak headway among nearby stops, minutes; null when the
-   *  feed has no headway for this line (known gap on central hubs). */
+   *  feed has no headway for this line (known gap on central hubs), or ZET has
+   *  shortened it. */
   peakMin: number | null
   /** Headsign at the stop that provided peakMin — "prema X" in the UI. */
   headsign: string | null
@@ -63,9 +71,60 @@ export interface DosegAtPayload {
   windowStop?: string | null
 }
 
+/** What ZET's changes leave of a line at a stop on `date`: nothing, a bus on
+ *  other times than the feed's, or the feed's timetable. */
+function callsAt(
+  broj: string,
+  stop: string,
+  date: string
+): "none" | "changed" | "ordinary" {
+  const suspensions = suspensionsOf(broj)
+  const suspension = suspensionOn(suspensions, date)
+  const notice = noticeOn(suspensions, date)
+  if (!suspension) {
+    return notice && passesBy(notice, stop) ? "none" : "ordinary"
+  }
+  const { partial } = suspension
+  const replaced = partial?.timetables.some((t) => t.stops?.includes(stop))
+  return partial && (replaced || !passesBy(suspension, stop))
+    ? "changed"
+    : "none"
+}
+
+/** Stops within walking range, nearest first, with the lines that call there
+ *  on `date`. */
+function stopsInRange(
+  stops: Array<StopIndexEntry>,
+  lon: number,
+  lat: number,
+  date: string
+) {
+  return stops
+    .flatMap((s) => {
+      const km = fastDistKm(lat, lon, s.lat, s.lon)
+      return km <= NEARBY_RADIUS_KM ? [{ s, km }] : []
+    })
+    .toSorted((a, b) => a.km - b.km)
+    .flatMap(({ s, km }) => {
+      const data = loadStopData(s.slug)
+      const all = data?.lines ?? []
+      const lines = all
+        .map((l) => ({ ...l, calls: callsAt(l.broj, s.name, date) }))
+        .filter((l) => l.calls !== "none")
+      const gone =
+        new Set(all.map((l) => l.broj)).size -
+        new Set(lines.map((l) => l.broj)).size
+      // A stop where ZET has every line suspended is no stop to walk to.
+      return all.length > 0 && lines.length === 0
+        ? []
+        : [{ s, km, data, lines, lineCount: s.lineCount - gone }]
+    })
+}
+
 function nearbyBlock(
   lon: number,
-  lat: number
+  lat: number,
+  date: string
 ): Pick<
   DosegAtPayload,
   "nearby" | "lines" | "firstDeparture" | "lastDeparture" | "windowStop"
@@ -77,15 +136,14 @@ function nearbyBlock(
     return { nearby: [], lines: [] }
   }
 
-  const inRange = stops
-    .map((s) => ({ s, km: fastDistKm(lat, lon, s.lat, s.lon) }))
-    .filter((x) => x.km <= NEARBY_RADIUS_KM)
-    .toSorted((a, b) => a.km - b.km)
+  const inRange = stopsInRange(stops, lon, lat, date)
 
   // Platform pairs share a name — keep only the nearest of each.
   const seen = new Set<string>()
   const nearby: Array<NearbyStop> = []
-  for (const { s, km } of inRange) {
+  let window: { first: string; last: string } | null = null
+  let windowStop: string | null = null
+  for (const { s, km, data, lines, lineCount } of inRange) {
     if (seen.has(s.name)) {
       continue
     }
@@ -97,8 +155,20 @@ function nearbyBlock(
       kvart: s.kvart,
       distM,
       walkMin: walkMin(distM),
-      lineCount: s.lineCount,
+      lineCount,
     })
+    // First/last departure: the nearest stop's window when it's usable, else
+    // walk outward through the other nearby stops (all a few minutes away)
+    // rather than showing nothing: a handful of stops carry degenerate data,
+    // and a window may rest on a line ZET has changed.
+    if (
+      !window &&
+      data?.lines.length === lines.length &&
+      lines.every((l) => l.calls === "ordinary")
+    ) {
+      window = serviceWindow(data)
+      windowStop = window && nearby.length > 1 ? s.name : null
+    }
     if (nearby.length >= NEARBY_MAX) {
       break
     }
@@ -108,14 +178,13 @@ function nearbyBlock(
   // pairs included — directions can differ), from the per-stop page files.
   // Each line keeps its best peak headway across those stops.
   const lineMap = new Map<string, NearbyLine>()
-  for (const { s, km } of inRange) {
+  for (const { km, lines: calling } of inRange) {
     if (km > LINES_RADIUS_KM) {
       break
     }
-    const data = loadStopData(s.slug)
-    for (const l of data?.lines ?? []) {
+    for (const l of calling) {
       const existing = lineMap.get(l.broj)
-      const peakMin = l.peakHeadwayMin ?? null
+      const peakMin = l.calls === "ordinary" ? (l.peakHeadwayMin ?? null) : null
       if (!existing) {
         lineMap.set(l.broj, {
           broj: l.broj,
@@ -139,19 +208,6 @@ function nearbyBlock(
       Number(a.broj) - Number(b.broj)
   )
 
-  // First/last departure: the nearest stop's window when it's usable, else
-  // walk outward through the other nearby stops (all a few minutes away)
-  // rather than showing nothing — a handful of stops carry degenerate data.
-  let window: { first: string; last: string } | null = null
-  let windowStop: string | null = null
-  for (const stop of nearby) {
-    const data = loadStopData(stop.slug)
-    window = data ? serviceWindow(data) : null
-    if (window) {
-      windowStop = stop === nearby[0] ? null : stop.name
-      break
-    }
-  }
   return {
     nearby,
     lines,
@@ -161,7 +217,12 @@ function nearbyBlock(
   }
 }
 
-export function dosegAt(lon: number, lat: number): DosegAtPayload {
+/** `date` is the day in Zagreb: lines ZET has suspended on it are left out. */
+export function dosegAt(
+  lon: number,
+  lat: number,
+  date: string
+): DosegAtPayload {
   const scores = loadScores()
   const name = districtAt(lat, lon)
   const d = name ? scores?.districts.find((x) => x.name === name) : null
@@ -180,6 +241,6 @@ export function dosegAt(lon: number, lat: number): DosegAtPayload {
     },
     reachKm2: reachKm2(d.avgReachableCells),
     basis: "kvart",
-    ...nearbyBlock(lon, lat),
+    ...nearbyBlock(lon, lat, date),
   }
 }

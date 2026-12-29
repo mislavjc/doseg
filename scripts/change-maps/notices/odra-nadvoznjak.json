@@ -1,0 +1,173 @@
+{
+  "id": "odra-nadvoznjak",
+  "alt": "Karta: zbog radova na nadvožnjaku Odra autobusi voze Ulicom Mladosti i Velikom cestom. Ne staju na stanicama Buzin prema jugu, Odra i Odra-nadvožnjak.",
+  "fit": [
+    [
+      15.9853,
+      45.7502
+    ],
+    [
+      16.0078,
+      45.7362
+    ]
+  ],
+  "phone": {
+    "h": 400,
+    "pad": {
+      "t": 56,
+      "r": 30,
+      "b": 24,
+      "l": 6
+    }
+  },
+  "desktop": {
+    "h": 420,
+    "pad": {
+      "t": 40,
+      "r": 66,
+      "b": 40,
+      "l": 40
+    }
+  },
+  "detours": {
+    "obilazak": {
+      "streets": [
+        "Ulica Mladosti",
+        "Ulica Mladosti I. odvojak",
+        "Velika cesta"
+      ],
+      "regular": {
+        "line": "311",
+        "toward": "Cerovski Vrh"
+      },
+      "leaves": [
+        15.992774,
+        45.747841
+      ],
+      "rejoins": [
+        16.00243,
+        45.73744
+      ]
+    }
+  },
+  "points": {
+    "NK Buzin": {
+      "street": "Ulica Mladosti",
+      "nearest": [
+        15.98997,
+        45.74879
+      ]
+    },
+    "Buzin jug": [
+      15.99358,
+      45.74723
+    ]
+  },
+  "lines": [
+    {
+      "kind": "closed",
+      "line": "166",
+      "toward": "Donji Dragonožec",
+      "from": [
+        15.992774,
+        45.747841
+      ],
+      "to": [
+        16.00243,
+        45.73744
+      ],
+      "say": "ne vozi",
+      "side": "right"
+    },
+    {
+      "kind": "same",
+      "line": "166",
+      "toward": "Donji Dragonožec",
+      "to": [
+        15.992774,
+        45.747841
+      ]
+    },
+    {
+      "kind": "same",
+      "line": "311",
+      "toward": "Cerovski Vrh",
+      "from": [
+        16.00243,
+        45.73744
+      ],
+      "tag": "311, 313"
+    },
+    {
+      "kind": "same",
+      "line": "166",
+      "toward": "Donji Dragonožec",
+      "from": [
+        15.99798,
+        45.73887
+      ],
+      "tag": "166, 229"
+    },
+    {
+      "kind": "new",
+      "detour": "obilazak",
+      "say": "obilazak",
+      "side": "left"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Odra-nadvožnjak",
+      "kind": "closed",
+      "at": {
+        "phone": [
+          7,
+          -55
+        ],
+        "desktop": [
+          50,
+          0
+        ]
+      },
+      "text": "Odra-\nnadvožnjak"
+    },
+    {
+      "name": "Odra",
+      "kind": "closed",
+      "side": "left"
+    },
+    {
+      "name": "Buzin jug",
+      "text": "Buzin, prema Odri",
+      "kind": "closed",
+      "side": "right"
+    },
+    {
+      "name": "NK Buzin",
+      "text": "NK Buzin\nsamo 166 i 229",
+      "kind": "new",
+      "at": {
+        "phone": [
+          20,
+          52
+        ],
+        "desktop": [
+          -52,
+          -34
+        ]
+      }
+    }
+  ],
+  "places": [
+    "Buzin",
+    "Hrašće Turopoljsko"
+  ],
+  "streets": [
+    "Velika cesta",
+    "Ulica Mladosti I. odvojak",
+    "Avenija Većeslava Holjevca"
+  ],
+  "water": [],
+  "legend": [],
+  "note": "Mjesto privremene stanice je približno."
+}

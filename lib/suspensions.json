@@ -1,405 +1,799 @@
-[
-  {
-    "broj": "236",
-    "first": "2026-12-24",
-    "last": "2027-01-05",
-    "source": "https://www.tportal.hr/vijesti/clanak/zet-otkrio-raspored-tramvaja-tijekom-bozica-20261223"
-  },
-  {
-    "broj": "128",
-    "first": "2026-12-05",
-    "last": null,
-    "review": "2027-01-07",
-    "source": "https://www.zgh.hr/usluge/zona-za-korisnike/holding-centar/104",
-    "partial": {
-      "note": "Zbog klizišta u Ulici Bijenik ZET je podijelio liniju: 128 vozi samo Črnomerec - Trsje, a 128A Lukšić - Prevoj. Stanice Bijenik - crkva i Čičkovina su zatvorene. Polasci su iz ZET-ovih voznih redova od 28. prosinca:",
-      "unserved": [
+{
+  "checked": "2026-12-29T14:35",
+  "changes": [
+    {
+      "id": "236-praznici",
+      "first": "2026-12-24",
+      "last": "2027-01-05",
+      "source": "https://www.zet.hr/default.aspx?id=633",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Ne vozi.",
+      "text": "Vraća se u četvrtak 7. siječnja.",
+      "full": {
+        "title": "Linija 236 ne vozi tijekom školskih praznika.",
+        "text": "U srijedu 6. siječnja je blagdan i vrijedi nedjeljni vozni red, po kojem 236 nema polazaka. Prvi autobus zato kreće u četvrtak 7. siječnja."
+      },
+      "returns": {
+        "date": "2027-01-07",
+        "text": "Ponovno vozi."
+      },
+      "lines": [
         {
-          "stop": "Bijenik - crkva"
-        },
-        {
-          "stop": "Čičkovina"
-        },
-        {
-          "stop": "Viktora Vide"
-        },
-        {
-          "stop": "Treščak"
-        },
-        {
-          "stop": "Selišće"
-        },
-        {
-          "stop": "Trpučev breg"
-        },
-        {
-          "stop": "Lukšić"
-        },
-        {
-          "stop": "Lukšić-okretište"
+          "broj": "236",
+          "suspended": true
         }
+      ]
+    },
+    {
+      "id": "128-kliziste",
+      "first": "2026-12-05",
+      "last": null,
+      "review": "2027-01-07",
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/linija-128-prometuje-skraceno-uvodi-se-linija-128a/10240",
+      "published": "2026-12-04",
+      "checked": "2026-12-29",
+      "title": "Podijeljena je zbog klizišta:",
+      "text": "128 vozi Črnomerec - Trsje, 128A Lukšić - Prevoj.",
+      "one": {
+        "title": "Podijeljena je zbog klizišta.",
+        "text": "128 vozi Črnomerec - Trsje, 128A Lukšić - Prevoj."
+      },
+      "full": {
+        "title": "Linija 128 podijeljena je zbog klizišta.",
+        "text": "S terminala Črnomerec vozi samo do stanice Trsje. Gornji dio vozi 128A, od Lukšića do Prevoja. Između njih autobus ne vozi."
+      },
+      "until": "ZET nije objavio kraj. Vrijedi do završetka sanacije u Ulici Bijenik.",
+      "closed": [
+        "Bijenik - crkva",
+        "Čičkovina"
       ],
-      "timetables": [
+      "lines": [
         {
           "broj": "128",
-          "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/128.pdf",
-          "ends": [
-            {
-              "name": "Črnomerec"
-            },
-            {
-              "name": "Trsje"
-            }
-          ],
-          "tables": {
-            "radniDan": [
-              "4: 30 45; 5: 00 15 30 45; 6: 00 15 30 40 50; 7: 00 10 20 30 40 50; 8: 00 10 20 30 45; 9: 00 15 30 45; 10: 00 15 30 45; 11: 00 15 30 45; 12: 00 10 20 30 40 50; 13: 00 10 20 30 40 50; 14: 00 10 20 30 40 50; 15: 00 10 20 30 45; 16: 00 15 30 45; 17: 00 15 30 45; 18: 00 15 30 45; 19: 00 15 30 45; 20: 00 15 30 45; 21: 00 15 30 45; 22: 00 15 30 45; 23: 00 15 30",
-              "4: 37 52; 5: 07 22 37 52; 6: 07 22 37 47 57; 7: 07 17 27 37 47 57; 8: 07 17 27 37 52; 9: 07 22 37 52; 10: 07 22 37 52; 11: 07 22 37 52; 12: 07 17 27 37 47 57; 13: 07 17 27 37 47 57; 14: 07 17 27 37 47 57; 15: 07 17 27 37 52; 16: 07 22 37 52; 17: 07 22 37 52; 18: 07 22 37 52; 19: 07 22 37 52; 20: 07 22 37 52; 21: 07 22 37 52; 22: 07 22 37 52; 23: 07 22 37"
+          "note": "128 vozi samo Črnomerec - Trsje, a 128A Lukšić - Prevoj. Stanice Bijenik - crkva i Čičkovina su zatvorene. Polasci su iz ZET-ovih voznih redova od 28. prosinca.",
+          "partial": {
+            "unserved": [
+              {
+                "stop": "Bijenik - crkva"
+              },
+              {
+                "stop": "Čičkovina"
+              },
+              {
+                "stop": "Viktora Vide"
+              },
+              {
+                "stop": "Treščak"
+              },
+              {
+                "stop": "Selišće"
+              },
+              {
+                "stop": "Trpučev breg"
+              },
+              {
+                "stop": "Lukšić"
+              },
+              {
+                "stop": "Lukšić-okretište"
+              }
             ],
-            "subota": [
-              "4: 45; 5: 15 45; 6: 15 40; 7: 00 20 40; 8: 00 20 45; 9: 15 45; 10: 15 45; 11: 15 45; 12: 10 30 50; 13: 10 30 50; 14: 10 30 50; 15: 10 30; 16: 00 30; 17: 00 30; 18: 00 30; 19: 00 30; 20: 00 30; 21: 00 30; 22: 00 30; 23: 00 30",
-              "4: 52; 5: 22 52; 6: 22 47; 7: 07 27 47; 8: 07 27 52; 9: 22 52; 10: 22 52; 11: 22 52; 12: 17 37 57; 13: 17 37 57; 14: 17 37 57; 15: 17 37; 16: 07 37; 17: 07 37; 18: 07 37; 19: 07 37; 20: 07 37; 21: 07 37; 22: 07 37; 23: 07 37"
-            ],
-            "nedjelja": [
-              "5: 33; 6: 13 53; 7: 33; 8: 13 53; 9: 33; 10: 13 53; 11: 33; 12: 13 53; 13: 33; 14: 13 53; 15: 33; 16: 13 53; 17: 33; 18: 13 53; 19: 33; 20: 13 53; 21: 33; 22: 13 53; 23: 33",
-              "5: 40; 6: 20; 7: 00 40; 8: 20; 9: 00 40; 10: 20; 11: 00 40; 12: 20; 13: 00 40; 14: 20; 15: 00 40; 16: 20; 17: 00 40; 18: 20; 19: 00 40; 20: 20; 21: 00 40; 22: 20; 23: 00 40"
+            "timetables": [
+              {
+                "broj": "128",
+                "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/128.pdf",
+                "ends": [
+                  {
+                    "name": "Črnomerec"
+                  },
+                  {
+                    "name": "Trsje"
+                  }
+                ],
+                "tables": {
+                  "radniDan": [
+                    "4: 30 45; 5: 00 15 30 45; 6: 00 15 30 40 50; 7: 00 10 20 30 40 50; 8: 00 10 20 30 45; 9: 00 15 30 45; 10: 00 15 30 45; 11: 00 15 30 45; 12: 00 10 20 30 40 50; 13: 00 10 20 30 40 50; 14: 00 10 20 30 40 50; 15: 00 10 20 30 45; 16: 00 15 30 45; 17: 00 15 30 45; 18: 00 15 30 45; 19: 00 15 30 45; 20: 00 15 30 45; 21: 00 15 30 45; 22: 00 15 30 45; 23: 00 15 30",
+                    "4: 37 52; 5: 07 22 37 52; 6: 07 22 37 47 57; 7: 07 17 27 37 47 57; 8: 07 17 27 37 52; 9: 07 22 37 52; 10: 07 22 37 52; 11: 07 22 37 52; 12: 07 17 27 37 47 57; 13: 07 17 27 37 47 57; 14: 07 17 27 37 47 57; 15: 07 17 27 37 52; 16: 07 22 37 52; 17: 07 22 37 52; 18: 07 22 37 52; 19: 07 22 37 52; 20: 07 22 37 52; 21: 07 22 37 52; 22: 07 22 37 52; 23: 07 22 37"
+                  ],
+                  "subota": [
+                    "4: 45; 5: 15 45; 6: 15 40; 7: 00 20 40; 8: 00 20 45; 9: 15 45; 10: 15 45; 11: 15 45; 12: 10 30 50; 13: 10 30 50; 14: 10 30 50; 15: 10 30; 16: 00 30; 17: 00 30; 18: 00 30; 19: 00 30; 20: 00 30; 21: 00 30; 22: 00 30; 23: 00 30",
+                    "4: 52; 5: 22 52; 6: 22 47; 7: 07 27 47; 8: 07 27 52; 9: 22 52; 10: 22 52; 11: 22 52; 12: 17 37 57; 13: 17 37 57; 14: 17 37 57; 15: 17 37; 16: 07 37; 17: 07 37; 18: 07 37; 19: 07 37; 20: 07 37; 21: 07 37; 22: 07 37; 23: 07 37"
+                  ],
+                  "nedjelja": [
+                    "5: 33; 6: 13 53; 7: 33; 8: 13 53; 9: 33; 10: 13 53; 11: 33; 12: 13 53; 13: 33; 14: 13 53; 15: 33; 16: 13 53; 17: 33; 18: 13 53; 19: 33; 20: 13 53; 21: 33; 22: 13 53; 23: 33",
+                    "5: 40; 6: 20; 7: 00 40; 8: 20; 9: 00 40; 10: 20; 11: 00 40; 12: 20; 13: 00 40; 14: 20; 15: 00 40; 16: 20; 17: 00 40; 18: 20; 19: 00 40; 20: 20; 21: 00 40; 22: 20; 23: 00 40"
+                  ]
+                }
+              },
+              {
+                "broj": "128A",
+                "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/128A.pdf",
+                "ends": [
+                  {
+                    "name": "Lukšić",
+                    "stop": "Lukšić-okretište"
+                  },
+                  {
+                    "name": "Prevoj"
+                  }
+                ],
+                "stops": [
+                  "Viktora Vide",
+                  "Treščak",
+                  "Selišće",
+                  "Trpučev breg",
+                  "Lukšić",
+                  "Lukšić-okretište"
+                ],
+                "tables": {
+                  "radniDan": [
+                    "4: 20 35 50; 5: 05 20 35 50; 6: 05 20 30 40 50; 7: 00 10 20 30 40 50; 8: 00 10 20 35 50; 9: 05 20 35 50; 10: 05 20 35 50; 11: 05 20 35 50; 12: 00 10 20 30 40 50; 13: 00 10 20 30 40 50; 14: 00 10 20 30 40 50; 15: 00 10 20 35 50; 16: 05 20 35 50; 17: 05 20 35 50; 18: 05 20 35 50; 19: 05 20 35 50; 20: 05 20 35 50; 21: 05 20 35 50; 22: 05 20 35 50; 23: 05 20",
+                    "4: 27 42 57; 5: 12 27 42 57; 6: 12 27 37 47 57; 7: 07 17 27 37 47 57; 8: 07 17 27 42 57; 9: 12 27 42 57; 10: 12 27 42 57; 11: 12 27 42 57; 12: 07 17 27 37 47 57; 13: 07 17 27 37 47 57; 14: 07 17 27 37 47 57; 15: 07 17 27 42 57; 16: 12 27 42 57; 17: 12 27 42 57; 18: 12 27 42 57; 19: 12 27 42 57; 20: 12 27 42 57; 21: 12 27 42 57; 22: 12 27 42 57; 23: 12 27"
+                  ],
+                  "subota": [
+                    "4: 35; 5: 05 35; 6: 05 30 50; 7: 10 30 50; 8: 10 35; 9: 05 35; 10: 05 35; 11: 05 35; 12: 00 20 40; 13: 00 20 40; 14: 00 20 40; 15: 00 20 40; 16: 20 50; 17: 20 50; 18: 20 50; 19: 20 50; 20: 20 50; 21: 20 50; 22: 20 50; 23: 20",
+                    "4: 42; 5: 12 42; 6: 12 37 57; 7: 17 37 57; 8: 17 42; 9: 12 42; 10: 12 42; 11: 12 42; 12: 07 27 47; 13: 07 27 47; 14: 07 27 47; 15: 07 27 47; 16: 27 57; 17: 27 57; 18: 27 57; 19: 27 57; 20: 27 57; 21: 27 57; 22: 27 57; 23: 27"
+                  ],
+                  "nedjelja": [
+                    "5: 23; 6: 03 43; 7: 23; 8: 03 43; 9: 23; 10: 03 43; 11: 23; 12: 03 43; 13: 23; 14: 03 43; 15: 23; 16: 03 43; 17: 23; 18: 03 43; 19: 23; 20: 03 43; 21: 23; 22: 03 43; 23: 23",
+                    "5: 30; 6: 10 50; 7: 30; 8: 10 50; 9: 30; 10: 10 50; 11: 30; 12: 10 50; 13: 30; 14: 10 50; 15: 30; 16: 10 50; 17: 30; 18: 10 50; 19: 30; 20: 10 50; 21: 30; 22: 10 50; 23: 30"
+                  ]
+                }
+              }
             ]
           }
-        },
-        {
-          "broj": "128A",
-          "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/128A.pdf",
-          "ends": [
-            {
-              "name": "Lukšić",
-              "stop": "Lukšić-okretište"
-            },
-            {
-              "name": "Prevoj"
-            }
-          ],
-          "stops": [
-            "Viktora Vide",
-            "Treščak",
-            "Selišće",
-            "Trpučev breg",
-            "Lukšić",
-            "Lukšić-okretište"
-          ],
-          "tables": {
-            "radniDan": [
-              "4: 20 35 50; 5: 05 20 35 50; 6: 05 20 30 40 50; 7: 00 10 20 30 40 50; 8: 00 10 20 35 50; 9: 05 20 35 50; 10: 05 20 35 50; 11: 05 20 35 50; 12: 00 10 20 30 40 50; 13: 00 10 20 30 40 50; 14: 00 10 20 30 40 50; 15: 00 10 20 35 50; 16: 05 20 35 50; 17: 05 20 35 50; 18: 05 20 35 50; 19: 05 20 35 50; 20: 05 20 35 50; 21: 05 20 35 50; 22: 05 20 35 50; 23: 05 20",
-              "4: 27 42 57; 5: 12 27 42 57; 6: 12 27 37 47 57; 7: 07 17 27 37 47 57; 8: 07 17 27 42 57; 9: 12 27 42 57; 10: 12 27 42 57; 11: 12 27 42 57; 12: 07 17 27 37 47 57; 13: 07 17 27 37 47 57; 14: 07 17 27 37 47 57; 15: 07 17 27 42 57; 16: 12 27 42 57; 17: 12 27 42 57; 18: 12 27 42 57; 19: 12 27 42 57; 20: 12 27 42 57; 21: 12 27 42 57; 22: 12 27 42 57; 23: 12 27"
-            ],
-            "subota": [
-              "4: 35; 5: 05 35; 6: 05 30 50; 7: 10 30 50; 8: 10 35; 9: 05 35; 10: 05 35; 11: 05 35; 12: 00 20 40; 13: 00 20 40; 14: 00 20 40; 15: 00 20 40; 16: 20 50; 17: 20 50; 18: 20 50; 19: 20 50; 20: 20 50; 21: 20 50; 22: 20 50; 23: 20",
-              "4: 42; 5: 12 42; 6: 12 37 57; 7: 17 37 57; 8: 17 42; 9: 12 42; 10: 12 42; 11: 12 42; 12: 07 27 47; 13: 07 27 47; 14: 07 27 47; 15: 07 27 47; 16: 27 57; 17: 27 57; 18: 27 57; 19: 27 57; 20: 27 57; 21: 27 57; 22: 27 57; 23: 27"
-            ],
-            "nedjelja": [
-              "5: 23; 6: 03 43; 7: 23; 8: 03 43; 9: 23; 10: 03 43; 11: 23; 12: 03 43; 13: 23; 14: 03 43; 15: 23; 16: 03 43; 17: 23; 18: 03 43; 19: 23; 20: 03 43; 21: 23; 22: 03 43; 23: 23",
-              "5: 30; 6: 10 50; 7: 30; 8: 10 50; 9: 30; 10: 10 50; 11: 30; 12: 10 50; 13: 30; 14: 10 50; 15: 30; 16: 10 50; 17: 30; 18: 10 50; 19: 30; 20: 10 50; 21: 30; 22: 10 50; 23: 30"
-            ]
-          }
         }
       ]
-    }
-  },
-  {
-    "broj": "166",
-    "first": "2026-11-07",
-    "last": null,
-    "review": "2027-01-15",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-linijama-166-229-311-i-313/10200",
-    "notice": {
-      "note": "Zbog radova na nadvožnjaku Odra autobus vozi obilazno, Ulicom Mladosti i Velikom cestom. Ne staje na stanicama Odra i Odra-nadvožnjak, a prema Donjem Dragonošcu ni na stanici Buzin. Umjesto njih staje u Ulici Mladosti, ispred igrališta NK Buzin.",
-      "unserved": [
+    },
+    {
+      "id": "praznici-2026",
+      "kind": "vozni red",
+      "first": "2026-12-28",
+      "last": "2027-01-05",
+      "source": "https://www.zet.hr/default.aspx?id=633",
+      "also": "https://www.zgh.hr/usluge/zona-za-korisnike/holding-centar/104",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Radnim danom vrijedi praznični vozni red:",
+      "text": "sedam tramvajskih linija vozi rjeđe, a 19 autobusnih ima prilagođene polaske.",
+      "one": {
+        "title": "Radnim danom vrijedi praznični vozni red",
+        "text": "zbog školskih praznika."
+      },
+      "note": "zbog školskih praznika. Vremena gore to već uključuju.",
+      "full": {
+        "title": "Radnim danom vrijedi praznični vozni red.",
+        "text": "Zbog školskih praznika sedam tramvajskih linija vozi rjeđe, a 19 autobusnih ima prilagođene polaske. Ostale linije voze po redovnom voznom redu."
+      },
+      "until": "ZET navodi srijedu 6. siječnja, a Zagrebački holding za tramvaje utorak 5. siječnja. Šesti je blagdan i tada vrijedi nedjeljni vozni red.",
+      "lead": "Redovni vozni red vraća se u četvrtak 7. siječnja.",
+      "returns": {
+        "date": "2027-01-07",
+        "text": "Vraća se redovni vozni red.",
+        "mark": "redovno"
+      },
+      "lines": [
         {
-          "stop": "Odra"
+          "broj": "2"
         },
         {
-          "stop": "Odra-nadvožnjak"
+          "broj": "3"
         },
         {
-          "stop": "Buzin",
-          "toward": "Dragonožec-škola"
+          "broj": "6"
+        },
+        {
+          "broj": "7"
+        },
+        {
+          "broj": "11"
+        },
+        {
+          "broj": "12"
+        },
+        {
+          "broj": "17"
+        },
+        {
+          "broj": "110"
+        },
+        {
+          "broj": "112"
+        },
+        {
+          "broj": "115"
+        },
+        {
+          "broj": "117"
+        },
+        {
+          "broj": "118"
+        },
+        {
+          "broj": "119"
+        },
+        {
+          "broj": "120"
+        },
+        {
+          "broj": "127"
+        },
+        {
+          "broj": "133"
+        },
+        {
+          "broj": "161"
+        },
+        {
+          "broj": "172"
+        },
+        {
+          "broj": "208"
+        },
+        {
+          "broj": "209"
+        },
+        {
+          "broj": "215"
+        },
+        {
+          "broj": "216"
+        },
+        {
+          "broj": "227"
+        },
+        {
+          "broj": "230"
+        },
+        {
+          "broj": "269"
+        },
+        {
+          "broj": "276"
         }
       ]
-    }
-  },
-  {
-    "broj": "229",
-    "first": "2026-11-07",
-    "last": null,
-    "review": "2027-01-15",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-linijama-166-229-311-i-313/10200",
-    "notice": {
-      "note": "Zbog radova na nadvožnjaku Odra autobus vozi obilazno, Ulicom Mladosti i Velikom cestom. Ne staje na stanicama Odra i Odra-nadvožnjak, a prema Maloj Mlaki ni na stanici Buzin. Umjesto njih staje u Ulici Mladosti, ispred igrališta NK Buzin.",
-      "unserved": [
+    },
+    {
+      "id": "nocni-tramvaji-autobusi",
+      "first": "2026-12-28",
+      "last": "2026-12-30",
+      "night": true,
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-nocnim-tramvajskim-linijama/9564",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Noću umjesto tramvaja voze autobusi.",
+      "full": {
+        "title": "Noću umjesto tramvaja voze autobusi.",
+        "text": "Noćna linija 35 i dalje vozi tramvajem."
+      },
+      "until": "Do jutarnjeg izlaska tramvaja u četvrtak 31. prosinca.",
+      "lines": [
         {
-          "stop": "Odra"
+          "broj": "31"
         },
         {
-          "stop": "Odra-nadvožnjak"
+          "broj": "32"
         },
         {
-          "stop": "Buzin",
-          "toward": "Malomlačka 30"
-        }
-      ]
-    }
-  },
-  {
-    "broj": "311",
-    "first": "2026-11-07",
-    "last": null,
-    "review": "2027-01-15",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-linijama-166-229-311-i-313/10200",
-    "notice": {
-      "note": "Zbog radova na nadvožnjaku Odra autobus vozi obilazno, Ulicom Mladosti i Velikom cestom. Ne staje na stanici Odra-nadvožnjak.",
-      "unserved": [
-        {
-          "stop": "Odra-nadvožnjak"
-        }
-      ]
-    }
-  },
-  {
-    "broj": "313",
-    "first": "2026-11-07",
-    "last": null,
-    "review": "2027-01-15",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-linijama-166-229-311-i-313/10200",
-    "notice": {
-      "note": "Zbog radova na nadvožnjaku Odra autobus vozi obilazno, Ulicom Mladosti i Velikom cestom. Ne staje na stanici Odra-nadvožnjak.",
-      "unserved": [
-        {
-          "stop": "Odra-nadvožnjak"
-        }
-      ]
-    }
-  },
-  {
-    "broj": "112",
-    "first": "2026-06-19",
-    "last": null,
-    "review": "2027-01-15",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/linija-112-mijenja-trasu-zbog-radova/10049",
-    "notice": {
-      "note": "Zbog radova u Ulici Lučko autobus ne vozi do okretišta Lučko. Prva i zadnja stanica je Puškarićeva - škola, a polasci su po voznom redu kao iz Lučkog. Prema Savskom mostu ne staje ni na stanici Lučko-centar, nego u Hrvatskoselskoj ulici.",
-      "unserved": [
-        {
-          "stop": "Lučko"
+          "broj": "33"
         },
         {
-          "stop": "Lučko-centar",
-          "toward": "Savski most"
-        }
-      ]
-    }
-  },
-  {
-    "broj": "307",
-    "first": "2026-10-02",
-    "last": null,
-    "review": "2027-01-15",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-autobusnim-linijama-295-307-i-308/10174",
-    "notice": {
-      "note": "Zbog radova autobus vozi obilazno kroz Jakuševec, ulicama Kamenarka i Gata. Ne staje na stanicama Jakuševec, centar, Jakuševec, škola i Sarajev.-Jakuševečka.",
-      "unserved": [
-        {
-          "stop": "Jakuševec, centar"
-        },
-        {
-          "stop": "Jakuševec, škola"
-        },
-        {
-          "stop": "Sarajev.-Jakuševečka"
-        }
-      ]
-    }
-  },
-  {
-    "broj": "6",
-    "first": "2026-11-28",
-    "last": "2027-01-07",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/zrinjevac-bez-tramvaja-vikendom-navecer/8246",
-    "notice": {
-      "note": "Petkom, subotom, nedjeljom i blagdanima od 18 do 23 sata policija zbog Adventa može zaustaviti tramvaje između Trga bana J. Jelačića i Glavnog kolodvora. Tada linija 6 vozi preko Jurišićeve, Trga žrtava fašizma i Držićeve.",
-      "unserved": []
-    }
-  },
-  {
-    "broj": "13",
-    "first": "2026-11-28",
-    "last": "2027-01-07",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/zrinjevac-bez-tramvaja-vikendom-navecer/8246",
-    "notice": {
-      "note": "Petkom, subotom, nedjeljom i blagdanima od 18 do 23 sata policija zbog Adventa može zaustaviti tramvaje između Trga bana J. Jelačića i Glavnog kolodvora. Tada linija 13 vozi od Kvaternikova trga preko Trga žrtava fašizma, Glavnog kolodvora, Savske ceste i Ulice grada Vukovara.",
-      "unserved": []
-    }
-  },
-  {
-    "broj": "31",
-    "first": "2026-12-28",
-    "last": "2026-12-30",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-nocnim-tramvajskim-linijama/9564",
-    "notice": {
-      "note": "Do jutra četvrtka 31. prosinca umjesto noćnih tramvaja voze autobusi.",
-      "unserved": []
-    }
-  },
-  {
-    "broj": "32",
-    "first": "2026-12-28",
-    "last": "2026-12-30",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-nocnim-tramvajskim-linijama/9564",
-    "notice": {
-      "note": "Do jutra četvrtka 31. prosinca umjesto noćnih tramvaja voze autobusi.",
-      "unserved": []
-    }
-  },
-  {
-    "broj": "33",
-    "first": "2026-12-28",
-    "last": "2026-12-30",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-nocnim-tramvajskim-linijama/9564",
-    "notice": {
-      "note": "Do jutra četvrtka 31. prosinca umjesto noćnih tramvaja voze autobusi.",
-      "unserved": []
-    }
-  },
-  {
-    "broj": "34",
-    "first": "2026-12-28",
-    "last": "2026-12-30",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-nocnim-tramvajskim-linijama/9564",
-    "notice": {
-      "note": "Do jutra četvrtka 31. prosinca umjesto noćnih tramvaja voze autobusi.",
-      "unserved": []
-    }
-  },
-  {
-    "broj": "150",
-    "first": "2026-11-23",
-    "last": "2027-01-09",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-liniji-150-tijekom-adventa/10213",
-    "partial": {
-      "note": "Zbog Adventa do subote 9. siječnja autobus od 7 do 17 sati vozi u krug: Trg bana J. Jelačića, Mesnička, Katarinin trg, Ilirski trg, Radićeva. Polazi iz Radićeve 1. Poslije toga vozi samo između Garaže Tuškanac i Ilirskog trga. Prema Tuškancu ne staje na stanicama Kamenita vrata, Muzej grada Zagreba i Markov trg. Polasci su iz ZET-ova voznog reda:",
-      "unserved": [
-        {
-          "stop": "Kamenita vrata",
-          "toward": "Garaža Tuškanac"
-        },
-        {
-          "stop": "Muzej grada Zagreba",
-          "toward": "Garaža Tuškanac"
-        },
-        {
-          "stop": "Markov trg",
-          "toward": "Garaža Tuškanac"
+          "broj": "34"
         }
       ],
-      "timetables": [
+      "kind": "vozilo"
+    },
+    {
+      "id": "150-advent",
+      "first": "2026-11-23",
+      "last": "2027-01-09",
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-liniji-150-tijekom-adventa/10213",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Od 7 do 17 sati vozi kružno",
+      "text": "od Trga bana J. Jelačića, a poslije od garaže Tuškanac do Ilirskog trga.",
+      "full": {
+        "title": "Linija 150 tijekom Adventa vozi kružno.",
+        "text": "Od 7 do 17 sati vozi ulicama Ilica, Mesnička i Matoševa do Katarininog trga, pa preko Ilirskog trga i Radićeve natrag. Od 17 sati vozi samo između garaže Tuškanac i Ilirskog trga. Policija je može skratiti ili zaustaviti."
+      },
+      "closed": [
+        "Kamenita vrata, prema Tuškancu",
+        "Muzej grada Zagreba, prema Tuškancu",
+        "Markov trg, prema Tuškancu"
+      ],
+      "returns": {
+        "date": "2027-01-10",
+        "text": "Ponovno vozi redovnom trasom."
+      },
+      "lines": [
         {
           "broj": "150",
-          "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/150.pdf",
-          "ends": [
-            {
-              "name": "Trg bana J. Jelačića"
-            }
-          ],
-          "tables": {
-            "radniDan": [
-              "7: 15 30 45; 8: 00 15 30 45; 9: 00 15 45; 10: 00 15 30 45; 11: 00 15 30 45; 12: 00 15 30 45; 13: 00 15 30 45; 14: 00 15 45; 15: 15 45; 16: 15 45"
+          "note": "Zbog Adventa do subote 9. siječnja autobus od 7 do 17 sati vozi u krug: Trg bana J. Jelačića, Mesnička, Katarinin trg, Ilirski trg, Radićeva. Polazi iz Radićeve 1. Poslije toga vozi samo između Garaže Tuškanac i Ilirskog trga. Prema Tuškancu ne staje na stanicama Kamenita vrata, Muzej grada Zagreba i Markov trg. Polasci su iz ZET-ova voznog reda.",
+          "partial": {
+            "unserved": [
+              {
+                "stop": "Kamenita vrata",
+                "toward": "Garaža Tuškanac"
+              },
+              {
+                "stop": "Muzej grada Zagreba",
+                "toward": "Garaža Tuškanac"
+              },
+              {
+                "stop": "Markov trg",
+                "toward": "Garaža Tuškanac"
+              }
             ],
-            "subota": [
-              "7: 15 45; 8: 15 45; 9: 15 45; 10: 15 45; 11: 15 45; 12: 15 45; 13: 15 45; 14: 15 45; 15: 15 45; 16: 15 45"
-            ],
-            "nedjelja": [
-              "7: 15 45; 8: 15 45; 9: 15 45; 10: 15 45; 11: 15 45; 12: 15 45; 13: 15 45; 14: 15 45; 15: 15 45; 16: 15 45"
+            "timetables": [
+              {
+                "broj": "150",
+                "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/150.pdf",
+                "ends": [
+                  {
+                    "name": "Trg bana J. Jelačića"
+                  }
+                ],
+                "tables": {
+                  "radniDan": [
+                    "7: 15 30 45; 8: 00 15 30 45; 9: 00 15 45; 10: 00 15 30 45; 11: 00 15 30 45; 12: 00 15 30 45; 13: 00 15 30 45; 14: 00 15 45; 15: 15 45; 16: 15 45"
+                  ],
+                  "subota": [
+                    "7: 15 45; 8: 15 45; 9: 15 45; 10: 15 45; 11: 15 45; 12: 15 45; 13: 15 45; 14: 15 45; 15: 15 45; 16: 15 45"
+                  ],
+                  "nedjelja": [
+                    "7: 15 45; 8: 15 45; 9: 15 45; 10: 15 45; 11: 15 45; 12: 15 45; 13: 15 45; 14: 15 45; 15: 15 45; 16: 15 45"
+                  ]
+                }
+              },
+              {
+                "broj": "150",
+                "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/150.pdf",
+                "ends": [
+                  {
+                    "name": "Garaža Tuškanac"
+                  },
+                  {
+                    "name": "Ilirski trg, navečer"
+                  }
+                ],
+                "tables": {
+                  "radniDan": [
+                    "16: 50; 17: 30; 18: 00 30; 19: 00 30; 20: 00 30; 21: 00 30; 22: 00",
+                    "17: 15 45; 18: 15 45; 19: 15 45; 20: 15 45; 21: 15 45; 22: 15"
+                  ],
+                  "subota": [
+                    "16: 50; 17: 30; 18: 00 30; 19: 00 30; 20: 00 30; 21: 00 30; 22: 00",
+                    "17: 15 45; 18: 15 45; 19: 15 45; 20: 15 45; 21: 15 45; 22: 15"
+                  ],
+                  "nedjelja": [
+                    "16: 50; 17: 30; 18: 00 30; 19: 00",
+                    "17: 15 45; 18: 15 45; 19: 15"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "zrinjevac-advent",
+      "first": "2026-11-28",
+      "last": "2027-01-07",
+      "on": {
+        "weekdays": [
+          0,
+          5,
+          6
+        ],
+        "dates": [
+          "2027-01-06"
+        ]
+      },
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/zrinjevac-bez-tramvaja-vikendom-navecer/8246",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Od 18 do 23 sata moguće je skretanje sa Zrinjevca.",
+      "text": "Vrijedi petkom, vikendom i blagdanom do 7. siječnja, a odlučuje policija.",
+      "full": {
+        "title": "Od 18 do 23 sata moguće je skretanje sa Zrinjevca.",
+        "text": "Zbog Adventa policija petkom, vikendom i blagdanom može zaustaviti tramvaje između Trga bana J. Jelačića i Glavnog kolodvora. Linija 6 tada vozi preko Jurišićeve, Trga žrtava fašizma i Držićeve, a 13 preko Trga žrtava fašizma, Glavnog kolodvora i Savske ceste."
+      },
+      "lines": [
+        {
+          "broj": "6",
+          "note": "Petkom, vikendom i blagdanom policija može zaustaviti tramvaje između Trga bana J. Jelačića i Glavnog kolodvora. Linija 6 tada vozi preko Jurišićeve, Trga žrtava fašizma i Držićeve."
+        },
+        {
+          "broj": "13",
+          "note": "Petkom, vikendom i blagdanom policija može zaustaviti tramvaje između Trga bana J. Jelačića i Glavnog kolodvora. Linija 13 tada vozi od Kvaternikova trga preko Trga žrtava fašizma, Glavnog kolodvora, Savske ceste i Ulice grada Vukovara."
+        }
+      ],
+      "kind": "trasa"
+    },
+    {
+      "id": "odra-nadvoznjak",
+      "first": "2026-11-07",
+      "last": null,
+      "review": "2027-01-15",
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-linijama-166-229-311-i-313/10200",
+      "published": "2026-11-04",
+      "checked": "2026-12-29",
+      "title": "Obilaze nadvožnjak Odra",
+      "text": "i ne staju na stanicama Odra i Odra - nadvožnjak.",
+      "one": {
+        "title": "Obilazi nadvožnjak Odra",
+        "text": "i ne staje na stanicama Odra i Odra - nadvožnjak."
+      },
+      "full": {
+        "title": "Zbog radova linije 166, 229, 311 i 313 obilaze nadvožnjak Odra.",
+        "text": "U oba smjera voze Ulicom Mladosti i Velikom cestom. Linije 166 i 229 privremeno staju u Ulici Mladosti, ispred igrališta NK Buzin."
+      },
+      "until": "ZET nije objavio kraj. Vrijedi do završetka radova na nadvožnjaku Odra.",
+      "closed": [
+        "Odra",
+        "Odra - nadvožnjak",
+        "Buzin, prema Donjem Dragonošcu i Maloj Mlaki"
+      ],
+      "lines": [
+        {
+          "broj": "166",
+          "note": "Zbog radova na nadvožnjaku Odra autobus vozi Ulicom Mladosti i Velikom cestom. Ne staje na stanicama Odra i Odra-nadvožnjak, a prema Donjem Dragonošcu ni na stanici Buzin. Umjesto njih staje u Ulici Mladosti, ispred igrališta NK Buzin.",
+          "notice": {
+            "unserved": [
+              {
+                "stop": "Odra"
+              },
+              {
+                "stop": "Odra-nadvožnjak"
+              },
+              {
+                "stop": "Buzin",
+                "toward": "Dragonožec-škola"
+              }
             ]
           }
         },
         {
-          "broj": "150",
-          "url": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/150.pdf",
-          "ends": [
-            {
-              "name": "Garaža Tuškanac"
-            },
-            {
-              "name": "Ilirski trg, navečer"
-            }
-          ],
-          "tables": {
-            "radniDan": [
-              "16: 50; 17: 30; 18: 00 30; 19: 00 30; 20: 00 30; 21: 00 30; 22: 00",
-              "17: 15 45; 18: 15 45; 19: 15 45; 20: 15 45; 21: 15 45; 22: 15"
-            ],
-            "subota": [
-              "16: 50; 17: 30; 18: 00 30; 19: 00 30; 20: 00 30; 21: 00 30; 22: 00",
-              "17: 15 45; 18: 15 45; 19: 15 45; 20: 15 45; 21: 15 45; 22: 15"
-            ],
-            "nedjelja": [
-              "16: 50; 17: 30; 18: 00 30; 19: 00",
-              "17: 15 45; 18: 15 45; 19: 15"
+          "broj": "229",
+          "note": "Zbog radova na nadvožnjaku Odra autobus vozi Ulicom Mladosti i Velikom cestom. Ne staje na stanicama Odra i Odra-nadvožnjak, a prema Maloj Mlaki ni na stanici Buzin. Umjesto njih staje u Ulici Mladosti, ispred igrališta NK Buzin.",
+          "notice": {
+            "unserved": [
+              {
+                "stop": "Odra"
+              },
+              {
+                "stop": "Odra-nadvožnjak"
+              },
+              {
+                "stop": "Buzin",
+                "toward": "Malomlačka 30"
+              }
+            ]
+          }
+        },
+        {
+          "broj": "311",
+          "note": "Zbog radova na nadvožnjaku Odra autobus vozi Ulicom Mladosti i Velikom cestom. Ne staje na stanici Odra-nadvožnjak.",
+          "notice": {
+            "unserved": [
+              {
+                "stop": "Odra-nadvožnjak"
+              }
+            ]
+          }
+        },
+        {
+          "broj": "313",
+          "note": "Zbog radova na nadvožnjaku Odra polasci s Glavnog kolodvora i prema njemu voze Ulicom Mladosti i Velikom cestom. Za polaske iz Velike Gorice ZET ne navodi obilazak. Nijedan ne staje na stanici Odra-nadvožnjak.",
+          "notice": {
+            "unserved": [
+              {
+                "stop": "Odra-nadvožnjak"
+              }
             ]
           }
         }
       ]
-    }
-  },
-  {
-    "broj": "139",
-    "first": "2023-03-11",
-    "last": null,
-    "review": "2027-03-01",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/linije-139-i-141-voze-obilazno-zbog-radova/8047",
-    "notice": {
-      "note": "Zbog obnove KBC-a Sestre milosrdnice autobus prema Reljkovićevoj vozi obilazno, ulicama Podolje i Nad lipom. Ne staje na stanici Vinogradska 3.",
-      "unserved": [
+    },
+    {
+      "id": "jakusevec-radovi",
+      "first": "2026-10-02",
+      "last": null,
+      "review": "2027-01-15",
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/izmjene-na-autobusnim-linijama-295-307-i-308/10174",
+      "published": "2026-10-02",
+      "checked": "2026-12-29",
+      "title": "Voze ulicama Gata i Kamenarka",
+      "text": "i ne staju na stanicama Jakuševec - centar, Jakuševec - škola i Sarajevska - Jakuševečka.",
+      "one": {
+        "title": "Vozi ulicama Gata i Kamenarka",
+        "text": "i ne staje na stanicama Jakuševec - centar, Jakuševec - škola i Sarajevska - Jakuševečka."
+      },
+      "full": {
+        "title": "Zbog radova linije 295, 307 i 308 obilaze središte Jakuševca.",
+        "text": "Linije 307 i 308 u oba smjera voze ulicama Kamenarka i Gata, a 295 samo na povratku prema Zapruđu."
+      },
+      "until": "ZET nije objavio kraj. Vrijedi do završetka radova.",
+      "closed": [
+        "Jakuševec - centar",
+        "Jakuševec - škola",
+        "Sarajevska - Jakuševečka",
+        "Sarajevska - Hrelić, prema Jakuševcu (307 i 308)",
+        "Sarajevska - Vatikanska, prema Zapruđu (307 i 308)",
+        "Kamenarka 18 i Gata 13, prema Jakuševcu (295)"
+      ],
+      "lines": [
         {
-          "stop": "Vinogradska 3"
+          "broj": "295",
+          "note": "Zbog radova se od Jakuševca prema Zapruđu vraća ulicama Gata i Kamenarka. Ne staje na stanicama Jakuševec - centar, Jakuševec - škola i Sarajevska - Jakuševečka."
+        },
+        {
+          "broj": "307",
+          "note": "Zbog radova autobus vozi obilazno kroz Jakuševec, ulicama Kamenarka i Gata. Ne staje na stanicama Jakuševec, centar, Jakuševec, škola i Sarajev.-Jakuševečka.",
+          "notice": {
+            "unserved": [
+              {
+                "stop": "Jakuševec, centar"
+              },
+              {
+                "stop": "Jakuševec, škola"
+              },
+              {
+                "stop": "Sarajev.-Jakuševečka"
+              }
+            ]
+          }
+        },
+        {
+          "broj": "308",
+          "note": "Zbog radova u oba smjera vozi ulicama Kamenarka i Gata. Ne staje na stanicama Jakuševec - centar, Jakuševec - škola i Sarajevska - Jakuševečka."
+        }
+      ],
+      "kind": "trasa"
+    },
+    {
+      "id": "3-tehnicki-muzej",
+      "first": "2026-09-07",
+      "last": null,
+      "review": "2027-03-01",
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/linija-3-ne-koristi-stajaliste-tehnicki-muzej/10137",
+      "published": "2026-09-03",
+      "checked": "2026-12-29",
+      "title": "Ne staje na stanici Tehnički muzej",
+      "text": "u smjeru Savišća.",
+      "full": {
+        "title": "Linija 3 ne staje na stanici Tehnički muzej.",
+        "text": "Vrijedi samo u smjeru Savišća. Prema Ljubljanici tramvaj staje."
+      },
+      "until": "ZET nije objavio ni kraj ni razlog.",
+      "closed": [
+        "Tehnički muzej, prema Savišću"
+      ],
+      "lines": [
+        {
+          "broj": "3"
+        }
+      ],
+      "kind": "stanice"
+    },
+    {
+      "id": "112-lucko",
+      "first": "2026-06-19",
+      "last": null,
+      "review": "2027-01-15",
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/linija-112-mijenja-trasu-zbog-radova/10049",
+      "published": "2026-06-17",
+      "checked": "2026-12-29",
+      "title": "Ne vozi do okretišta Lučko,",
+      "text": "nego samo do stanice Puškarićeva - škola.",
+      "one": {
+        "title": "Ne vozi do okretišta Lučko."
+      },
+      "full": {
+        "title": "Zbog radova linija 112 ne vozi do okretišta Lučko.",
+        "text": "Prva i zadnja stanica je Puškarićeva - škola, a polasci su po voznom redu kao iz Lučkog. Prema Savskom mostu staje i u Hrvatskoselskoj ulici."
+      },
+      "until": "ZET nije objavio kraj. Vrijedi do završetka radova u Ulici Lučko.",
+      "closed": [
+        "Lučko",
+        "Lučko - centar, prema Savskom mostu"
+      ],
+      "lines": [
+        {
+          "broj": "112",
+          "note": "Zbog radova u Ulici Lučko autobus ne vozi do okretišta Lučko. Prva i zadnja stanica je Puškarićeva - škola, a polasci su po voznom redu kao iz Lučkog. Prema Savskom mostu ne staje ni na stanici Lučko-centar, nego u Hrvatskoselskoj ulici.",
+          "notice": {
+            "unserved": [
+              {
+                "stop": "Lučko"
+              },
+              {
+                "stop": "Lučko-centar",
+                "toward": "Savski most"
+              }
+            ]
+          }
         }
       ]
-    }
-  },
-  {
-    "broj": "141",
-    "first": "2023-03-11",
-    "last": null,
-    "review": "2027-03-01",
-    "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/linije-139-i-141-voze-obilazno-zbog-radova/8047",
-    "notice": {
-      "note": "Zbog obnove KBC-a Sestre milosrdnice autobus prema Reljkovićevoj vozi obilazno, ulicama Podolje i Nad lipom. Ne staje na stanici Vinogradska 3.",
-      "unserved": [
+    },
+    {
+      "id": "139-141-vinogradska",
+      "first": "2023-03-11",
+      "last": null,
+      "review": "2027-03-01",
+      "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/linije-139-i-141-voze-obilazno-zbog-radova/8047",
+      "published": "2023-03-10",
+      "checked": "2026-12-29",
+      "title": "Prema Reljkovićevoj voze obilazno",
+      "text": "i ne staju na stanici Vinogradska 3.",
+      "one": {
+        "title": "Prema Reljkovićevoj vozi obilazno",
+        "text": "i ne staje na stanici Vinogradska 3."
+      },
+      "full": {
+        "title": "Linije 139 i 141 prema Reljkovićevoj voze obilazno.",
+        "text": "Voze ulicama Podolje i Nad lipom zbog obnove KBC-a Sestre milosrdnice. U suprotnom smjeru trasa je redovna."
+      },
+      "until": "ZET nije objavio kraj. Vrijedi do završetka radova na bolnici.",
+      "closed": [
+        "Vinogradska 3"
+      ],
+      "lines": [
         {
-          "stop": "Vinogradska 3"
+          "broj": "139",
+          "note": "Zbog obnove KBC-a Sestre milosrdnice autobus prema Reljkovićevoj vozi obilazno, ulicama Podolje i Nad lipom. Ne staje na stanici Vinogradska 3.",
+          "notice": {
+            "unserved": [
+              {
+                "stop": "Vinogradska 3"
+              }
+            ]
+          }
+        },
+        {
+          "broj": "141",
+          "note": "Zbog obnove KBC-a Sestre milosrdnice autobus prema Reljkovićevoj vozi obilazno, ulicama Podolje i Nad lipom. Ne staje na stanici Vinogradska 3.",
+          "notice": {
+            "unserved": [
+              {
+                "stop": "Vinogradska 3"
+              }
+            ]
+          }
         }
       ]
+    },
+    {
+      "id": "noc-2026-12-31",
+      "kind": "vozni red",
+      "first": "2026-12-31",
+      "last": "2026-12-31",
+      "night": true,
+      "source": "https://www.zet.hr/default.aspx?id=633",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Noćni tramvaji voze po subotnjem voznom redu.",
+      "one": {
+        "title": "Vozi po subotnjem voznom redu."
+      },
+      "lines": [
+        {
+          "broj": "31"
+        },
+        {
+          "broj": "32"
+        },
+        {
+          "broj": "33"
+        },
+        {
+          "broj": "34"
+        },
+        {
+          "broj": "35"
+        }
+      ]
+    },
+    {
+      "id": "noc-2027-01-05",
+      "kind": "vozni red",
+      "first": "2027-01-05",
+      "last": "2027-01-05",
+      "night": true,
+      "source": "https://www.zet.hr/default.aspx?id=633",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Noćni tramvaji voze po subotnjem voznom redu.",
+      "one": {
+        "title": "Vozi po subotnjem voznom redu."
+      },
+      "lines": [
+        {
+          "broj": "31"
+        },
+        {
+          "broj": "32"
+        },
+        {
+          "broj": "33"
+        },
+        {
+          "broj": "34"
+        },
+        {
+          "broj": "35"
+        }
+      ]
+    },
+    {
+      "id": "blagdan-2027-01-01",
+      "first": "2027-01-01",
+      "last": "2027-01-01",
+      "source": "https://www.zet.hr/default.aspx?id=633",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Nova godina: tramvaji i autobusi voze po nedjeljnom voznom redu.",
+      "one": {
+        "title": "Nova godina: nedjeljni vozni red."
+      },
+      "lines": [],
+      "mark": "Nova godina",
+      "all": true
+    },
+    {
+      "id": "blagdan-2027-01-06",
+      "first": "2027-01-06",
+      "last": "2027-01-06",
+      "source": "https://www.zet.hr/default.aspx?id=633",
+      "published": "2026-12-23",
+      "checked": "2026-12-29",
+      "title": "Sveta tri kralja: tramvaji i autobusi voze po nedjeljnom voznom redu.",
+      "one": {
+        "title": "Sveta tri kralja: nedjeljni vozni red."
+      },
+      "lines": [],
+      "all": true
+    },
+    {
+      "id": "219-vikend",
+      "listed": false,
+      "first": "2026-09-07",
+      "last": null,
+      "review": "2027-03-01",
+      "source": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/219.pdf",
+      "published": "2026-09-07",
+      "checked": "2026-12-29",
+      "title": "Vikendom i blagdanom vozi 229.",
+      "lines": [
+        {
+          "broj": "219",
+          "note": "Subotom, nedjeljom i blagdanima polaske linije 219 vozi linija 229. S Glavnog kolodvora polazi s perona 10 na Koturaškoj cesti.",
+          "notice": {
+            "standIn": "229",
+            "unserved": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "221-noc",
+      "listed": false,
+      "first": "2026-09-07",
+      "last": null,
+      "review": "2027-03-01",
+      "source": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/221.pdf",
+      "published": "2026-09-07",
+      "checked": "2026-12-29",
+      "title": "Poslije ponoći vozi 220.",
+      "lines": [
+        {
+          "broj": "221",
+          "note": "U Travno poslije ponoći vozi linija 220: s Glavnog kolodvora do Dugava, a na povratku kroz Travno."
+        }
+      ],
+      "kind": "vozni red"
     }
-  },
-  {
-    "broj": "219",
-    "first": "2026-09-07",
-    "last": null,
-    "review": "2027-03-01",
-    "source": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/219.pdf",
-    "notice": {
-      "note": "Subotom, nedjeljom i blagdanima polaske linije 219 vozi linija 229. S Glavnog kolodvora polazi s perona 10 na Koturaškoj cesti.",
-      "standIn": "229",
-      "unserved": []
-    }
-  },
-  {
-    "broj": "221",
-    "first": "2026-09-07",
-    "last": null,
-    "review": "2027-03-01",
-    "source": "https://www.zet.hr/UserDocsImages/Autobusne%20linije%20-%20rasporedi/221.pdf",
-    "notice": {
-      "note": "Poslije ponoći u Travno vozi linija 220: s Glavnog kolodvora do Dugava, a na povratku kroz Travno.",
-      "unserved": []
-    }
-  }
-]
+  ]
+}

@@ -11,14 +11,15 @@ from zoneinfo import ZoneInfo
 LIST = Path(__file__).resolve().parent.parent / "lib" / "suspensions.json"
 
 
-def due(entries, today):
-    return [f"line {entry['broj']}: check whether ZET's change since {entry['first']} still holds "
-            f"({entry['source']}), then remove it from lib/suspensions.json or move its review date"
-            for entry in entries if entry["last"] is None and entry["review"] <= today]
+def due(changes, today):
+    return [f"line {', '.join(line['broj'] for line in change['lines'])}: check whether ZET's change since "
+            f"{change['first']} still holds ({change['source']}), then end it in lib/suspensions.json or move "
+            f"its review date"
+            for change in changes if change["last"] is None and change["review"] <= today]
 
 
 if __name__ == "__main__":
-    found = "; ".join(due(json.loads(LIST.read_text()), datetime.now(ZoneInfo("Europe/Zagreb")).date().isoformat()))
+    found = "; ".join(due(json.loads(LIST.read_text())["changes"], datetime.now(ZoneInfo("Europe/Zagreb")).date().isoformat()))
     if found:
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             print(f"problems={found}", file=out)

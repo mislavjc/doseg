@@ -1,0 +1,85 @@
+{
+  "id": "9881-147",
+  "alt": "Karta: ukinuta linija 147 vozila je od terminala Vrapčanska aleja do Dolca.",
+  "fit": [
+    "Vrapčanska aleja",
+    "Dolec",
+    "Čileanska"
+  ],
+  "phone": {
+    "h": 300,
+    "pad": {
+      "t": 60,
+      "r": 16,
+      "b": 60,
+      "l": 16
+    }
+  },
+  "lines": [
+    {
+      "kind": "closed",
+      "line": "geom/9881-147",
+      "toward": "old",
+      "say": "više ne vozi",
+      "side": "left"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Vrapčanska aleja",
+      "kind": "closed",
+      "box": "plain",
+      "side": "left"
+    },
+    {
+      "name": "Dolec",
+      "kind": "closed",
+      "box": "plain",
+      "side": "below",
+      "at": {
+        "phone": [
+          14,
+          24
+        ]
+      }
+    },
+    {
+      "name": "Bolnica Vrapče",
+      "kind": "closed",
+      "quiet": "phone"
+    },
+    {
+      "name": "Dudovec",
+      "kind": "closed"
+    },
+    {
+      "name": "Bolnička-Gospodska",
+      "kind": "closed",
+      "quiet": "phone"
+    },
+    {
+      "name": "Karažnik",
+      "kind": "closed",
+      "quiet": "phone"
+    },
+    {
+      "name": "Čileanska",
+      "kind": "closed",
+      "side": "above"
+    },
+    {
+      "name": "Stare Gajnice",
+      "kind": "closed",
+      "quiet": "phone"
+    }
+  ],
+  "places": [
+    "Gajnice",
+    "Malešnica"
+  ],
+  "streets": [
+    "Samoborska cesta"
+  ],
+  "water": [],
+  "legend": []
+}

@@ -639,6 +639,9 @@ for (const scale of [1, 2]) {
         .text-label { font-size: ${12 * scale}px !important }
       `,
     })
+    // React replaces what the inline script wrote; measured in between, a row
+    // is no longer on the page.
+    await expect(page.locator("div.peer")).toHaveCount(0)
     const said = page
       .getByText("ne znamo, nemamo vozni red")
       .filter({ visible: true })

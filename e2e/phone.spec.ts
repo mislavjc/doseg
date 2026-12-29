@@ -296,13 +296,17 @@ test("/karta: going back after swapping a route never shows the old reach", asyn
 }) => {
   const { promise: held, resolve: release } = Promise.withResolvers<void>()
   const reach = page.waitForResponse("**/api/isochrone?*")
+  // Kept here: the browser may drop a response's body once the page has read it.
+  let body: Buffer
   await page.route("**/api/isochrone?*", async (route) => {
     if (!route.request().url().includes("lat=45.800")) {
-      await route.fallback()
+      const response = await route.fetch()
+      body = await response.body()
+      await route.fulfill({ response, body })
       return
     }
     await held
-    await route.fulfill({ body: await (await reach).body() })
+    await route.fulfill({ body })
   })
   await page.route("**/api/route?*", (route) => route.fulfill({ json: ROUTE }))
   await page.route("**/api/reverse?*", (route) =>

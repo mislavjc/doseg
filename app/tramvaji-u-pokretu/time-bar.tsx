@@ -130,7 +130,12 @@ export function TimeBar({
         <span className="min-w-[5ch] font-heros text-head font-bold text-ink tabular-nums">
           {moment && hhmm(moment.now.minute)}
         </span>
-        <span className="min-w-0 truncate font-mono text-label text-ink-muted">
+        <span
+          className={clsx(
+            "min-w-0 truncate font-mono text-label text-ink-muted",
+            !live && "max-md:hidden"
+          )}
+        >
           {moment && dayMonth(moment.now.date)}
         </span>
         {!live && (

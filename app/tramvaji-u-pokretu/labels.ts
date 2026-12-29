@@ -10,8 +10,14 @@ import type { View } from "./renderer"
  * the map is dragged, so panning does not make names come and go.
  */
 
-/** "west" and "east" are above the mark too, reaching out to one side. */
-type Side = Exclude<Mark["name"], "none"> | "west" | "east"
+/** "west" and "east" are above the mark too, reaching out to one side;
+ *  "southwest" and "southeast" the same below it. */
+type Side =
+  | Exclude<Mark["name"], "none">
+  | "west"
+  | "east"
+  | "southwest"
+  | "southeast"
 
 interface Label {
   text: string
@@ -23,6 +29,9 @@ interface Label {
   sides: Array<Side>
   side: Side
   widths: Record<keyof Fonts, number>
+  /** Lines that end here, on badges after the name where they fit. */
+  ends: Array<string>
+  badged: boolean
   alpha: number
 }
 
@@ -45,8 +54,9 @@ interface LineNumber extends Point {
 
 const MAIN = new Set(["Trg bana J. Jelačića", "Glavni kolodvor"])
 /** Pixels per unit from which each rank is named. */
-const NAMED_FROM = [0, 9.5, 14]
-const NUMBERS_FROM = 15
+const NAMED_FROM = [0, 7, 14]
+const NUMBERS_FROM = 12.5
+const BADGE = { width: 20, height: 16, gap: 2, before: 8 }
 const BIG_FROM = 6.5
 /** From the middle of the outer ribbon to the name, in units and pixels. */
 const GAP = { units: 0.55, px: 6 }
@@ -60,24 +70,27 @@ export function isLight(hex: string): boolean {
   )
 }
 
+const BELOW = new Set<Side>(["down", "southwest", "southeast"])
+
 /** Where a name hangs on its mark: the ribbon nearest to its side. */
 function anchor(dots: Mark["dots"], side: Side): Point {
   const upright = side !== "left" && side !== "right"
+  const last = side === "right" || BELOW.has(side)
   const sorted = dots.toSorted((a, b) => (upright ? a.y - b.y : a.x - b.x))
-  return side === "down" || side === "right"
-    ? sorted[sorted.length - 1]
-    : sorted[0]
+  return last ? sorted[sorted.length - 1] : sorted[0]
 }
 
 /** Other places to try when the drawn side is taken. */
 const ELSEWHERE: Record<Side, Array<Side>> = {
-  up: ["up", "over", "west", "east", "down"],
-  over: ["over", "west", "east", "up", "down"],
-  down: ["down", "over", "west", "east"],
-  left: ["left", "right", "over", "down"],
-  right: ["right", "left", "over", "down"],
+  up: ["up", "over", "west", "east", "down", "southwest", "southeast"],
+  over: ["over", "west", "east", "up", "down", "southwest", "southeast"],
+  down: ["down", "southwest", "southeast", "over", "west", "east"],
+  left: ["left", "right", "over", "down", "southwest"],
+  right: ["right", "left", "over", "down", "southeast"],
   west: ["west"],
   east: ["east"],
+  southwest: ["southwest"],
+  southeast: ["southeast"],
 }
 
 /** A number on each ribbon of a bundle, in every other gap between stops and
@@ -91,12 +104,15 @@ function lineNumbers(
     let skipped = true
     return marks.slice(1).flatMap((mark, i) => {
       const before = marks[i]
-      const numbers = mark.dots.flatMap(({ broj, x, y }): Array<LineNumber> => {
-        const from = before.dots.find((dot) => dot.broj === broj)
+      const numbers = mark.dots.flatMap((dot, lane): Array<LineNumber> => {
+        const { broj, x, y } = dot
+        const from = before.dots.find((other) => other.broj === broj)
         if (!from) {
           return []
         }
-        const middle = { x: (x + from.x) / 2, y: (y + from.y) / 2 }
+        const upright = Math.abs(x - from.x) < 0.1 && mark.dots.length > 1
+        const stagger = upright ? (lane % 2) - 0.5 : 0
+        const middle = { x: (x + from.x) / 2, y: (y + from.y) / 2 + stagger }
         const clear = map.crossings.every(
           (c) => Math.hypot(c.x - middle.x, c.y - middle.y) > 1.1
         )
@@ -106,6 +122,30 @@ function lineNumbers(
       return skipped ? [] : numbers
     })
   })
+}
+
+/** Main hubs are placed first, then stops where every line ends, so a stop on
+ *  the way never takes the name's place at the end of a line. */
+function weight({ stop, ends, dots }: Label): number {
+  return MAIN.has(stop) ? 2 : Number(ends.length >= dots.length)
+}
+
+/** The lines that end at each stop that is an end. */
+function linesEnding(map: TramMap): Map<string, Array<string>> {
+  const ends = map.marks.flatMap(({ stop, dots }) =>
+    dots.flatMap(({ broj, s }) =>
+      s < 0.01 || s > map.ribbons[broj].length - 0.01 ? [{ stop, broj }] : []
+    )
+  )
+  const byStop = Map.groupBy(ends, ({ stop }) => stop)
+  return new Map(
+    [...byStop].map(([stop, lines]) => [
+      stop,
+      [...new Set(lines.map(({ broj }) => broj))].toSorted(
+        (a, b) => Number(a) - Number(b)
+      ),
+    ])
+  )
 }
 
 export class Labels {
@@ -119,25 +159,17 @@ export class Labels {
 
   constructor(
     map: TramMap,
-    skeleton: Skeleton,
+    private skeleton: Skeleton,
     private context: CanvasRenderingContext2D,
     private fonts: Fonts,
     private colours: TextColours
   ) {
     this.occupied = new Occupied(map)
     const xs = map.marks.flatMap(({ dots }) => dots.map(({ x }) => x))
-    this.edges = [Math.min(...xs) - 3, Math.max(...xs) + 3]
+    this.edges = [Math.min(...xs) - 7.5, Math.max(...xs) + 3]
     this.numbers = lineNumbers(map, skeleton.colours)
     this.river = map.river[Math.floor(map.river.length / 2)]
-    const ends = new Set(
-      map.marks.flatMap(({ stop, dots }) =>
-        dots.some(
-          ({ broj, s }) => s < 0.01 || s > map.ribbons[broj].length - 0.01
-        )
-          ? [stop]
-          : []
-      )
-    )
+    const ends = linesEnding(map)
     this.labels = map.marks
       .flatMap(({ stop, name, hub, dots }): Array<Label> => {
         if (name === "none") {
@@ -158,14 +190,13 @@ export class Labels {
             sides: rank === 2 ? [name] : ELSEWHERE[name],
             side: name,
             widths: { name: measure(fonts.name), small: measure(fonts.small) },
+            ends: ends.get(stop) ?? [],
+            badged: false,
             alpha: 0,
           },
         ]
       })
-      .toSorted(
-        (a, b) =>
-          a.rank - b.rank || Number(MAIN.has(b.stop)) - Number(MAIN.has(a.stop))
-      )
+      .toSorted((a, b) => a.rank - b.rank || weight(b) - weight(a))
   }
 
   /** Hub names are big once there is room for them. */
@@ -173,10 +204,17 @@ export class Labels {
     return rank < 2 && k > BIG_FROM ? "name" : "small"
   }
 
+  private width(label: Label, k: number): number {
+    const badges = label.badged
+      ? BADGE.before + label.ends.length * (BADGE.width + BADGE.gap) - BADGE.gap
+      : 0
+    return label.widths[this.font(label, k)] + badges
+  }
+
   /** Left end of the text's middle line, before panning. */
   private origin(label: Label, k: number): Point & { angle: number } {
-    const { dots, side, widths } = label
-    const width = widths[this.font(label, k)]
+    const { dots, side } = label
+    const width = this.width(label, k)
     const at = anchor(dots, side)
     const gap = GAP.units * k + GAP.px
     const [x, y] = [at.x * k, at.y * k]
@@ -193,6 +231,10 @@ export class Labels {
         return { x: x - 6, y: y - gap - 3, angle: 0 }
       case "down":
         return { x: centred, y: y + gap + 4, angle: 0 }
+      case "southwest":
+        return { x: x + 6 - width, y: y + gap + 4, angle: 0 }
+      case "southeast":
+        return { x: x - 6, y: y + gap + 4, angle: 0 }
       case "left":
         return { x: x - gap - width, y, angle: 0 }
       case "right":
@@ -202,7 +244,7 @@ export class Labels {
 
   private quad(label: Label, k: number): Quad {
     const { x, y, angle } = this.origin(label, k)
-    const width = label.widths[this.font(label, k)]
+    const width = this.width(label, k)
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
     const h = TEXT_HEIGHT / 2
     return [
@@ -240,10 +282,14 @@ export class Labels {
           return false
         }
         const before = label.side
-        const found = label.sides.some((side) => {
-          label.side = side
-          return this.fits(label, k, placed)
-        })
+        const place = (badged: boolean) =>
+          label.sides.some((side) => {
+            label.side = side
+            label.badged = badged
+            return this.fits(label, k, placed)
+          })
+        const found =
+          (label.ends.length > 0 && k > BIG_FROM && place(true)) || place(false)
         if (!found) {
           label.side = before
         } else if (label.side !== before) {
@@ -298,9 +344,28 @@ export class Labels {
           ? colours.muted
           : colours.ink
       c.fillText(label.text, 0, 0)
+      if (label.badged) {
+        this.drawBadges(label, label.widths[this.font(label, k)])
+      }
       c.restore()
     }
     return fading
+  }
+
+  private drawBadges({ ends }: Label, after: number) {
+    const { context: c, colours, fonts, skeleton } = this
+    c.font = fonts.small
+    c.textAlign = "center"
+    ends.forEach((broj, i) => {
+      const x = after + BADGE.before + i * (BADGE.width + BADGE.gap)
+      c.fillStyle = skeleton.colours[broj]
+      c.fillRect(x, -BADGE.height / 2, BADGE.width, BADGE.height)
+      c.fillStyle = isLight(skeleton.colours[broj])
+        ? colours.ink
+        : colours.paper
+      c.fillText(broj, x + BADGE.width / 2, 0.5)
+    })
+    c.textAlign = "left"
   }
 
   private drawNumbers(
@@ -316,7 +381,7 @@ export class Labels {
     if (k < NUMBERS_FROM) {
       return
     }
-    c.globalAlpha = Math.min(1, (k - NUMBERS_FROM) / 3)
+    c.globalAlpha = Math.min(1, k - NUMBERS_FROM)
     for (const n of this.numbers) {
       const onScreen =
         Math.abs(n.x - x) * k < width / 2 + 20 &&

@@ -145,13 +145,21 @@ class VehicleTests(unittest.TestCase):
         over = {**entry, "last": "2027-01-13"}
         self.assertEqual(list(watch.suspended_but_running(self.table, seen, [over], TODAY)), [])
 
-    def test_vehicles_past_the_closed_stops_of_a_shortened_line_are_reported(self):
+    def test_vehicles_across_the_closed_part_of_a_split_line_are_reported(self):
         entry = {"broj": "1", "first": "2027-01-01", "last": None, "source": "https://x",
-                 "partial": {"unserved": ["Stop 4", "Stop 5", "Stop 6", "Stop 7"], "timetables": []}}
+                 "partial": {"unserved": [{"stop": "Stop 3"}, {"stop": "Stop 4", "toward": "Stop 7"},
+                                          {"stop": "Stop 6"}], "timetables": [{"stops": ["Stop 6"]}]}}
         short = self.seen(self.run_of({"1"}, stop_at=4))
         self.assertEqual(list(watch.suspended_but_running(self.table, short, [entry], TODAY)), [])
         whole = self.seen(self.run_of({"1"}))
         self.assertEqual(len(list(watch.suspended_but_running(self.table, whole, [entry], TODAY))), 1)
+        detour = {**entry, "notice": {"unserved": [{"stop": "Stop 3"}]}}
+        self.assertEqual(list(watch.suspended_but_running(self.table, whole, [detour], TODAY)), [])
+
+    def test_the_real_list_can_be_read(self):
+        entries = watch.json.loads(watch.LIST.read_text())
+        self.assertEqual(list(watch.suspended_but_running(self.table, self.seen(), entries, date(2026, 12, 29))), [])
+        self.assertTrue(all(isinstance(watch.replaced(entry) and watch.rerouted(entry), bool) for entry in entries))
 
     def test_a_detour_and_a_shortened_route_are_reported(self):
         detour = watch.underway(self.table, self.seen(self.run_of({"1"}, east=0.01)))

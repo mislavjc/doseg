@@ -239,34 +239,51 @@ def baseline(table, history, busy, line, now):
     return best
 
 
+def in_force(entry, day):
+    return entry["first"] <= day.isoformat() and (entry["last"] is None or day.isoformat() <= entry["last"])
+
+
+def replaced(entry):
+    """Whether the feed's departures of the line do not apply: it is suspended, split
+    or shortened, or another line runs them on some days."""
+    return "notice" not in entry or "standIn" in entry["notice"]
+
+
+def rerouted(entry):
+    """Whether we already tell riders that the line leaves the route we draw."""
+    return "notice" not in entry or bool(entry["notice"]["unserved"])
+
+
 def suspended_but_running(table, seen, entries, today):
-    """Lines we show as not running, or as cut short, whose vehicles say otherwise."""
+    """Lines we show as not running, or as split, whose vehicles say otherwise.
+    Detours in a `notice` are not judged: ZET marks closed stops as passed."""
     for entry in entries:
-        if not (entry["first"] <= today.isoformat() and (entry["last"] is None or today.isoformat() <= entry["last"])):
+        if "notice" in entry or not in_force(entry, today):
             continue
         since = max(seen.end - SHORT * HOUR,
                     datetime.fromisoformat(entry["first"]).replace(tzinfo=ZAGREB).timestamp())
-        partial = entry.get("partial", {"unserved": [], "timetables": []})
-        closed = set(partial["unserved"]) - {stop for other in partial["timetables"] for stop in other.get("stops", [])}
-        trips, stops = set(), Counter()
+        partial = entry.get("partial")
+        served = {stop for other in partial["timetables"] for stop in other.get("stops", [])} if partial else set()
+        trips = []
         for trip, data in seen.trips.items():
             if data["line"] != entry["broj"] or trip not in table.trips:
                 continue
             route = [table.stops[stop][0] for stop, _ in table.trips[trip].stops]
             passed = {sequence - 1 for at, sequence, delay in data["passed"]
                       if at >= since and moving(sequence, delay) and 1 < sequence <= len(route)}
-            shut = [index for index, name in enumerate(route) if name in closed]
-            # A bus turning round can be placed at the first closed stop, so one is not enough.
-            through = shut and passed and min(passed) < shut[0] and max(passed) > shut[-1]
-            inside = passed & set(shut) if closed else passed
-            if through or len(inside) > 1:
-                trips.add(trip)
-                stops.update(route[index] for index in inside or passed)
+            if partial:
+                shut = [index for index, name in enumerate(route) if name not in served
+                        and any(gone["stop"] == name and gone.get("toward", route[-1]) == route[-1]
+                                for gone in partial["unserved"])]
+                running = shut and passed and min(passed) < shut[0] and max(passed) > shut[-1]
+            else:
+                running = len(passed) > 1
+            if running:
+                trips.append(f"{route[min(passed)]} to {route[max(passed)]}")
         if len(trips) >= 2:
-            where = ", ".join(name for name, _ in stops.most_common(3))
-            shown = "as cut short there" if closed else "as not running"
-            yield Finding(entry["broj"], "running", f"{len(trips)} trips passed {where} in the last {SHORT} h, but we "
-                          f"show the line {shown} (lib/suspensions.json, {entry['source']}).")
+            shown = "cut in between" if partial else "not running"
+            yield Finding(entry["broj"], "running", f"{len(trips)} trips in the last {SHORT} h, for example from "
+                          f"{trips[-1]}, but we show the line as {shown} ({entry['source']}).")
 
 
 def metres(a, b):
@@ -423,8 +440,7 @@ def compare(table, now, entries):
         sys.exit("::error::Most live trips are not in this timetable; nothing was compared")
 
     def away(line, day):
-        return any(entry["broj"] == line and entry["first"] <= day.isoformat()
-                   and (entry["last"] is None or day.isoformat() <= entry["last"]) for entry in entries)
+        return any(entry["broj"] == line and replaced(entry) and in_force(entry, day) for entry in entries)
 
     found, unsure = [], []
     suspects = dark_lines(table, seen, away)
@@ -454,7 +470,8 @@ def compare(table, now, entries):
                                          f"with a departure on three days of four."))
     today = local(now).date()
     found += suspended_but_running(table, seen, entries, today)
-    positions = {line: trips for line, trips in underway(table, seen).items() if not away(line, today)}
+    told = {entry["broj"] for entry in entries if rerouted(entry) and in_force(entry, today)}
+    positions = {line: trips for line, trips in underway(table, seen).items() if line not in told}
     found += astray(table, positions)
     found += unvisited(table, seen, positions)
     return seen, found, unsure

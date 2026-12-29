@@ -6,7 +6,7 @@
 //! Retention policy:
 //! - `snapshots` (route-level, every 60s): kept 1 year, then compacted to `hourly_agg`
 //! - `stop_delays` (per-stop, every 5 min): kept 6 months, then deleted
-//! - `vehicle_positions` (every 5 min): kept 14 days, then deleted
+//! - `vehicle_positions` (every 5 min): kept 7 days, then deleted
 //! - `hourly_agg`: kept forever
 //! - `alerts`: kept forever
 
@@ -518,7 +518,7 @@ impl RtDb {
             Err(e) => eprintln!("RT DB: vehicle data cleanup failed: {e}"),
         }
 
-        match self.cleanup_old_positions(now_ts - 14 * 86400) {
+        match self.cleanup_old_positions(now_ts - 7 * 86400) {
             Ok(0) => {}
             Ok(n) => eprintln!("RT DB: cleaned {n} old vehicle position rows"),
             Err(e) => eprintln!("RT DB: vehicle position cleanup failed: {e}"),

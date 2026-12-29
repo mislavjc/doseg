@@ -66,6 +66,11 @@ The Central icon package's preinstall license check wants
   A `notice` entry is for detours, closed stops and trips run by another line:
   the times stay. `scripts/compare-zet-timetables.ts` finds where our pages
   differ from ZET's printed timetables.
+- **Live vehicles against the timetable**: the health watchdog runs
+  `scripts/watch_vehicles.py`, which keeps one issue, "Live vehicles do not match
+  the timetable", with an entry per line. A dark line is not proof that it does
+  not run (buses drop out of ZET's data for hours or days): check ZET before
+  editing `lib/suspensions.json`. It never changes pages.
 - **`.dockerignore` allowlists `data/`** — if a page needs a new data file
   at build time, add it there or the server build fails while local builds
   pass.

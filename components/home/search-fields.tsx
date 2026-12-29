@@ -88,8 +88,8 @@ function splitName(name: string) {
   return { title: title.trim(), sub: sub || null }
 }
 
-function MyLocationIcon() {
-  return <IconLocation size={17} className="text-zg-blue" />
+function MyLocationIcon({ mode }: { mode?: "raw" }) {
+  return <IconLocation size={17} mode={mode} className="text-zg-blue" />
 }
 
 function ResultRow({
@@ -340,8 +340,9 @@ const EARLY_LIST = (
     kinds={Object.fromEntries(GEOCODE_KIND_META)}
     sample={
       <SuggestionPanel>
+        {/* raw: a mask inside the hidden sample would not draw in the copy. */}
         <DropdownRow
-          icon={<MyLocationIcon />}
+          icon={<MyLocationIcon mode="raw" />}
           title="Moja lokacija"
           tone="blue"
           divider

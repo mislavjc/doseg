@@ -8,6 +8,7 @@ import {
   lineTitle,
   numberWord,
   numberWordF,
+  nightAnswer,
   peakRange,
   plural,
   routeName,
@@ -242,6 +243,44 @@ describe("serviceHistogram()", () => {
     const hist = serviceHistogram(data)
     expect(hist).toHaveLength(24)
     expect(hist.every((v) => v === 0)).toBe(true)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// nightAnswer() - both directions, whichever way the feed writes the night
+// ---------------------------------------------------------------------------
+
+const nightOf = (
+  there: Array<{ hour: number; minutes: Array<number> }>,
+  back: Array<{ hour: number; minutes: Array<number> }>,
+  isNight = false
+) =>
+  nightAnswer({
+    isNight,
+    terminals: ["A", "B"],
+    directions: [{ stops: [{ name: "A" }] }, { stops: [{ name: "B" }] }],
+    timetable: { radniDan: [there, back], subota: [], nedjelja: [] },
+    // @ts-expect-error partial type for testing
+  } satisfies Partial<LinePageData>)
+
+describe("nightAnswer()", () => {
+  const day = [{ hour: 4, minutes: [1] }]
+  it("sees the later end when only it runs past midnight", () => {
+    const late = [...day, { hour: 24, minutes: [3] }]
+    expect(nightOf([...day, { hour: 23, minutes: [20] }], late)).toBe(
+      "Ne cijelu noć. Radnim danom zadnji polazak je s terminala A u 23:20, a s terminala B u 0:03. Prvi je s terminala A u 4:01, a s terminala B u 4:01."
+    )
+  })
+
+  it("does not call a 0:30 run the first of the day", () => {
+    expect(nightOf([{ hour: 0, minutes: [30] }, ...day], day)).toMatch(
+      /s terminala A u 0:30, .*Prvi je s terminala A u 4:01/u
+    )
+  })
+
+  it("answers no and yes", () => {
+    expect(nightOf(day, day)).toMatch(/^Ne\./u)
+    expect(nightOf(day, day, true)).toMatch(/^Da\./u)
   })
 })
 

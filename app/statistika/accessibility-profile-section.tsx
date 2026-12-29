@@ -291,11 +291,6 @@ function InterpretationText({ insights }: { insights: ProfileInsights }) {
         ({fmtHR(insights.smallestDrop.serviceDropPct, 1)}%) ima najstabilniju
         uslugu kroz dan.
       </p>
-      <p>
-        Rubni kvartovi s rijetkim autobusima pokazuju oštre padove u kasnim
-        satima, dok centar s gustom tramvajskom mrežom zadržava relativno
-        stabilnu razinu dostupnosti.
-      </p>
     </div>
   )
 }

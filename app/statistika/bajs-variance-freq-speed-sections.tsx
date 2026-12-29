@@ -9,7 +9,12 @@ import type {
   computeLineSpeedInsights,
 } from "./stat-data"
 import { fmtHR } from "@/lib/format"
-import { TRAM_SPEED_KMH, BUS_SPEED_KMH, TRAIN_SPEED_KMH } from "./stat-data"
+import {
+  BUS_SPEED_KMH,
+  TRAIN_SPEED_KMH,
+  TRAM_SPEED_KMH,
+  peakHeadways,
+} from "./stat-data"
 import { ZagrebBajsBlockMap } from "@/components/zagreb-block-map"
 import { RankingList } from "./stat-shared"
 import { StatModuleTitle } from "./stat-typography"
@@ -165,10 +170,7 @@ function BajsEquityText({ data }: { data: ScoreData }) {
       <strong className="font-medium text-ink">
         +{Math.round(bottomBoost)}%
       </strong>
-      . BAJS stanice su koncentrirane u centru - proširenje mreže prema rubnim
-      kvartovima moglo bi smanjiti nejednakost. Kvartovi bez vlastitih stanica
-      mogu ipak imati mali dobitak jer stanovnici na rubu mogu doseći stanice u
-      susjednom kvartu.
+      .
     </>
   )
 }
@@ -245,13 +247,10 @@ function BajsCoverageCard({ bajs }: { bajs: BajsInsights }) {
       <div className="space-y-4 text-body text-ink-2">
         <p>
           Bike-sharing kao &ldquo;posljednja milja&rdquo; funkcionira samo ako
-          postoji BAJS stanica blizu tramvajske ili autobusne stanice. Od{" "}
-          <strong className="font-medium text-ink">{bajs.totalStops}</strong>{" "}
-          stanica javnog prijevoza u Zagrebu, samo{" "}
-          <strong className="font-medium text-ink">
-            {bajs.coveredStops} ({bajs.coveragePct}%)
-          </strong>{" "}
-          ima BAJS stanicu unutar 350 metara hoda.
+          postoji BAJS stanica blizu tramvajske ili autobusne stanice. Unutar
+          350 metara od BAJS stanice je{" "}
+          <strong className="font-medium text-ink">{bajs.coveragePct}%</strong>{" "}
+          stanica javnog prijevoza.
         </p>
         <p>
           {bajs.zeroBajsDistricts.length > 0 ? (
@@ -484,14 +483,10 @@ function VarianceInterpretation({
         <div className="space-y-4 text-body text-ink-2">
           <p>
             Najnejednakiji kvart je{" "}
-            <strong className="font-medium text-ink">{mostUnequal.name}</strong>{" "}
-            - neki stanovnici imaju odličnu povezanost javnim prijevozom, dok
-            susjedi 500 metara uzbrdo nemaju gotovo ništa.
-          </p>
-          <p>
-            Ovakav nesrazmjer obično znači da jedan dio kvarta ima odličan
-            pristup tramvajskoj ili željezničkoj pruzi, dok drugi dio ovisi o
-            rijetkim autobusnim linijama ili je izoliran.
+            <strong className="font-medium text-ink">{mostUnequal.name}</strong>
+            : iz najbolje točke dosegne se{" "}
+            {Math.round(mostUnequal.maxReachableCells)} ćelija, a iz najslabije{" "}
+            {Math.round(mostUnequal.minReachableCells)}.
           </p>
         </div>
       </div>
@@ -504,9 +499,7 @@ function VarianceInterpretation({
           Nasuprot tome, <strong>{mostEqual.name}</strong> ima najmanju
           varijaciju (σ {Math.round(mostEqual.stddevReachableCells)}). Rezultati
           se kreću u uskom rasponu od {Math.round(mostEqual.minReachableCells)}{" "}
-          do {Math.round(mostEqual.maxReachableCells)}. Ovo ukazuje na
-          ravnomjernu raspodjelu infrastrukture kroz cijeli kvart, gdje god se
-          nalazili.
+          do {Math.round(mostEqual.maxReachableCells)}.
         </p>
       </div>
     </div>
@@ -654,9 +647,7 @@ function FrequencyInterpretation({ freq }: { freq: FreqInsights }) {
           <strong className="font-medium text-ink">
             ~{Math.round(freq.freqRanked[0]?.medianHeadwayMin ?? 0)} min
           </strong>
-          , a najrjeđi ~{Math.round(freq.maxHeadway)} min. Rubni kvartovi ovise
-          o rijetkim autobusnim linijama - to čekanje značajno umanjuje
-          praktičnu dostupnost.
+          , a najrjeđi ~{Math.round(freq.maxHeadway)} min.
         </p>
       </div>
       <div className="mt-4 border-l-2 border-hairline-strong py-2 pl-6">
@@ -759,7 +750,7 @@ function LineSpeedCards({ lineSpeed }: { lineSpeed: LineSpeedInsights }) {
             label="HŽ vlak"
             speed={TRAIN_SPEED_KMH}
             color="teal"
-            note={`${lineSpeed.trainLineCount} ${plural(lineSpeed.trainLineCount, "linija", "linije", "linija")} - ali doprinos dosegu ${lineSpeed.trainBoost}% zbog rijetkog intervala`}
+            note={`${lineSpeed.trainLineCount} ${plural(lineSpeed.trainLineCount, "linija", "linije", "linija")} - ali doprinos dosegu ${lineSpeed.trainBoost}%`}
             pct={100}
           />
         )}
@@ -946,6 +937,8 @@ function LineSpeedInterpretation() {
 }
 
 function LineSpeedInterpretationText() {
+  const tram = peakHeadways("tram")
+  const bus = peakHeadways("bus")
   return (
     <div className="space-y-4 text-body text-ink-2">
       <p>
@@ -956,27 +949,15 @@ function LineSpeedInterpretationText() {
           )}
           % brži
         </strong>{" "}
-        od tramvaja (uključuje predgradske linije), ali tramvaj dominira u
-        dosegu zahvaljujući{" "}
-        <strong className="font-medium text-ink">frekvenciji</strong>.
-        Tramvajska linija dolazi svakih 7-10 minuta, a na koridorima s više
-        linija u istom smjeru i češće. Autobus često vozi svakih 15-30 minuta.
+        od tramvaja, računajući i prigradske linije.
       </p>
-      <p>
-        U 30-minutnom budžetu, putnik autobusom prosječno čeka{" "}
-        <strong className="font-medium text-ink">7-15 minuta</strong> na polazak
-        - to je polovica budžeta izgubljena prije nego što se uopće počne
-        kretati. Tramvajski putnik na frekventnoj stanici koristi 27-28 od 30
-        minuta na stvarno putovanje.
-      </p>
-      <p>
-        HŽ vlak je nominalno najbrži ({TRAIN_SPEED_KMH} km/h), ali s intervalom
-        od 30-60 minuta{" "}
-        <strong className="font-medium text-ink">
-          cijeli budžet odlazi na čekanje
-        </strong>
-        . Brzina bez frekvencije ne donosi ništa.
-      </p>
+      {tram && bus && (
+        <p>
+          Tramvaj dolazi češće: u špici polovica dnevnih tramvajskih linija vozi
+          svakih {tram[0]} do {tram[1]} minuta, a polovica autobusnih svakih{" "}
+          {bus[0]} do {bus[1]} minuta.
+        </p>
+      )}
     </div>
   )
 }

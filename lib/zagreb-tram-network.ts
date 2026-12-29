@@ -97,6 +97,7 @@ const stationList: Array<TramStation> = [
   { id: "drziceva-petlja", name: "Držićeva-petlja", x: 800, y: 560 },
   { id: "most-mladosti", name: "Most mladosti", x: 800, y: 640 },
   { id: "zaprudje", name: "Zapruđe", x: 720, y: 720 },
+  { id: "hrelic", name: "Hrelić", x: 800, y: 720 },
 
   // ── SOUTH LOOP — bottom (y=720, horizontal) ───────────────────────────
   { id: "sredisce", name: "Središće", x: 640, y: 720 },
@@ -251,7 +252,7 @@ export const TRAM_LINES: Array<TramLine> = [
   },
   {
     number: "8",
-    label: "Mihaljevac – Zapruđe",
+    label: "Mihaljevac – Hrelić",
     color: LINE_COLORS.pink,
     stationIds: ids(
       "mihaljevac",
@@ -263,7 +264,8 @@ export const TRAM_LINES: Array<TramLine> = [
       "drziceva",
       "drziceva-petlja",
       "most-mladosti",
-      "zaprudje"
+      "zaprudje",
+      "hrelic"
     ),
   },
   {

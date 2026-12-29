@@ -183,12 +183,28 @@ function Choropleth({
   )
 }
 
+function summary(districts: Array<string>, matrix: Array<Array<number>>) {
+  const trips = matrix.flatMap((row, i) =>
+    row.flatMap((min, j) =>
+      i === j ? [] : [{ from: districts[i], to: districts[j], min }]
+    )
+  )
+  return {
+    average: Math.round(
+      trips.reduce((sum, t) => sum + t.min, 0) / trips.length
+    ),
+    longest: trips.reduce((a, b) => (b.min > a.min ? b : a)),
+  }
+}
+
 export function Matrica({
   districts,
   matrix,
+  date,
 }: {
   districts: Array<string>
   matrix: Array<Array<number>>
+  date: string
 }) {
   const [origin, setOrigin] = useState(
     districts.includes("Donji grad") ? "Donji grad" : districts[0]
@@ -222,6 +238,11 @@ export function Matrica({
     }
   }, [origin, districts, matrix])
 
+  const { average, longest } = useMemo(
+    () => summary(districts, matrix),
+    [districts, matrix]
+  )
+
   const paint: Paint = {
     fill: (min) => scoreColor(timeScore(min, maxMin)),
     text: (min) => scoreTextColor(timeScore(min, maxMin)),
@@ -251,9 +272,10 @@ export function Matrica({
           />
         </div>
         <BodyMuted>
-          Iz centra je gotovo cijeli grad unutar sata. S ruba je drukčije:
-          prosječna vožnja među kvartovima traje 56 minuta, a do Podsljemena i
-          preko dva sata.
+          Najbrži put radnim danom, s polaskom između 8 i 9 h, od najbolje
+          povezane točke jednog kvarta do iste takve u drugom. U prosjeku traje{" "}
+          {average} minuta, a najdulji, {longest.from} - {longest.to},{" "}
+          {longest.min} minuta. Prema voznom redu za {date}
         </BodyMuted>
       </div>
     </Section>

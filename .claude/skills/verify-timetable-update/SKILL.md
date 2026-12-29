@@ -64,7 +64,7 @@ to run out. Anything else is a bug.
 Three timetables, two update runs, one code merge, any number of deploys and
 cancellations. Not modelled: the train feed as a separate file (the tests cover
 it), future-dated feeds, weekends, two changes to the workflows themselves, GitHub
-not starting a scheduled run, the few seconds between OTP and the app in one deploy, the server losing power, and whether the timetable
+not starting a scheduled run, the minute or so between OTP and the app in one deploy, the server losing power, and whether the timetable
 is right. One model step is one step under the lock, one GitHub request, or one
 `mv` with its marker. `lastLook` reads main and the stop issue together; in the
 code they are two requests, a moment before the push.

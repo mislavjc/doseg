@@ -84,6 +84,10 @@ export interface Effect {
   notice?: {
     /** Line that runs the departures on days on which this one has none. */
     standIn?: string
+    /** ZET gives only an interval, so the feed's times do not hold on these
+     *  days. Shown instead of departures: "u novogodišnjoj noći svakih 20
+     *  minuta". */
+    interval?: string
     unserved: Array<UnservedStop>
   }
 }

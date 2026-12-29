@@ -20,7 +20,11 @@ the list was last checked.
 - `lines` lists the lines. A line that does not run gets `"suspended": true`.
   One that skips stops gets `notice`, one that runs a shorter route gets
   `partial`. Our times and directions follow these three; a line with none of
-  them only gets the note. Use the stop names from `data/linije/<broj>.json`.
+  them only gets the note. When ZET gives only how often it runs, put that in
+  `notice.interval` ("u novogodišnjoj noći svakih 20 minuta"): the page shows it
+  instead of departures on those days. Use the stop names from `data/linije/<broj>.json`.
+- For a detour set `"kind": "trasa"`. Without it, or stops in `notice`, the check
+  of live vehicles (`scripts/watch_vehicles.py`) reports the line as off route.
 - A map is optional. See below.
 
 **Draw its map.** Copy a file in `scripts/change-maps/notices/`, name it after

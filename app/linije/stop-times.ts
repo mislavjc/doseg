@@ -1,8 +1,9 @@
 import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { ServiceDates } from "@/lib/generated/ServiceDates"
 import type { StopTimes } from "@/lib/generated/StopTimes"
-import { passesBy } from "@/lib/suspensions"
-import type { ShortTimetable, Suspension } from "@/lib/suspensions"
+import { passesBy } from "@/lib/suspension-rules"
+import type { ShortTimetable } from "@/lib/suspensions"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import { addDays, ordinaryKey, tableKeyOn, tableRows } from "./service-day"
 import type { LineSchedule, OrdinaryKey, TimetableRow } from "./service-day"

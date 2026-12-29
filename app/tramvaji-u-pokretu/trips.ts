@@ -1,6 +1,6 @@
 import { keyed } from "@/app/linije/stop-times"
 import type { LineCalls } from "@/app/linije/stop-times"
-import { suspensionOn } from "@/lib/suspensions"
+import { suspensionOn } from "@/lib/suspension-rules"
 
 import type { TramMap } from "./geometry"
 import type { TramLight } from "./view"

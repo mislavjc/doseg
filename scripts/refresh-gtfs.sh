@@ -29,8 +29,10 @@ health() {
   docker compose exec -T isochrone curl -sf --max-time 10 http://localhost:3001/health
 }
 
+# Removed first: after a replacement cut off half way, Compose sees two OTP containers and fails.
 rebuild() {
-  docker compose up -d --force-recreate --wait --wait-timeout 600 otp isochrone
+  docker compose rm -sf otp isochrone &&
+    docker compose up -d --force-recreate --wait --wait-timeout 600 otp isochrone
 }
 
 roll_service_day() {

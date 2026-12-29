@@ -130,8 +130,10 @@ SERVER = """
     case "$*" in
       *"exec -T isochrone"*) cat "$ROOT/health"; exit;;
       *"--no-deps --force-recreate"*) echo day >> "$ROOT/log"; sed -i "s/[0-9-]\\{10\\}/$(TZ=Europe/Zagreb date +%F)/" "$ROOT/health"; exit;;
+      *"rm -sf otp isochrone"*) rm -f "$ROOT/two-containers"; exit;;
       *"force-recreate --wait"*) echo rebuild >> "$ROOT/log"
-        if [ -f "$ROOT/hang" ]; then rm "$ROOT/hang"; touch "$ROOT/hanging"; exec sleep 60; fi
+        if [ -f "$ROOT/two-containers" ]; then exit 1; fi
+        if [ -f "$ROOT/hang" ]; then rm "$ROOT/hang"; touch "$ROOT/hanging" "$ROOT/two-containers"; exec sleep 60; fi
         cat data/gtfs/zet.zip data/gtfs/hzpp-zagreb.zip | sha256sum > "$ROOT/serving"
         ! grep -qs "$(cut -d' ' -f1 "$ROOT/serving")" "$ROOT/broken"; exit;;
     esac"""

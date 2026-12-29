@@ -1,0 +1,87 @@
+{
+  "id": "8353-147",
+  "alt": "Karta: nova linija 147 od terminala Vrapčanska aleja do Dolca.",
+  "fit": [
+    "Vrapčanska aleja",
+    "Dolec",
+    "Čileanska"
+  ],
+  "phone": {
+    "h": 300,
+    "pad": {
+      "t": 60,
+      "r": 16,
+      "b": 60,
+      "l": 16
+    }
+  },
+  "lines": [
+    {
+      "kind": "new",
+      "line": "geom/9881-147",
+      "toward": "old",
+      "say": "nova linija"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Vrapčanska aleja",
+      "kind": "end",
+      "box": "end",
+      "side": "left"
+    },
+    {
+      "name": "Dolec",
+      "kind": "end",
+      "box": "end",
+      "badge": "147",
+      "side": "below",
+      "at": {
+        "phone": [
+          16,
+          36
+        ],
+        "desktop": [
+          16,
+          36
+        ]
+      }
+    },
+    {
+      "name": "Bolnica Vrapče",
+      "kind": "runs"
+    },
+    {
+      "name": "Dudovec",
+      "kind": "runs"
+    },
+    {
+      "name": "Bolnička-Gospodska",
+      "kind": "runs",
+      "quiet": "phone"
+    },
+    {
+      "name": "Karažnik",
+      "kind": "runs"
+    },
+    {
+      "name": "Čileanska",
+      "kind": "runs",
+      "side": "above"
+    },
+    {
+      "name": "Stare Gajnice",
+      "kind": "runs",
+      "quiet": "phone"
+    }
+  ],
+  "places": [
+    "Gajnice",
+    "Malešnica"
+  ],
+  "streets": [
+    "Samoborska cesta"
+  ],
+  "water": [],
+  "legend": []
+}

@@ -1,0 +1,104 @@
+{
+  "id": "8266-284",
+  "alt": "Karta: linija 284 iz Sesveta u pojedinim polascima vozi i dalje od Ivanje Reke do Dumovca.",
+  "fit": [
+    "Dumovec okretište",
+    "Ivanja Reka-okret.",
+    "Sesvete-izlaz",
+    "Ljudevita Posavskog"
+  ],
+  "phone": {
+    "h": 440,
+    "pad": {
+      "t": 50,
+      "r": 30,
+      "b": 50,
+      "l": 30
+    }
+  },
+  "lines": [
+    {
+      "kind": "same",
+      "line": "284",
+      "toward": "Sesvete"
+    },
+    {
+      "kind": "new",
+      "line": "276",
+      "toward": "Dumovec",
+      "from": "Ivanja Reka-okret.",
+      "say": "novi dio",
+      "side": "right"
+    },
+    {
+      "kind": "new",
+      "line": "277",
+      "toward": "Sesvete",
+      "to": "Jelkovečka"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Dumovec okretište",
+      "text": "Dumovec",
+      "kind": "end",
+      "box": "end",
+      "badge": "284",
+      "note": "neki polasci"
+    },
+    {
+      "name": "Dumovec",
+      "kind": "new",
+      "quiet": true
+    },
+    {
+      "name": "Ranci",
+      "kind": "new"
+    },
+    {
+      "name": "Ferde Kocha",
+      "kind": "new",
+      "side": "above"
+    },
+    {
+      "name": "Ivice Lovinčića",
+      "kind": "new",
+      "quiet": "phone"
+    },
+    {
+      "name": "Sel.-Puđak Kate okr.",
+      "text": "Puđak Kate",
+      "kind": "new",
+      "side": "right"
+    },
+    {
+      "name": "Ivanja Reka-okret.",
+      "text": "Ivanja Reka",
+      "kind": "same"
+    },
+    {
+      "name": "Sesvete-izlaz",
+      "text": "Sesvete",
+      "kind": "same",
+      "box": "plain"
+    },
+    {
+      "name": "Pirinova",
+      "kind": "same"
+    },
+    {
+      "name": "Ljudevita Posavskog",
+      "kind": "same"
+    }
+  ],
+  "places": [
+    "Jelkovec",
+    "Hrušćica"
+  ],
+  "streets": [],
+  "water": [
+    "Sava"
+  ],
+  "legend": [],
+  "note": "Novi dio nacrtan je po trasama linija 276 i 277, koje voze istim stanicama."
+}

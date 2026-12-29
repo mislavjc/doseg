@@ -35,6 +35,8 @@ import {
   vozniRedNote,
   routeName,
 } from "../copy"
+import { LineChangeMap, LineChanges, LineNotice } from "../line-changes"
+import { lineChangesOf } from "../line-changes-data"
 import { LineHero, LineNav } from "../line-hero"
 import { LineService } from "../line-service"
 import { MyStopProvider } from "../my-stop"
@@ -195,12 +197,16 @@ function Departures({
   stopSlugs: Record<string, string>
 }) {
   const { line, schedule } = runs(data, index)
+  const changes = lineChangesOf(data.broj)
   return (
     <MyStopProvider broj={data.broj} line={line}>
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
         <Naslov data={data} />
         <div className="mt-7">
+          <LineNotice {...changes} />
           <Polasci data={data} schedule={schedule} />
+          <LineChangeMap {...changes} />
+          <LineChanges {...changes} />
         </div>
       </Section>
       <StopsSection data={data} stopSlugs={stopSlugs} />

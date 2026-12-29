@@ -51,28 +51,28 @@ vi.mock("@/app/stanice/line-days", () => ({
     new Set(LEAVES[stop]?.includes(broj) ? [stop] : []),
 }))
 
-vi.mock("./suspensions.json", () => {
-  const change = { first: "2026-12-24", last: "2027-01-05", source: "" }
-  return {
-    default: [
-      { ...change, broj: "236" },
+vi.mock("./suspensions.json", () => ({
+  default: {
+    checked: "2026-12-29T12:00",
+    changes: [
       {
-        ...change,
-        broj: "128",
-        partial: {
-          note: "",
-          unserved: [{ stop: "Zatvorena" }, { stop: "Zamjena" }],
-          timetables: [{ broj: "128A", stops: ["Zamjena"] }],
-        },
-      },
-      {
-        ...change,
-        broj: "166",
-        notice: { note: "", unserved: [{ stop: "Obilazak" }] },
+        first: "2026-12-24",
+        last: "2027-01-05",
+        lines: [
+          { broj: "236", suspended: true },
+          {
+            broj: "128",
+            partial: {
+              unserved: [{ stop: "Zatvorena" }, { stop: "Zamjena" }],
+              timetables: [{ broj: "128A", stops: ["Zamjena"] }],
+            },
+          },
+          { broj: "166", notice: { unserved: [{ stop: "Obilazak" }] } },
+        ],
       },
     ],
-  }
-})
+  },
+}))
 
 const on = (date: string) => {
   const { nearby = [], lines = [], ...rest } = dosegAt(LON, LAT, date)

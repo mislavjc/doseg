@@ -3614,7 +3614,7 @@ fn load_suspensions() -> Vec<otp::Suspension> {
     let path = std::env::var("SUSPENSIONS").unwrap_or_else(|_| "lib/suspensions.json".to_string());
     let list = std::fs::read_to_string(&path)
         .map_err(|e| e.to_string())
-        .and_then(|json| serde_json::from_str(&json).map_err(|e| e.to_string()));
+        .and_then(|json| otp::read_suspensions(&json).map_err(|e| e.to_string()));
     list.unwrap_or_else(|e| {
         eprintln!("Warning: {path}: {e}. Suspended lines count as running.");
         Vec::new()

@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache"
 import { loadKvartIndex } from "@/lib/kvart-data"
 import { loadLineIndex } from "@/lib/line-data"
 import { loadStopIndex } from "@/lib/stop-data"
+import { CHANGES } from "@/lib/suspensions"
 
 // oxlint-disable-next-line require-await, typescript/require-await -- "use cache" needs an async function
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -14,6 +15,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const kvartovi = loadKvartIndex()
   const stops = loadStopIndex()
   const linesUpdated = new Date(lines.generatedAt)
+  // The day ZET published the newest change on the page.
+  const changesUpdated = new Date(
+    CHANGES.reduce((day, c) => (c.published > day ? c.published : day), "")
+  )
   const stopsUpdated = new Date(stops.generatedAt)
   return [
     // Honest, stable lastModified (the GTFS feed roll) instead of new Date() on
@@ -24,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: "https://doseg.hr/o-projektu", lastModified: linesUpdated },
     { url: "https://doseg.hr/statistika", lastModified: linesUpdated },
     { url: "https://doseg.hr/statistika/podaci", lastModified: linesUpdated },
-    { url: "https://doseg.hr/promjene", lastModified: linesUpdated },
+    { url: "https://doseg.hr/promjene", lastModified: changesUpdated },
     { url: "https://doseg.hr/linije", lastModified: linesUpdated },
     { url: "https://doseg.hr/kvartovi", lastModified: linesUpdated },
     { url: "https://doseg.hr/karta-tramvaja", lastModified: linesUpdated },

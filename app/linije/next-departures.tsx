@@ -23,7 +23,6 @@ import {
 import type { LineSchedule } from "./service-day"
 import { boardingLabel, shortenedAt, shortLabel } from "./stop-times"
 import type { LineCalls, StopBoard } from "./stop-times"
-import { SuspensionNote } from "./suspension-note"
 
 /**
  * Next departures from the rider's stop, or from each terminal until they pick
@@ -189,7 +188,6 @@ export function NextDepartures({
   const suspension = suspensionOf(schedule, date)
   const partial = suspension?.partial
   const notice = noticeOn(schedule.suspensions ?? [], date)
-  const said = suspension ?? notice
   const note = now && date !== null ? dayNote(schedule, date, now.date) : null
   return (
     <div>
@@ -206,11 +204,6 @@ export function NextDepartures({
           </time>
         )}
       </div>
-      {said && date !== null && (
-        <div className="border-b border-hairline-strong py-3">
-          <SuspensionNote suspension={said} date={date} />
-        </div>
-      )}
       {picker}
       <div className="sm:grid sm:grid-cols-2 sm:gap-x-6 noscript:hidden">
         {board ? (

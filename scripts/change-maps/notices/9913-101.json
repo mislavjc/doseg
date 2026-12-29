@@ -1,0 +1,80 @@
+{
+  "id": "9913-101",
+  "alt": "Karta: autobus 101 od Britanskog trga vozi Pantovčakom i dalje novom trasom od Pantovčaka do Šestina.",
+  "fit": [
+    "Predsjednički dvori",
+    "Šestine-centar"
+  ],
+  "phone": {
+    "h": 440,
+    "pad": {
+      "t": 70,
+      "r": 60,
+      "b": 100,
+      "l": 60
+    }
+  },
+  "lines": [
+    {
+      "kind": "same",
+      "line": "101",
+      "toward": "Šestine",
+      "to": "Pantovčak",
+      "tag": "101",
+      "note": "za Britanski trg",
+      "leaves": "bottom"
+    },
+    {
+      "kind": "new",
+      "line": "101",
+      "toward": "Šestine",
+      "from": "Pantovčak",
+      "say": "{length}\nnove trase",
+      "side": "right"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Šestine-centar",
+      "text": "Šestine",
+      "kind": "end",
+      "box": "end",
+      "badge": "101",
+      "note": "zadnja stanica"
+    },
+    {
+      "name": "Šestinski vijenac",
+      "kind": "new"
+    },
+    {
+      "name": "Šestinski vrh",
+      "kind": "new"
+    },
+    {
+      "name": "Pantovčak",
+      "kind": "same"
+    },
+    {
+      "name": "Britanski trg",
+      "kind": "same"
+    },
+    {
+      "name": "Predsjednički dvori",
+      "kind": "same"
+    },
+    {
+      "name": "Zelengaj",
+      "kind": "same"
+    }
+  ],
+  "places": [
+    "Šestine",
+    "Mlinovi"
+  ],
+  "streets": [
+    "Pantovčak"
+  ],
+  "water": [],
+  "legend": [],
+  "relief": true
+}

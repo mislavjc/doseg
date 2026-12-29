@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { runInNewContext } from "node:vm"
 
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 // The staleness rules of docs/stored-pages.md, on the worker file riders get.
 const SOURCE = readFileSync(join(import.meta.dirname, "worker.js"), "utf8")
@@ -84,7 +84,8 @@ function install(server: Server) {
     TextDecoder,
     TextEncoder,
     URL,
-    setTimeout,
+    // Its seconds are tenths here.
+    setTimeout: (run: () => void, ms: number) => setTimeout(run, ms / 10),
   })
 
   /** Opens an address. Null when the worker leaves it to the browser. */
@@ -210,6 +211,55 @@ describe("no word from the server", () => {
     // The build may still be the live one: the page is kept for later.
     worker.state.server = on("build-one", "08:10")
     expect(await worker.read("/linije/109")).toContain("08:10")
+  })
+})
+
+/** Opens a stored page and collects what arrives. */
+async function openSilent() {
+  const worker = install(on("build-one", "08:10"))
+  await worker.read("/linije/109")
+  const answer = Promise.withResolvers<Response>()
+  worker.state.server = () => answer.promise
+  const opened = await worker.visit("/linije/109")
+  const seen = { text: "" }
+  const reading = opened?.response.body
+    ?.pipeThrough(new TextDecoderStream())
+    .pipeTo(
+      new WritableStream({
+        write: (text) => {
+          seen.text += text
+        },
+      })
+    )
+  await vi.waitFor(() => expect(seen.text).toContain("Nema veze"), 1000)
+  expect(seen.text).not.toContain("08:10")
+  return { answer, reading, seen }
+}
+
+describe("a server that takes the question and never answers", () => {
+  it("gets a note, which a late answer replaces with the times", async () => {
+    const { answer, reading, seen } = await openSilent()
+    answer.resolve(Response.json({ build: "build-one", storedPages: true }))
+    await reading
+    const [, afterNote] = seen.text.split("Nema veze")
+    expect(afterNote.indexOf("node.remove()")).toBeGreaterThan(0)
+    expect(afterNote.indexOf("08:10")).toBeGreaterThan(
+      afterNote.indexOf("node.remove()")
+    )
+  })
+
+  it("gets a note, and a late answer of another build reloads", async () => {
+    const { answer, reading, seen } = await openSilent()
+    answer.resolve(Response.json({ build: "build-two", storedPages: true }))
+    await reading
+    expect(seen.text).toContain("location.reload()</script>")
+    expect(seen.text).not.toContain("08:10")
+  })
+
+  it("is let go in the end, with the note in place", async () => {
+    const { reading, seen } = await openSilent()
+    await reading
+    expect(seen.text).not.toContain("08:10")
   })
 })
 

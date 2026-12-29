@@ -104,7 +104,10 @@ export default function Page() {
     <>
       <MapPlaceholder />
       <Client />
-      <TimetableCut className="fixed inset-x-4 top-20 z-50 bg-ground p-4 shadow-map" />
+      <TimetableCut
+        floats
+        className="fixed inset-x-4 top-20 z-50 bg-ground p-4 shadow-map"
+      />
       <Suspense>
         <RequestMarker />
       </Suspense>

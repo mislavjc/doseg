@@ -322,6 +322,135 @@ test("a tap in an open tab ends on the new timetable", async ({
   await expect(page.getByText("Novi vozni red.")).toBeVisible()
 })
 
+const at = (clock: string) => new Date(`2026-12-28T${clock}:00+01:00`)
+const note = (page: Page) => page.getByText(/^Nema veze/u)
+
+/** Line 109, open and confirmed at 9:00. */
+async function openAtNine(page: Page, site: Site) {
+  await page.clock.setFixedTime(at("09:00"))
+  await visitOnce(page, `${site.url}/linije/109`)
+  await hydrated(page)
+  await expect(time(page)).toBeVisible()
+}
+
+/** Holds the server's answers until the returned function is called. */
+function silence(site: Site) {
+  const { promise, resolve } = Promise.withResolvers<void>()
+  site.live.hold = promise
+  return resolve
+}
+
+test("a tab left open holds its times back until the server confirms them", async ({
+  page,
+  site,
+  problems,
+}) => {
+  await openAtNine(page, site)
+  await page.locator("#vozni-red").scrollIntoViewIfNeeded()
+  const place = await page.evaluate(() => window.scrollY)
+  const answer = silence(site)
+  await page.clock.setFixedTime(at("09:11"))
+  await comeBack(page)
+  await expect(time(page)).toBeHidden()
+  await expect(page.locator("#vozni-red")).toBeHidden()
+  await expect(title(page)).toBeVisible()
+  await expect(note(page)).toHaveCount(0)
+  answer()
+  await expect(time(page)).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(place)
+  expect(problems).toEqual([])
+})
+
+test("a tab left open never shows the old timetable again", async ({
+  page,
+  site,
+}) => {
+  await openAtNine(page, site)
+  publish(site)
+  const answer = silence(site)
+  await page.clock.setFixedTime(at("09:11"))
+  await comeBack(page)
+  await expect(page.getByText("Svi polasci, oba smjera.")).toBeHidden()
+  answer()
+  await expect(page.getByText("Novi vozni red.")).toBeVisible()
+})
+
+test("a tap within 10 minutes of the last check does not wait", async ({
+  page,
+  site,
+}) => {
+  await openAtNine(page, site)
+  silence(site)
+  await page.clock.setFixedTime(at("09:09"))
+  await page.locator('a[href="/linije"]:visible').first().click()
+  await expect(page).toHaveURL(/\/linije$/u)
+  await expect(page.locator('a[href="/linije/109"]').first()).toBeVisible()
+  // Nor does it start to wait when the server stays silent.
+  await page.waitForTimeout(6000)
+  await expect(page.locator('a[href="/linije/109"]').first()).toBeVisible()
+  await expect(note(page)).toHaveCount(0)
+})
+
+test("without a signal an open tab says when its times were checked", async ({
+  page,
+  site,
+}) => {
+  await openAtNine(page, site)
+  site.live.down = true
+  await page.clock.setFixedTime(at("09:30"))
+  await comeBack(page)
+  await expect(note(page)).toBeInViewport()
+  await expect(note(page)).toContainText("zadnji put provjeren u 09:00.")
+  await expect(time(page)).toBeVisible()
+
+  // A page opened by a tap was not on the screen: only its top shows. The page
+  // itself arrives here; the answer about the build is no answer.
+  site.live.down = false
+  site.live.build = { build: "", storedPages: true }
+  await page.locator('a[href="/linije"]:visible').first().click()
+  await expect(page).toHaveURL(/\/linije$/u)
+  await expect(note(page)).toHaveText(
+    "Nema veze, pa ne možemo provjeriti vozni red. Pokušaj ponovno"
+  )
+  await expect(page.locator('a[href="/linije/109"]').first()).toBeHidden()
+
+  site.live.build = null
+  await page.getByRole("button", { name: "Pokušaj ponovno" }).click()
+  await expect(page.locator('a[href="/linije/109"]').first()).toBeVisible()
+  await expect(note(page)).toHaveCount(0)
+})
+
+test("without a signal no time outlives its service day", async ({
+  page,
+  site,
+}) => {
+  await openAtNine(page, site)
+  site.live.down = true
+  await page.clock.setFixedTime(new Date("2026-12-29T03:01:00+01:00"))
+  await comeBack(page)
+  await expect(note(page)).toContainText("ne možemo provjeriti")
+  await expect(time(page)).toBeHidden()
+})
+
+test("a stored page tells the rider when the server stays silent", async ({
+  page,
+  site,
+  problems,
+}) => {
+  await openAtNine(page, site)
+  const answer = silence(site)
+  await page.goto(`${site.url}/linije/109`, { waitUntil: "commit" })
+  await expect(title(page)).toBeVisible()
+  await expect(note(page)).toBeVisible({ timeout: 8000 })
+  await expect(time(page)).toHaveCount(0)
+  await expect(page.getByRole("link", { name: "Pokušaj" })).toBeVisible()
+  answer()
+  await expect(time(page)).toBeVisible()
+  await expect(note(page)).toHaveCount(0)
+  await hydrated(page)
+  expect(problems).toEqual([])
+})
+
 test("without a signal it says so, and loads when the signal is back", async ({
   page,
   context,

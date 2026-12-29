@@ -89,7 +89,9 @@
   /* Two physical sizes (16px Heros prose / 12px Mono labels); hierarchy from
      weight + colour + line-height. Values match the Paper source exactly. */
   --text-head: 16px; /* bold headings / hooks — pair with font-bold */
-  --text-head--line-height: calc(22 / 16); /* unitless: enlarged text keeps its leading */
+  --text-head--line-height: calc(
+    22 / 16
+  ); /* unitless: enlarged text keeps its leading */
   --text-head--letter-spacing: -0.01em;
   --text-body: 16px; /* regular prose */
   --text-body--line-height: calc(24 / 16);
@@ -534,6 +536,16 @@
 .leg-stagger {
   opacity: 0;
   animation: row-in 250ms var(--ease-out-strong) forwards;
+}
+
+/* An open tab whose timetable is not confirmed (components/open-tab-check.tsx)
+   hides what follows <TimetableCut />. The space stays, and with it the place
+   the rider had scrolled to. */
+[data-timetable-held]
+  template[data-timetable-cut]
+  ~ :not([data-timetable-note]),
+[data-timetable-held] main :has(template[data-timetable-cut]) ~ * {
+  visibility: hidden;
 }
 
 /* Reduced motion */

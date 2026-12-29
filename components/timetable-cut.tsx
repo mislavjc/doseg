@@ -1,3 +1,5 @@
+import { TimetableNote } from "./open-tab-check"
+
 /**
  * Marks where a page starts to show facts from the timetable. On a repeat visit
  * the service worker paints what is above at once, and holds the rest until the
@@ -7,11 +9,21 @@
  * `className` is the look of the note that takes the place of the rest when
  * there is no connection.
  */
-export function TimetableCut({ className }: { className: string }) {
+export function TimetableCut({
+  className,
+  floats = false,
+}: {
+  className: string
+  /** The note lies over the page, not in it. */
+  floats?: boolean
+}) {
   return (
-    <template
-      data-timetable-cut=""
-      className={`font-heros text-body text-ink-muted ${className}`}
-    />
+    <>
+      <template
+        data-timetable-cut=""
+        className={`font-heros text-body text-ink-muted ${className}`}
+      />
+      <TimetableNote className={className} floats={floats} />
+    </>
   )
 }

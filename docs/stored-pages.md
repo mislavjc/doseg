@@ -30,26 +30,44 @@ Timetable data reaches a page only through a build, so the same build means the
 same timetable. There is no period in which a stored timetable is trusted
 without asking.
 
-| What happens | What the rider gets |
-| --- | --- |
-| midnight | Nothing to expire. The page holds the tables of every day and the list of holidays, not which day is today; the phone's clock picks the day when the page opens. |
-| a new timetable, or any deploy | The build differs: all stored pages are deleted and the page reloads from the network. No stored time is shown. |
-| a deploy in progress | The old build answers until the new one is ready, so its pages stay right until then. After that, as above. |
-| a server that does not answer, no signal, a hotel login page | The title, and a note that the timetable cannot be checked, with a retry. It reloads by itself when the signal is back. |
+| What happens                                                                   | What the rider gets                                                                                                                                                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| midnight                                                                       | Nothing to expire. The page holds the tables of every day and the list of holidays, not which day is today; the phone's clock picks the day when the page opens.                     |
+| a new timetable, or any deploy                                                 | The build differs: all stored pages are deleted and the page reloads from the network. No stored time is shown.                                                                      |
+| a deploy in progress                                                           | The old build answers until the new one is ready, so its pages stay right until then. After that, as above.                                                                          |
+| no signal, an error, a hotel login page                                        | The title, and a note that the timetable cannot be checked, with a retry. It reloads by itself when the signal is back.                                                              |
+| a server that takes the question and says nothing                              | The same note after 5 seconds. An answer within the next 30 still puts the timetable in its place.                                                                                   |
 | planned downtime with the outage fallback attached (`workers/outage-fallback`) | It answers `/api/build` with the build its copies are from. A stored page of that build shows in full, any other gives way to the copy. `/karta` gives way to the fallback's notice. |
-| a rollback | The same as a deploy. |
-
-A tab that stays open is not opened again, so `components/open-tab-check.tsx`
-asks `/api/build` when the rider comes back to it, when the signal returns, and
-after every tap. On another build it deletes the stored pages and reloads. Until
-the answer arrives, one round trip, the tab shows what it showed before; without
-an answer it stays as it is.
+| a rollback                                                                     | The same as a deploy.                                                                                                                                                                |
 
 A title above the cut can be from the previous build until the answer arrives:
 one round trip.
 
 `/karta` is rendered per request and prints the current time, so only its top is
 ever reused. Next marks such pages with `x-nextjs-postponed`.
+
+## Open tabs
+
+A tab that stays open is not opened again, so `components/open-tab-check.tsx`
+asks `/api/build` when the rider comes back to it, when the signal returns and
+after every tap. On another build it deletes the stored pages and reloads. What
+shows before the answer depends on when this tab last had its build confirmed
+(`lib/stored-pages/open-tab.ts`):
+
+| Last confirmed                                | Until the answer                                               | Without one: no signal, or 5 seconds of silence                            |
+| --------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| within 10 minutes                             | the page as it is, so taps do not wait                         | the page as it is, until the 10 minutes are over                           |
+| longer ago, and the page was on the screen    | the part above the cut; the rest is hidden and keeps its space | the page again, with a bar that says when it was last checked, and a retry |
+| longer ago, and the page was opened by a tap  | the part above the cut                                         | a note in place of the timetable, with a retry                             |
+| on another service day, which changes at 3:00 | the part above the cut                                         | the note                                                                   |
+
+A late answer still counts. A tab in front asks again every 9 minutes, so a rider
+who is using the site never waits, and every minute while nobody answers. The
+worst case is a rider without a signal: the timetable they see can be replaced on
+the server for up to 10 minutes before the page says that it was not checked.
+
+A phone shows its own picture of the tab while it switches back to it. The page
+cannot change that picture.
 
 ## What is stored
 
@@ -67,5 +85,5 @@ the browser's own cache. All other addresses never reach the worker.
   `no-store` so Cloudflare keeps no copy. A changed worker takes over at once.
   Change the name in `STORE` when the stored format changes: old stores are
   deleted.
-- `worker.test.ts` holds the rules one by one, `e2e/stored-pages.spec.ts` runs
+- `worker.test.ts` and `open-tab.test.ts` hold the rules one by one, `e2e/stored-pages.spec.ts` runs
   them in a browser.

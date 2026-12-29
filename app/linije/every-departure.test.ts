@@ -15,9 +15,9 @@ import type { LineCalls } from "./stop-times"
  * ones. It shares only currentNow() and the suspension list with the code it
  * checks. See .claude/skills/verify-departures.
  *
- * Every third stop of every line, and its terminals, are asked on one day of the
+ * A third of the stops and terminals of every line are asked on one day of the
  * feed, which differs from stop to stop. DEPARTURES=all asks at every stop on
- * every day, which takes hours.
+ * every day, which takes over an hour.
  */
 
 const ALL = process.env.DEPARTURES === "all"

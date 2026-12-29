@@ -25,8 +25,8 @@ use `data/gtfs/zet.zip`, or download it with `scripts/fetch_zet.py`. It must be
 the feed the pages were made from (`data/gtfs/checksums.sha256`).
 
 `DEPARTURES=all bunx vitest run app/linije/every-departure.test.ts` asks at every
-stop on every day of the feed. It takes hours; run it after a change to the
-decision itself.
+stop on every day of the feed. It takes about 75 minutes; run it after a change to
+the decision itself.
 
 ## Rules
 
@@ -48,8 +48,8 @@ show. Keep it slow and simple. Do not import anything else from the code it chec
 
 ## Bounds and what is left out
 
-- The reference asks every third stop of each line, and its terminals, on one day
-  each, at every minute in which an answer can change. Eight lines are also asked
+- The reference asks a third of each line's stops and terminals, on one day each,
+  at every minute in which an answer can change. Eight lines are also asked
   on holidays, on both clock changes and at the ends of the feed.
 - The autumn clock change is the current feed moved 31 weeks on. No real feed for
   it has been seen.

@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { searchAdrese } from "@/lib/adrese-search"
 import type { AdresaHit } from "@/lib/adrese-search"
+import { NominatimAddress, shortLabel } from "@/lib/nominatim"
 import { matchesWords, searchWords } from "@/lib/normalize"
 
 const PHOTON_URL = "https://photon.komoot.io/api/"
@@ -214,6 +215,7 @@ async function searchNominatim(
     viewbox: "15.82,45.90,16.14,45.72",
     bounded: "0",
     "accept-language": "hr",
+    addressdetails: "1",
   })
   const items = await fetchJson(
     `${NOMINATIM_URL}?${params}`,
@@ -224,7 +226,8 @@ async function searchNominatim(
   return items
     .filter((item) => isNearby(Number(item.lat), Number(item.lon)))
     .map((item) => ({
-      display_name: item.display_name,
+      display_name:
+        shortLabel(item.name, item.address ?? {}) || item.display_name,
       lat: Number(item.lat),
       lon: Number(item.lon),
       kind: kindFromOsm(
@@ -261,6 +264,8 @@ const PhotonResponse = z.object({
 const NominatimResponse = z.array(
   z.object({
     display_name: z.string(),
+    name: z.string().nullish(),
+    address: NominatimAddress.optional(),
     lat: z.string(),
     lon: z.string(),
     category: z.string().optional(),

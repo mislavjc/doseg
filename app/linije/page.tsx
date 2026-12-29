@@ -11,6 +11,7 @@ import {
 import type { LineIndexEntry } from "@/lib/generated/LineIndexEntry"
 import { formatHrDate } from "@/lib/hr-date"
 import { loadLineData, loadLineIndex } from "@/lib/line-data"
+import { listedSuspensions } from "@/lib/suspensions"
 
 import { plural, routeName, serviceStatus } from "./copy"
 import type { DirectoryLine } from "./find-lines"
@@ -68,6 +69,7 @@ function buildSection(
         broj: l.broj,
         terminals: l.terminals,
         fact: lineFact(l),
+        suspensions: listedSuspensions(l.broj),
       })),
     })),
   }

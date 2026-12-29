@@ -36,6 +36,7 @@ the decision itself.
 | None is skipped; two trips in one minute are one time                                                 | every-departure.test.ts |
 | Trips after midnight belong to the day before, holidays run their own table                           | every-departure.test.ts |
 | A suspended line has no departures                                                                    | every-departure.test.ts |
+| When ZET gives only an interval for a day, its times are never shown                                   | suspension.test.tsx     |
 | Outside the feed's days, and at night after the clocks change, the answer is `unknown`                | every-departure.test.ts |
 | A page in view is right; after a wake nobody announced, within 5 seconds                              | every-minute.tla.ts     |
 | Every departure on a line page is in ZET's feed for that day, direction and stop, and none is missing | check_departures.py     |

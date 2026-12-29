@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-29T16:48",
+  "checked": "2026-12-29T17:29",
   "changes": [
     {
       "id": "236-praznici",
@@ -743,8 +743,9 @@
       "lines": [
         {
           "broj": "31",
-          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Črnomerec, Ulica Republike Austrije, Glavni kolodvor, Autobusni kolodvor, Zapruđe, Sopot, Savski most. Tramvaji voze češće nego u voznom redu na ovoj stranici.",
+          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Črnomerec, Ulica Republike Austrije, Glavni kolodvor, Autobusni kolodvor, Zapruđe, Sopot, Savski most.",
           "notice": {
+            "interval": "u novogodišnjoj noći svakih 20 minuta",
             "unserved": [
               {
                 "stop": "Britanski trg"
@@ -763,8 +764,9 @@
         },
         {
           "broj": "32",
-          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Prečko, Savska, Vodnikova, Glavni kolodvor, Draškovićeva, Trg žrtava fašizma, Borongaj. Tramvaji voze češće nego u voznom redu na ovoj stranici.",
+          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Prečko, Savska, Vodnikova, Glavni kolodvor, Draškovićeva, Trg žrtava fašizma, Borongaj.",
           "notice": {
+            "interval": "u novogodišnjoj noći svakih 20 minuta",
             "unserved": [
               {
                 "stop": "Trg Rep. Hrvatske"
@@ -780,8 +782,9 @@
         },
         {
           "broj": "34",
-          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Ljubljanica, Savska, Vodnikova, Glavni kolodvor, Draškovićeva, Vlaška, Kvaternikov trg, Dubec. Tramvaji voze češće nego u voznom redu na ovoj stranici.",
+          "note": "Trasa zbog dočeka Nove godine, u oba smjera: Ljubljanica, Savska, Vodnikova, Glavni kolodvor, Draškovićeva, Vlaška, Kvaternikov trg, Dubec.",
           "notice": {
+            "interval": "u novogodišnjoj noći svakih 20 minuta",
             "unserved": [
               {
                 "stop": "Trg Rep. Hrvatske"

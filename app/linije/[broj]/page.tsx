@@ -289,7 +289,7 @@ export default async function LinijaPage({
 
   return (
     <EditorialShell>
-      <LineService broj={data.broj}>
+      <LineService suspensions={suspensions}>
         <JsonLd data={faqJsonLd(faq)} />
         <JsonLd
           data={breadcrumbJsonLd([

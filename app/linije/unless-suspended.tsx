@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react"
 
-import { suspensionOn, suspensionsOf } from "@/lib/suspensions"
-import type { Suspension } from "@/lib/suspensions"
+import { suspensionOn } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import { currentNow } from "./departures"
 import { suspendedLabel } from "./suspension-note"
@@ -27,13 +27,13 @@ function Today({
 /** How often a line runs, for lists, or that ZET has suspended it. The served
  *  HTML always holds the ordinary fact: pages are built once, days pass. */
 export function UnlessSuspended({
-  broj,
+  suspensions,
   children,
 }: {
-  broj: string
+  /** Those of the line. */
+  suspensions: Array<Suspension>
   children: ReactNode
 }) {
-  const suspensions = suspensionsOf(broj)
   return suspensions.length > 0 ? (
     <Today suspensions={suspensions}>{children}</Today>
   ) : (

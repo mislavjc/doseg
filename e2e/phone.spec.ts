@@ -228,6 +228,35 @@ test("home: recent lines and stops replace the examples without a shift", async 
   await expect(recents).toHaveCount(0)
 })
 
+test("a line opened from a stop shows that stop's departures", async ({
+  page,
+  request,
+}) => {
+  const top = page.locator("section").first()
+  const html = await (await request.get("/stanice/selska")).text()
+  expect(html).toContain('href="/linije/109"')
+  expect(html).not.toContain("/linije/109?")
+
+  await page.goto("/stanice/selska")
+  await page.waitForLoadState("networkidle")
+  await page.locator('#linije a[href="/linije/109"]').tap()
+  await expect(page).toHaveURL("/linije/109?stanica=selska")
+  await expect(top.getByText("Selska", { exact: true })).toBeVisible()
+  await expect(top.getByText("smjer Dugave")).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL("/stanice/selska")
+
+  await page.goto("/linije")
+  await page.getByLabel("Broj linije ili mjesto").fill("selska")
+  await page.getByRole("link", { name: /^109\b.*staje na: Selska/u }).tap()
+  await expect(page).toHaveURL("/linije/109?stanica=selska")
+  await expect(top.getByText("Selska", { exact: true })).toBeVisible()
+  // Looking at a stop is not choosing it for next time.
+  expect(
+    await page.evaluate(() => localStorage.getItem("doseg:stanica:109"))
+  ).toBeNull()
+})
+
 test("home: search works again after being offline", async ({ page }) => {
   let offline = true
   await page.route("**/api/search-index", (route) =>

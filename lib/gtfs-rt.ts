@@ -5,7 +5,11 @@ const ZET_RT_URL = "https://www.zet.hr/gtfs-rt-protobuf"
 const RELAY_RT_URL =
   "https://doseg-zet-relay.mislavjc.workers.dev/gtfs-rt-protobuf"
 const CACHE_TTL_MS = 30_000
-const FETCH_TIMEOUT_MS = 5000
+const RELAY_TIMEOUT_MS = 5000
+/** ZET answers at once or, to the production server, never. */
+const ZET_TIMEOUT_MS = 1000
+/** How long a visitor may wait for a feed when there is no live one. */
+const FIRST_FEED_WAIT_MS = 2500
 /** While the relay works, how long to leave a ZET that did not answer alone. */
 const DIRECT_RETRY_MS = 600_000
 /** Ten missed polls. Past this the timetable is the better guess, and ZET
@@ -151,9 +155,9 @@ function parseVehiclePosition(
   })
 }
 
-async function fetchFeed(url: string) {
+async function fetchFeed(url: string, timeout: number) {
   const res = await fetch(url, {
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeout),
   })
   if (!res.ok) {
     throw new Error(`GTFS-RT fetch failed: ${res.status}`)
@@ -180,20 +184,20 @@ async function fetchLive() {
   const paused = Date.now() < directPausedUntil
   if (paused) {
     try {
-      return await fetchFeed(RELAY_RT_URL)
+      return await fetchFeed(RELAY_RT_URL, RELAY_TIMEOUT_MS)
     } catch {
       // Ask ZET this once, and the relay first again next time.
     }
   }
   try {
-    const feed = await fetchFeed(ZET_RT_URL)
+    const feed = await fetchFeed(ZET_RT_URL, ZET_TIMEOUT_MS)
     directPausedUntil = 0
     return feed
   } catch (error) {
     if (paused) {
       throw error
     }
-    const feed = await fetchFeed(RELAY_RT_URL)
+    const feed = await fetchFeed(RELAY_RT_URL, RELAY_TIMEOUT_MS)
     directPausedUntil = Date.now() + DIRECT_RETRY_MS
     return feed
   }
@@ -232,6 +236,22 @@ function ensureFresh(): void {
 
 function isLive(): boolean {
   return Date.now() - stampedAt <= LIVE_MAX_AGE_MS
+}
+
+/** Call before reading: the first visitor after a deploy or a quiet spell waits
+ * a moment for the feed instead of getting none. */
+export async function waitForLive(): Promise<void> {
+  ensureFresh()
+  if (!isLive() && refreshPromise) {
+    let timer: NodeJS.Timeout | undefined
+    await Promise.race([
+      refreshPromise,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, FIRST_FEED_WAIT_MS)
+      }),
+    ])
+    clearTimeout(timer)
+  }
 }
 
 /** Live delays by trip, none once the last feed is too old; triggers a

@@ -79,14 +79,14 @@ function useDebouncedFetch(query: string, onResults: () => void) {
 
   const results = query.length < 2 ? [] : data
   const loading = query.length >= 2 && pending
-  return { results, loading, failed: failed && !loading, cancel }
+  return { results, loading, failed: failed && !loading, cancel, seed: setData }
 }
 
 export function useAddressSearch() {
   const [query, setQuery] = useState("")
   const [isOpen, setIsOpen] = useState(false)
   const openOnResults = useCallback(() => setIsOpen(true), [])
-  const { results, loading, failed, cancel } = useDebouncedFetch(
+  const { results, loading, failed, cancel, seed } = useDebouncedFetch(
     query,
     openOnResults
   )
@@ -112,5 +112,7 @@ export function useAddressSearch() {
     setIsOpen,
     select,
     clear,
+    /** Results found before the page came alive. */
+    seed,
   }
 }

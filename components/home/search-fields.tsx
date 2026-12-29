@@ -1,14 +1,23 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import { IconArrowBottomTop } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconArrowBottomTop"
 import { IconCrossLarge } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconCrossLarge"
 import { IconLocation } from "@central-icons-react/square-outlined-radius-0-stroke-2/IconLocation"
 
+import { parseJson } from "@/lib/json"
 import { GEOCODE_KIND_META } from "@/lib/poi"
 import { useAddressSearch } from "@/lib/use-address-search"
 import type { GeocodeSuggestion } from "@/lib/use-address-search"
 import { useEarlyInput } from "@/lib/use-early-input"
+import { EarlyAddress } from "./early-address"
 import type { LatLon } from "./reach-state"
 import {
   DestSquare,
@@ -318,6 +327,60 @@ function useDropdownKeyboard(args: {
   return { activeIndex, onKeyNav }
 }
 
+const nothing = () => {}
+
+const EARLY_LIST = (
+  <EarlyAddress
+    words={{
+      results: "rezultati",
+      searching: emptyLabel(true, false),
+      failed: emptyLabel(false, true),
+      none: emptyLabel(false, false),
+    }}
+    kinds={Object.fromEntries(GEOCODE_KIND_META)}
+    sample={
+      <SuggestionPanel>
+        <DropdownRow
+          icon={<MyLocationIcon />}
+          title="Moja lokacija"
+          tone="blue"
+          divider
+          onPick={nothing}
+        />
+        <DropdownSection label="rezultati" />
+        <DropdownRow
+          icon={<span className="size-[9px] rounded-full" />}
+          title="-"
+          sub="-"
+          onPick={nothing}
+        />
+      </SuggestionPanel>
+    }
+  />
+)
+
+/** Takes over what EarlyAddress found and what the rider picked from it. */
+function useEarlyAddress(
+  inputRef: React.RefObject<HTMLInputElement | null>,
+  onFound: (results: Array<GeocodeSuggestion>) => void,
+  onPick: (picked: GeocodeSuggestion | undefined) => void
+) {
+  const take = useEffectEvent((input: HTMLInputElement) => {
+    const { found, pick } = input.dataset
+    const results = parseJson<Array<GeocodeSuggestion>>(found ?? "[]")
+    if (pick !== undefined) {
+      onPick(results[Number(pick)])
+    } else if (input === document.activeElement) {
+      onFound(results)
+    }
+  })
+  useLayoutEffect(() => {
+    if (inputRef.current) {
+      take(inputRef.current)
+    }
+  }, [inputRef])
+}
+
 type RowKind = "origin" | "dest"
 
 function SearchRow({
@@ -423,8 +486,9 @@ function useRowWiring(args: {
   destName: string | null
   onSelectOrigin: (p: LatLon, label?: string) => void
   onSelectDest: (p: LatLon, label?: string) => void
+  onUseMyLocation: () => void
 }) {
-  const { query, setQuery, results, loading, failed, clear } =
+  const { query, setQuery, results, loading, failed, clear, seed } =
     useAddressSearch()
   const [activeRow, setActiveRow] = useState<RowKind | null>(null)
   const [highlight, setHighlight] = useState(-1)
@@ -448,6 +512,14 @@ function useRowWiring(args: {
     // oxlint-disable-next-line react/exhaustive-deps -- callbacks stable enough
     [addRecent, clear, args.onSelectOrigin, args.onSelectDest]
   )
+
+  useEarlyAddress(originRef, seed, (s) => {
+    if (s) {
+      pick("origin", { lat: s.lat, lon: s.lon }, s.display_name)
+    } else {
+      args.onUseMyLocation()
+    }
+  })
 
   const rowProps = (kind: RowKind) => ({
     kind,
@@ -522,6 +594,8 @@ export type SearchFieldsProps = {
   onUseMyLocation: () => void
   /** Shown in the empty origin field. */
   placeholder?: string
+  /** Search before the page's scripts have loaded. */
+  early?: boolean
 }
 
 export function SearchFields({
@@ -537,6 +611,7 @@ export function SearchFields({
   onClearDest,
   onUseMyLocation,
   placeholder = "Pretraži ili klikni kartu",
+  early = false,
 }: SearchFieldsProps) {
   const {
     activeRow,
@@ -551,7 +626,13 @@ export function SearchFields({
     highlight,
     setHighlight,
     open,
-  } = useRowWiring({ originName, destName, onSelectOrigin, onSelectDest })
+  } = useRowWiring({
+    originName,
+    destName,
+    onSelectOrigin,
+    onSelectDest,
+    onUseMyLocation,
+  })
 
   const onMyLocation = () => {
     originRef.current?.blur()
@@ -595,6 +676,7 @@ export function SearchFields({
         rowProps={rowProps}
         onKeyNav={onKeyNav}
       />
+      {early && !hasOrigin && EARLY_LIST}
       {open && (
         <Dropdown
           {...itemArgs}

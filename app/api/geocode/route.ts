@@ -3,6 +3,8 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 
 import { searchAdrese } from "@/lib/adrese-search"
+import type { AdresaHit } from "@/lib/adrese-search"
+import { matchesWords, searchWords } from "@/lib/normalize"
 
 const PHOTON_URL = "https://photon.komoot.io/api/"
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
@@ -58,7 +60,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json([])
   }
 
-  const register = searchRegister(q)
+  const hits = searchAdrese(q)
+  const register = hits.map((hit) => registerResult(hit))
   // Outside geocoders add places and stops beyond the city. When the register
   // already has an answer, a slow one must not hold it back.
   const signal = AbortSignal.timeout(register.length > 0 ? 1200 : 4000)
@@ -72,10 +75,16 @@ export async function GET(req: NextRequest) {
       { status: 503 }
     )
   }
+  // "Trešnjevka" is the kvart before it is the street Trešnjevac.
+  const isPlace = (r: Result) =>
+    r.kind === "place" &&
+    matchesWords(searchWords(r.display_name), searchWords(q))
+  const outside = [...(photon ?? []), ...(nominatim ?? [])]
   const results = dedup([
-    ...register,
-    ...(photon ?? []),
-    ...(nominatim ?? []),
+    ...register.filter((_, i) => !hits[i].loose),
+    ...outside.filter((r) => isPlace(r)),
+    ...register.filter((_, i) => hits[i].loose),
+    ...outside.filter((r) => !isPlace(r)),
   ]).slice(0, 7)
 
   return NextResponse.json(results, {
@@ -262,11 +271,11 @@ const NominatimResponse = z.array(
 
 /** Streets and house numbers from the committed state address register, so
  * they are found even when every outside geocoder is down. */
-function searchRegister(q: string): Array<Result> {
-  return searchAdrese(q).map((hit) => ({
+function registerResult(hit: AdresaHit): Result {
+  return {
     display_name: hit.kvart ? `${hit.label}, ${hit.kvart}` : hit.label,
     lat: hit.lat,
     lon: hit.lon,
     kind: hit.kind === "adresa" ? "address" : "street",
-  }))
+  }
 }

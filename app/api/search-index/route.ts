@@ -1,4 +1,5 @@
 import { jsonResponse } from "@/lib/api-response"
+import { loadKvartIndex } from "@/lib/kvart-data"
 import { loadLineIndex } from "@/lib/line-data"
 import { loadStopIndex, platformDirections } from "@/lib/stop-data"
 
@@ -17,6 +18,8 @@ export interface SearchIndexPayload {
     kvart: string | null
     direction?: string
   }>
+  /** Missing from a copy the browser cached before kvartovi were added. */
+  kvartovi?: Array<{ slug: string; name: string }>
 }
 
 export function GET() {
@@ -40,6 +43,7 @@ export function GET() {
       terminals: l.terminals,
     })),
     stops,
+    kvartovi: loadKvartIndex(),
   }
   return jsonResponse(
     payload,

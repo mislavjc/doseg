@@ -1,6 +1,9 @@
 import { KM_PER_DEG_LAT, KM_PER_DEG_LON } from "./geo"
 import type { WalkingGraph } from "./walk-graph"
 
+/** km/h */
+export const WALK_SPEED = 5
+
 interface PathCacheEntry {
   coords: Array<[number, number]>
   weightedDistanceCm: number
@@ -11,7 +14,7 @@ const pathCache = new WeakMap<
   Map<string, PathCacheEntry | null>
 >()
 
-class PathHeap {
+export class PathHeap {
   private times: Array<number> = []
   private nodes: Array<number> = []
 
@@ -342,4 +345,83 @@ export function findStreetPath(
     distanceMeters: Math.round(sumCoordDistance(coords)),
     durationSeconds: Math.round(durationSeconds),
   }
+}
+
+/** A point tied to its nearest street node. */
+export interface StreetSnap {
+  node: number
+  meters: number
+}
+
+export function snapToStreet(
+  graph: WalkingGraph,
+  point: { lat: number; lon: number }
+): StreetSnap | null {
+  const node = findNearestNode(graph, point.lat, point.lon, 0.25)
+  if (node < 0) {
+    return null
+  }
+  const [lat, lon] = getNodeCoords(graph, node)
+  return { node, meters: distMeters(point.lat, point.lon, lat, lon) }
+}
+
+/** Straight line to street distance, where the streets are not known. */
+export const DETOUR = 1.35
+
+type Place = { lat: number; lon: number; street: StreetSnap | null }
+
+/** Seconds on foot from a point to each of `places` that is within
+ * `maxSeconds`, keyed by its position in the list. Follows the streets; the
+ * city's southern edge lies beyond the street graph and gets an estimate. */
+export function walksFrom(
+  graph: WalkingGraph,
+  from: { lat: number; lon: number },
+  maxSeconds: number,
+  places: ReadonlyArray<Place>
+): Map<number, number> {
+  const perMeter = 3.6 / WALK_SPEED
+  const start = snapToStreet(graph, from)
+  const best = start
+    ? streetsWithin(graph, start, maxSeconds / perMeter)
+    : new Map<number, number>()
+  const seconds = new Map<number, number>()
+  for (const [i, place] of places.entries()) {
+    const { street } = place
+    const meters =
+      start && street
+        ? (best.get(street.node) ?? Infinity) + street.meters
+        : distMeters(from.lat, from.lon, place.lat, place.lon) * DETOUR
+    if (meters * perMeter <= maxSeconds) {
+      seconds.set(i, Math.round(meters * perMeter))
+    }
+  }
+  return seconds
+}
+
+/** Metres along the streets to every node up to `maxMeters` away. */
+function streetsWithin(
+  graph: WalkingGraph,
+  start: StreetSnap,
+  maxMeters: number
+): Map<number, number> {
+  const best = new Map([[start.node, start.meters]])
+  const heap = new PathHeap()
+  heap.push(start.meters, start.node)
+  while (heap.size > 0) {
+    const meters = heap.popTime()
+    const node = heap.popNode()
+    heap.pop()
+    if (meters > (best.get(node) ?? Infinity)) {
+      continue
+    }
+    for (let e = graph.offsets[node]; e < graph.offsets[node + 1]; e++) {
+      const to = graph.edgeTargets[e]
+      const next = meters + graph.edgeDistCm[e] / 100
+      if (next <= maxMeters && next < (best.get(to) ?? Infinity)) {
+        best.set(to, next)
+        heap.push(next, to)
+      }
+    }
+  }
+  return best
 }

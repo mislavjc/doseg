@@ -80,13 +80,13 @@ interface ExactRouteParams {
   destLon: number
   time?: string
   bajs?: boolean
-  preferredKey?: string | null
 }
 
+/** Null when there is no way there, unlike a failure, which throws. */
 export async function fetchExactRoute(
   params: ExactRouteParams,
   signal?: AbortSignal
-): Promise<Itinerary> {
+): Promise<Itinerary | null> {
   const searchParams = new URLSearchParams({
     originLat: String(params.originLat),
     originLon: String(params.originLon),
@@ -99,13 +99,13 @@ export async function fetchExactRoute(
   if (params.bajs) {
     searchParams.set("bajs", "1")
   }
-  if (params.preferredKey) {
-    searchParams.set("preferredKey", params.preferredKey)
-  }
 
   const response = await fetch(`/api/route?${searchParams.toString()}`, {
     signal,
   })
+  if (response.status === 404) {
+    return null
+  }
   if (!response.ok) {
     throw new Error(`Route request failed: ${response.status}`)
   }
@@ -113,6 +113,8 @@ export async function fetchExactRoute(
 }
 
 export interface Itinerary {
+  /** When the rider sets off, in epoch milliseconds. */
+  startTime: number
   duration: number
   walkDistance: number
   bikeDistance: number
@@ -127,8 +129,6 @@ export interface Leg {
   duration: number
   distance: number
   route?: string
-  /** RT delay in seconds (positive = late, negative = early). */
-  delay?: number
   legGeometry: {
     points: string
     coords?: Array<[number, number]>

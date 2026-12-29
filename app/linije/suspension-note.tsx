@@ -1,16 +1,22 @@
+import { passesBy } from "@/lib/suspensions"
 import type { Suspension } from "@/lib/suspensions"
 
 import { dayMonth, WEEKDAY_GEN, weekdayOf } from "./service-day"
 
 /** For a row in a list of lines: "ne vozi do 5. siječnja". `stop` is the stop
- *  whose lines are listed. */
+ *  whose lines are listed, `end` the last stop of the direction. */
 export function suspendedLabel(
-  { last, partial }: Suspension,
+  suspension: Suspension,
   date: string,
-  stop?: string
+  stop?: string,
+  end?: string
 ): string {
+  const { last, partial, notice } = suspension
+  if (notice) {
+    return "privremeno ne staje"
+  }
   if (partial) {
-    if (stop === undefined || !partial.unserved.includes(stop)) {
+    if (stop === undefined || !passesBy(suspension, stop, end)) {
       return "skraćena trasa"
     }
     const other = partial.timetables.find((t) => t.stops?.includes(stop))
@@ -35,8 +41,8 @@ function sentence({ last }: Suspension, date: string): string {
 const LINK =
   "text-zg-blue underline underline-offset-2 transition-colors hover:text-navy"
 
-/** Says that ZET, not the timetable, stopped or shortened the line, and where
- *  that is written. No hooks: see NextDepartures. */
+/** Says that ZET, not the timetable, stopped, shortened or rerouted the line,
+ *  and where that is written. No hooks: see NextDepartures. */
 export function SuspensionNote({
   suspension,
   date,
@@ -44,16 +50,17 @@ export function SuspensionNote({
   suspension: Suspension
   date: string
 }) {
-  const { source, partial } = suspension
+  const { source, partial, notice } = suspension
+  const sheets = [...new Map(partial?.timetables.map((t) => [t.url, t.broj]))]
   return (
     <p className="font-heros text-body text-ink-2">
-      {`${partial?.note ?? sentence(suspension, date)} `}
-      {partial?.timetables.map(({ broj, url }, i) => (
-        <span key={broj}>
+      {`${(partial ?? notice)?.note ?? sentence(suspension, date)} `}
+      {sheets.map(([url, broj], i) => (
+        <span key={url}>
           <a href={url} className={LINK}>
             {broj}
           </a>
-          {i === partial.timetables.length - 1 ? ". " : ", "}
+          {i === sheets.length - 1 ? ". " : ", "}
         </span>
       ))}
       {"Izvor: "}

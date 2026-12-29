@@ -27,8 +27,8 @@ const config: KnipConfig = {
     // The model checker calls every export by name.
     ".claude/skills/verify-timetable-update/model.tla.ts": ["exports"],
   },
-  // portless is the dev-proxy CLI installed globally on dev machines (bun run dev), never a dependency.
-  ignoreBinaries: ["portless"],
+  // portless is the dev-proxy CLI installed globally on dev machines (bun run dev), never a dependency; pdftotext comes with poppler-utils.
+  ignoreBinaries: ["portless", "pdftotext"],
   compilers: {
     css: (text: string) => [...text.matchAll(/(?<=@)import[^;]+/gu)].join("\n"),
   },

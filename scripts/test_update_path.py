@@ -298,7 +298,10 @@ class DeployTests(Server):
         self.tool("sleep", "")
         self.tool("docker", """
             case "$*" in
-              *"up -d --build"*) echo "$GIT_SHA" > "$ROOT/served"; ls data/linije > "$ROOT/built";;
+              *"up -d --build"*) echo "$GIT_SHA" > "$ROOT/served"; ls data/linije > "$ROOT/built"
+                # Compose waits for the app because Caddy depends on it healthy.
+                if grep -q "$GIT_SHA" "$ROOT/bad"; then exit 1; fi;;
+              inspect*) echo healthy;;
               *"exec -T app"*) served=$(cat "$ROOT/served")
                 grep -q "$served" "$ROOT/bad" && status=degraded || status=ok
                 printf '{"status":"%s","commit":"%s"}' "$status" "$served";;

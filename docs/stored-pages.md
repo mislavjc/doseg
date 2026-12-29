@@ -34,7 +34,7 @@ without asking.
 | --- | --- |
 | midnight | Nothing to expire. The page holds the tables of every day and the list of holidays, not which day is today; the phone's clock picks the day when the page opens. |
 | a new timetable, or any deploy | The build differs: all stored pages are deleted and the page reloads from the network. No stored time is shown. |
-| a deploy in progress | Caddy holds the question for up to 20 s. The title stays on the screen until the new build answers, then the page reloads. |
+| a deploy in progress | The old build answers until the new one is ready, so its pages stay right until then. After that, as above. |
 | a server that does not answer, no signal, a hotel login page | The title, and a note that the timetable cannot be checked, with a retry. It reloads by itself when the signal is back. |
 | a rollback | The same as a deploy. |
 

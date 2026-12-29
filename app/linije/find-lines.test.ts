@@ -50,6 +50,7 @@ describe("findLines", () => {
 
   it("ignores diacritics and skipped words", () => {
     expect(numbers("zaprude")).toEqual(["14"])
+    expect(numbers("zaprudje")).toEqual(["14"])
     expect(numbers("trg jelacic")).toEqual(["150"])
   })
 

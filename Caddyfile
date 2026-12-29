@@ -1,8 +1,14 @@
-# A deploy replaces a container while riders keep asking: hold their requests
-# until the new one listens instead of answering 502.
-(hold) {
+# app-next runs only while a deploy replaces app, and answers in its place. A
+# container that is gone counts as down for a second; a request waits up to 20 s
+# for either instead of ending in a 502.
+(through_deploys) {
+	lb_policy first
 	lb_try_duration 20s
 	lb_try_interval 100ms
+	fail_duration 1s
+	transport http {
+		dial_timeout 1s
+	}
 }
 
 {$DOMAIN:localhost} {
@@ -30,10 +36,10 @@
 
 	@isochrone path /api/isochrone /api/rt/*
 	reverse_proxy @isochrone isochrone:3001 {
-		import hold
+		import through_deploys
 	}
 
-	reverse_proxy app:3000 {
-		import hold
+	reverse_proxy app:3000 app-next:3000 {
+		import through_deploys
 	}
 }

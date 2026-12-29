@@ -16,6 +16,7 @@ import {
   platformDirections,
   siblingStops,
 } from "@/lib/stop-data"
+import { cn } from "@/lib/utils"
 
 import { LineService } from "../../linije/line-service"
 import { onlyChangedLine, stopDescription, stopTitle } from "../copy"
@@ -28,6 +29,7 @@ import {
   PrevNext,
   SusjedneStanice,
   buildFaq,
+  serviceCopy,
   stopJsonLd,
 } from "../sections"
 import { StopHero } from "../stop-hero"
@@ -110,7 +112,11 @@ export default async function StanicaPage({
             <LinijeKojeStaju data={data} />
           </Section>
 
-          <Section id="doseg" width="article" className="pb-0 sm:pb-0">
+          <Section
+            id="doseg"
+            width="article"
+            className={cn("pb-0 sm:pb-0", serviceCopy(data))}
+          >
             <DosegOdavde data={data} />
           </Section>
 

@@ -1,6 +1,7 @@
 import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { ServiceDates } from "@/lib/generated/ServiceDates"
 import type { StopTimes } from "@/lib/generated/StopTimes"
+import { passesBy } from "@/lib/suspensions"
 import type { ShortTimetable, Suspension } from "@/lib/suspensions"
 
 import { addDays, ordinaryKey, tableKeyOn, tableRows } from "./service-day"
@@ -275,12 +276,15 @@ export function terminalSchedule(
 /** What a rider finds at a stop of a shortened line: the ZET timetable and the
  *  end of it that leaves from here, or a sentence in place of times. */
 export function shortenedAt(
-  { stopTimes: { stops, patterns } }: LineCalls,
-  { timetables, unserved }: NonNullable<Suspension["partial"]>,
+  { stopTimes: { stops, patterns }, directions }: LineCalls,
+  suspension: Suspension & Required<Pick<Suspension, "partial">>,
   dir: number,
   stop: string
 ): { timetable: ShortTimetable; end: number } | string {
-  const reached = !unserved.includes(stop)
+  const { timetables } = suspension.partial
+  const skips = (name: string) =>
+    passesBy(suspension, name, directions[dir].end)
+  const reached = !skips(stop)
   const goesOn = patterns.some((packed) => {
     const [d, calls] = keyed(packed)
     const names = calls.map((call) => stops[call])
@@ -288,7 +292,7 @@ export function shortenedAt(
       d === dir &&
       names
         .slice(names.indexOf(stop) + 1)
-        .some((name) => name !== stop && !unserved.includes(name))
+        .some((name) => name !== stop && !skips(name))
     )
   })
   if (reached && !goesOn) {
@@ -311,7 +315,7 @@ export function shortenedAt(
 
 /** "128A · smjer Prevoj" */
 export function shortLabel({ broj, ends }: ShortTimetable, end: number) {
-  return `${broj} · smjer ${ends[1 - end].name}`
+  return `${broj} · ${ends.length === 1 ? "kružno" : `smjer ${ends[1 - end].name}`}`
 }
 
 /** The boarding a rider gets at position `i` of a direction's stop list. */

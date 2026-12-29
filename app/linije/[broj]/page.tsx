@@ -266,7 +266,8 @@ export default async function LinijaPage({
     notFound()
   }
   const index = loadLineIndex()
-  const faq = buildFaq(data, runs(data, index).schedule.timetable)
+  const { timetable } = runs(data, index).schedule
+  const faq = buildFaq(data, timetable)
   const suspensions = suspensionsOf(data.broj)
   const route = ordinaryCopy("route", suspensions)
   // Link each stop to its own page; duplicate names resolve by nearest coords.
@@ -331,7 +332,7 @@ export default async function LinijaPage({
             <DosegLinije data={data} />
           </Section>
 
-          <Ucestalost data={data} />
+          <Ucestalost data={{ ...data, timetable }} />
 
           <Pitanja data={data} items={faq} />
 

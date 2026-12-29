@@ -132,12 +132,58 @@ test("/karta: the open sheet scrolls to its last row", async ({ page }) => {
   }).toPass()
 })
 
+test("/karta: a long route ends above the site links", async ({ page }) => {
+  const from = { name: "Mihaljevac", lat: 45.8131, lon: 15.9775 }
+  const to = { name: "Kamenarka", lat: 45.7997, lon: 15.9493 }
+  await page.route("**/api/reverse?*", (route) =>
+    route.fulfill({ json: { display_name: to.name } })
+  )
+  await page.route("**/api/route?*", (route) =>
+    route.fulfill({
+      json: {
+        startTime: Date.parse("2026-11-24T08:00:00+01:00"),
+        duration: 4200,
+        walkDistance: 0,
+        bikeDistance: 0,
+        transfers: 6,
+        legs: Array.from({ length: 7 }, (_, i) => ({
+          mode: "TRAM",
+          route: `${i + 1}`,
+          from,
+          to,
+          duration: 600,
+          distance: 3000,
+          legGeometry: {
+            points: "",
+            coords: [
+              [from.lon, from.lat],
+              [to.lon, to.lat],
+            ],
+          },
+        })),
+      },
+    })
+  )
+  await page.goto(
+    `/karta?lat=${from.lat}&lon=${from.lon}&t=08:00&dlat=${to.lat}&dlon=${to.lon}`
+  )
+  const sheet = page.getByRole("dialog")
+  const leg = sheet.getByText("Tramvaj 7", { exact: true })
+  await expect(leg).toBeVisible()
+  await expect(async () => {
+    const step = await leg.boundingBox()
+    const links = await sheet.getByRole("navigation").boundingBox()
+    expect(step!.y + step!.height).toBeLessThanOrEqual(links!.y)
+  }).toPass()
+})
+
 test.describe("on a phone set to another timezone", () => {
   test.use({ timezoneId: "America/New_York" })
   test("/karta: a route still shows Zagreb times", async ({ page }) => {
     await page.route("**/api/route?*", (route) =>
       route.fulfill({
         json: {
+          startTime: Date.parse("2026-11-24T08:00:00+01:00"),
           duration: 1080,
           walkDistance: 0,
           bikeDistance: 0,

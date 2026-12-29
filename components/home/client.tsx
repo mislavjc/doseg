@@ -362,7 +362,6 @@ function ClientInner() {
     poiLayers: layers.poi,
     onTogglePoi: togglePoi,
     districtCtx: flow.districtCtx,
-    departedAt: flow.departedAt,
     onBackToReach: flow.handleBackToReach,
     onRetry: flow.retry,
     location,

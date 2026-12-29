@@ -6,10 +6,12 @@ import { IconMoon } from "@central-icons-react/square-outlined-radius-0-stroke-2
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { connection } from "next/server"
 
 import { Suspense } from "react"
 
 import { cap, numberWordF, plural } from "@/app/linije/copy"
+import { currentNow } from "@/app/linije/departures"
 import { computeWalk } from "@/app/statistika/editorial/facts"
 import { Footer } from "@/app/statistika/editorial/footer"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
@@ -486,7 +488,10 @@ export default async function AdresaPage({ params }: Params) {
     notFound()
   }
 
-  const data = dosegAt(adresa.lon, adresa.lat)
+  // Which lines run depends on today. Not behind Suspense: the whole text belongs
+  // in the first HTML.
+  await connection()
+  const data = dosegAt(adresa.lon, adresa.lat, currentNow().date)
   const karta = kartaUrl(adresa)
 
   const scores = loadScores()

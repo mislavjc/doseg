@@ -12,8 +12,8 @@
     "116",
     "119"
   ],
-  "firstDeparture": "4:06",
-  "lastDeparture": "1:51",
+  "firstDeparture": "4:02",
+  "lastDeparture": "2:31",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,10 +25,10 @@
       "bothDirections": true,
       "peakHeadwayMin": 37.5,
       "peakRangeMin": [
-        36,
-        39
+        34,
+        41
       ],
-      "allDayHeadwayMin": 37.8
+      "allDayHeadwayMin": 35.1
     },
     {
       "broj": "119",
@@ -42,7 +42,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 35.9
+      "allDayHeadwayMin": 35.2
     }
   ],
   "neighbors": [
@@ -284,7 +284,7 @@
   "reach": {
     "stations15": 27,
     "stations30": 115,
-    "stations45": 295
+    "stations45": 277
   },
   "prevSlug": "zerjavinec",
   "nextSlug": "zg-velesajam"

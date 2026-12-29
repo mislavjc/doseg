@@ -13,8 +13,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:54",
-  "lastDeparture": "1:13",
+  "firstDeparture": "4:37",
+  "lastDeparture": "0:25",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,7 +24,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 10.1,
       "peakRangeMin": [
         10,
         10
@@ -38,7 +38,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.3,
+      "peakHeadwayMin": 7.4,
       "peakRangeMin": [
         7,
         7
@@ -710,7 +710,7 @@
   "reach": {
     "stations15": 29,
     "stations30": 116,
-    "stations45": 347
+    "stations45": 341
   },
   "prevSlug": "vrapce-zelj-stanica",
   "nextSlug": "vrbik"

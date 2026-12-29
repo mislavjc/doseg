@@ -11,8 +11,8 @@
   "busLines": [
     "215"
   ],
-  "firstDeparture": "4:29",
-  "lastDeparture": "0:10",
+  "firstDeparture": "4:10",
+  "lastDeparture": "0:09",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         10,
         10
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 12.0
     }
   ],
   "neighbors": [
@@ -347,7 +347,7 @@
   "reach": {
     "stations15": 33,
     "stations30": 167,
-    "stations45": 438
+    "stations45": 435
   },
   "prevSlug": "turopolj-markulini",
   "nextSlug": "tuskanac"

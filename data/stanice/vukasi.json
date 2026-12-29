@@ -12,7 +12,7 @@
     "168"
   ],
   "firstDeparture": "4:21",
-  "lastDeparture": "0:41",
+  "lastDeparture": "0:17",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,8 +24,8 @@
       "bothDirections": true,
       "peakHeadwayMin": 52.5,
       "peakRangeMin": [
-        51,
-        54
+        50,
+        55
       ],
       "allDayHeadwayMin": 44.0
     }
@@ -230,8 +230,8 @@
   },
   "reach": {
     "stations15": 17,
-    "stations30": 61,
-    "stations45": 222
+    "stations30": 56,
+    "stations45": 207
   },
   "prevSlug": "vugrovecka-vukasi",
   "nextSlug": "vukomerec-okretiste"

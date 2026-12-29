@@ -16,7 +16,7 @@
     "238"
   ],
   "firstDeparture": "4:31",
-  "lastDeparture": "0:36",
+  "lastDeparture": "0:37",
   "directionGroups": 2,
   "lines": [
     {
@@ -84,7 +84,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 40.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 52.2
+      "allDayHeadwayMin": 52.3
     }
   ],
   "neighbors": [
@@ -796,7 +796,7 @@
   "reach": {
     "stations15": 76,
     "stations30": 227,
-    "stations45": 505
+    "stations45": 497
   },
   "prevSlug": "medpotoki-30",
   "nextSlug": "meglajci"

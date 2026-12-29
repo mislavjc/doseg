@@ -30,8 +30,8 @@
     "283",
     "284"
   ],
-  "firstDeparture": "3:37",
-  "lastDeparture": "1:20",
+  "firstDeparture": "3:35",
+  "lastDeparture": "1:19",
   "directionGroups": 4,
   "lines": [
     {
@@ -46,7 +46,7 @@
         20,
         20
       ],
-      "allDayHeadwayMin": 20.4
+      "allDayHeadwayMin": 20.5
     },
     {
       "broj": "225",
@@ -68,7 +68,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 51.5
     },
     {
       "broj": "262",
@@ -79,7 +79,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 35.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 45.0
+      "allDayHeadwayMin": 44.8
     },
     {
       "broj": "263",
@@ -102,9 +102,9 @@
       "headsign": "Jesenovec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 85.0,
+      "peakHeadwayMin": 87.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 70.3
+      "allDayHeadwayMin": 70.1
     },
     {
       "broj": "267",
@@ -124,12 +124,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.1,
+      "peakHeadwayMin": 11.6,
       "peakRangeMin": [
         12,
         12
       ],
-      "allDayHeadwayMin": 17.2
+      "allDayHeadwayMin": 17.1
     },
     {
       "broj": "270",
@@ -140,7 +140,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 45.0
+      "allDayHeadwayMin": 43.7
     },
     {
       "broj": "271",
@@ -151,7 +151,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 59.5
+      "allDayHeadwayMin": 58.8
     },
     {
       "broj": "272",
@@ -162,7 +162,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 90.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.5
+      "allDayHeadwayMin": 63.7
     },
     {
       "broj": "273",
@@ -173,7 +173,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 55.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 52.1
+      "allDayHeadwayMin": 51.9
     },
     {
       "broj": "274",
@@ -184,7 +184,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.1
+      "allDayHeadwayMin": 50.5
     },
     {
       "broj": "275",
@@ -195,7 +195,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 83.1
+      "allDayHeadwayMin": 82.8
     },
     {
       "broj": "277",
@@ -242,7 +242,7 @@
         20,
         30
       ],
-      "allDayHeadwayMin": 38.7
+      "allDayHeadwayMin": 38.8
     },
     {
       "broj": "283",
@@ -4182,7 +4182,7 @@
   "reach": {
     "stations15": 75,
     "stations30": 220,
-    "stations45": 374
+    "stations45": 369
   },
   "prevSlug": "bistricka-o-s",
   "nextSlug": "bizek"

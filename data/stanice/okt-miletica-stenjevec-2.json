@@ -13,7 +13,7 @@
     "120"
   ],
   "firstDeparture": "4:21",
-  "lastDeparture": "1:56",
+  "lastDeparture": "2:36",
   "directionGroups": 1,
   "lines": [
     {
@@ -42,7 +42,7 @@
         36,
         39
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 34.0
     }
   ],
   "neighbors": [
@@ -496,7 +496,7 @@
   "reach": {
     "stations15": 29,
     "stations30": 95,
-    "stations45": 294
+    "stations45": 286
   },
   "prevSlug": "okt-miletica-stenjevec",
   "nextSlug": "olipska"

@@ -34,11 +34,7 @@ const COLUMNS: Array<Column> = [
   },
   {
     label: "preuzmi",
-    items: [
-      { t: "rezultati.json", href: "/api/open-data", prefetch: false },
-      { t: "izohrone.geojson", href: GITHUB, external: true },
-      { t: "metoda.pdf", href: GITHUB, external: true },
-    ],
+    items: [{ t: "rezultati.json", href: "/api/open-data", prefetch: false }],
   },
   {
     label: "doseg",
@@ -114,7 +110,7 @@ export function Footer({ updated }: { updated: string }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-[11px]">
+          <div className="flex flex-wrap items-center gap-[11px]">
             <Image
               src="/doseg-mark.png"
               alt="Doseg"
@@ -126,7 +122,7 @@ export function Footer({ updated }: { updated: string }) {
               <span className="text-ink">doseg</span>
               <span className="text-zg-blue">.hr</span>
             </span>
-            <span className="font-mono text-label text-ink-faint">
+            <span className="flex-1 font-mono text-label text-ink-faint">
               · statistika dostupnosti zagrebačkog javnog prijevoza
             </span>
           </div>

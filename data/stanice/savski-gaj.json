@@ -18,7 +18,7 @@
     "234"
   ],
   "firstDeparture": "4:35",
-  "lastDeparture": "1:00",
+  "lastDeparture": "0:19",
   "directionGroups": 4,
   "lines": [
     {
@@ -42,12 +42,12 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.7,
+      "peakHeadwayMin": 8.1,
       "peakRangeMin": [
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "31",
@@ -58,7 +58,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.3
     },
     {
       "broj": "109",
@@ -67,9 +67,9 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.6,
+      "peakHeadwayMin": 8.1,
       "peakRangeMin": [
-        7,
+        8,
         8
       ],
       "allDayHeadwayMin": 10.5
@@ -1677,8 +1677,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 220,
-    "stations45": 510
+    "stations30": 217,
+    "stations45": 499
   },
   "prevSlug": "savska-opatovina",
   "nextSlug": "savski-gaj-rotor"

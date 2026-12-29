@@ -12,7 +12,7 @@
     "202"
   ],
   "firstDeparture": "4:59",
-  "lastDeparture": "23:59",
+  "lastDeparture": "23:58",
   "directionGroups": 1,
   "lines": [
     {
@@ -359,7 +359,7 @@
   "reach": {
     "stations15": 49,
     "stations30": 198,
-    "stations45": 486
+    "stations45": 485
   },
   "prevSlug": "petrova-116",
   "nextSlug": "petrova-donji-grad"

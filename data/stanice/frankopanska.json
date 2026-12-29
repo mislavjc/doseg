@@ -20,8 +20,8 @@
     "34"
   ],
   "busLines": [],
-  "firstDeparture": "4:11",
-  "lastDeparture": "0:59",
+  "firstDeparture": "4:10",
+  "lastDeparture": "0:34",
   "directionGroups": 3,
   "lines": [
     {
@@ -31,12 +31,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.1,
+      "peakHeadwayMin": 13.0,
       "peakRangeMin": [
         12,
         13
       ],
-      "allDayHeadwayMin": 14.5
+      "allDayHeadwayMin": 14.6
     },
     {
       "broj": "6",
@@ -64,7 +64,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.3
     },
     {
       "broj": "12",
@@ -92,7 +92,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "14",
@@ -106,7 +106,7 @@
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -131,7 +131,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 53.0
     },
     {
       "broj": "32",
@@ -142,7 +142,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.6
     },
     {
       "broj": "34",
@@ -3747,7 +3747,7 @@
   "reach": {
     "stations15": 71,
     "stations30": 252,
-    "stations45": 581
+    "stations45": 566
   },
   "prevSlug": "franje-malnara",
   "nextSlug": "fraterscica"

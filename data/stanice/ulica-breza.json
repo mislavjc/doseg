@@ -30,7 +30,7 @@
         20,
         20
       ],
-      "allDayHeadwayMin": 22.1
+      "allDayHeadwayMin": 22.2
     },
     {
       "broj": "214",
@@ -55,7 +55,7 @@
         35,
         45
       ],
-      "allDayHeadwayMin": 55.6
+      "allDayHeadwayMin": 55.4
     },
     {
       "broj": "235",
@@ -66,7 +66,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.2
+      "allDayHeadwayMin": 63.3
     }
   ],
   "neighbors": [
@@ -1056,7 +1056,7 @@
   "reach": {
     "stations15": 34,
     "stations30": 144,
-    "stations45": 341
+    "stations45": 332
   },
   "prevSlug": "ulica-badema",
   "nextSlug": "ulica-crnomerec-46"

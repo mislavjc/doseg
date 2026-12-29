@@ -15,8 +15,8 @@
     "115",
     "116"
   ],
-  "firstDeparture": "4:36",
-  "lastDeparture": "1:06",
+  "firstDeparture": "4:34",
+  "lastDeparture": "2:10",
   "directionGroups": 1,
   "lines": [
     {
@@ -31,7 +31,7 @@
         15,
         15
       ],
-      "allDayHeadwayMin": 22.7
+      "allDayHeadwayMin": 21.9
     },
     {
       "broj": "113",
@@ -759,7 +759,7 @@
   "reach": {
     "stations15": 38,
     "stations30": 177,
-    "stations45": 457
+    "stations45": 452
   },
   "prevSlug": "fallerovo-tresnjevka-jug",
   "nextSlug": "fancevljev-prilaz"

@@ -11,8 +11,8 @@
   "busLines": [
     "270"
   ],
-  "firstDeparture": "4:35",
-  "lastDeparture": "23:45",
+  "firstDeparture": "4:19",
+  "lastDeparture": "23:46",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,9 +25,9 @@
       "peakHeadwayMin": 50.0,
       "peakRangeMin": [
         43,
-        58
+        57
       ],
-      "allDayHeadwayMin": 44.0
+      "allDayHeadwayMin": 44.1
     }
   ],
   "neighbors": [
@@ -295,7 +295,7 @@
   "reach": {
     "stations15": 17,
     "stations30": 32,
-    "stations45": 133
+    "stations45": 126
   },
   "prevSlug": "vukomeric-okretiste",
   "nextSlug": "zadvorska-4"

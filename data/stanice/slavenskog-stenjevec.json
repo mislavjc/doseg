@@ -15,7 +15,7 @@
     "168"
   ],
   "firstDeparture": "4:10",
-  "lastDeparture": "1:12",
+  "lastDeparture": "2:15",
   "directionGroups": 1,
   "lines": [
     {
@@ -30,7 +30,7 @@
         15,
         15
       ],
-      "allDayHeadwayMin": 22.7
+      "allDayHeadwayMin": 21.9
     },
     {
       "broj": "116",
@@ -41,8 +41,8 @@
       "bothDirections": false,
       "peakHeadwayMin": 37.5,
       "peakRangeMin": [
-        36,
-        39
+        35,
+        40
       ],
       "allDayHeadwayMin": 37.8
     },
@@ -599,7 +599,7 @@
   "reach": {
     "stations15": 50,
     "stations30": 161,
-    "stations45": 439
+    "stations45": 434
   },
   "prevSlug": "slanovecka-skola",
   "nextSlug": "slavenskog-tresnjevka-jug"

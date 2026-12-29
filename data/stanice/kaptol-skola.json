@@ -17,7 +17,7 @@
     "238"
   ],
   "firstDeparture": "4:32",
-  "lastDeparture": "0:37",
+  "lastDeparture": "0:38",
   "directionGroups": 1,
   "lines": [
     {
@@ -1304,7 +1304,7 @@
   "reach": {
     "stations15": 62,
     "stations30": 213,
-    "stations45": 495
+    "stations45": 485
   },
   "prevSlug": "kaptol-centar",
   "nextSlug": "kapucinska"

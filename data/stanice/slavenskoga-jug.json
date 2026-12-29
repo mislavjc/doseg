@@ -13,8 +13,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:49",
-  "lastDeparture": "1:18",
+  "firstDeparture": "4:41",
+  "lastDeparture": "0:21",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,7 +24,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.0,
+      "peakHeadwayMin": 10.8,
       "peakRangeMin": [
         10,
         10
@@ -38,7 +38,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.3,
+      "peakHeadwayMin": 7.5,
       "peakRangeMin": [
         7,
         7
@@ -498,7 +498,7 @@
   "reach": {
     "stations15": 47,
     "stations30": 149,
-    "stations45": 409
+    "stations45": 404
   },
   "prevSlug": "slavenskog-tresnjevka-jug",
   "nextSlug": "slavon-lj-posavskog"

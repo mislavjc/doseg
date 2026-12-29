@@ -37,12 +37,12 @@
       "headsign": "Graberje",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 47.5,
+      "peakHeadwayMin": 48.0,
       "peakRangeMin": [
-        46,
-        49
+        47,
+        50
       ],
-      "allDayHeadwayMin": 33.9
+      "allDayHeadwayMin": 34.0
     }
   ],
   "neighbors": [
@@ -499,8 +499,8 @@
   },
   "reach": {
     "stations15": 61,
-    "stations30": 244,
-    "stations45": 467
+    "stations30": 239,
+    "stations45": 459
   },
   "prevSlug": "cickovina",
   "nextSlug": "cileanska"

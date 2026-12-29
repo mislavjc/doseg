@@ -14,8 +14,8 @@
     "272",
     "273"
   ],
-  "firstDeparture": "4:30",
-  "lastDeparture": "0:15",
+  "firstDeparture": "4:02",
+  "lastDeparture": "0:19",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,9 +25,9 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 26.7,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 70.3
+      "allDayHeadwayMin": 70.4
     },
     {
       "broj": "271",
@@ -38,7 +38,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 59.5
+      "allDayHeadwayMin": 58.8
     },
     {
       "broj": "272",
@@ -49,7 +49,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 45.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 60.5
+      "allDayHeadwayMin": 60.7
     },
     {
       "broj": "273",
@@ -63,7 +63,7 @@
         44,
         51
       ],
-      "allDayHeadwayMin": 51.8
+      "allDayHeadwayMin": 51.7
     }
   ],
   "neighbors": [
@@ -681,7 +681,7 @@
   "reach": {
     "stations15": 25,
     "stations30": 54,
-    "stations45": 159
+    "stations45": 148
   },
   "prevSlug": "belostenceva",
   "nextSlug": "bencekovici"

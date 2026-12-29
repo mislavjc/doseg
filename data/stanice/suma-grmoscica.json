@@ -11,7 +11,7 @@
   "busLines": [
     "135"
   ],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:39",
   "lastDeparture": "23:34",
   "directionGroups": 2,
   "lines": [
@@ -22,12 +22,12 @@
       "headsign": "Graberje",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 47.5,
+      "peakHeadwayMin": 48.3,
       "peakRangeMin": [
-        46,
-        49
+        47,
+        50
       ],
-      "allDayHeadwayMin": 33.9
+      "allDayHeadwayMin": 34.0
     }
   ],
   "neighbors": [
@@ -303,7 +303,7 @@
   "reach": {
     "stations15": 14,
     "stations30": 123,
-    "stations45": 359
+    "stations45": 355
   },
   "prevSlug": "sulekova",
   "nextSlug": "sumarske-jaslice"

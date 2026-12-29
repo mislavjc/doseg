@@ -13,8 +13,8 @@
     "271",
     "272"
   ],
-  "firstDeparture": "4:28",
-  "lastDeparture": "0:13",
+  "firstDeparture": "4:06",
+  "lastDeparture": "0:15",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,7 +24,7 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 28.7,
       "peakRangeMin": null,
       "allDayHeadwayMin": 70.3
     },
@@ -37,7 +37,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 59.5
+      "allDayHeadwayMin": 58.8
     },
     {
       "broj": "272",
@@ -48,7 +48,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 45.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 60.5
+      "allDayHeadwayMin": 60.7
     }
   ],
   "neighbors": [
@@ -788,7 +788,7 @@
   "reach": {
     "stations15": 25,
     "stations30": 50,
-    "stations45": 149
+    "stations45": 139
   },
   "prevSlug": "ante-starcevica-45-a",
   "nextSlug": "antuna-soljana"

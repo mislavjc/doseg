@@ -14,7 +14,7 @@
     "143"
   ],
   "firstDeparture": "4:34",
-  "lastDeparture": "23:14",
+  "lastDeparture": "23:01",
   "directionGroups": 2,
   "lines": [
     {
@@ -26,7 +26,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.3
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "142",
@@ -1169,8 +1169,8 @@
   },
   "reach": {
     "stations15": 49,
-    "stations30": 160,
-    "stations45": 359
+    "stations30": 157,
+    "stations45": 341
   },
   "prevSlug": "m-trnava-v-rocica",
   "nextSlug": "maksimirska-naselja"

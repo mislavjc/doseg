@@ -11,8 +11,8 @@
   "busLines": [
     "307"
   ],
-  "firstDeparture": "4:27",
-  "lastDeparture": "23:57",
+  "firstDeparture": "4:10",
+  "lastDeparture": "23:32",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,9 +22,9 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 100.0,
+      "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 106.4
+      "allDayHeadwayMin": 129.4
     }
   ],
   "neighbors": [
@@ -227,8 +227,8 @@
   },
   "reach": {
     "stations15": 15,
-    "stations30": 34,
-    "stations45": 71
+    "stations30": 30,
+    "stations45": 58
   },
   "prevSlug": "crkva-s-mati-slobode",
   "nextSlug": "crnkovec"

@@ -16,23 +16,28 @@ import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadStopData, serviceWindow } from "@/lib/stop-data"
 import type { SiblingStop } from "@/lib/stop-data"
+import { suspensionsOf } from "@/lib/suspensions"
 
 import {
   arenaDirections,
   directionLabel,
   directionNote,
   dosegCopy,
-  introText,
+  introLines,
+  introService,
   lineHeadway,
   lineListProse,
   lineModeNoun,
   mostFrequentLine,
+  onlyChangedLine,
   serviceScope,
   subtitle,
 } from "./copy"
 import { lineDays } from "./line-days"
+import { LineLink } from "./line-link"
 import { LineToday } from "./line-today"
 import { cap, numberWordF, plural } from "../linije/copy"
+import { ordinaryCopy } from "../linije/ordinary-copy"
 
 /**
  * Server sections of the /stanice/[slug] page (Paper "Stanica Reljkovićeva —
@@ -40,6 +45,13 @@ import { cap, numberWordF, plural } from "../linije/copy"
  * the editorial kit. All copy is templated from the committed stop data, with
  * no live "next departure" — headway only.
  */
+
+/** Class for a stop's times, intervals and reach when its only line is one ZET has
+ *  suspended or shortened: see app/linije/ordinary-copy.ts. */
+export function serviceCopy(data: StopPageData): string | undefined {
+  const broj = onlyChangedLine(data)
+  return broj ? ordinaryCopy("runs", suspensionsOf(broj)) : undefined
+}
 
 // ── Naslov (breadcrumb + title + subtitle + lede) ───────────────────────────
 
@@ -66,7 +78,10 @@ export function Naslov({ data }: { data: StopPageData }) {
         {directions && `: ${directions}`}.
       </PageTitle>
       <Body className="mt-1 text-ink-muted">{subtitle(data)}</Body>
-      <Body className="mt-5 max-w-[520px]">{introText(data)}</Body>
+      <Body className="mt-5 max-w-[520px]">
+        {introLines(data)}{" "}
+        <span className={serviceCopy(data)}>{introService(data)}</span>
+      </Body>
     </>
   )
 }
@@ -86,18 +101,20 @@ export function Cinjenice({ data }: { data: StopPageData }) {
           href={`/kvartovi/${kvartSlug(data.kvart)}`}
         />
       )}
-      {window && (
-        <FactRow
-          label={`${serviceScope(data).toLowerCase()} · radni dan`}
-          value={`${window.first} · ${window.last}`}
-        />
-      )}
-      {mf && (
-        <FactRow
-          label="najčešća linija"
-          value={`${mf.line.broj} · ${mf.headway}`}
-        />
-      )}
+      <div className={serviceCopy(data)}>
+        {window && (
+          <FactRow
+            label={`${serviceScope(data).toLowerCase()} · radni dan`}
+            value={`${window.first} · ${window.last}`}
+          />
+        )}
+        {mf && (
+          <FactRow
+            label="najčešća linija"
+            value={`${mf.line.broj} · ${mf.headway}`}
+          />
+        )}
+      </div>
     </div>
   )
 }
@@ -114,8 +131,9 @@ function LinijaRow({
   const hw = lineHeadway(line)
   return (
     <li>
-      <Link
-        href={`/linije/${line.broj}`}
+      <LineLink
+        broj={line.broj}
+        stop={stop}
         className="group flex items-center gap-3.5 border-b border-hairline py-2.5"
       >
         <LineBadge broj={line.broj} />
@@ -142,7 +160,7 @@ function LinijaRow({
             </LineToday>
           </span>
         </span>
-      </Link>
+      </LineLink>
     </li>
   )
 }
@@ -189,7 +207,7 @@ export function DosegOdavde({ data }: { data: StopPageData }) {
       <SectionHeader eyebrow="doseg odavde" hook={copy.hook}>
         {copy.lede}
       </SectionHeader>
-      <div className="flex gap-6 sm:gap-10">
+      <div className="flex flex-wrap gap-6 sm:gap-10">
         {bands.map(([label, count]) => (
           <div key={label} className="flex-1 border-t-2 border-zg-blue pt-3">
             <p className="font-mono text-label text-ink-faint">{label}</p>
@@ -338,6 +356,7 @@ export function buildFaq(data: StopPageData): Array<FaqItem> {
     items.push({
       q: `Kada radnim danom voze linije sa stanice ${data.name}?`,
       a: `${serviceScope(data)}: prvi polazak je u ${window.first}, a zadnji u ${window.last}.${freq}`,
+      className: serviceCopy(data),
     })
   }
 

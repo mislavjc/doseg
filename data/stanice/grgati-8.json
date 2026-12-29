@@ -11,7 +11,7 @@
   "busLines": [
     "273"
   ],
-  "firstDeparture": "4:36",
+  "firstDeparture": "4:25",
   "lastDeparture": "23:36",
   "directionGroups": 2,
   "lines": [
@@ -136,7 +136,7 @@
   "reach": {
     "stations15": 8,
     "stations30": 26,
-    "stations45": 125
+    "stations45": 119
   },
   "prevSlug": "grebenscica",
   "nextSlug": "grizanska"

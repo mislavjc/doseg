@@ -13,8 +13,8 @@
     "290",
     "330"
   ],
-  "firstDeparture": "0:53",
-  "lastDeparture": "0:28",
+  "firstDeparture": "3:02",
+  "lastDeparture": "1:57",
   "directionGroups": 1,
   "lines": [
     {
@@ -29,7 +29,7 @@
         10,
         11
       ],
-      "allDayHeadwayMin": 14.6
+      "allDayHeadwayMin": 14.0
     },
     {
       "broj": "290",
@@ -43,7 +43,7 @@
         35,
         35
       ],
-      "allDayHeadwayMin": 34.7
+      "allDayHeadwayMin": 34.9
     },
     {
       "broj": "330",
@@ -508,8 +508,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 49,
-    "stations45": 175
+    "stations30": 40,
+    "stations45": 157
   },
   "prevSlug": "zagorska",
   "nextSlug": "zagrebacka-103"

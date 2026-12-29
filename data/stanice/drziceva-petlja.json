@@ -15,8 +15,8 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:22",
-  "lastDeparture": "0:43",
+  "firstDeparture": "4:21",
+  "lastDeparture": "0:38",
   "directionGroups": 2,
   "lines": [
     {
@@ -70,7 +70,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.0
     },
     {
       "broj": "35",
@@ -1476,8 +1476,8 @@
   },
   "reach": {
     "stations15": 40,
-    "stations30": 207,
-    "stations45": 476
+    "stations30": 206,
+    "stations45": 464
   },
   "prevSlug": "drziceva",
   "nextSlug": "dubec"

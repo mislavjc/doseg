@@ -12,7 +12,7 @@
     "161",
     "162"
   ],
-  "firstDeparture": "4:48",
+  "firstDeparture": "4:10",
   "lastDeparture": "0:23",
   "directionGroups": 2,
   "lines": [
@@ -341,7 +341,7 @@
   "reach": {
     "stations15": 21,
     "stations30": 74,
-    "stations45": 240
+    "stations45": 228
   },
   "prevSlug": "brestovecka-d-dom",
   "nextSlug": "brezaki"

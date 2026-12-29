@@ -11,7 +11,7 @@
   "busLines": [
     "262"
   ],
-  "firstDeparture": "4:35",
+  "firstDeparture": "4:13",
   "lastDeparture": "0:00",
   "directionGroups": 2,
   "lines": [
@@ -456,7 +456,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 53,
-    "stations45": 137
+    "stations45": 130
   },
   "prevSlug": "predsjednicki-dvori",
   "nextSlug": "prepustovec-izletist"

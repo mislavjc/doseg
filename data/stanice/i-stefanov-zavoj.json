@@ -13,8 +13,8 @@
     "235",
     "269"
   ],
-  "firstDeparture": "4:48",
-  "lastDeparture": "1:35",
+  "firstDeparture": "3:55",
+  "lastDeparture": "0:30",
   "directionGroups": 3,
   "lines": [
     {
@@ -46,12 +46,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.1,
+      "peakHeadwayMin": 11.5,
       "peakRangeMin": [
         12,
         12
       ],
-      "allDayHeadwayMin": 17.2
+      "allDayHeadwayMin": 16.5
     }
   ],
   "neighbors": [
@@ -623,7 +623,7 @@
   "reach": {
     "stations15": 21,
     "stations30": 141,
-    "stations45": 442
+    "stations45": 432
   },
   "prevSlug": "i-gardijske-brigade",
   "nextSlug": "ii-kraljevec"

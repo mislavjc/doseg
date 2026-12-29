@@ -11,7 +11,7 @@
   "busLines": [
     "263"
   ],
-  "firstDeparture": "4:38",
+  "firstDeparture": "4:12",
   "lastDeparture": "0:38",
   "directionGroups": 2,
   "lines": [
@@ -286,8 +286,8 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 61,
-    "stations45": 153
+    "stations30": 58,
+    "stations45": 148
   },
   "prevSlug": "kasina-179",
   "nextSlug": "kasina-okretiste"

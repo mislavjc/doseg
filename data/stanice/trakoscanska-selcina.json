@@ -11,7 +11,7 @@
   "busLines": [
     "212"
   ],
-  "firstDeparture": "3:39",
+  "firstDeparture": "4:24",
   "lastDeparture": "0:04",
   "directionGroups": 1,
   "lines": [
@@ -27,7 +27,7 @@
         20,
         20
       ],
-      "allDayHeadwayMin": 20.4
+      "allDayHeadwayMin": 20.0
     }
   ],
   "neighbors": [
@@ -279,7 +279,7 @@
   "reach": {
     "stations15": 17,
     "stations30": 152,
-    "stations45": 237
+    "stations45": 231
   },
   "prevSlug": "trafostanica",
   "nextSlug": "traumatologija"

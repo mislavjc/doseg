@@ -13,8 +13,8 @@
     "225",
     "276"
   ],
-  "firstDeparture": "4:35",
-  "lastDeparture": "0:11",
+  "firstDeparture": "4:33",
+  "lastDeparture": "0:12",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,9 +24,9 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 105.0,
+      "peakHeadwayMin": 102.8,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 78.6
     },
     {
       "broj": "225",
@@ -40,7 +40,7 @@
         35,
         45
       ],
-      "allDayHeadwayMin": 55.6
+      "allDayHeadwayMin": 55.2
     },
     {
       "broj": "276",
@@ -49,12 +49,9 @@
       "headsign": "Dumovec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 57.5,
-      "peakRangeMin": [
-        46,
-        69
-      ],
-      "allDayHeadwayMin": 44.8
+      "peakHeadwayMin": 80.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 44.7
     }
   ],
   "neighbors": [
@@ -1414,7 +1411,7 @@
   "reach": {
     "stations15": 32,
     "stations30": 120,
-    "stations45": 331
+    "stations45": 318
   },
   "prevSlug": "sercerova-ser-precac",
   "nextSlug": "sestin-dol-odvojak"

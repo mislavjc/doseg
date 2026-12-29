@@ -11,7 +11,7 @@
   "busLines": [
     "231"
   ],
-  "firstDeparture": "4:40",
+  "firstDeparture": "4:30",
   "lastDeparture": "0:10",
   "directionGroups": 2,
   "lines": [
@@ -300,7 +300,7 @@
   "reach": {
     "stations15": 19,
     "stations30": 128,
-    "stations45": 360
+    "stations45": 350
   },
   "prevSlug": "branim-culinecka",
   "nextSlug": "branim-trznica"

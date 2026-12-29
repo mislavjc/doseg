@@ -11,7 +11,7 @@
   "busLines": [
     "262"
   ],
-  "firstDeparture": "4:32",
+  "firstDeparture": "4:15",
   "lastDeparture": "23:57",
   "directionGroups": 2,
   "lines": [
@@ -483,7 +483,7 @@
   "reach": {
     "stations15": 20,
     "stations30": 37,
-    "stations45": 114
+    "stations45": 110
   },
   "prevSlug": "krvaric",
   "nextSlug": "kucilovina-38"

@@ -13,7 +13,7 @@
     "130"
   ],
   "firstDeparture": "4:45",
-  "lastDeparture": "23:40",
+  "lastDeparture": "23:24",
   "directionGroups": 2,
   "lines": [
     {
@@ -28,7 +28,7 @@
         30,
         33
       ],
-      "allDayHeadwayMin": 30.7
+      "allDayHeadwayMin": 31.8
     },
     {
       "broj": "130",
@@ -37,12 +37,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 28.3,
+      "peakHeadwayMin": 28.7,
       "peakRangeMin": [
         25,
         33
       ],
-      "allDayHeadwayMin": 31.9
+      "allDayHeadwayMin": 32.3
     }
   ],
   "neighbors": [
@@ -743,8 +743,8 @@
   },
   "reach": {
     "stations15": 51,
-    "stations30": 152,
-    "stations45": 353
+    "stations30": 151,
+    "stations45": 341
   },
   "prevSlug": "stara-oporovecka",
   "nextSlug": "stari-savski-most"

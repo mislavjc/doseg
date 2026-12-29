@@ -15,7 +15,7 @@
     "131"
   ],
   "firstDeparture": "4:38",
-  "lastDeparture": "0:13",
+  "lastDeparture": "0:18",
   "directionGroups": 2,
   "lines": [
     {
@@ -30,7 +30,7 @@
         36,
         39
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.5
     },
     {
       "broj": "122",
@@ -69,7 +69,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 35.2
+      "allDayHeadwayMin": 35.8
     }
   ],
   "neighbors": [
@@ -714,8 +714,8 @@
   },
   "reach": {
     "stations15": 61,
-    "stations30": 156,
-    "stations45": 324
+    "stations30": 155,
+    "stations45": 305
   },
   "prevSlug": "medasni-klanac",
   "nextSlug": "medpotoki-30"

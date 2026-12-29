@@ -11,7 +11,7 @@
   "busLines": [
     "310"
   ],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:33",
   "lastDeparture": "23:11",
   "directionGroups": 2,
   "lines": [
@@ -230,8 +230,8 @@
   },
   "reach": {
     "stations15": 15,
-    "stations30": 29,
-    "stations45": 53
+    "stations30": 22,
+    "stations45": 40
   },
   "prevSlug": "gradici-k-tomis-85",
   "nextSlug": "gradicka-4"

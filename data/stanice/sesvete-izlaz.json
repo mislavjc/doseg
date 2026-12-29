@@ -28,7 +28,7 @@
     "283",
     "284"
   ],
-  "firstDeparture": "3:46",
+  "firstDeparture": "4:15",
   "lastDeparture": "0:58",
   "directionGroups": 1,
   "lines": [
@@ -44,7 +44,7 @@
         20,
         20
       ],
-      "allDayHeadwayMin": 20.4
+      "allDayHeadwayMin": 20.6
     },
     {
       "broj": "225",
@@ -55,7 +55,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 59.7
+      "allDayHeadwayMin": 57.2
     },
     {
       "broj": "261",
@@ -66,7 +66,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 51.5
     },
     {
       "broj": "262",
@@ -77,7 +77,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 55.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 44.7
     },
     {
       "broj": "263",
@@ -100,9 +100,9 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 24.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 70.3
+      "allDayHeadwayMin": 70.4
     },
     {
       "broj": "270",
@@ -114,7 +114,7 @@
       "peakHeadwayMin": 50.0,
       "peakRangeMin": [
         43,
-        58
+        57
       ],
       "allDayHeadwayMin": 44.0
     },
@@ -125,9 +125,9 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 50.0,
+      "peakHeadwayMin": 53.3,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 62.4
+      "allDayHeadwayMin": 62.5
     },
     {
       "broj": "272",
@@ -138,7 +138,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 45.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 60.5
+      "allDayHeadwayMin": 60.7
     },
     {
       "broj": "273",
@@ -152,7 +152,7 @@
         44,
         51
       ],
-      "allDayHeadwayMin": 51.8
+      "allDayHeadwayMin": 51.7
     },
     {
       "broj": "274",
@@ -177,7 +177,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 83.1
+      "allDayHeadwayMin": 82.8
     },
     {
       "broj": "277",
@@ -197,12 +197,12 @@
       "headsign": "Sesvete",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 25.0,
+      "peakHeadwayMin": 50.0,
       "peakRangeMin": [
-        15,
-        35
+        50,
+        50
       ],
-      "allDayHeadwayMin": 40.0
+      "allDayHeadwayMin": 46.3
     },
     {
       "broj": "280",
@@ -227,7 +227,7 @@
         20,
         30
       ],
-      "allDayHeadwayMin": 38.7
+      "allDayHeadwayMin": 38.8
     },
     {
       "broj": "283",
@@ -247,9 +247,9 @@
       "headsign": "Sesvete",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": null,
+      "peakHeadwayMin": 77.8,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 124.4
+      "allDayHeadwayMin": 74.7
     }
   ],
   "neighbors": [
@@ -3682,8 +3682,8 @@
   },
   "reach": {
     "stations15": 68,
-    "stations30": 224,
-    "stations45": 481
+    "stations30": 222,
+    "stations45": 473
   },
   "prevSlug": "sestinski-vrh",
   "nextSlug": "sesvete-ukrcaj"

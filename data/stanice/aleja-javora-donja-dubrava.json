@@ -12,7 +12,7 @@
     "210",
     "231"
   ],
-  "firstDeparture": "4:57",
+  "firstDeparture": "4:28",
   "lastDeparture": "0:27",
   "directionGroups": 2,
   "lines": [
@@ -28,7 +28,7 @@
         20,
         20
       ],
-      "allDayHeadwayMin": 22.1
+      "allDayHeadwayMin": 22.2
     },
     {
       "broj": "231",
@@ -37,12 +37,12 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 52.5,
+      "peakHeadwayMin": 50.6,
       "peakRangeMin": [
-        51,
-        54
+        50,
+        51
       ],
-      "allDayHeadwayMin": 50.9
+      "allDayHeadwayMin": 50.6
     }
   ],
   "neighbors": [
@@ -524,7 +524,7 @@
   "reach": {
     "stations15": 27,
     "stations30": 127,
-    "stations45": 362
+    "stations45": 356
   },
   "prevSlug": "agrokoka",
   "nextSlug": "aleja-javora-gornja-dubrava"

@@ -13,7 +13,7 @@
     "233"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "1:40",
+  "lastDeparture": "2:47",
   "directionGroups": 3,
   "lines": [
     {
@@ -832,7 +832,7 @@
   "reach": {
     "stations15": 30,
     "stations30": 77,
-    "stations45": 213
+    "stations45": 212
   },
   "prevSlug": "blaza-trogiranina",
   "nextSlug": "blizno"

@@ -14,8 +14,8 @@
     "120",
     "168"
   ],
-  "firstDeparture": "4:12",
-  "lastDeparture": "1:15",
+  "firstDeparture": "4:06",
+  "lastDeparture": "2:41",
   "directionGroups": 2,
   "lines": [
     {
@@ -41,10 +41,10 @@
       "bothDirections": true,
       "peakHeadwayMin": 37.5,
       "peakRangeMin": [
-        36,
-        39
+        35,
+        40
       ],
-      "allDayHeadwayMin": 37.8
+      "allDayHeadwayMin": 37.7
     },
     {
       "broj": "120",
@@ -58,7 +58,7 @@
         38,
         40
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 34.0
     },
     {
       "broj": "168",
@@ -67,9 +67,9 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 55.0,
+      "peakHeadwayMin": 58.3,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.0
+      "allDayHeadwayMin": 45.2
     }
   ],
   "neighbors": [
@@ -667,7 +667,7 @@
   "reach": {
     "stations15": 47,
     "stations30": 151,
-    "stations45": 418
+    "stations45": 412
   },
   "prevSlug": "savska-metro",
   "nextSlug": "savski-gaj"

@@ -13,8 +13,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:48",
-  "lastDeparture": "0:39",
+  "firstDeparture": "4:29",
+  "lastDeparture": "0:32",
   "directionGroups": 2,
   "lines": [
     {
@@ -1113,8 +1113,8 @@
   },
   "reach": {
     "stations15": 54,
-    "stations30": 216,
-    "stations45": 483
+    "stations30": 215,
+    "stations45": 476
   },
   "prevSlug": "bedekoviceva",
   "nextSlug": "belovar"

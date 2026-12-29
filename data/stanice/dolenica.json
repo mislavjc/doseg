@@ -11,7 +11,7 @@
   "busLines": [
     "111"
   ],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:38",
   "lastDeparture": "23:41",
   "directionGroups": 2,
   "lines": [
@@ -24,7 +24,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 71.3
+      "allDayHeadwayMin": 71.4
     }
   ],
   "neighbors": [
@@ -200,7 +200,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 57,
-    "stations45": 190
+    "stations45": 179
   },
   "prevSlug": "dobrodolska",
   "nextSlug": "dom-ksaver"

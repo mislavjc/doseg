@@ -11,8 +11,8 @@
   "busLines": [
     "261"
   ],
-  "firstDeparture": "4:31",
-  "lastDeparture": "23:37",
+  "firstDeparture": "4:27",
+  "lastDeparture": "23:33",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         56,
         59
       ],
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 51.5
     }
   ],
   "neighbors": [
@@ -315,7 +315,7 @@
   "reach": {
     "stations15": 23,
     "stations30": 62,
-    "stations45": 149
+    "stations45": 141
   },
   "prevSlug": "vugrovec-d-groblje",
   "nextSlug": "vugrovecka"

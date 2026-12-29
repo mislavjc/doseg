@@ -12,8 +12,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:50",
-  "lastDeparture": "23:24",
+  "firstDeparture": "4:34",
+  "lastDeparture": "23:28",
   "directionGroups": 1,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 118.9
+      "allDayHeadwayMin": 199.0
     },
     {
       "broj": "308",
@@ -361,8 +361,8 @@
   },
   "reach": {
     "stations15": 5,
-    "stations30": 17,
-    "stations45": 36
+    "stations30": 10,
+    "stations45": 24
   },
   "prevSlug": "sarajevska-rotor",
   "nextSlug": "sasinovec"

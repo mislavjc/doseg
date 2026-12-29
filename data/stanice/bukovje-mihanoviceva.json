@@ -11,8 +11,8 @@
   "busLines": [
     "176"
   ],
-  "firstDeparture": "4:49",
-  "lastDeparture": "0:48",
+  "firstDeparture": "4:21",
+  "lastDeparture": "0:39",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "G. Bistra",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 17.5,
+      "peakHeadwayMin": 35.0,
       "peakRangeMin": [
-        15,
-        20
+        35,
+        35
       ],
-      "allDayHeadwayMin": 26.5
+      "allDayHeadwayMin": 27.8
     }
   ],
   "neighbors": [
@@ -274,8 +274,8 @@
   },
   "reach": {
     "stations15": 14,
-    "stations30": 57,
-    "stations45": 142
+    "stations30": 53,
+    "stations45": 133
   },
   "prevSlug": "bukovacka-jurja-ves",
   "nextSlug": "bundek"

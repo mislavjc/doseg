@@ -11,7 +11,7 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:39",
+  "firstDeparture": "4:35",
   "lastDeparture": "0:16",
   "directionGroups": 2,
   "lines": [
@@ -467,7 +467,7 @@
   "reach": {
     "stations15": 20,
     "stations30": 88,
-    "stations45": 313
+    "stations45": 310
   },
   "prevSlug": "cerovski-skola",
   "nextSlug": "ciglanska"

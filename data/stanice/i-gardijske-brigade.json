@@ -12,7 +12,7 @@
     "218"
   ],
   "firstDeparture": "4:33",
-  "lastDeparture": "22:53",
+  "lastDeparture": "22:56",
   "directionGroups": 1,
   "lines": [
     {
@@ -395,7 +395,7 @@
   "reach": {
     "stations15": 7,
     "stations30": 65,
-    "stations45": 231
+    "stations45": 232
   },
   "prevSlug": "i-brlic-mazuranic",
   "nextSlug": "i-stefanov-zavoj"

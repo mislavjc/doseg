@@ -12,8 +12,8 @@
     "114",
     "134"
   ],
-  "firstDeparture": "5:15",
-  "lastDeparture": "0:40",
+  "firstDeparture": "4:32",
+  "lastDeparture": "0:42",
   "directionGroups": 1,
   "lines": [
     {
@@ -28,7 +28,7 @@
         39,
         40
       ],
-      "allDayHeadwayMin": 40.0
+      "allDayHeadwayMin": 39.8
     },
     {
       "broj": "134",
@@ -42,7 +42,7 @@
         20,
         25
       ],
-      "allDayHeadwayMin": 21.3
+      "allDayHeadwayMin": 21.0
     }
   ],
   "neighbors": [
@@ -368,7 +368,7 @@
   "reach": {
     "stations15": 26,
     "stations30": 107,
-    "stations45": 281
+    "stations45": 279
   },
   "prevSlug": "durdekovec",
   "nextSlug": "dvorac-luznica"

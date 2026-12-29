@@ -27,12 +27,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.1,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "5",
@@ -74,7 +74,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.3
     },
     {
       "broj": "12",
@@ -1013,7 +1013,7 @@
   "reach": {
     "stations15": 62,
     "stations30": 240,
-    "stations45": 549
+    "stations45": 548
   },
   "prevSlug": "park-101-brigade",
   "nextSlug": "park-zelengaj"

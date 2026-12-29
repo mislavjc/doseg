@@ -11,7 +11,7 @@
   "busLines": [
     "263"
   ],
-  "firstDeparture": "4:40",
+  "firstDeparture": "4:10",
   "lastDeparture": "0:40",
   "directionGroups": 2,
   "lines": [
@@ -262,8 +262,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 54,
-    "stations45": 138
+    "stations30": 51,
+    "stations45": 130
   },
   "prevSlug": "odranski-obrez",
   "nextSlug": "okt-miletica-stenjevec"

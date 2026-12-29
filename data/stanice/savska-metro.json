@@ -12,7 +12,7 @@
     "284"
   ],
   "firstDeparture": "4:50",
-  "lastDeparture": "23:41",
+  "lastDeparture": "23:42",
   "directionGroups": 2,
   "lines": [
     {
@@ -228,7 +228,7 @@
   "reach": {
     "stations15": 13,
     "stations30": 61,
-    "stations45": 166
+    "stations45": 160
   },
   "prevSlug": "savska",
   "nextSlug": "savska-opatovina"

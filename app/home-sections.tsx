@@ -277,7 +277,7 @@ function LedgerRow({
     <li>
       <Link
         href={href}
-        className="group flex items-center justify-between gap-3 border-b border-hairline py-3"
+        className="group flex flex-wrap items-center justify-between gap-x-3 border-b border-hairline py-3"
       >
         <span className="font-heros text-body font-bold text-ink transition-colors group-hover:text-zg-blue">
           {title}
@@ -315,8 +315,8 @@ export function TrazenoSection({ stopSlugs }: { stopSlugs: Set<string> }) {
   })
   return (
     <Section width="article" className="pb-0 sm:pb-0">
-      <Eyebrow>iz stvarnih google upita · zadnjih 28 dana</Eyebrow>
-      <Hook className="mt-4">Ljudi upravo traže.</Hook>
+      <Eyebrow>iz stvarnih google upita</Eyebrow>
+      <Hook className="mt-4">Ljudi traže i ovo.</Hook>
       <ul className="pt-4">
         {items.map((t) => (
           <li key={t.href}>
@@ -374,14 +374,14 @@ export function KartaBanner() {
             Klikni bilo koju adresu i vidi točan doseg, ne prosjek kvarta.
           </Body>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <span className="flex items-center gap-2">
+            <span className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-label text-ink-muted">
                 probaj:
               </span>
               <Link
                 href={probaHref}
                 rel="nofollow"
-                className="relative z-10 flex min-h-6 items-center border border-hairline-strong px-2 font-mono text-label text-ink transition-colors hover:border-zg-blue hover:text-zg-blue"
+                className="relative z-10 flex min-h-6 max-w-max flex-1 items-center border border-hairline-strong px-2 font-mono text-label text-ink transition-colors hover:border-zg-blue hover:text-zg-blue"
               >
                 Savska cesta 25
               </Link>

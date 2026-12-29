@@ -11,7 +11,7 @@
   "busLines": [
     "210"
   ],
-  "firstDeparture": "4:47",
+  "firstDeparture": "4:44",
   "lastDeparture": "0:45",
   "directionGroups": 2,
   "lines": [
@@ -386,7 +386,7 @@
   },
   "reach": {
     "stations15": 27,
-    "stations30": 89,
+    "stations30": 87,
     "stations45": 244
   },
   "prevSlug": "studentski-centar",

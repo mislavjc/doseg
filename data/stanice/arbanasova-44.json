@@ -14,7 +14,7 @@
     "313",
     "315"
   ],
-  "firstDeparture": "4:44",
+  "firstDeparture": "4:28",
   "lastDeparture": "0:04",
   "directionGroups": 2,
   "lines": [
@@ -27,7 +27,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 126.6
     },
     {
       "broj": "311",
@@ -58,12 +58,9 @@
       "headsign": "Lukavec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 37.5,
-      "peakRangeMin": [
-        31,
-        44
-      ],
-      "allDayHeadwayMin": 69.0
+      "peakHeadwayMin": 75.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 79.6
     }
   ],
   "neighbors": [
@@ -648,8 +645,8 @@
   },
   "reach": {
     "stations15": 15,
-    "stations30": 52,
-    "stations45": 179
+    "stations30": 39,
+    "stations45": 145
   },
   "prevSlug": "antuna-soljana",
   "nextSlug": "arena-centar-novi-zagreb-zapad"

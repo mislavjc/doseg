@@ -12,7 +12,7 @@
     "119"
   ],
   "firstDeparture": "4:09",
-  "lastDeparture": "0:28",
+  "lastDeparture": "0:29",
   "directionGroups": 2,
   "lines": [
     {
@@ -214,8 +214,8 @@
   },
   "reach": {
     "stations15": 46,
-    "stations30": 201,
-    "stations45": 455
+    "stations30": 200,
+    "stations45": 419
   },
   "prevSlug": "mokricka",
   "nextSlug": "moravce-benkova"

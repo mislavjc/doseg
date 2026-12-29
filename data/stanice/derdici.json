@@ -11,7 +11,7 @@
   "busLines": [
     "164"
   ],
-  "firstDeparture": "4:31",
+  "firstDeparture": "4:21",
   "lastDeparture": "0:06",
   "directionGroups": 2,
   "lines": [
@@ -228,7 +228,7 @@
   "reach": {
     "stations15": 13,
     "stations30": 26,
-    "stations45": 67
+    "stations45": 58
   },
   "prevSlug": "demerska-3",
   "nextSlug": "desinicka"

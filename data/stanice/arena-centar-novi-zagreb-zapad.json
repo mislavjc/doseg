@@ -39,7 +39,7 @@
         25,
         35
       ],
-      "allDayHeadwayMin": 76.5
+      "allDayHeadwayMin": 56.4
     }
   ],
   "neighbors": [
@@ -780,8 +780,8 @@
   },
   "reach": {
     "stations15": 36,
-    "stations30": 173,
-    "stations45": 394
+    "stations30": 171,
+    "stations45": 366
   },
   "prevSlug": "arbanasova-44",
   "nextSlug": "arena-centar-novi-zagreb-zapad-2"

@@ -12,8 +12,8 @@
     "176",
     "177"
   ],
-  "firstDeparture": "4:52",
-  "lastDeparture": "0:46",
+  "firstDeparture": "4:19",
+  "lastDeparture": "0:42",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "G. Bistra",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 17.5,
+      "peakHeadwayMin": 35.0,
       "peakRangeMin": [
-        15,
-        20
+        35,
+        35
       ],
-      "allDayHeadwayMin": 26.5
+      "allDayHeadwayMin": 27.8
     },
     {
       "broj": "177",
@@ -460,8 +460,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 59,
-    "stations45": 170
+    "stations30": 53,
+    "stations45": 156
   },
   "prevSlug": "pri-mlinu",
   "nextSlug": "pri-skoli"

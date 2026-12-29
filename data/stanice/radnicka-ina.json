@@ -12,7 +12,7 @@
     "217",
     "290"
   ],
-  "firstDeparture": "4:20",
+  "firstDeparture": "4:19",
   "lastDeparture": "0:47",
   "directionGroups": 2,
   "lines": [
@@ -288,7 +288,7 @@
   "reach": {
     "stations15": 22,
     "stations30": 77,
-    "stations45": 267
+    "stations45": 259
   },
   "prevSlug": "radnicka-218",
   "nextSlug": "radnicka-pescenica-zitnjak"

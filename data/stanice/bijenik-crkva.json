@@ -11,7 +11,7 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:38",
+  "firstDeparture": "4:34",
   "lastDeparture": "0:16",
   "directionGroups": 2,
   "lines": [
@@ -483,7 +483,7 @@
   "reach": {
     "stations15": 22,
     "stations30": 91,
-    "stations45": 313
+    "stations45": 310
   },
   "prevSlug": "bijenicka-bocaliste",
   "nextSlug": "bikceviceva-staza"

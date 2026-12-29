@@ -12,8 +12,8 @@
     "116",
     "120"
   ],
-  "firstDeparture": "4:20",
-  "lastDeparture": "1:55",
+  "firstDeparture": "4:19",
+  "lastDeparture": "2:34",
   "directionGroups": 1,
   "lines": [
     {
@@ -42,7 +42,7 @@
         36,
         39
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 34.0
     }
   ],
   "neighbors": [
@@ -568,7 +568,7 @@
   "reach": {
     "stations15": 29,
     "stations30": 99,
-    "stations45": 293
+    "stations45": 282
   },
   "prevSlug": "kovinska-stenjevec",
   "nextSlug": "kozari-bok"

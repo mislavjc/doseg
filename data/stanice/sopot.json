@@ -20,8 +20,8 @@
     "222",
     "229"
   ],
-  "firstDeparture": "4:31",
-  "lastDeparture": "1:51",
+  "firstDeparture": "4:18",
+  "lastDeparture": "1:53",
   "directionGroups": 2,
   "lines": [
     {
@@ -59,12 +59,12 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.7,
+      "peakHeadwayMin": 8.1,
       "peakRangeMin": [
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "31",
@@ -75,7 +75,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.2
     },
     {
       "broj": "109",
@@ -84,10 +84,10 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 8.4,
       "peakRangeMin": [
         8,
-        8
+        9
       ],
       "allDayHeadwayMin": 10.5
     },
@@ -109,12 +109,12 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 13.3,
+      "peakHeadwayMin": 13.1,
       "peakRangeMin": [
         12,
         15
       ],
-      "allDayHeadwayMin": 15.2
+      "allDayHeadwayMin": 15.3
     },
     {
       "broj": "222",
@@ -2035,7 +2035,7 @@
   "reach": {
     "stations15": 45,
     "stations30": 204,
-    "stations45": 528
+    "stations45": 506
   },
   "prevSlug": "sopnicka-skola",
   "nextSlug": "sostarici"

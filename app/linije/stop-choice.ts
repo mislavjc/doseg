@@ -4,6 +4,11 @@ import type { LineCalls } from "./stop-times"
 
 export const STOP_PARAM = "stanica"
 
+/** A line page that opens on one stop's departures. */
+export function atStop(broj: string, stop: string): string {
+  return `/linije/${broj}?${STOP_PARAM}=${kvartSlug(stop)}`
+}
+
 export function stopKey(broj: string): string {
   return `doseg:stanica:${broj}`
 }

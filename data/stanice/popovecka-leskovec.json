@@ -12,7 +12,7 @@
     "278"
   ],
   "firstDeparture": "5:33",
-  "lastDeparture": "20:53",
+  "lastDeparture": "20:54",
   "directionGroups": 1,
   "lines": [
     {
@@ -255,7 +255,7 @@
   "reach": {
     "stations15": 19,
     "stations30": 32,
-    "stations45": 163
+    "stations45": 149
   },
   "prevSlug": "popovecka-51",
   "nextSlug": "potocani"

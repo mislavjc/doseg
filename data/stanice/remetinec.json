@@ -28,7 +28,7 @@
         25,
         35
       ],
-      "allDayHeadwayMin": 76.5
+      "allDayHeadwayMin": 56.4
     },
     {
       "broj": "234",
@@ -819,8 +819,8 @@
   },
   "reach": {
     "stations15": 64,
-    "stations30": 270,
-    "stations45": 494
+    "stations30": 268,
+    "stations45": 480
   },
   "prevSlug": "remete-8",
   "nextSlug": "remetinecka-15"

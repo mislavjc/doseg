@@ -11,7 +11,7 @@
   "busLines": [
     "164"
   ],
-  "firstDeparture": "4:34",
+  "firstDeparture": "4:19",
   "lastDeparture": "0:09",
   "directionGroups": 2,
   "lines": [
@@ -267,8 +267,8 @@
   },
   "reach": {
     "stations15": 11,
-    "stations30": 27,
-    "stations45": 70
+    "stations30": 24,
+    "stations45": 60
   },
   "prevSlug": "prepustovec-vurnovec",
   "nextSlug": "prevende"

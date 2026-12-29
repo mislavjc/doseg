@@ -23,12 +23,9 @@
       "headsign": "Čehi",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 23.8,
-      "peakRangeMin": [
-        19,
-        30
-      ],
-      "allDayHeadwayMin": 27.6
+      "peakHeadwayMin": 65.2,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 40.4
     },
     {
       "broj": "315",
@@ -500,8 +497,8 @@
   },
   "reach": {
     "stations15": 28,
-    "stations30": 65,
-    "stations45": 257
+    "stations30": 63,
+    "stations45": 241
   },
   "prevSlug": "lucko-centar-novi-zagreb-zapad-2",
   "nextSlug": "lukav-put-za-dubra"

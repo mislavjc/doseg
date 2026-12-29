@@ -11,7 +11,7 @@
   "busLines": [
     "137"
   ],
-  "firstDeparture": "5:04",
+  "firstDeparture": "4:22",
   "lastDeparture": "22:59",
   "directionGroups": 1,
   "lines": [
@@ -24,7 +24,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.8
+      "allDayHeadwayMin": 53.2
     }
   ],
   "neighbors": [
@@ -288,7 +288,7 @@
   "reach": {
     "stations15": 11,
     "stations30": 54,
-    "stations45": 204
+    "stations45": 197
   },
   "prevSlug": "medarska",
   "nextSlug": "medpotoki"

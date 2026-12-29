@@ -22,9 +22,9 @@
       "headsign": "Dumovec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 35.0,
+      "peakHeadwayMin": 40.7,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 44.7
     }
   ],
   "neighbors": [
@@ -239,8 +239,8 @@
   },
   "reach": {
     "stations15": 8,
-    "stations30": 39,
-    "stations45": 140
+    "stations30": 36,
+    "stations45": 130
   },
   "prevSlug": "hribarov-prilaz",
   "nextSlug": "hrusevecka"

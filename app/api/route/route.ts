@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server"
 
 import { apiErrorResponse, jsonResponse } from "@/lib/api-response"
-import { buildAccurateItinerary } from "@/lib/accurate-itinerary"
-import { getReachabilityState } from "@/lib/reachability-state"
+import { planDirections } from "@/lib/directions"
 import { secondsOfDay } from "@/lib/zagreb-time"
 
 function parseDepartureTime(timeStr: string | null): number {
@@ -38,23 +37,13 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const departureTime = parseDepartureTime(searchParams.get("time"))
-  const useBajs = searchParams.get("bajs") === "1"
-  const preferredKey = searchParams.get("preferredKey")
-
   try {
-    const state = await getReachabilityState({
-      originLat,
-      originLon,
-      departureTime,
-      useBajs,
+    const itinerary = await planDirections({
+      origin: { lat: originLat, lon: originLon },
+      dest: { lat: destLat, lon: destLon },
+      departure: parseDepartureTime(searchParams.get("time")),
+      useBajs: searchParams.get("bajs") === "1",
     })
-    const itinerary = buildAccurateItinerary(
-      state,
-      destLat,
-      destLon,
-      preferredKey
-    )
 
     if (!itinerary) {
       return Response.json({ error: "Route not found" }, { status: 404 })

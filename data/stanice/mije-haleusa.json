@@ -12,8 +12,8 @@
     "216",
     "276"
   ],
-  "firstDeparture": "4:28",
-  "lastDeparture": "0:04",
+  "firstDeparture": "4:18",
+  "lastDeparture": "0:06",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,9 +23,9 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 105.0,
+      "peakHeadwayMin": 102.7,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 78.4
+      "allDayHeadwayMin": 78.5
     },
     {
       "broj": "276",
@@ -34,9 +34,9 @@
       "headsign": "Dumovec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 35.0,
+      "peakHeadwayMin": 40.7,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 44.7
     }
   ],
   "neighbors": [
@@ -857,8 +857,8 @@
   },
   "reach": {
     "stations15": 18,
-    "stations30": 91,
-    "stations45": 254
+    "stations30": 89,
+    "stations45": 243
   },
   "prevSlug": "mihovci",
   "nextSlug": "mikulici"

@@ -13,8 +13,8 @@
     "222",
     "281"
   ],
-  "firstDeparture": "4:51",
-  "lastDeparture": "23:46",
+  "firstDeparture": "4:20",
+  "lastDeparture": "23:49",
   "directionGroups": 1,
   "lines": [
     {
@@ -29,7 +29,7 @@
         15,
         15
       ],
-      "allDayHeadwayMin": 22.7
+      "allDayHeadwayMin": 21.8
     },
     {
       "broj": "222",
@@ -43,7 +43,7 @@
         25,
         35
       ],
-      "allDayHeadwayMin": 76.5
+      "allDayHeadwayMin": 56.3
     },
     {
       "broj": "281",
@@ -57,7 +57,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 29.9
+      "allDayHeadwayMin": 30.0
     }
   ],
   "neighbors": [
@@ -457,7 +457,7 @@
   "reach": {
     "stations15": 41,
     "stations30": 204,
-    "stations45": 456
+    "stations45": 442
   },
   "prevSlug": "radnicka-trnje",
   "nextSlug": "rakusina"

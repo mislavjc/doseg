@@ -12,7 +12,7 @@
     "161",
     "162"
   ],
-  "firstDeparture": "4:51",
+  "firstDeparture": "4:08",
   "lastDeparture": "0:26",
   "directionGroups": 2,
   "lines": [
@@ -389,7 +389,7 @@
   "reach": {
     "stations15": 21,
     "stations30": 82,
-    "stations45": 273
+    "stations45": 260
   },
   "prevSlug": "brezovicka-ambulanta",
   "nextSlug": "britanski-trg"

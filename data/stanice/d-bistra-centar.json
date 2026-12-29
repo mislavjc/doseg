@@ -11,8 +11,8 @@
   "busLines": [
     "176"
   ],
-  "firstDeparture": "4:47",
-  "lastDeparture": "0:51",
+  "firstDeparture": "4:24",
+  "lastDeparture": "0:37",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "G. Bistra",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 20.0,
+      "peakHeadwayMin": 33.3,
       "peakRangeMin": [
-        15,
-        20
+        33,
+        35
       ],
-      "allDayHeadwayMin": 26.5
+      "allDayHeadwayMin": 27.8
     }
   ],
   "neighbors": [
@@ -226,8 +226,8 @@
   },
   "reach": {
     "stations15": 18,
-    "stations30": 50,
-    "stations45": 112
+    "stations30": 44,
+    "stations45": 103
   },
   "prevSlug": "cvjetna-ulica",
   "nextSlug": "dacka-nova"

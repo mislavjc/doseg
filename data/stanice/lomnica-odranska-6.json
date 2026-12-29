@@ -12,7 +12,7 @@
     "310"
   ],
   "firstDeparture": "4:45",
-  "lastDeparture": "23:15",
+  "lastDeparture": "22:58",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 40.0,
-      "peakRangeMin": [
-        35,
-        45
-      ],
-      "allDayHeadwayMin": 55.5
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 61.7
     }
   ],
   "neighbors": [
@@ -374,8 +371,8 @@
   },
   "reach": {
     "stations15": 12,
-    "stations30": 19,
-    "stations45": 37
+    "stations30": 18,
+    "stations45": 27
   },
   "prevSlug": "lomnica-dom-zdravlja",
   "nextSlug": "lomnica-sljuncara"

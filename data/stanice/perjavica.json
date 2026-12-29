@@ -11,7 +11,7 @@
   "busLines": [
     "137"
   ],
-  "firstDeparture": "4:28",
+  "firstDeparture": "4:20",
   "lastDeparture": "23:08",
   "directionGroups": 2,
   "lines": [
@@ -432,7 +432,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 75,
-    "stations45": 236
+    "stations45": 232
   },
   "prevSlug": "pekarska",
   "nextSlug": "persinci"

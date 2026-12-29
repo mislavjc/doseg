@@ -16,8 +16,8 @@
     "206",
     "223"
   ],
-  "firstDeparture": "4:34",
-  "lastDeparture": "1:01",
+  "firstDeparture": "4:27",
+  "lastDeparture": "0:31",
   "directionGroups": 3,
   "lines": [
     {
@@ -46,7 +46,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.2
     },
     {
       "broj": "34",
@@ -1305,7 +1305,7 @@
   "reach": {
     "stations15": 31,
     "stations30": 178,
-    "stations45": 430
+    "stations45": 425
   },
   "prevSlug": "grgati-8",
   "nextSlug": "grskoviceva"

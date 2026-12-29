@@ -18,7 +18,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:10",
-  "lastDeparture": "1:04",
+  "lastDeparture": "0:46",
   "directionGroups": 3,
   "lines": [
     {
@@ -42,12 +42,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.7,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
-        9
+        10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "13",
@@ -61,7 +61,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "14",
@@ -70,12 +70,12 @@
       "headsign": "Zapruđe",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.5,
+      "peakHeadwayMin": 7.6,
       "peakRangeMin": [
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -100,7 +100,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 47.8
     },
     {
       "broj": "33",
@@ -111,7 +111,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -1826,8 +1826,8 @@
   },
   "reach": {
     "stations15": 47,
-    "stations30": 206,
-    "stations45": 583
+    "stations30": 204,
+    "stations45": 565
   },
   "prevSlug": "studeni-ii",
   "nextSlug": "studentski-grad"

@@ -11,7 +11,7 @@
   "busLines": [
     "125"
   ],
-  "firstDeparture": "4:44",
+  "firstDeparture": "4:32",
   "lastDeparture": "0:44",
   "directionGroups": 2,
   "lines": [
@@ -426,8 +426,8 @@
   },
   "reach": {
     "stations15": 21,
-    "stations30": 112,
-    "stations45": 300
+    "stations30": 99,
+    "stations45": 283
   },
   "prevSlug": "jalsevec",
   "nextSlug": "jandriceva"

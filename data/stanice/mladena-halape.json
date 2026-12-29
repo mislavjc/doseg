@@ -11,8 +11,8 @@
   "busLines": [
     "269"
   ],
-  "firstDeparture": "5:19",
-  "lastDeparture": "23:44",
+  "firstDeparture": "4:14",
+  "lastDeparture": "0:44",
   "directionGroups": 1,
   "lines": [
     {
@@ -27,7 +27,7 @@
         12,
         12
       ],
-      "allDayHeadwayMin": 16.7
+      "allDayHeadwayMin": 17.1
     }
   ],
   "neighbors": [
@@ -151,7 +151,7 @@
   "reach": {
     "stations15": 5,
     "stations30": 13,
-    "stations45": 47
+    "stations45": 45
   },
   "prevSlug": "misevecka",
   "nextSlug": "mlinarska"

@@ -13,8 +13,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:59",
-  "lastDeparture": "1:08",
+  "firstDeparture": "4:31",
+  "lastDeparture": "0:30",
   "directionGroups": 2,
   "lines": [
     {
@@ -38,7 +38,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.3,
+      "peakHeadwayMin": 7.2,
       "peakRangeMin": [
         7,
         7
@@ -773,8 +773,8 @@
   },
   "reach": {
     "stations15": 37,
-    "stations30": 149,
-    "stations45": 445
+    "stations30": 146,
+    "stations45": 433
   },
   "prevSlug": "hrelicka",
   "nextSlug": "hribarov-prilaz"

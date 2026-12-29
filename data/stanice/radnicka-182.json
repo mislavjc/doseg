@@ -12,7 +12,7 @@
     "217",
     "290"
   ],
-  "firstDeparture": "4:13",
+  "firstDeparture": "4:12",
   "lastDeparture": "0:53",
   "directionGroups": 2,
   "lines": [
@@ -308,7 +308,7 @@
   "reach": {
     "stations15": 34,
     "stations30": 152,
-    "stations45": 372
+    "stations45": 370
   },
   "prevSlug": "radnicka-173",
   "nextSlug": "radnicka-218"

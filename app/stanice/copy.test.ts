@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { StopLine } from "@/lib/generated/StopLine"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { loadStopData } from "@/lib/stop-data"
+import { SUSPENSIONS } from "@/lib/suspensions"
 
 import {
   directionLabel,
@@ -10,8 +11,10 @@ import {
   introText,
   lineHeadway,
   lineModeNoun,
+  stopDescription,
   stopTitle,
 } from "./copy"
+import { serviceCopy } from "./sections"
 
 // ---------------------------------------------------------------------------
 // lineHeadway()
@@ -202,6 +205,29 @@ describe("introText()", () => {
   ] as const)("agrees with a count of %i", (lineCount, phrase) => {
     const stop = loadStopData("arena-centar-novi-zagreb-zapad")!
     expect(introText({ ...stop, lineCount })).toContain(`Ovdje ${phrase}:`)
+  })
+})
+
+describe("stopDescription()", () => {
+  it("gives no times where the only line is one ZET has changed", () => {
+    const only = loadStopData("arena-centar-novi-zagreb-zapad")!
+    const on = (broj: string) => {
+      const line = { ...only.lines[0], broj }
+      return stopDescription({ ...only, lineCount: 1, lines: [line] })
+    }
+    const [{ broj }] = SUSPENSIONS
+    expect(on("109")).toMatch(/radnim danom od/u)
+    expect(on(broj)).not.toMatch(/svakih|od \d/u)
+  })
+})
+
+describe("serviceCopy()", () => {
+  it("hides times and reach by date where the only line is a changed one", () => {
+    const stop = loadStopData("arena-centar-novi-zagreb-zapad")!
+    const only = (broj: string) =>
+      serviceCopy({ ...stop, lines: [{ ...stop.lines[0], broj }] })
+    expect(only(SUSPENSIONS[0].broj)).toMatch(/service=suspended.*hidden/u)
+    expect(only("109")).toBeUndefined()
   })
 })
 

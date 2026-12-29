@@ -15,8 +15,8 @@
     "267",
     "279"
   ],
-  "firstDeparture": "4:20",
-  "lastDeparture": "0:20",
+  "firstDeparture": "4:21",
+  "lastDeparture": "0:21",
   "directionGroups": 1,
   "lines": [
     {
@@ -45,7 +45,7 @@
         45,
         45
       ],
-      "allDayHeadwayMin": 43.1
+      "allDayHeadwayMin": 43.0
     },
     {
       "broj": "225",
@@ -56,7 +56,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.6
+      "allDayHeadwayMin": 55.5
     },
     {
       "broj": "267",
@@ -67,7 +67,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.0
+      "allDayHeadwayMin": 55.1
     },
     {
       "broj": "279",
@@ -1256,8 +1256,8 @@
   },
   "reach": {
     "stations15": 57,
-    "stations30": 127,
-    "stations45": 314
+    "stations30": 125,
+    "stations45": 312
   },
   "prevSlug": "zagrebacka-42",
   "nextSlug": "zagrebacka-tresnjevka-sjever"

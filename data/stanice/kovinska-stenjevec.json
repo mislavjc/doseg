@@ -13,7 +13,7 @@
     "120"
   ],
   "firstDeparture": "4:48",
-  "lastDeparture": "1:20",
+  "lastDeparture": "2:22",
   "directionGroups": 1,
   "lines": [
     {
@@ -25,10 +25,10 @@
       "bothDirections": false,
       "peakHeadwayMin": 37.5,
       "peakRangeMin": [
-        36,
-        39
+        34,
+        41
       ],
-      "allDayHeadwayMin": 37.8
+      "allDayHeadwayMin": 37.7
     },
     {
       "broj": "120",
@@ -616,7 +616,7 @@
   "reach": {
     "stations15": 30,
     "stations30": 118,
-    "stations45": 308
+    "stations45": 294
   },
   "prevSlug": "kovaceviceva",
   "nextSlug": "kovinska-stenjevec-2"

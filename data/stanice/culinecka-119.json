@@ -40,7 +40,7 @@
         35,
         45
       ],
-      "allDayHeadwayMin": 55.6
+      "allDayHeadwayMin": 55.4
     },
     {
       "broj": "235",
@@ -51,7 +51,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.2
+      "allDayHeadwayMin": 63.3
     }
   ],
   "neighbors": [
@@ -1610,8 +1610,8 @@
   },
   "reach": {
     "stations15": 34,
-    "stations30": 139,
-    "stations45": 338
+    "stations30": 134,
+    "stations45": 333
   },
   "prevSlug": "culinecka",
   "nextSlug": "cvjetna-cesta"

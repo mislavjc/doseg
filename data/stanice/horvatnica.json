@@ -11,7 +11,7 @@
   "busLines": [
     "125"
   ],
-  "firstDeparture": "4:42",
+  "firstDeparture": "4:35",
   "lastDeparture": "0:42",
   "directionGroups": 2,
   "lines": [
@@ -378,8 +378,8 @@
   },
   "reach": {
     "stations15": 13,
-    "stations30": 70,
-    "stations45": 258
+    "stations30": 64,
+    "stations45": 243
   },
   "prevSlug": "horvati-i",
   "nextSlug": "horvatovac-40"

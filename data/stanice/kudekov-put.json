@@ -11,7 +11,7 @@
   "busLines": [
     "124"
   ],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:36",
   "lastDeparture": "23:36",
   "directionGroups": 2,
   "lines": [
@@ -351,7 +351,7 @@
   "reach": {
     "stations15": 24,
     "stations30": 64,
-    "stations45": 214
+    "stations45": 208
   },
   "prevSlug": "kucilovina-38",
   "nextSlug": "kulturni-centar"

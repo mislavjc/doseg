@@ -16,7 +16,7 @@
     "168"
   ],
   "firstDeparture": "4:19",
-  "lastDeparture": "0:53",
+  "lastDeparture": "0:16",
   "directionGroups": 2,
   "lines": [
     {
@@ -26,9 +26,9 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 85.0,
+      "peakHeadwayMin": 89.8,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 71.3
+      "allDayHeadwayMin": 71.6
     },
     {
       "broj": "112",
@@ -53,7 +53,7 @@
         33,
         40
       ],
-      "allDayHeadwayMin": 30.3
+      "allDayHeadwayMin": 39.7
     },
     {
       "broj": "164",
@@ -64,7 +64,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 40.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 56.0
+      "allDayHeadwayMin": 67.5
     },
     {
       "broj": "168",
@@ -73,7 +73,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 50.0,
+      "peakHeadwayMin": 46.7,
       "peakRangeMin": null,
       "allDayHeadwayMin": 44.0
     }
@@ -1430,8 +1430,8 @@
   },
   "reach": {
     "stations15": 31,
-    "stations30": 111,
-    "stations45": 317
+    "stations30": 107,
+    "stations45": 294
   },
   "prevSlug": "karlovacka-18",
   "nextSlug": "kasina-110"

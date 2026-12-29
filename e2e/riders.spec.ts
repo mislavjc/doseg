@@ -3,6 +3,7 @@ import { expect, test } from "./test"
 const from = { name: "Trg bana Josipa Jelačića", lat: 45.8131, lon: 15.9775 }
 const to = { name: "Savska cesta", lat: 45.7997, lon: 15.9493 }
 const itinerary = {
+  startTime: Date.parse("2026-11-24T08:00:00+01:00"),
   duration: 1080,
   walkDistance: 0,
   bikeDistance: 0,
@@ -66,6 +67,26 @@ for (const width of [320, 1280]) {
     expect(requests[1]).toBe(requests[0])
   })
 }
+
+test("/karta: says so when no route exists instead of reporting an error", async ({
+  page,
+}) => {
+  await page.route("**/api/reverse?*", (route) =>
+    route.fulfill({ json: { display_name: to.name } })
+  )
+  await page.route("**/api/route?*", (route) =>
+    route.fulfill({ status: 404, json: { error: "Route not found" } })
+  )
+  await page.goto(
+    `/karta?lat=${from.lat}&lon=${from.lon}&t=08:00&dlat=${to.lat}&dlon=${to.lon}`
+  )
+  await expect(
+    page.getByText("Predaleko za javni prijevoz").filter({ visible: true })
+  ).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "pokušaj ponovno" })
+  ).toHaveCount(0)
+})
 
 test("/karta: address search says when it is down, then recovers", async ({
   page,
@@ -240,6 +261,34 @@ for (const submit of ["Enter", "Traži"]) {
     await expect(page).toHaveURL("/adresa/ilica-5")
   })
 }
+
+test("home: search finds a stop by its words and a kvart by its name", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const input = page.getByLabel("Pretraži adrese, linije i stanice")
+  const options = page.getByRole("option")
+  await input.fill("trg jelacica")
+  await expect(options.first()).toContainText("Trg bana J. Jelačića")
+  await expect(options.first()).toContainText("stanica")
+  await input.fill("Trešnjevka")
+  await expect(options.first()).toContainText(/^kvart\s*Trešnjevka - /u)
+  await options.first().click()
+  await expect(page).toHaveURL(/\/kvartovi\/tresnjevka-(?:jug|sjever)$/u)
+})
+
+test("home: search works with an index the browser cached before kvartovi", async ({
+  page,
+}) => {
+  await page.route("**/api/search-index", (route) =>
+    route.fulfill({
+      json: { lines: [{ broj: "107", terminals: ["A", "B"] }], stops: [] },
+    })
+  )
+  await page.goto("/")
+  await page.getByLabel("Pretraži adrese, linije i stanice").fill("107")
+  await expect(page.getByRole("option").first()).toContainText("107")
+})
 
 test("home: fast typing supersedes a pending geocode and a late index", async ({
   page,

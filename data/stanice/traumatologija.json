@@ -14,8 +14,8 @@
     "34"
   ],
   "busLines": [],
-  "firstDeparture": "5:00",
-  "lastDeparture": "0:52",
+  "firstDeparture": "4:22",
+  "lastDeparture": "0:38",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.0,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "8",
@@ -55,7 +55,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.1
     },
     {
       "broj": "34",
@@ -1568,7 +1568,7 @@
   "reach": {
     "stations15": 54,
     "stations30": 232,
-    "stations45": 596
+    "stations45": 592
   },
   "prevSlug": "trakoscanska-selcina",
   "nextSlug": "trdice-52"

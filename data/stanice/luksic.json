@@ -11,7 +11,7 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:44",
+  "firstDeparture": "4:38",
   "lastDeparture": "0:12",
   "directionGroups": 2,
   "lines": [
@@ -319,7 +319,7 @@
   "reach": {
     "stations15": 16,
     "stations30": 92,
-    "stations45": 287
+    "stations45": 285
   },
   "prevSlug": "lukoranska-novi-zagreb-zapad-2",
   "nextSlug": "luksic-okretiste"

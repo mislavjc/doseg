@@ -11,8 +11,8 @@
   "busLines": [
     "262"
   ],
-  "firstDeparture": "4:37",
-  "lastDeparture": "0:02",
+  "firstDeparture": "4:11",
+  "lastDeparture": "0:01",
   "directionGroups": 2,
   "lines": [
     {
@@ -360,7 +360,7 @@
   "reach": {
     "stations15": 17,
     "stations30": 44,
-    "stations45": 115
+    "stations45": 110
   },
   "prevSlug": "polj-kod-skole",
   "nextSlug": "poljanica-zeleni-br"

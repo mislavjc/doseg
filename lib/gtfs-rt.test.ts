@@ -61,6 +61,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -163,4 +164,43 @@ it("does not take a delay of 0 for a trip that runs on time", async () => {
   zet.mockImplementation(feed("unmeasured", 5, 0))
   expect(await delayed()).toEqual([])
   expect(await visit()).toEqual(["unmeasured"])
+})
+
+/** What one visitor gets who asks once, and after how long. */
+async function firstAnswer() {
+  const { getVehiclePositions, waitForLive } = await import("./gtfs-rt")
+  const asked = Date.now()
+  const answer = waitForLive().then(() => ({
+    vehicles: getVehiclePositions().map((vehicle) => vehicle.tripId),
+    ms: Date.now() - asked,
+  }))
+  await later(10_000)
+  return answer
+}
+
+const silent = (init: RequestInit) =>
+  new Promise<Response>((_, reject) => {
+    init.signal?.addEventListener("abort", () => reject(new Error("timeout")))
+  })
+
+it("gives the first visitor live vehicles although ZET stays silent", async () => {
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    const abort = new AbortController()
+    setTimeout(() => abort.abort(), ms)
+    return abort.signal
+  })
+  relay.mockImplementation(feed("relay"))
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockImplementationOnce((_, init) => silent(init))
+      .mockImplementation(() => relay())
+  )
+  expect(await firstAnswer()).toEqual({ vehicles: ["relay"], ms: 1000 })
+})
+
+it("does not hold a visitor up when no feed answers", async () => {
+  vi.stubGlobal("fetch", () => Promise.withResolvers<Response>().promise)
+  expect(await firstAnswer()).toEqual({ vehicles: [], ms: 2500 })
 })

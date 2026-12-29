@@ -11,7 +11,7 @@
   "busLines": [
     "125"
   ],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:36",
   "lastDeparture": "0:41",
   "directionGroups": 2,
   "lines": [
@@ -310,8 +310,8 @@
   },
   "reach": {
     "stations15": 11,
-    "stations30": 59,
-    "stations45": 245
+    "stations30": 52,
+    "stations45": 228
   },
   "prevSlug": "vrapcanska",
   "nextSlug": "vrapcanska-aleja"

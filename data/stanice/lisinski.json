@@ -30,8 +30,8 @@
     "310",
     "311"
   ],
-  "firstDeparture": "0:33",
-  "lastDeparture": "1:56",
+  "firstDeparture": "3:35",
+  "lastDeparture": "2:42",
   "directionGroups": 4,
   "lines": [
     {
@@ -74,7 +74,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "33",
@@ -85,7 +85,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "108",
@@ -110,7 +110,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 117.5
     },
     {
       "broj": "218",
@@ -144,12 +144,12 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.9,
+      "peakHeadwayMin": 12.4,
       "peakRangeMin": [
         12,
         14
       ],
-      "allDayHeadwayMin": 15.2
+      "allDayHeadwayMin": 15.3
     },
     {
       "broj": "221",
@@ -238,7 +238,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 10.7,
       "peakRangeMin": [
-        11,
+        10,
         11
       ],
       "allDayHeadwayMin": 14.0
@@ -264,12 +264,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 35.0,
-      "peakRangeMin": [
-        28,
-        40
-      ],
-      "allDayHeadwayMin": 55.5
+      "peakHeadwayMin": 25.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 61.7
     },
     {
       "broj": "311",
@@ -280,7 +277,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 174.2
+      "allDayHeadwayMin": 149.3
     }
   ],
   "neighbors": [
@@ -2951,8 +2948,8 @@
   },
   "reach": {
     "stations15": 76,
-    "stations30": 256,
-    "stations45": 589
+    "stations30": 255,
+    "stations45": 562
   },
   "prevSlug": "lipovac-i",
   "nextSlug": "livadarski-put"

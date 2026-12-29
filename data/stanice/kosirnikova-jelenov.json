@@ -12,7 +12,7 @@
     "139"
   ],
   "firstDeparture": "6:07",
-  "lastDeparture": "23:32",
+  "lastDeparture": "23:37",
   "directionGroups": 1,
   "lines": [
     {
@@ -743,7 +743,7 @@
   "reach": {
     "stations15": 37,
     "stations30": 153,
-    "stations45": 419
+    "stations45": 416
   },
   "prevSlug": "kosirnikova-9",
   "nextSlug": "kosirnikova-src-jel"

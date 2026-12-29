@@ -12,8 +12,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:53",
-  "lastDeparture": "23:21",
+  "firstDeparture": "4:30",
+  "lastDeparture": "23:30",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 118.9
+      "allDayHeadwayMin": 199.0
     },
     {
       "broj": "308",
@@ -34,12 +34,9 @@
       "headsign": "Sasi",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 52.5,
-      "peakRangeMin": [
-        46,
-        59
-      ],
-      "allDayHeadwayMin": 92.3
+      "peakHeadwayMin": 65.0,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 98.1
     }
   ],
   "neighbors": [
@@ -496,8 +493,8 @@
   },
   "reach": {
     "stations15": 5,
-    "stations30": 23,
-    "stations45": 40
+    "stations30": 15,
+    "stations45": 29
   },
   "prevSlug": "scitarjevo-i",
   "nextSlug": "scitarjevo-iii"

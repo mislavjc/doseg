@@ -11,8 +11,8 @@
   "busLines": [
     "295"
   ],
-  "firstDeparture": "5:05",
-  "lastDeparture": "23:15",
+  "firstDeparture": "0:00",
+  "lastDeparture": "0:00",
   "directionGroups": 0,
   "lines": [
     {
@@ -82,8 +82,8 @@
   },
   "reach": {
     "stations15": 26,
-    "stations30": 142,
-    "stations45": 375
+    "stations30": 144,
+    "stations45": 364
   },
   "prevSlug": "samoborska",
   "nextSlug": "sasi-okretiste"

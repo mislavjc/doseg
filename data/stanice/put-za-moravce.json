@@ -12,8 +12,8 @@
     "271",
     "272"
   ],
-  "firstDeparture": "4:26",
-  "lastDeparture": "0:11",
+  "firstDeparture": "4:08",
+  "lastDeparture": "0:12",
   "directionGroups": 3,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 59.5
+      "allDayHeadwayMin": 56.0
     },
     {
       "broj": "272",
@@ -36,7 +36,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 45.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 60.5
+      "allDayHeadwayMin": 60.6
     }
   ],
   "neighbors": [
@@ -494,7 +494,7 @@
   "reach": {
     "stations15": 23,
     "stations30": 40,
-    "stations45": 127
+    "stations45": 120
   },
   "prevSlug": "put-za-medvedgrad",
   "nextSlug": "put-za-tumbre"

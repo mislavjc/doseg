@@ -11,8 +11,8 @@
   "busLines": [
     "261"
   ],
-  "firstDeparture": "4:32",
-  "lastDeparture": "23:36",
+  "firstDeparture": "4:28",
+  "lastDeparture": "23:33",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         56,
         59
       ],
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 51.5
     }
   ],
   "neighbors": [
@@ -298,8 +298,8 @@
   },
   "reach": {
     "stations15": 19,
-    "stations30": 53,
-    "stations45": 147
+    "stations30": 48,
+    "stations45": 139
   },
   "prevSlug": "vucak-podsused-vrapce-2",
   "nextSlug": "vugrovec-kod-crkve"

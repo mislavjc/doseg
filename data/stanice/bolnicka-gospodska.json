@@ -14,7 +14,7 @@
     "130"
   ],
   "firstDeparture": "4:23",
-  "lastDeparture": "0:33",
+  "lastDeparture": "0:36",
   "directionGroups": 3,
   "lines": [
     {
@@ -43,7 +43,7 @@
         30,
         33
       ],
-      "allDayHeadwayMin": 30.7
+      "allDayHeadwayMin": 31.8
     },
     {
       "broj": "130",
@@ -52,12 +52,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 28.3,
+      "peakHeadwayMin": 28.7,
       "peakRangeMin": [
         25,
         33
       ],
-      "allDayHeadwayMin": 31.9
+      "allDayHeadwayMin": 32.3
     }
   ],
   "neighbors": [
@@ -1040,8 +1040,8 @@
   },
   "reach": {
     "stations15": 46,
-    "stations30": 137,
-    "stations45": 327
+    "stations30": 135,
+    "stations45": 311
   },
   "prevSlug": "bolnica-vuk-vrhovac",
   "nextSlug": "bolsiceva"

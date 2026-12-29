@@ -9,7 +9,6 @@ import { fetchExactRoute, fetchIsochrone } from "@/lib/otp"
 import type { IsochroneResponse } from "@/lib/otp"
 import type { WalkAreaFeature } from "@/lib/generated"
 import { decodePolyline } from "@/lib/polyline"
-import { zagrebTimeToday } from "@/lib/zagreb-time"
 import {
   outerBand,
   outerRingsForApi,
@@ -260,7 +259,6 @@ export function useMapFlow(initial?: FlowInitial) {
   const [iso, setIso] = useState<IsochroneResponse | null>(null)
   const [originName, setOriginName] = useState<string | null>(null)
   const [destName, setDestName] = useState<string | null>(null)
-  const [departedAt, setDepartedAt] = useState<Date | null>(null)
   const [departTime, setDepartTime] = useState<string | null>(
     initial?.time ?? null
   )
@@ -293,6 +291,7 @@ export function useMapFlow(initial?: FlowInitial) {
 
   const actions = useFlowActions({
     panel,
+    iso,
     band,
     origin,
     dest,
@@ -310,7 +309,6 @@ export function useMapFlow(initial?: FlowInitial) {
     setOriginName,
     setDestName,
     setDistrictCtx,
-    setDepartedAt,
     setDepartTime,
   })
 
@@ -324,7 +322,6 @@ export function useMapFlow(initial?: FlowInitial) {
     dest,
     originName,
     destName,
-    departedAt,
     departTime,
     districtCtx,
     ...derived,
@@ -334,6 +331,7 @@ export function useMapFlow(initial?: FlowInitial) {
 
 type FlowDeps = {
   panel: PanelState
+  iso: IsochroneResponse | null
   band: WalkAreaFeature | null
   origin: LatLon | null
   dest: LatLon | null
@@ -351,7 +349,6 @@ type FlowDeps = {
   setOriginName: (n: string | null) => void
   setDestName: (n: string | null) => void
   setDistrictCtx: (c: DistrictContext | null) => void
-  setDepartedAt: (d: Date | null) => void
   setDepartTime: (t: string | null) => void
 }
 
@@ -454,14 +451,10 @@ function useRouteActions(deps: FlowDeps) {
     routeAbortRef,
     setPanel,
     setDestName,
-    setDepartedAt,
   } = deps
 
   const startRoute = useCallback(
     (from: LatLon, to: LatLon, seq: number, knownName?: string) => {
-      setDepartedAt(
-        timeRef.current ? zagrebTimeToday(timeRef.current) : new Date()
-      )
       routeAbortRef.current?.abort()
       const abort = new AbortController()
       routeAbortRef.current = abort
@@ -491,7 +484,11 @@ function useRouteActions(deps: FlowDeps) {
           if (seqRef.current !== seq) {
             return
           }
-          setPanel({ mode: "route", origin: from, dest: to, itinerary })
+          setPanel(
+            itinerary
+              ? { mode: "route", origin: from, dest: to, itinerary }
+              : { mode: "no-route", origin: from, dest: to }
+          )
         })
         .catch((error: unknown) => {
           if (error instanceof Error && error.name === "AbortError") {
@@ -502,16 +499,7 @@ function useRouteActions(deps: FlowDeps) {
           }
         })
     },
-    [
-      routeAbortRef,
-      seqRef,
-      destKeyRef,
-      timeRef,
-      bajsRef,
-      setPanel,
-      setDestName,
-      setDepartedAt,
-    ]
+    [routeAbortRef, seqRef, destKeyRef, timeRef, bajsRef, setPanel, setDestName]
   )
 
   return { startRoute }
@@ -554,7 +542,7 @@ function useRefetchForSettings(
     knownName?: string
   ) => void
 ) {
-  const { origin, dest, destName, seqRef, setPanel } = deps
+  const { origin, dest, destName, seqRef, setPanel, setIso } = deps
   return useCallback(() => {
     if (!origin) {
       return
@@ -562,6 +550,7 @@ function useRefetchForSettings(
     const seq = ++seqRef.current
     if (dest) {
       setPanel({ mode: "route-loading", origin, dest })
+      setIso(null)
       void loadIsochrone(origin, seq)
       startRoute(origin, dest, seq, destName ?? undefined)
     } else {
@@ -572,7 +561,16 @@ function useRefetchForSettings(
         }
       })
     }
-  }, [origin, dest, destName, seqRef, setPanel, loadIsochrone, startRoute])
+  }, [
+    origin,
+    dest,
+    destName,
+    seqRef,
+    setPanel,
+    setIso,
+    loadIsochrone,
+    startRoute,
+  ])
 }
 
 /** Fetch-affecting settings (departure time, BAJS) — change + refetch. */
@@ -619,6 +617,7 @@ function useSwapAction(
     seqRef,
     originKeyRef,
     setPanel,
+    setIso,
     setOriginName,
     setDestName,
   } = deps
@@ -630,6 +629,7 @@ function useSwapAction(
     const to = panel.origin
     const seq = ++seqRef.current
     setPanel({ mode: "route-loading", origin: from, dest: to })
+    setIso(null)
     setOriginName(destName)
     setDestName(originName)
     const fromKey = pointKey(from)
@@ -651,6 +651,7 @@ function useSwapAction(
     seqRef,
     originKeyRef,
     setPanel,
+    setIso,
     setOriginName,
     setDestName,
     loadIsochrone,
@@ -671,11 +672,13 @@ function useBeginRoute(
     knownName?: string
   ) => void
 ) {
-  const { seqRef, originKeyRef, setPanel, setOriginName, setDestName } = deps
+  const { seqRef, originKeyRef, setPanel, setIso, setOriginName, setDestName } =
+    deps
   return useCallback(
     (from: LatLon, to: LatLon) => {
       const seq = ++seqRef.current
       setPanel({ mode: "route-loading", origin: from, dest: to })
+      setIso(null)
       setOriginName(null)
       setDestName(null)
       const key = pointKey(from)
@@ -692,6 +695,7 @@ function useBeginRoute(
       seqRef,
       originKeyRef,
       setPanel,
+      setIso,
       setOriginName,
       setDestName,
       loadIsochrone,
@@ -833,17 +837,42 @@ function useResetAction(deps: FlowDeps) {
   ])
 }
 
-function useBackToReach(deps: FlowDeps) {
-  const { origin, seqRef, routeAbortRef, setPanel, setDestName } = deps
+/** A reach that never arrived, or was replaced before it did, loads again. */
+function useBackToReach(
+  deps: FlowDeps,
+  startOrigin: (p: LatLon, knownName?: string) => void
+) {
+  const {
+    iso,
+    origin,
+    originName,
+    seqRef,
+    routeAbortRef,
+    setPanel,
+    setDestName,
+  } = deps
   return useCallback(() => {
     if (!origin) {
       return
     }
     routeAbortRef.current?.abort()
+    if (!iso) {
+      startOrigin(origin, originName ?? undefined)
+      return
+    }
     seqRef.current++
     setPanel({ mode: "reach", origin })
     setDestName(null)
-  }, [origin, routeAbortRef, seqRef, setPanel, setDestName])
+  }, [
+    iso,
+    origin,
+    originName,
+    routeAbortRef,
+    seqRef,
+    setPanel,
+    setDestName,
+    startOrigin,
+  ])
 }
 
 function useFlowActions(deps: FlowDeps) {
@@ -862,7 +891,7 @@ function useFlowActions(deps: FlowDeps) {
 
   const handleMapClick = useMapClick(deps, startOrigin, startRoute)
   const reset = useResetAction(deps)
-  const handleBackToReach = useBackToReach(deps)
+  const handleBackToReach = useBackToReach(deps, startOrigin)
 
   const handleSwap = useSwapAction(deps, loadIsochrone, startRoute)
   const beginRoute = useBeginRoute(deps, loadIsochrone, startRoute)

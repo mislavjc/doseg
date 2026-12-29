@@ -23,12 +23,9 @@
       "headsign": "Čehi",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 23.8,
-      "peakRangeMin": [
-        19,
-        30
-      ],
-      "allDayHeadwayMin": 27.6
+      "peakHeadwayMin": 65.2,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 40.4
     },
     {
       "broj": "315",
@@ -632,8 +629,8 @@
   },
   "reach": {
     "stations15": 19,
-    "stations30": 47,
-    "stations45": 174
+    "stations30": 46,
+    "stations45": 163
   },
   "prevSlug": "cehi-drustveni-dom",
   "nextSlug": "celici"

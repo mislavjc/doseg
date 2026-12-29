@@ -11,7 +11,7 @@
   "busLines": [
     "263"
   ],
-  "firstDeparture": "4:39",
+  "firstDeparture": "4:11",
   "lastDeparture": "0:39",
   "directionGroups": 2,
   "lines": [
@@ -286,8 +286,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 65,
-    "stations45": 159
+    "stations30": 62,
+    "stations45": 154
   },
   "prevSlug": "skocilovici",
   "nextSlug": "skola-vugrovec"

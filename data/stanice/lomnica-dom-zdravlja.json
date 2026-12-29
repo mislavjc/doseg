@@ -12,7 +12,7 @@
     "310"
   ],
   "firstDeparture": "4:46",
-  "lastDeparture": "23:16",
+  "lastDeparture": "22:57",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 40.0,
-      "peakRangeMin": [
-        35,
-        45
-      ],
-      "allDayHeadwayMin": 55.5
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 61.7
     }
   ],
   "neighbors": [
@@ -354,8 +351,8 @@
   },
   "reach": {
     "stations15": 14,
-    "stations30": 23,
-    "stations45": 52
+    "stations30": 22,
+    "stations45": 29
   },
   "prevSlug": "lomnica-deveric-4",
   "nextSlug": "lomnica-odranska-6"

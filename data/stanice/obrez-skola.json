@@ -13,7 +13,7 @@
     "160",
     "163"
   ],
-  "firstDeparture": "4:35",
+  "firstDeparture": "4:15",
   "lastDeparture": "0:10",
   "directionGroups": 2,
   "lines": [
@@ -51,7 +51,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 81.8
+      "allDayHeadwayMin": 81.5
     }
   ],
   "neighbors": [
@@ -558,8 +558,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 65,
-    "stations45": 230
+    "stations30": 63,
+    "stations45": 208
   },
   "prevSlug": "obrez",
   "nextSlug": "odra-malomlacka"

@@ -11,7 +11,7 @@
   "busLines": [
     "182"
   ],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:33",
   "lastDeparture": "22:46",
   "directionGroups": 2,
   "lines": [
@@ -178,8 +178,8 @@
   },
   "reach": {
     "stations15": 11,
-    "stations30": 33,
-    "stations45": 82
+    "stations30": 28,
+    "stations45": 75
   },
   "prevSlug": "dvd-precko",
   "nextSlug": "elka"

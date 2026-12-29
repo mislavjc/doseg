@@ -12,8 +12,8 @@
     "269",
     "278"
   ],
-  "firstDeparture": "4:39",
-  "lastDeparture": "1:14",
+  "firstDeparture": "4:07",
+  "lastDeparture": "1:13",
   "directionGroups": 2,
   "lines": [
     {
@@ -23,12 +23,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.1,
+      "peakHeadwayMin": 11.6,
       "peakRangeMin": [
         12,
         12
       ],
-      "allDayHeadwayMin": 17.2
+      "allDayHeadwayMin": 17.1
     },
     {
       "broj": "278",
@@ -37,12 +37,12 @@
       "headsign": "Sesvete",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 25.0,
+      "peakHeadwayMin": 50.0,
       "peakRangeMin": [
-        15,
-        35
+        50,
+        50
       ],
-      "allDayHeadwayMin": 40.0
+      "allDayHeadwayMin": 46.1
     }
   ],
   "neighbors": [
@@ -555,8 +555,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 78,
-    "stations45": 226
+    "stations30": 76,
+    "stations45": 220
   },
   "prevSlug": "sesvete-ukrcaj",
   "nextSlug": "sesvetski-kraljevec"

@@ -13,8 +13,8 @@
     "120",
     "168"
   ],
-  "firstDeparture": "4:26",
-  "lastDeparture": "0:46",
+  "firstDeparture": "4:05",
+  "lastDeparture": "2:39",
   "directionGroups": 1,
   "lines": [
     {
@@ -43,7 +43,7 @@
         38,
         40
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 34.0
     },
     {
       "broj": "168",
@@ -52,9 +52,9 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 55.0,
+      "peakHeadwayMin": 58.3,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.0
+      "allDayHeadwayMin": 45.2
     }
   ],
   "neighbors": [
@@ -678,7 +678,7 @@
   "reach": {
     "stations15": 30,
     "stations30": 116,
-    "stations45": 317
+    "stations45": 315
   },
   "prevSlug": "r-terminali-jankomir-stenjevec",
   "nextSlug": "radic-setaliste"

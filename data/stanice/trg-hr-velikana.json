@@ -13,8 +13,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:53",
-  "lastDeparture": "0:56",
+  "firstDeparture": "4:27",
+  "lastDeparture": "0:29",
   "directionGroups": 2,
   "lines": [
     {
@@ -24,12 +24,12 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.1,
+      "peakHeadwayMin": 13.0,
       "peakRangeMin": [
         12,
         13
       ],
-      "allDayHeadwayMin": 14.5
+      "allDayHeadwayMin": 14.6
     },
     {
       "broj": "17",
@@ -54,7 +54,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.5
     }
   ],
   "neighbors": [
@@ -1170,7 +1170,7 @@
   "reach": {
     "stations15": 65,
     "stations30": 241,
-    "stations45": 598
+    "stations45": 594
   },
   "prevSlug": "trg-dr-tudmana",
   "nextSlug": "trg-lovre-matacica"

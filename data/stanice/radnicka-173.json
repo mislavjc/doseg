@@ -23,12 +23,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 15.3,
       "peakRangeMin": [
-        30,
-        30
+        13,
+        17
       ],
-      "allDayHeadwayMin": 32.6
+      "allDayHeadwayMin": 16.5
     },
     {
       "broj": "290",
@@ -304,7 +304,7 @@
   "reach": {
     "stations15": 28,
     "stations30": 94,
-    "stations45": 289
+    "stations45": 278
   },
   "prevSlug": "radic-setaliste",
   "nextSlug": "radnicka-182"

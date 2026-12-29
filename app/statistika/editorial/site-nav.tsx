@@ -77,7 +77,7 @@ export function SiteNav({
       <Bracket char="⌞" className="bottom-[1px] left-1.5" />
       <Bracket char="⌟" className="right-1.5 bottom-[1px]" />
 
-      <div className="flex w-full items-center justify-between gap-3">
+      <div className="flex w-full items-center justify-between gap-3 max-sm:flex-wrap">
         <Link href="/" className="-my-3 flex shrink-0 items-center gap-2 py-3">
           <Image
             src="/doseg-mark.png"

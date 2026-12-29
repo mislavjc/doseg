@@ -14,8 +14,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:38",
-  "lastDeparture": "1:07",
+  "firstDeparture": "4:34",
+  "lastDeparture": "0:19",
   "directionGroups": 2,
   "lines": [
     {
@@ -30,7 +30,7 @@
         12,
         13
       ],
-      "allDayHeadwayMin": 14.5
+      "allDayHeadwayMin": 14.6
     },
     {
       "broj": "9",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.3
     }
   ],
   "neighbors": [
@@ -1026,8 +1026,8 @@
   },
   "reach": {
     "stations15": 46,
-    "stations30": 209,
-    "stations45": 520
+    "stations30": 208,
+    "stations45": 515
   },
   "prevSlug": "sveti-duh",
   "nextSlug": "svetice-maksimir-2"

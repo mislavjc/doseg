@@ -17,8 +17,8 @@
   "busLines": [
     "107"
   ],
-  "firstDeparture": "4:55",
-  "lastDeparture": "1:08",
+  "firstDeparture": "4:21",
+  "lastDeparture": "0:42",
   "directionGroups": 4,
   "lines": [
     {
@@ -28,12 +28,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.9,
+      "peakHeadwayMin": 9.5,
       "peakRangeMin": [
         8,
-        10
+        11
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "5",
@@ -61,7 +61,7 @@
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -86,7 +86,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.1
     },
     {
       "broj": "107",
@@ -95,7 +95,7 @@
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.8,
+      "peakHeadwayMin": 16.0,
       "peakRangeMin": [
         15,
         15
@@ -1206,7 +1206,7 @@
   "reach": {
     "stations15": 42,
     "stations30": 226,
-    "stations45": 543
+    "stations45": 530
   },
   "prevSlug": "vinogradska-88-a",
   "nextSlug": "vladimira-nazora"

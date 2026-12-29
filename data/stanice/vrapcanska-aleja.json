@@ -23,8 +23,8 @@
     "176",
     "177"
   ],
-  "firstDeparture": "4:41",
-  "lastDeparture": "1:41",
+  "firstDeparture": "4:33",
+  "lastDeparture": "2:50",
   "directionGroups": 3,
   "lines": [
     {
@@ -39,7 +39,7 @@
         36,
         39
       ],
-      "allDayHeadwayMin": 31.4
+      "allDayHeadwayMin": 31.5
     },
     {
       "broj": "121",
@@ -92,7 +92,7 @@
         30,
         33
       ],
-      "allDayHeadwayMin": 30.7
+      "allDayHeadwayMin": 31.8
     },
     {
       "broj": "130",
@@ -103,10 +103,10 @@
       "bothDirections": true,
       "peakHeadwayMin": 28.8,
       "peakRangeMin": [
-        28,
-        31
+        27,
+        32
       ],
-      "allDayHeadwayMin": 31.9
+      "allDayHeadwayMin": 32.3
     },
     {
       "broj": "131",
@@ -120,7 +120,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 35.2
+      "allDayHeadwayMin": 35.8
     },
     {
       "broj": "137",
@@ -198,7 +198,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 161.4
+      "allDayHeadwayMin": 115.7
     }
   ],
   "neighbors": [
@@ -2676,9 +2676,9 @@
     ]
   },
   "reach": {
-    "stations15": 86,
-    "stations30": 247,
-    "stations45": 498
+    "stations15": 85,
+    "stations30": 241,
+    "stations45": 465
   },
   "prevSlug": "vrapcanska-269",
   "nextSlug": "vrapce-zelj-stanica"

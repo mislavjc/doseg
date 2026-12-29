@@ -25,14 +25,18 @@ import {
   MODE_ADJ,
   MODE_NOUN,
   cap,
-  clockTime,
   departureTerminals,
   depotNote,
   downstreamTerminal,
   everRuns,
+  firstAndLast,
   introText,
+  nightAnswer,
   numberWord,
   peakRange,
+  unevenPeak,
+  unevenPeakText,
+  busierDirection,
   plural,
   routeHeading,
   serviceHistogram,
@@ -172,6 +176,11 @@ function FactGroup({ label }: { label: string }) {
 
 export function Cinjenice({ data }: { data: LinePageData }) {
   const range = peakRange(data)
+  const peaks =
+    unevenPeak(data)?.map(({ headsign, range: minutes }) => ({
+      label: `razmak u špici · smjer ${headsign}`,
+      range: minutes,
+    })) ?? (range ? [{ label: "razmak u špici", range }] : [])
   const status = serviceStatus(data)
   const km = data.stats.distanceKm.toLocaleString("hr-HR", {
     maximumFractionDigits: 1,
@@ -184,23 +193,20 @@ export function Cinjenice({ data }: { data: LinePageData }) {
         <FactGroup label="usluga" />
         {status === "weekday" ? (
           <>
-            {range && (
+            {peaks.map(({ label, range: [lo, hi] }) => (
               <FactRow
-                label="razmak u špici"
-                value={
-                  range[0] === range[1]
-                    ? `${range[0]} min`
-                    : `${range[0]}-${range[1]} min`
-                }
+                key={label}
+                label={label}
+                value={lo === hi ? `${lo} min` : `${lo}-${hi} min`}
               />
-            )}
+            ))}
             <FactRow
               label="polazaka radnim danom"
               value={String(data.stats.dailyDepartures)}
             />
             <FactRow
               label="prvi i zadnji polazak"
-              value={`${clockTime(data.stats.firstDeparture)} · ${clockTime(data.stats.lastDeparture)}`}
+              value={firstAndLast(data).join(" · ")}
             />
           </>
         ) : (
@@ -235,7 +241,7 @@ export function Frekvencija({ data }: { data: LinePageData }) {
     : Array.from({ length: 20 }, (_, i) => i + 4)
   const max = Math.max(...hist, 1)
   return (
-    <div className="flex items-end justify-between gap-px">
+    <div className="-mx-4 flex items-end justify-between gap-px overflow-x-auto px-4">
       {hours.map((h) => {
         const count = hist[h]
         const height = count > 0 ? Math.max((count / max) * 84, 6) : 2
@@ -270,11 +276,16 @@ export function frekvencijaCopy(data: LinePageData): {
   const hist = serviceHistogram(data)
   const peak = Math.max(...hist, 0)
   const hook = `${cap(numberWord(peak))} ${plural(peak, "polazak", "polaska", "polazaka")} na sat u špici.`
-  const maxHour = hist.indexOf(peak)
+  // Most lines keep one rhythm for hours, and then no hour is the busiest.
+  const busiest = hist.flatMap((count, hour) => (count === peak ? [hour] : []))
   const dayLabel = status === "weekendOnly" ? "vikendom" : "radnim danom"
   // Single busier direction (the number a rider experiences), not both summed —
   // so no "oba smjera" claim here.
-  const body = `Polasci ${dayLabel} po satu, u jednom smjeru. Najgušće vozi oko ${maxHour} h.`
+  const uneven = status === "weekday" ? unevenPeakText(data) : null
+  const smjer = uneven
+    ? `u smjeru ${data.directions[busierDirection(data)].headsign}`
+    : "u jednom smjeru"
+  const body = `Polasci ${dayLabel} po satu, ${smjer}.${busiest.length <= 2 ? ` Najgušće vozi oko ${busiest.join(" i ")} h.` : ""}${uneven ? ` U špici vozi ${uneven}.` : ""}`
   return { hook, body }
 }
 
@@ -344,9 +355,12 @@ function suspendedFaq(
 
 function frequencyAnswer(data: LinePageData): string {
   const range = peakRange(data)
+  const uneven = unevenPeakText(data)
 
   const freqParts: Array<string> = []
-  if (range) {
+  if (uneven) {
+    freqParts.push(`Radnim danom u špici vozi ${uneven}`)
+  } else if (range) {
     freqParts.push(
       range[0] === range[1]
         ? `Radnim danom svakih ${range[0]} minuta u špici`
@@ -371,7 +385,12 @@ function frequencyAnswer(data: LinePageData): string {
   return `${freqParts.join(", ")}. ${weekend}`
 }
 
-export function buildFaq(data: LinePageData): Array<FaqItem> {
+/** `timetable` is the one the page shows, with trips that pass through a
+ *  terminal; the line data alone has only those that start there. */
+export function buildFaq(
+  data: LinePageData,
+  timetable: Pick<LineSchedule["timetable"], "radniDan"> = data.timetable
+): Array<FaqItem> {
   const status = serviceStatus(data)
   if (status !== "weekday") {
     return suspendedFaq(data, status)
@@ -390,21 +409,21 @@ export function buildFaq(data: LinePageData): Array<FaqItem> {
     }
   }
   const noun = MODE_NOUN[data.mode]
-  items.push({
-    q: `Koliko često vozi linija ${data.broj}?`,
-    a: frequencyAnswer(data),
-    className,
-  })
-
-  const [lastH] = data.stats.lastDeparture.split(":").map(Number)
-  const night = lastH >= 24 || lastH < 4
-  items.push({
-    q: `Vozi li ${data.broj} noću?`,
-    a: night
-      ? `Da, zadnji polazak s terminala ${data.terminals[0]} je u ${clockTime(data.stats.lastDeparture)}.`
-      : `Ne. Zadnji polazak s terminala ${data.terminals[0]} je u ${clockTime(data.stats.lastDeparture)}, prvi sljedeći u ${clockTime(data.stats.firstDeparture)}.`,
-    className,
-  })
+  items.push(
+    {
+      q: `Koliko često vozi linija ${data.broj}?`,
+      a: frequencyAnswer({
+        ...data,
+        timetable: { ...data.timetable, radniDan: timetable.radniDan },
+      }),
+      className,
+    },
+    {
+      q: `Vozi li ${data.broj} noću?`,
+      a: nightAnswer(data, timetable.radniDan),
+      className,
+    }
+  )
 
   // Tram transfer — only when the line actually meets daytime trams (the
   // generator already excludes night trams from interchange data).

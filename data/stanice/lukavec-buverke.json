@@ -13,8 +13,8 @@
     "311",
     "313"
   ],
-  "firstDeparture": "4:38",
-  "lastDeparture": "23:58",
+  "firstDeparture": "3:46",
+  "lastDeparture": "23:27",
   "directionGroups": 2,
   "lines": [
     {
@@ -26,7 +26,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 117.5
     },
     {
       "broj": "311",
@@ -315,8 +315,8 @@
   },
   "reach": {
     "stations15": 4,
-    "stations30": 22,
-    "stations45": 66
+    "stations30": 20,
+    "stations45": 41
   },
   "prevSlug": "lukav-skolska-luzec",
   "nextSlug": "lukavec-dolens-d-d"

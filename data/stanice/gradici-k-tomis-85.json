@@ -12,7 +12,7 @@
     "310"
   ],
   "firstDeparture": "4:44",
-  "lastDeparture": "23:14",
+  "lastDeparture": "22:59",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 40.0,
-      "peakRangeMin": [
-        35,
-        45
-      ],
-      "allDayHeadwayMin": 55.5
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 61.7
     }
   ],
   "neighbors": [
@@ -318,8 +315,8 @@
   },
   "reach": {
     "stations15": 10,
-    "stations30": 23,
-    "stations45": 52
+    "stations30": 17,
+    "stations45": 25
   },
   "prevSlug": "gradici-k-tomis-57",
   "nextSlug": "gradici-novo-naselje"

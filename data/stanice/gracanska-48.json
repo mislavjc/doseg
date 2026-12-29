@@ -12,7 +12,7 @@
     "233"
   ],
   "firstDeparture": "4:57",
-  "lastDeparture": "1:37",
+  "lastDeparture": "2:52",
   "directionGroups": 2,
   "lines": [
     {
@@ -398,8 +398,8 @@
   },
   "reach": {
     "stations15": 21,
-    "stations30": 83,
-    "stations45": 238
+    "stations30": 81,
+    "stations45": 236
   },
   "prevSlug": "gracanska-10",
   "nextSlug": "gracanska-60"

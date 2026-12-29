@@ -11,8 +11,8 @@
   "busLines": [
     "261"
   ],
-  "firstDeparture": "4:34",
-  "lastDeparture": "23:34",
+  "firstDeparture": "4:30",
+  "lastDeparture": "23:32",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         56,
         59
       ],
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 51.6
     }
   ],
   "neighbors": [
@@ -262,8 +262,8 @@
   },
   "reach": {
     "stations15": 17,
-    "stations30": 42,
-    "stations45": 130
+    "stations30": 37,
+    "stations45": 125
   },
   "prevSlug": "vugrovecka-grljakova",
   "nextSlug": "vukasi"

@@ -11,8 +11,8 @@
   "busLines": [
     "215"
   ],
-  "firstDeparture": "4:28",
-  "lastDeparture": "0:09",
+  "firstDeparture": "4:11",
+  "lastDeparture": "0:08",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         10,
         10
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 12.0
     }
   ],
   "neighbors": [
@@ -375,7 +375,7 @@
   "reach": {
     "stations15": 35,
     "stations30": 149,
-    "stations45": 418
+    "stations45": 416
   },
   "prevSlug": "kolakova-grizanska",
   "nextSlug": "koledinecka"

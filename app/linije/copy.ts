@@ -102,8 +102,11 @@ function flatDepartures(rows: Array<HourRow>): Array<number> {
  * 20th–80th percentile). Null when there are too few departures to call it
  * a rhythm.
  */
-export function peakRange(data: LinePageData): [number, number] | null {
-  const deps = flatDepartures(data.timetable.radniDan[0] ?? []).filter(
+export function peakRange(
+  { timetable }: { timetable: Pick<LinePageData["timetable"], "radniDan"> },
+  direction = 0
+): [number, number] | null {
+  const deps = flatDepartures(timetable.radniDan[direction] ?? []).filter(
     (t) => t >= 6.5 * 60 && t <= 9.5 * 60
   )
   if (deps.length < 4) {
@@ -116,6 +119,44 @@ export function peakRange(data: LinePageData): [number, number] | null {
   const lo = Math.round(gaps[Math.floor(gaps.length * 0.2)])
   const hi = Math.round(gaps[Math.floor(gaps.length * 0.8)])
   return [lo, hi]
+}
+
+/** Minutes between the longer peak gaps of the two directions from which one
+ *  direction's interval no longer stands for the line. */
+const UNEVEN_MIN = 8
+
+/** "15 minuta" / "30 do 45 minuta" */
+function peakMinutes([lo, hi]: [number, number]): string {
+  return lo === hi
+    ? `${lo} ${plural(lo, "minutu", "minute", "minuta")}`
+    : `${lo} do ${hi} minuta`
+}
+
+/** Peak interval of each direction, for a line that runs much more often one
+ *  way than the other; null where one interval describes both. */
+export function unevenPeak(
+  data: Pick<LinePageData, "timetable" | "directions">
+): Array<{ headsign: string; range: [number, number] }> | null {
+  const peaks = data.directions.flatMap(({ headsign }, i) => {
+    const range = peakRange(data, i)
+    return range ? [{ headsign, range }] : []
+  })
+  return peaks.length === 2 &&
+    Math.abs(peaks[0].range[1] - peaks[1].range[1]) >= UNEVEN_MIN
+    ? peaks
+    : null
+}
+
+/** "svakih 15 minuta u smjeru A, a svakih 30 minuta u smjeru B" */
+export function unevenPeakText(data: LinePageData): string | null {
+  return (
+    unevenPeak(data)
+      ?.map(
+        ({ headsign, range }) =>
+          `svakih ${peakMinutes(range)} u smjeru ${headsign}`
+      )
+      .join(", a ") ?? null
+  )
 }
 
 /** minutes-of-day (GTFS, may exceed 1440 past midnight) → "H:MM" wall clock. */
@@ -174,6 +215,57 @@ function firstLastOfRows(rows: Array<Array<HourRow>>): [number, number] | null {
   return mins.length > 0 ? [Math.min(...mins), Math.max(...mins)] : null
 }
 
+/** Departures before 3:00 belong to the night that is ending, whichever way
+ *  the feed writes them (24:30, or 0:30 on the next service day). */
+const DAY_START = 3 * 60
+
+/** First and last weekday departure of one direction, as minutes from
+ *  midnight; past midnight counts on from 1440. Null when it does not run. */
+function weekdaySpan(
+  weekday: Array<Array<HourRow>>,
+  direction: number
+): [number, number] | null {
+  const mins = flatDepartures(weekday[direction] ?? []).map((t) =>
+    t < DAY_START ? t + 1440 : t
+  )
+  return mins.length > 0 ? [Math.min(...mins), Math.max(...mins)] : null
+}
+
+/** "4:01" and "23:20" for the first direction, the one the page describes. */
+export function firstAndLast(data: LinePageData): [string, string] {
+  const { firstDeparture, lastDeparture } = data.stats
+  const span = weekdaySpan(data.timetable.radniDan, 0)
+  // The stats take a 0:30 run at the start of the service day for the first.
+  return span && Number(firstDeparture.split(":")[0]) * 60 < DAY_START
+    ? [clockFromMin(span[0]), clockFromMin(span[1])]
+    : [clockTime(firstDeparture), clockTime(lastDeparture)]
+}
+
+/** Whether the line runs at night, from both ends: on a third of the lines the
+ *  last departures of the two directions fall on different sides of midnight. */
+export function nightAnswer(
+  data: LinePageData,
+  weekday: Array<Array<HourRow>> = data.timetable.radniDan
+): string {
+  const terminals = departureTerminals(data)
+  const ends = data.directions.flatMap((_, i) => {
+    const span = weekdaySpan(weekday, i)
+    return span
+      ? [{ terminal: terminals[i], first: span[0], last: span[1] }]
+      : []
+  })
+  const times = (key: "first" | "last") =>
+    ends
+      .map((end) => `s terminala ${end.terminal} u ${clockFromMin(end[key])}`)
+      .join(", a ")
+  const lead = data.isNight
+    ? "Da."
+    : ends.some((end) => end.last >= 1440)
+      ? "Ne cijelu noć."
+      : "Ne."
+  return `${lead} Radnim danom zadnji polazak je ${times("last")}. Prvi je ${times("first")}.`
+}
+
 /** Service hours for one-line summaries (the OG card), honest for lines with
  *  no weekday service: never "0:00 - 0:00". */
 export function serviceSpan(data: LinePageData): string {
@@ -190,7 +282,15 @@ export function serviceSpan(data: LinePageData): string {
       ? `vikendom ${clockFromMin(fl[0])} - ${clockFromMin(fl[1])}`
       : "samo vikendom"
   }
-  return `${clockTime(data.stats.firstDeparture)} - ${clockTime(data.stats.lastDeparture)}`
+  return firstAndLast(data).join(" - ")
+}
+
+/** Index of the direction with more departures on the representative day. */
+export function busierDirection(data: LinePageData): number {
+  const counts = representativeDay(data).rows.map(
+    (dir) => flatDepartures(dir).length
+  )
+  return Math.max(counts.indexOf(Math.max(...counts)), 0)
 }
 
 /**
@@ -200,15 +300,7 @@ export function serviceSpan(data: LinePageData): string {
  * reads as ~2x the frequency a one-way rider actually gets.
  */
 export function serviceHistogram(data: LinePageData): Array<number> {
-  let best: Array<HourRow> = []
-  let bestN = -1
-  for (const dir of representativeDay(data).rows) {
-    const n = dir.reduce((s, r) => s + r.minutes.length, 0)
-    if (n > bestN) {
-      bestN = n
-      best = dir
-    }
-  }
+  const best = representativeDay(data).rows[busierDirection(data)] ?? []
   const hist = Array.from({ length: 24 }, () => 0)
   for (const r of best) {
     hist[r.hour % 24] += r.minutes.length
@@ -326,17 +418,12 @@ export function introText(data: LinePageData): string {
     return `Linija ${data.broj} vozi samo vikendom, radnim danom ne.${span} Od kraja do kraja ${noun} vozi ${trajanje} ${krozStanica}.`
   }
 
+  const uneven = unevenPeakText(data)
   const range = peakRange(data)
-  const first = clockTime(data.stats.firstDeparture)
-  const last = clockTime(data.stats.lastDeparture)
+  const [first, last] = firstAndLast(data)
   const tail = `Prvi ${noun} s terminala ${departureTerminals(data)[0]} kreće u ${first}, zadnji u ${last}, a od kraja do kraja vozi ${trajanje} ${krozStanica}.`
   if (range) {
-    const [lo, hi] = range
-    const spica =
-      lo === hi
-        ? `U špici polazi svakih ${lo} ${plural(lo, "minutu", "minute", "minuta")}.`
-        : `U špici polazi svakih ${lo} do ${hi} minuta.`
-    return `${spica} ${tail}`
+    return `U špici polazi ${uneven ?? `svakih ${peakMinutes(range)}`}. ${tail}`
   }
   const deps = data.stats.dailyDepartures
   return `Polazi ${deps} ${plural(deps, "put", "puta", "puta")} radnim danom. ${tail}`

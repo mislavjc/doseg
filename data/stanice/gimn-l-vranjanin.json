@@ -12,7 +12,7 @@
     "119"
   ],
   "firstDeparture": "4:11",
-  "lastDeparture": "0:24",
+  "lastDeparture": "0:25",
   "directionGroups": 2,
   "lines": [
     {
@@ -322,8 +322,8 @@
   },
   "reach": {
     "stations15": 41,
-    "stations30": 167,
-    "stations45": 369
+    "stations30": 166,
+    "stations45": 355
   },
   "prevSlug": "getaldiceva-pescenica-zitnjak-2",
   "nextSlug": "glavna"

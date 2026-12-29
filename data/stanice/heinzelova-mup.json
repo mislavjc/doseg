@@ -15,8 +15,8 @@
     "276",
     "290"
   ],
-  "firstDeparture": "4:11",
-  "lastDeparture": "0:16",
+  "firstDeparture": "4:10",
+  "lastDeparture": "0:15",
   "directionGroups": 1,
   "lines": [
     {
@@ -53,7 +53,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 49.3
+      "allDayHeadwayMin": 48.8
     },
     {
       "broj": "276",
@@ -64,7 +64,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 80.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 44.7
     },
     {
       "broj": "290",
@@ -78,7 +78,7 @@
         35,
         35
       ],
-      "allDayHeadwayMin": 34.7
+      "allDayHeadwayMin": 34.8
     }
   ],
   "neighbors": [
@@ -838,7 +838,7 @@
   "reach": {
     "stations15": 32,
     "stations30": 168,
-    "stations45": 381
+    "stations45": 378
   },
   "prevSlug": "heinzelova",
   "nextSlug": "heinzelova-sjever"

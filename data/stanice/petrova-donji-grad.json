@@ -14,8 +14,8 @@
     "34"
   ],
   "busLines": [],
-  "firstDeparture": "4:20",
-  "lastDeparture": "0:51",
+  "firstDeparture": "4:19",
+  "lastDeparture": "0:43",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.1,
+      "peakHeadwayMin": 9.3,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "11",
@@ -44,7 +44,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.3
     },
     {
       "broj": "12",
@@ -1407,7 +1407,7 @@
   "reach": {
     "stations15": 62,
     "stations30": 223,
-    "stations45": 604
+    "stations45": 600
   },
   "prevSlug": "petrova-47",
   "nextSlug": "petrova-maksimir"

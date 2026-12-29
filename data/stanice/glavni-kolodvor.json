@@ -35,8 +35,8 @@
     "311",
     "330"
   ],
-  "firstDeparture": "0:30",
-  "lastDeparture": "1:30",
+  "firstDeparture": "3:45",
+  "lastDeparture": "2:40",
   "directionGroups": 4,
   "lines": [
     {
@@ -51,7 +51,7 @@
         8,
         8
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 9.5
     },
     {
       "broj": "4",
@@ -60,12 +60,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.8,
+      "peakHeadwayMin": 9.3,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "6",
@@ -107,7 +107,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "31",
@@ -118,7 +118,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 53.0
     },
     {
       "broj": "33",
@@ -129,7 +129,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "34",
@@ -5168,8 +5168,8 @@
   },
   "reach": {
     "stations15": 43,
-    "stations30": 232,
-    "stations45": 580
+    "stations30": 230,
+    "stations45": 559
   },
   "prevSlug": "glavna",
   "nextSlug": "glavnica-donja-okr"

@@ -12,7 +12,7 @@
     "117"
   ],
   "firstDeparture": "4:38",
-  "lastDeparture": "0:08",
+  "lastDeparture": "23:48",
   "directionGroups": 2,
   "lines": [
     {
@@ -311,7 +311,7 @@
   "reach": {
     "stations15": 26,
     "stations30": 151,
-    "stations45": 435
+    "stations45": 428
   },
   "prevSlug": "p-d-runolist",
   "nextSlug": "palcici-odvojak"

@@ -12,7 +12,7 @@
     "310"
   ],
   "firstDeparture": "4:50",
-  "lastDeparture": "23:20",
+  "lastDeparture": "22:54",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 40.0,
-      "peakRangeMin": [
-        35,
-        45
-      ],
-      "allDayHeadwayMin": 55.5
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 61.7
     }
   ],
   "neighbors": [
@@ -314,8 +311,8 @@
   },
   "reach": {
     "stations15": 14,
-    "stations30": 20,
-    "stations45": 59
+    "stations30": 18,
+    "stations45": 26
   },
   "prevSlug": "lomnica-odranska-6",
   "nextSlug": "lomnica-step-6-okret"

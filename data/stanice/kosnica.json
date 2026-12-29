@@ -12,8 +12,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:32",
-  "lastDeparture": "0:02",
+  "firstDeparture": "4:45",
+  "lastDeparture": "23:13",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 106.4
+      "allDayHeadwayMin": 127.8
     },
     {
       "broj": "308",
@@ -36,7 +36,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 92.3
+      "allDayHeadwayMin": 101.5
     }
   ],
   "neighbors": [
@@ -629,8 +629,8 @@
   },
   "reach": {
     "stations15": 11,
-    "stations30": 30,
-    "stations45": 56
+    "stations30": 25,
+    "stations45": 46
   },
   "prevSlug": "kosirnikova-src-jel",
   "nextSlug": "kosnica-izbjeg-nas"

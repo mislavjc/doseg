@@ -15,7 +15,7 @@
     "143"
   ],
   "firstDeparture": "4:25",
-  "lastDeparture": "0:30",
+  "lastDeparture": "0:33",
   "directionGroups": 2,
   "lines": [
     {
@@ -55,7 +55,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 50.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.3
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "143",
@@ -1282,8 +1282,8 @@
   },
   "reach": {
     "stations15": 63,
-    "stations30": 179,
-    "stations45": 365
+    "stations30": 177,
+    "stations45": 349
   },
   "prevSlug": "bolnica-sveti-duh",
   "nextSlug": "bolnica-vuk-vrhovac"

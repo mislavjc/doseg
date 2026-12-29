@@ -11,8 +11,8 @@
   "busLines": [
     "215"
   ],
-  "firstDeparture": "4:29",
-  "lastDeparture": "0:11",
+  "firstDeparture": "4:10",
+  "lastDeparture": "0:10",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         10,
         10
       ],
-      "allDayHeadwayMin": 12.1
+      "allDayHeadwayMin": 12.0
     }
   ],
   "neighbors": [
@@ -283,7 +283,7 @@
   "reach": {
     "stations15": 34,
     "stations30": 190,
-    "stations45": 445
+    "stations45": 443
   },
   "prevSlug": "trg-svetog-simuna",
   "nextSlug": "trg-zrt-fasizma"

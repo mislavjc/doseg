@@ -11,8 +11,8 @@
   "busLines": [
     "217"
   ],
-  "firstDeparture": "4:22",
-  "lastDeparture": "0:32",
+  "firstDeparture": "4:21",
+  "lastDeparture": "0:31",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Petruš. nas.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.0,
+      "peakHeadwayMin": 30.0,
       "peakRangeMin": [
-        15,
-        15
+        30,
+        30
       ],
-      "allDayHeadwayMin": 16.5
+      "allDayHeadwayMin": 32.6
     }
   ],
   "neighbors": [
@@ -175,7 +175,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 65,
-    "stations45": 233
+    "stations45": 227
   },
   "prevSlug": "petrusevec",
   "nextSlug": "petrusevecko-naselje"

@@ -11,8 +11,8 @@
   "busLines": [
     "274"
   ],
-  "firstDeparture": "4:38",
-  "lastDeparture": "0:03",
+  "firstDeparture": "4:15",
+  "lastDeparture": "0:04",
   "directionGroups": 2,
   "lines": [
     {
@@ -216,7 +216,7 @@
   "reach": {
     "stations15": 14,
     "stations30": 31,
-    "stations45": 137
+    "stations45": 129
   },
   "prevSlug": "budenecka-14",
   "nextSlug": "buhini"

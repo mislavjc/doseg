@@ -11,7 +11,7 @@
   "busLines": [
     "262"
   ],
-  "firstDeparture": "4:31",
+  "firstDeparture": "4:16",
   "lastDeparture": "23:56",
   "directionGroups": 2,
   "lines": [
@@ -495,7 +495,7 @@
   "reach": {
     "stations15": 16,
     "stations30": 35,
-    "stations45": 105
+    "stations45": 98
   },
   "prevSlug": "kucilovina-16",
   "nextSlug": "kudekov-put"

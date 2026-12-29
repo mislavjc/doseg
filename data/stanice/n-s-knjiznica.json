@@ -24,8 +24,8 @@
     "268",
     "281"
   ],
-  "firstDeparture": "0:35",
-  "lastDeparture": "1:55",
+  "firstDeparture": "3:34",
+  "lastDeparture": "2:43",
   "directionGroups": 4,
   "lines": [
     {
@@ -35,7 +35,7 @@
       "headsign": "Žitnjak-okr.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 15.7,
+      "peakHeadwayMin": 15.8,
       "peakRangeMin": [
         15,
         15
@@ -49,12 +49,12 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 20.0,
+      "peakHeadwayMin": 17.6,
       "peakRangeMin": [
-        20,
-        20
+        16,
+        19
       ],
-      "allDayHeadwayMin": 140.0
+      "allDayHeadwayMin": 138.8
     },
     {
       "broj": "166",
@@ -65,7 +65,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 126.7
+      "allDayHeadwayMin": 126.6
     },
     {
       "broj": "218",
@@ -99,12 +99,12 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.9,
+      "peakHeadwayMin": 12.5,
       "peakRangeMin": [
         12,
         14
       ],
-      "allDayHeadwayMin": 15.2
+      "allDayHeadwayMin": 15.3
     },
     {
       "broj": "221",
@@ -193,7 +193,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 10.7,
       "peakRangeMin": [
-        11,
+        10,
         11
       ],
       "allDayHeadwayMin": 14.0
@@ -2199,8 +2199,8 @@
   },
   "reach": {
     "stations15": 78,
-    "stations30": 261,
-    "stations45": 598
+    "stations30": 260,
+    "stations45": 573
   },
   "prevSlug": "muzej-suv-umjetnosti",
   "nextSlug": "nabrezje"

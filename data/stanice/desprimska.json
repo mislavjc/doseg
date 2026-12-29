@@ -13,7 +13,7 @@
     "161",
     "162"
   ],
-  "firstDeparture": "4:39",
+  "firstDeparture": "4:13",
   "lastDeparture": "0:23",
   "directionGroups": 2,
   "lines": [
@@ -535,7 +535,7 @@
   "reach": {
     "stations15": 29,
     "stations30": 67,
-    "stations45": 178
+    "stations45": 170
   },
   "prevSlug": "desinicka",
   "nextSlug": "desprimska-34"

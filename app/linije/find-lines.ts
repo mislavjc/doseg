@@ -1,4 +1,4 @@
-import { norm } from "@/lib/normalize"
+import { matchesWords, searchWords } from "@/lib/normalize"
 import { STOP_ALIASES } from "@/lib/stop-aliases"
 
 export interface DirectoryLine {
@@ -17,18 +17,6 @@ export interface LineMatch {
 /** Words people put around a number ("zet 109 vozni red", "tramvaj 8"). */
 const AROUND_NUMBER =
   /^(?:zet|bus|autobus|tram|tramvaj|linija|broj|vozni|red|stanice)$/u
-
-const words = (s: string) =>
-  norm(s)
-    .split(/[^a-z0-9]+/u)
-    .filter(Boolean)
-
-/** Every query word starts a word of the name: "trg jelacic" finds
- *  "Trg bana J. Jelačića". */
-function nameMatches(name: string, query: Array<string>): boolean {
-  const parts = words(name)
-  return query.every((q) => parts.some((p) => p.startsWith(q)))
-}
 
 function findByNumber(lines: Array<DirectoryLine>, broj: string) {
   return lines
@@ -49,7 +37,7 @@ export function findLines(
   stopsByLine: Map<string, Array<string>> | null,
   rawQuery: string
 ): Array<LineMatch> | null {
-  const query = words(rawQuery)
+  const query = searchWords(rawQuery)
   const rest = query.filter((w) => !AROUND_NUMBER.test(w))
   if (rest.length === 1 && /^\d+$/u.test(rest[0])) {
     return findByNumber(lines, rest[0])
@@ -60,9 +48,12 @@ export function findLines(
     query,
     ...STOP_ALIASES.filter(
       (a) => joined.length >= 3 && a.alias.startsWith(joined)
-    ).map((a) => words(a.name)),
+    ).map((a) => searchWords(a.name)),
   ]
-  const matches = (name: string) => queries.some((q) => nameMatches(name, q))
+  const matches = (name: string) => {
+    const parts = searchWords(name)
+    return queries.some((q) => matchesWords(parts, q))
+  }
 
   const byTerminal: Array<LineMatch> = []
   const byStop: Array<LineMatch> = []
@@ -85,6 +76,6 @@ export function directHit(
   found: Array<LineMatch>,
   rawQuery: string
 ): string | null {
-  const exact = found.find((m) => words(rawQuery).includes(m.line.broj))
+  const exact = found.find((m) => searchWords(rawQuery).includes(m.line.broj))
   return (exact ?? (found.length === 1 ? found[0] : null))?.line.broj ?? null
 }

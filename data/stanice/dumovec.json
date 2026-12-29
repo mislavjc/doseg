@@ -12,7 +12,7 @@
     "276"
   ],
   "firstDeparture": "4:53",
-  "lastDeparture": "23:37",
+  "lastDeparture": "23:36",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,9 +22,9 @@
       "headsign": "Kvaternikov trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 35.0,
+      "peakHeadwayMin": 41.2,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 44.7
     }
   ],
   "neighbors": [
@@ -187,8 +187,8 @@
   },
   "reach": {
     "stations15": 10,
-    "stations30": 37,
-    "stations45": 129
+    "stations30": 34,
+    "stations45": 119
   },
   "prevSlug": "dudovec",
   "nextSlug": "dumovec-okretiste"

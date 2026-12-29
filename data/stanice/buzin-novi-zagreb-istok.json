@@ -14,8 +14,8 @@
     "241",
     "268"
   ],
-  "firstDeparture": "0:45",
-  "lastDeparture": "0:20",
+  "firstDeparture": "3:59",
+  "lastDeparture": "2:54",
   "directionGroups": 1,
   "lines": [
     {
@@ -27,7 +27,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 130.0
+      "allDayHeadwayMin": 125.9
     },
     {
       "broj": "229",
@@ -49,7 +49,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 67.9
+      "allDayHeadwayMin": 68.1
     },
     {
       "broj": "268",
@@ -63,7 +63,7 @@
         10,
         11
       ],
-      "allDayHeadwayMin": 14.6
+      "allDayHeadwayMin": 14.0
     }
   ],
   "neighbors": [
@@ -956,8 +956,8 @@
   },
   "reach": {
     "stations15": 33,
-    "stations30": 107,
-    "stations45": 307
+    "stations30": 99,
+    "stations45": 265
   },
   "prevSlug": "bunticeva",
   "nextSlug": "buzin-novi-zagreb-istok-2"

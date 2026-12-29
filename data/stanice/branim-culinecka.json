@@ -13,7 +13,7 @@
     "231",
     "235"
   ],
-  "firstDeparture": "4:44",
+  "firstDeparture": "4:27",
   "lastDeparture": "0:35",
   "directionGroups": 2,
   "lines": [
@@ -1067,7 +1067,7 @@
   "reach": {
     "stations15": 43,
     "stations30": 181,
-    "stations45": 560
+    "stations45": 549
   },
   "prevSlug": "bozidara-magovca-111",
   "nextSlug": "branim-skrnjugova"

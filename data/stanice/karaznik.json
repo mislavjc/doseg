@@ -14,7 +14,7 @@
     "130"
   ],
   "firstDeparture": "4:22",
-  "lastDeparture": "0:34",
+  "lastDeparture": "0:37",
   "directionGroups": 2,
   "lines": [
     {
@@ -43,7 +43,7 @@
         30,
         33
       ],
-      "allDayHeadwayMin": 30.7
+      "allDayHeadwayMin": 31.8
     },
     {
       "broj": "130",
@@ -52,12 +52,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 28.3,
+      "peakHeadwayMin": 28.7,
       "peakRangeMin": [
         25,
         33
       ],
-      "allDayHeadwayMin": 31.9
+      "allDayHeadwayMin": 32.3
     }
   ],
   "neighbors": [
@@ -1081,7 +1081,7 @@
   "reach": {
     "stations15": 41,
     "stations30": 140,
-    "stations45": 304
+    "stations45": 296
   },
   "prevSlug": "kapucinska",
   "nextSlug": "karlovacka-157"

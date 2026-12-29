@@ -268,7 +268,7 @@ function MapChrome({
           <div className="pointer-events-auto relative bg-ground shadow-map focus-within:z-20">
             {/* peer: the button hides under the open suggestion list. */}
             <div className="peer relative z-10">
-              <SearchFields {...searchProps} placeholder="Upiši adresu" />
+              <SearchFields {...searchProps} placeholder="Upiši adresu" early />
             </div>
             {!searchProps.hasOrigin && (
               <div className="peer-focus-within:invisible">
@@ -362,7 +362,6 @@ function ClientInner() {
     poiLayers: layers.poi,
     onTogglePoi: togglePoi,
     districtCtx: flow.districtCtx,
-    departedAt: flow.departedAt,
     onBackToReach: flow.handleBackToReach,
     onRetry: flow.retry,
     location,

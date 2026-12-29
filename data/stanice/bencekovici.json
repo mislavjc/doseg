@@ -11,7 +11,7 @@
   "busLines": [
     "164"
   ],
-  "firstDeparture": "4:37",
+  "firstDeparture": "4:15",
   "lastDeparture": "0:12",
   "directionGroups": 2,
   "lines": [
@@ -239,8 +239,8 @@
   },
   "reach": {
     "stations15": 11,
-    "stations30": 30,
-    "stations45": 87
+    "stations30": 25,
+    "stations45": 80
   },
   "prevSlug": "belovar",
   "nextSlug": "bengezi"

@@ -14,8 +14,8 @@
     "263",
     "267"
   ],
-  "firstDeparture": "4:25",
-  "lastDeparture": "0:05",
+  "firstDeparture": "4:04",
+  "lastDeparture": "0:01",
   "directionGroups": 1,
   "lines": [
     {
@@ -27,7 +27,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 51.5
     },
     {
       "broj": "262",
@@ -38,7 +38,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 35.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 45.0
+      "allDayHeadwayMin": 44.8
     },
     {
       "broj": "263",
@@ -752,8 +752,8 @@
   },
   "reach": {
     "stations15": 46,
-    "stations30": 101,
-    "stations45": 204
+    "stations30": 98,
+    "stations45": 199
   },
   "prevSlug": "vugrovecka-42",
   "nextSlug": "vugrovecka-73"

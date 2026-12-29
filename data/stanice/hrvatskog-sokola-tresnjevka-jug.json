@@ -14,8 +14,8 @@
     "115",
     "116"
   ],
-  "firstDeparture": "4:32",
-  "lastDeparture": "0:52",
+  "firstDeparture": "4:31",
+  "lastDeparture": "2:46",
   "directionGroups": 1,
   "lines": [
     {
@@ -28,7 +28,7 @@
       "peakHeadwayMin": 15.7,
       "peakRangeMin": [
         15,
-        15
+        18
       ],
       "allDayHeadwayMin": 22.1
     },
@@ -658,7 +658,7 @@
   "reach": {
     "stations15": 45,
     "stations30": 161,
-    "stations45": 407
+    "stations45": 405
   },
   "prevSlug": "hrvatski-leskovac",
   "nextSlug": "hrvatskog-sokola-tresnjevka-jug-2"

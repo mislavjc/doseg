@@ -11,7 +11,7 @@
   "busLines": [
     "159"
   ],
-  "firstDeparture": "5:06",
+  "firstDeparture": "4:19",
   "lastDeparture": "23:56",
   "directionGroups": 1,
   "lines": [
@@ -27,7 +27,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 45.2
+      "allDayHeadwayMin": 45.3
     }
   ],
   "neighbors": [
@@ -343,7 +343,7 @@
   "reach": {
     "stations15": 19,
     "stations30": 62,
-    "stations45": 131
+    "stations45": 127
   },
   "prevSlug": "kasina-okretiste",
   "nextSlug": "kasinska-rasadnik"

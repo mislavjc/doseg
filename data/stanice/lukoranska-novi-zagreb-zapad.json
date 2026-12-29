@@ -66,7 +66,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 81.8
+      "allDayHeadwayMin": 81.5
     }
   ],
   "neighbors": [
@@ -823,8 +823,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 127,
-    "stations45": 370
+    "stations30": 123,
+    "stations45": 357
   },
   "prevSlug": "lukavec-kanal",
   "nextSlug": "lukoranska-novi-zagreb-zapad-2"

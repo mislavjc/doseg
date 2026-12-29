@@ -11,8 +11,8 @@
   "busLines": [
     "269"
   ],
-  "firstDeparture": "4:34",
-  "lastDeparture": "1:09",
+  "firstDeparture": "4:09",
+  "lastDeparture": "1:08",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,9 +25,9 @@
       "peakHeadwayMin": 12.0,
       "peakRangeMin": [
         12,
-        12
+        13
       ],
-      "allDayHeadwayMin": 17.2
+      "allDayHeadwayMin": 17.1
     }
   ],
   "neighbors": [
@@ -183,7 +183,7 @@
   "reach": {
     "stations15": 14,
     "stations30": 36,
-    "stations45": 147
+    "stations45": 137
   },
   "prevSlug": "kobiljak-96",
   "nextSlug": "kockica"

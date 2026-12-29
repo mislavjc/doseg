@@ -16,7 +16,7 @@
     "280"
   ],
   "firstDeparture": "4:47",
-  "lastDeparture": "0:51",
+  "lastDeparture": "0:56",
   "directionGroups": 2,
   "lines": [
     {
@@ -28,7 +28,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 55.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.6
+      "allDayHeadwayMin": 52.8
     },
     {
       "broj": "262",
@@ -48,12 +48,12 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 30.0,
+      "peakHeadwayMin": 20.1,
       "peakRangeMin": [
-        28,
-        33
+        15,
+        26
       ],
-      "allDayHeadwayMin": 42.9
+      "allDayHeadwayMin": 26.8
     },
     {
       "broj": "267",
@@ -64,7 +64,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 55.0
+      "allDayHeadwayMin": 55.1
     },
     {
       "broj": "280",
@@ -75,7 +75,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 90.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 80.0
+      "allDayHeadwayMin": 80.3
     }
   ],
   "neighbors": [
@@ -1171,7 +1171,7 @@
   "reach": {
     "stations15": 54,
     "stations30": 151,
-    "stations45": 297
+    "stations45": 295
   },
   "prevSlug": "bikceviceva-staza",
   "nextSlug": "bistricka-zagrebacka"

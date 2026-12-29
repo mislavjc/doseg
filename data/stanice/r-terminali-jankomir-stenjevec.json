@@ -14,7 +14,7 @@
     "168"
   ],
   "firstDeparture": "4:13",
-  "lastDeparture": "1:17",
+  "lastDeparture": "2:18",
   "directionGroups": 1,
   "lines": [
     {
@@ -26,10 +26,10 @@
       "bothDirections": false,
       "peakHeadwayMin": 37.5,
       "peakRangeMin": [
-        36,
-        39
+        35,
+        40
       ],
-      "allDayHeadwayMin": 37.8
+      "allDayHeadwayMin": 37.7
     },
     {
       "broj": "120",
@@ -52,9 +52,9 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 55.0,
+      "peakHeadwayMin": 56.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 46.9
+      "allDayHeadwayMin": 47.7
     }
   ],
   "neighbors": [
@@ -758,7 +758,7 @@
   "reach": {
     "stations15": 33,
     "stations30": 121,
-    "stations45": 364
+    "stations45": 360
   },
   "prevSlug": "put-za-tumbre",
   "nextSlug": "r-terminali-jankomir-stenjevec-2"

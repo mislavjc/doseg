@@ -18,7 +18,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:17",
-  "lastDeparture": "0:54",
+  "lastDeparture": "0:40",
   "directionGroups": 4,
   "lines": [
     {
@@ -28,12 +28,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.0,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "8",
@@ -61,7 +61,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.3
     },
     {
       "broj": "12",
@@ -100,7 +100,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.1
     },
     {
       "broj": "34",
@@ -2703,7 +2703,7 @@
   "reach": {
     "stations15": 55,
     "stations30": 227,
-    "stations45": 581
+    "stations45": 573
   },
   "prevSlug": "dragutina-golika-tresnjevka-jug-2",
   "nextSlug": "drencec"

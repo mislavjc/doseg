@@ -12,7 +12,7 @@
     "217",
     "290"
   ],
-  "firstDeparture": "4:15",
+  "firstDeparture": "4:13",
   "lastDeparture": "0:52",
   "directionGroups": 2,
   "lines": [
@@ -316,7 +316,7 @@
   "reach": {
     "stations15": 37,
     "stations30": 189,
-    "stations45": 411
+    "stations45": 409
   },
   "prevSlug": "pojatno-centar",
   "nextSlug": "polj-kod-skole"

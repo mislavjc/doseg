@@ -11,7 +11,7 @@
   "busLines": [
     "123"
   ],
-  "firstDeparture": "4:38",
+  "firstDeparture": "4:29",
   "lastDeparture": "0:03",
   "directionGroups": 2,
   "lines": [
@@ -547,7 +547,7 @@
   "reach": {
     "stations15": 21,
     "stations30": 69,
-    "stations45": 259
+    "stations45": 238
   },
   "prevSlug": "sunekova-172",
   "nextSlug": "sv-ivana-d-grubera"

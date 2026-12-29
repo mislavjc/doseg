@@ -31,7 +31,7 @@
         20,
         20
       ],
-      "allDayHeadwayMin": 22.1
+      "allDayHeadwayMin": 22.2
     },
     {
       "broj": "214",
@@ -56,7 +56,7 @@
         35,
         45
       ],
-      "allDayHeadwayMin": 55.6
+      "allDayHeadwayMin": 55.4
     },
     {
       "broj": "231",
@@ -65,12 +65,12 @@
       "headsign": "Dubec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 52.5,
+      "peakHeadwayMin": 50.8,
       "peakRangeMin": [
-        51,
-        54
+        50,
+        51
       ],
-      "allDayHeadwayMin": 50.9
+      "allDayHeadwayMin": 50.6
     },
     {
       "broj": "235",
@@ -81,7 +81,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.2
+      "allDayHeadwayMin": 63.3
     }
   ],
   "neighbors": [
@@ -2149,7 +2149,7 @@
   "reach": {
     "stations15": 48,
     "stations30": 188,
-    "stations45": 518
+    "stations45": 509
   },
   "prevSlug": "ulica-kaktusa",
   "nextSlug": "ulica-rudolfa-fizira"

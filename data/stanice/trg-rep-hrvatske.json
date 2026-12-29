@@ -16,8 +16,8 @@
     "34"
   ],
   "busLines": [],
-  "firstDeparture": "4:09",
-  "lastDeparture": "0:48",
+  "firstDeparture": "4:08",
+  "lastDeparture": "0:36",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.9,
+      "peakHeadwayMin": 6.8,
       "peakRangeMin": [
         7,
         7
@@ -46,7 +46,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "14",
@@ -60,7 +60,7 @@
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -85,7 +85,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.8
     },
     {
       "broj": "34",
@@ -2254,7 +2254,7 @@
   "reach": {
     "stations15": 56,
     "stations30": 220,
-    "stations45": 568
+    "stations45": 554
   },
   "prevSlug": "trg-p-kresimira",
   "nextSlug": "trg-s-severa"

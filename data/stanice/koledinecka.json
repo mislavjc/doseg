@@ -41,7 +41,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.2
+      "allDayHeadwayMin": 63.3
     },
     {
       "broj": "223",
@@ -1135,7 +1135,7 @@
   },
   "reach": {
     "stations15": 61,
-    "stations30": 148,
+    "stations30": 147,
     "stations45": 372
   },
   "prevSlug": "kolareva",

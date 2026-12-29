@@ -11,7 +11,7 @@
   "busLines": [
     "164"
   ],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:12",
   "lastDeparture": "0:16",
   "directionGroups": 2,
   "lines": [
@@ -167,8 +167,8 @@
   },
   "reach": {
     "stations15": 10,
-    "stations30": 37,
-    "stations45": 121
+    "stations30": 28,
+    "stations45": 107
   },
   "prevSlug": "horvati-hercegi",
   "nextSlug": "horvatnica"

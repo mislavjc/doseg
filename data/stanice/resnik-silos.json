@@ -12,7 +12,7 @@
     "225"
   ],
   "firstDeparture": "4:58",
-  "lastDeparture": "22:28",
+  "lastDeparture": "22:29",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,7 +27,7 @@
         35,
         45
       ],
-      "allDayHeadwayMin": 55.6
+      "allDayHeadwayMin": 55.4
     }
   ],
   "neighbors": [
@@ -719,7 +719,7 @@
   "reach": {
     "stations15": 19,
     "stations30": 103,
-    "stations45": 272
+    "stations45": 262
   },
   "prevSlug": "resnik-iii-pescenica-zitnjak-2",
   "nextSlug": "rim"

@@ -14,8 +14,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:15",
-  "lastDeparture": "0:50",
+  "firstDeparture": "4:14",
+  "lastDeparture": "0:00",
   "directionGroups": 1,
   "lines": [
     {
@@ -69,7 +69,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -951,7 +951,7 @@
   "reach": {
     "stations15": 32,
     "stations30": 208,
-    "stations45": 486
+    "stations45": 473
   },
   "prevSlug": "vrbani",
   "nextSlug": "vrhovec"

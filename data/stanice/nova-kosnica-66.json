@@ -12,8 +12,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:35",
-  "lastDeparture": "0:05",
+  "firstDeparture": "4:48",
+  "lastDeparture": "23:10",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 106.4
+      "allDayHeadwayMin": 113.6
     },
     {
       "broj": "308",
@@ -485,8 +485,8 @@
   },
   "reach": {
     "stations15": 17,
-    "stations30": 46,
-    "stations45": 152
+    "stations30": 41,
+    "stations45": 142
   },
   "prevSlug": "nova-cesta",
   "nextSlug": "nova-ves"

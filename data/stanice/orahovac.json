@@ -11,7 +11,7 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:35",
+  "firstDeparture": "4:32",
   "lastDeparture": "0:20",
   "directionGroups": 2,
   "lines": [
@@ -455,7 +455,7 @@
   "reach": {
     "stations15": 31,
     "stations30": 113,
-    "stations45": 341
+    "stations45": 337
   },
   "prevSlug": "oporovec",
   "nextSlug": "oresje-2-a"

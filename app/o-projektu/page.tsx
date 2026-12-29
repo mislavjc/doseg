@@ -10,12 +10,12 @@ import { loadLineIndex } from "@/lib/line-data"
 export const metadata: Metadata = {
   title: "O projektu | Doseg",
   description:
-    "Kako radi Doseg: interaktivna karta dosega javnog prijevoza u Zagrebu. Dijkstrin algoritam, ZET GTFS vozni red, GTFS-RT kašnjenja i pješačka mreža s 422K čvorova.",
+    "Kako radi Doseg: interaktivna karta dosega javnog prijevoza u Zagrebu. Dijkstrin algoritam, ZET GTFS vozni red, GTFS-RT kašnjenja i pješačka mreža iz OpenStreetMapa.",
   alternates: { canonical: "/o-projektu" },
   openGraph: {
     title: "O projektu | Doseg",
     description:
-      "Kako radi Doseg: interaktivna karta dosega javnog prijevoza u Zagrebu. Dijkstrin algoritam, ZET GTFS vozni red, GTFS-RT kašnjenja i pješačka mreža s 422K čvorova.",
+      "Kako radi Doseg: interaktivna karta dosega javnog prijevoza u Zagrebu. Dijkstrin algoritam, ZET GTFS vozni red, GTFS-RT kašnjenja i pješačka mreža iz OpenStreetMapa.",
     type: "article",
     images: [{ url: "/og.jpg", width: 1200, height: 630, type: "image/jpeg" }],
   },
@@ -75,13 +75,13 @@ export default function AboutPage() {
           </p>
           <p>
             Izračun je Dijkstrin algoritam: prvo mrežom tramvaja i buseva, zatim
-            pješice, kroz 422 tisuće čvorova OpenStreetMapa. Težak dio računa
-            Rust servis, rute se sklapaju u pregledniku, a odgovori se cachiraju
-            na mreži od stotinjak metara, pa karta reagira odmah.
+            pješice, mrežom putova iz OpenStreetMapa. Težak dio računa Rust
+            servis, rute se sklapaju u pregledniku, a odgovori se cachiraju na
+            mreži od stotinjak metara, pa karta reagira odmah.
           </p>
           <p>
-            Stranica ne koristi kolačiće ni praćenje; upiti ostaju između
-            preglednika i servera. Podaci i kod su javni.
+            Stranica nema kolačiće. Posjete brojimo Plausibleom, bez osobnih
+            podataka. Podaci i kod su javni.
           </p>
         </div>
 

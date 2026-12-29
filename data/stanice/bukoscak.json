@@ -11,7 +11,7 @@
   "busLines": [
     "131"
   ],
-  "firstDeparture": "4:33",
+  "firstDeparture": "4:23",
   "lastDeparture": "23:53",
   "directionGroups": 2,
   "lines": [
@@ -327,7 +327,7 @@
   "reach": {
     "stations15": 24,
     "stations30": 81,
-    "stations45": 263
+    "stations45": 249
   },
   "prevSlug": "buhini",
   "nextSlug": "bukovac-115"

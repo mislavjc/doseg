@@ -11,8 +11,8 @@
   "busLines": [
     "130"
   ],
-  "firstDeparture": "4:49",
-  "lastDeparture": "23:24",
+  "firstDeparture": "4:35",
+  "lastDeparture": "23:09",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 28.3,
+      "peakHeadwayMin": 28.6,
       "peakRangeMin": [
         25,
         33
       ],
-      "allDayHeadwayMin": 31.9
+      "allDayHeadwayMin": 32.3
     }
   ],
   "neighbors": [
@@ -358,8 +358,8 @@
   },
   "reach": {
     "stations15": 35,
-    "stations30": 130,
-    "stations45": 337
+    "stations30": 129,
+    "stations45": 326
   },
   "prevSlug": "gajnice",
   "nextSlug": "galijska"

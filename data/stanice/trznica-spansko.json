@@ -23,9 +23,9 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.9,
+      "peakHeadwayMin": 10.6,
       "peakRangeMin": [
-        11,
+        10,
         11
       ],
       "allDayHeadwayMin": 12.3
@@ -508,7 +508,7 @@
   "reach": {
     "stations15": 34,
     "stations30": 146,
-    "stations45": 344
+    "stations45": 337
   },
   "prevSlug": "trznica-kvatric-donji-grad-2",
   "nextSlug": "tumbri"

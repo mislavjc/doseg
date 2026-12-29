@@ -12,7 +12,7 @@
     "217",
     "290"
   ],
-  "firstDeparture": "4:15",
+  "firstDeparture": "4:14",
   "lastDeparture": "0:52",
   "directionGroups": 2,
   "lines": [
@@ -316,7 +316,7 @@
   "reach": {
     "stations15": 32,
     "stations30": 131,
-    "stations45": 355
+    "stations45": 353
   },
   "prevSlug": "kampus-restoran",
   "nextSlug": "kancelak"

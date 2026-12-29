@@ -12,7 +12,7 @@
     "202"
   ],
   "firstDeparture": "4:41",
-  "lastDeparture": "0:00",
+  "lastDeparture": "23:59",
   "directionGroups": 2,
   "lines": [
     {
@@ -303,7 +303,7 @@
   "reach": {
     "stations15": 53,
     "stations30": 198,
-    "stations45": 502
+    "stations45": 501
   },
   "prevSlug": "petrova-donji-grad",
   "nextSlug": "petrovaradinska"

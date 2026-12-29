@@ -12,8 +12,8 @@
     "268",
     "290"
   ],
-  "firstDeparture": "0:54",
-  "lastDeparture": "0:29",
+  "firstDeparture": "3:02",
+  "lastDeparture": "1:57",
   "directionGroups": 1,
   "lines": [
     {
@@ -28,7 +28,7 @@
         10,
         11
       ],
-      "allDayHeadwayMin": 14.6
+      "allDayHeadwayMin": 14.0
     },
     {
       "broj": "290",
@@ -42,7 +42,7 @@
         35,
         35
       ],
-      "allDayHeadwayMin": 34.7
+      "allDayHeadwayMin": 34.9
     }
   ],
   "neighbors": [
@@ -391,8 +391,8 @@
   },
   "reach": {
     "stations15": 14,
-    "stations30": 41,
-    "stations45": 129
+    "stations30": 32,
+    "stations45": 112
   },
   "prevSlug": "gorenci",
   "nextSlug": "gorice-45"

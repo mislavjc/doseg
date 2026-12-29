@@ -14,7 +14,7 @@
     "282"
   ],
   "firstDeparture": "4:35",
-  "lastDeparture": "0:06",
+  "lastDeparture": "0:07",
   "directionGroups": 2,
   "lines": [
     {
@@ -409,7 +409,7 @@
   "reach": {
     "stations15": 20,
     "stations30": 80,
-    "stations45": 255
+    "stations45": 244
   },
   "prevSlug": "rim-60",
   "nextSlug": "rimski-put-bazen"

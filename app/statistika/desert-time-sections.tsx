@@ -59,8 +59,8 @@ function TransitDesertHeader() {
         <StatModuleTitle>Prometne pustinje</StatModuleTitle>
         <p className="mt-4 max-w-xl text-body text-ink-2">
           Područja gdje je najbliža stanica udaljena više od 500 metara zračne
-          linije (realna pješačka udaljenost je 20-40% veća) ili gdje prijevoz
-          dolazi rjeđe od 2 puta na sat.
+          linije (pješice je dulje) ili gdje prijevoz dolazi rjeđe od 2 puta na
+          sat.
         </p>
       </div>
     </div>
@@ -214,10 +214,8 @@ function StopDistanceHeader() {
         <StatModuleTitle>Udaljenost do najbližeg stajališta</StatModuleTitle>
         <p className="mt-4 max-w-xl text-body text-ink-2">
           Prosječna udaljenost pješačenja do najbliže stanice javnog prijevoza.
-          Urbanistički standard od{" "}
-          <strong className="font-medium text-ink">400 metara</strong> smatra se
-          ugodnom pješačkom udaljenošću - sve iznad toga odvraća ljude od
-          korištenja javnog prijevoza.
+          Kao prag ugodne šetnje uzimamo{" "}
+          <strong className="font-medium text-ink">400 metara</strong>.
         </p>
       </div>
     </div>
@@ -395,8 +393,7 @@ function StopDistInterpretationText({
         {desert.stopDistOver400.length > 0 && (
           <> ({desert.stopDistOver400.map((d) => d.name).join(", ")})</>
         )}
-        . Iznad tog praga, značajno opada spremnost građana da koriste javni
-        prijevoz kao svakodnevni oblik putovanja.
+        .
       </p>
     </div>
   )

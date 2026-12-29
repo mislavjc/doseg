@@ -11,7 +11,7 @@
   "busLines": [
     "164"
   ],
-  "firstDeparture": "4:40",
+  "firstDeparture": "4:13",
   "lastDeparture": "0:15",
   "directionGroups": 2,
   "lines": [
@@ -195,8 +195,8 @@
   },
   "reach": {
     "stations15": 11,
-    "stations30": 37,
-    "stations45": 110
+    "stations30": 26,
+    "stations45": 98
   },
   "prevSlug": "kraljevecki-novaki",
   "nextSlug": "kralji-sesvete"

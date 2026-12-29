@@ -11,8 +11,8 @@
   "busLines": [
     "270"
   ],
-  "firstDeparture": "4:33",
-  "lastDeparture": "23:47",
+  "firstDeparture": "4:17",
+  "lastDeparture": "23:49",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,9 +25,9 @@
       "peakHeadwayMin": 50.0,
       "peakRangeMin": [
         43,
-        58
+        57
       ],
-      "allDayHeadwayMin": 44.0
+      "allDayHeadwayMin": 44.1
     }
   ],
   "neighbors": [
@@ -263,7 +263,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 43,
-    "stations45": 159
+    "stations45": 148
   },
   "prevSlug": "vodovodna",
   "nextSlug": "voltino"

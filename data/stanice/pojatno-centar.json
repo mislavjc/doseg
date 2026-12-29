@@ -11,7 +11,7 @@
   "busLines": [
     "174"
   ],
-  "firstDeparture": "4:57",
+  "firstDeparture": "4:33",
   "lastDeparture": "22:52",
   "directionGroups": 2,
   "lines": [
@@ -24,7 +24,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 67.2
+      "allDayHeadwayMin": 67.3
     }
   ],
   "neighbors": [
@@ -268,7 +268,7 @@
   "reach": {
     "stations15": 17,
     "stations30": 59,
-    "stations45": 182
+    "stations45": 179
   },
   "prevSlug": "podsusedsko-dolje",
   "nextSlug": "pokupska"

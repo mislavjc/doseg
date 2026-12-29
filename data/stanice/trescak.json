@@ -11,7 +11,7 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:41",
+  "firstDeparture": "4:36",
   "lastDeparture": "0:14",
   "directionGroups": 2,
   "lines": [
@@ -447,7 +447,7 @@
   "reach": {
     "stations15": 17,
     "stations30": 55,
-    "stations45": 248
+    "stations45": 244
   },
   "prevSlug": "trdice-56",
   "nextSlug": "tresnjevacki-trg"

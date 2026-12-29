@@ -21,7 +21,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:07",
-  "lastDeparture": "1:02",
+  "lastDeparture": "0:40",
   "directionGroups": 4,
   "lines": [
     {
@@ -36,7 +36,7 @@
         8,
         8
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 9.5
     },
     {
       "broj": "4",
@@ -45,12 +45,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.7,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
-        9
+        10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "9",
@@ -92,7 +92,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "14",
@@ -106,7 +106,7 @@
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -131,7 +131,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.8
     },
     {
       "broj": "33",
@@ -142,7 +142,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     },
     {
       "broj": "34",
@@ -3590,8 +3590,8 @@
   },
   "reach": {
     "stations15": 53,
-    "stations30": 236,
-    "stations45": 595
+    "stations30": 235,
+    "stations45": 579
   },
   "prevSlug": "vocarska-sjemeniste",
   "nextSlug": "vodosprema-lascina"

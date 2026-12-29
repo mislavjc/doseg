@@ -51,7 +51,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 65.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 63.2
+      "allDayHeadwayMin": 63.3
     }
   ],
   "neighbors": [
@@ -1830,8 +1830,8 @@
   },
   "reach": {
     "stations15": 28,
-    "stations30": 129,
-    "stations45": 377
+    "stations30": 124,
+    "stations45": 367
   },
   "prevSlug": "trg-zrt-fasizma",
   "nextSlug": "trnava-i-trgovina"

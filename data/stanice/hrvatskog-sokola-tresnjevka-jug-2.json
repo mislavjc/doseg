@@ -14,8 +14,8 @@
     "115",
     "116"
   ],
-  "firstDeparture": "4:38",
-  "lastDeparture": "1:08",
+  "firstDeparture": "4:36",
+  "lastDeparture": "2:12",
   "directionGroups": 1,
   "lines": [
     {
@@ -30,7 +30,7 @@
         15,
         15
       ],
-      "allDayHeadwayMin": 22.7
+      "allDayHeadwayMin": 21.9
     },
     {
       "broj": "114",
@@ -67,9 +67,9 @@
       "headsign": "Podsus-most",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 36.7,
+      "peakHeadwayMin": 36.4,
       "peakRangeMin": [
-        35,
+        34,
         38
       ],
       "allDayHeadwayMin": 37.8
@@ -570,7 +570,7 @@
   "reach": {
     "stations15": 44,
     "stations30": 162,
-    "stations45": 408
+    "stations45": 405
   },
   "prevSlug": "hrvatskog-sokola-tresnjevka-jug",
   "nextSlug": "hudobicka-1"

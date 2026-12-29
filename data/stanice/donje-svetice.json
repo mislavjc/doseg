@@ -14,8 +14,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:31",
-  "lastDeparture": "0:52",
+  "firstDeparture": "4:28",
+  "lastDeparture": "0:19",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savišće",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 8.0,
       "peakRangeMin": [
         8,
         8
       ],
-      "allDayHeadwayMin": 9.3
+      "allDayHeadwayMin": 9.5
     },
     {
       "broj": "3",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -967,7 +967,7 @@
   "reach": {
     "stations15": 34,
     "stations30": 154,
-    "stations45": 363
+    "stations45": 358
   },
   "prevSlug": "donje-prekrizje",
   "nextSlug": "donji-borcec"

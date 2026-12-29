@@ -11,7 +11,7 @@
   "busLines": [
     "307"
   ],
-  "firstDeparture": "4:21",
+  "firstDeparture": "4:16",
   "lastDeparture": "23:51",
   "directionGroups": 2,
   "lines": [
@@ -111,8 +111,8 @@
   },
   "reach": {
     "stations15": 10,
-    "stations30": 26,
-    "stations45": 50
+    "stations30": 23,
+    "stations45": 42
   },
   "prevSlug": "strma-cesta",
   "nextSlug": "strmec-centar"

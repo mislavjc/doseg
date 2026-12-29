@@ -13,7 +13,7 @@
     "146"
   ],
   "firstDeparture": "4:10",
-  "lastDeparture": "0:27",
+  "lastDeparture": "0:28",
   "directionGroups": 3,
   "lines": [
     {
@@ -456,7 +456,7 @@
   "reach": {
     "stations15": 39,
     "stations30": 151,
-    "stations45": 344
+    "stations45": 333
   },
   "prevSlug": "jandriceva",
   "nextSlug": "jarek"

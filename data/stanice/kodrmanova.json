@@ -11,8 +11,8 @@
   "busLines": [
     "172"
   ],
-  "firstDeparture": "4:36",
-  "lastDeparture": "1:46",
+  "firstDeparture": "4:19",
+  "lastDeparture": "2:07",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
-        7,
+        8,
         9
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 12.4
     }
   ],
   "neighbors": [
@@ -286,8 +286,8 @@
   },
   "reach": {
     "stations15": 20,
-    "stations30": 59,
-    "stations45": 223
+    "stations30": 50,
+    "stations45": 188
   },
   "prevSlug": "kod-skalica",
   "nextSlug": "kolakova-grizanska"

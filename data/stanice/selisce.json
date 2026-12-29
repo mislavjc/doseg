@@ -11,7 +11,7 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:42",
+  "firstDeparture": "4:37",
   "lastDeparture": "0:14",
   "directionGroups": 2,
   "lines": [
@@ -423,7 +423,7 @@
   "reach": {
     "stations15": 18,
     "stations30": 50,
-    "stations45": 240
+    "stations45": 236
   },
   "prevSlug": "sel-pudak-kate-okr",
   "nextSlug": "seljacke-bune"

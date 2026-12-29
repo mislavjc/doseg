@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 174.2
+      "allDayHeadwayMin": 149.3
     },
     {
       "broj": "313",
@@ -329,8 +329,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 96,
-    "stations45": 290
+    "stations30": 91,
+    "stations45": 255
   },
   "prevSlug": "hrasce-centar",
   "nextSlug": "hrasce-turopolj"

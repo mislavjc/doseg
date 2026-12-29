@@ -37,12 +37,12 @@
       "headsign": "Graberje-okretište",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 47.5,
+      "peakHeadwayMin": 48.2,
       "peakRangeMin": [
-        46,
-        49
+        47,
+        50
       ],
-      "allDayHeadwayMin": 33.9
+      "allDayHeadwayMin": 34.0
     }
   ],
   "neighbors": [
@@ -559,8 +559,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 187,
-    "stations45": 420
+    "stations30": 185,
+    "stations45": 414
   },
   "prevSlug": "gospodska-92",
   "nextSlug": "graberje-okretiste"

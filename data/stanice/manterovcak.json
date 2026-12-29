@@ -12,7 +12,7 @@
     "125",
     "142"
   ],
-  "firstDeparture": "4:46",
+  "firstDeparture": "4:31",
   "lastDeparture": "0:46",
   "directionGroups": 3,
   "lines": [
@@ -916,7 +916,7 @@
   "reach": {
     "stations15": 26,
     "stations30": 131,
-    "stations45": 288
+    "stations45": 282
   },
   "prevSlug": "mandalicina",
   "nextSlug": "manterovcak-46"

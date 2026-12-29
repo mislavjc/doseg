@@ -11,8 +11,8 @@
   "busLines": [
     "109"
   ],
-  "firstDeparture": "5:11",
-  "lastDeparture": "23:26",
+  "firstDeparture": "4:33",
+  "lastDeparture": "23:22",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,9 +22,9 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.6,
+      "peakHeadwayMin": 8.1,
       "peakRangeMin": [
-        7,
+        8,
         8
       ],
       "allDayHeadwayMin": 10.5
@@ -222,8 +222,8 @@
   },
   "reach": {
     "stations15": 31,
-    "stations30": 197,
-    "stations45": 518
+    "stations30": 194,
+    "stations45": 500
   },
   "prevSlug": "blaza-jurisica",
   "nextSlug": "bliznec"

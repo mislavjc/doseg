@@ -11,8 +11,8 @@
     "2"
   ],
   "busLines": [],
-  "firstDeparture": "5:25",
-  "lastDeparture": "0:45",
+  "firstDeparture": "4:28",
+  "lastDeparture": "0:08",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 7.6,
+      "peakHeadwayMin": 8.0,
       "peakRangeMin": [
         8,
         8
       ],
-      "allDayHeadwayMin": 9.4
+      "allDayHeadwayMin": 9.3
     }
   ],
   "neighbors": [
@@ -386,8 +386,8 @@
   },
   "reach": {
     "stations15": 39,
-    "stations30": 206,
-    "stations45": 523
+    "stations30": 201,
+    "stations45": 508
   },
   "prevSlug": "jackovina-53",
   "nextSlug": "jakusevec-groblje"

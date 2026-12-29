@@ -17,7 +17,7 @@
     "308"
   ],
   "firstDeparture": "4:33",
-  "lastDeparture": "0:40",
+  "lastDeparture": "0:11",
   "directionGroups": 3,
   "lines": [
     {
@@ -68,7 +68,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 106.4
+      "allDayHeadwayMin": 113.6
     },
     {
       "broj": "308",
@@ -922,8 +922,8 @@
   },
   "reach": {
     "stations15": 34,
-    "stations30": 138,
-    "stations45": 335
+    "stations30": 136,
+    "stations45": 325
   },
   "prevSlug": "ujeviceva",
   "nextSlug": "ul-kaktusa-34"

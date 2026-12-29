@@ -12,8 +12,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:34",
-  "lastDeparture": "0:04",
+  "firstDeparture": "4:47",
+  "lastDeparture": "23:11",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 106.4
+      "allDayHeadwayMin": 113.6
     },
     {
       "broj": "308",
@@ -477,8 +477,8 @@
   },
   "reach": {
     "stations15": 17,
-    "stations30": 65,
-    "stations45": 181
+    "stations30": 58,
+    "stations45": 174
   },
   "prevSlug": "kosnica",
   "nextSlug": "kosnica-nadvoznjak"

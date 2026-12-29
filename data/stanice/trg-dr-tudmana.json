@@ -12,8 +12,8 @@
     "172",
     "174"
   ],
-  "firstDeparture": "4:31",
-  "lastDeparture": "1:42",
+  "firstDeparture": "4:24",
+  "lastDeparture": "1:41",
   "directionGroups": 3,
   "lines": [
     {
@@ -23,9 +23,9 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.8,
+      "peakHeadwayMin": 9.0,
       "peakRangeMin": [
-        7,
+        8,
         9
       ],
       "allDayHeadwayMin": 12.6
@@ -39,7 +39,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 67.2
+      "allDayHeadwayMin": 67.3
     }
   ],
   "neighbors": [
@@ -516,8 +516,8 @@
   },
   "reach": {
     "stations15": 26,
-    "stations30": 57,
-    "stations45": 148
+    "stations30": 56,
+    "stations45": 140
   },
   "prevSlug": "trg-dr-f-tudmana",
   "nextSlug": "trg-hr-velikana"

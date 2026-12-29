@@ -47,6 +47,7 @@ export function StopQuestion({
         </a>
         <button
           type="button"
+          data-locate=""
           onClick={onLocate}
           disabled={searching}
           className={ACTION}

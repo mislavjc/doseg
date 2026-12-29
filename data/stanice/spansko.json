@@ -23,7 +23,7 @@
       "headsign": "Špansko-Jank.",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 10.9,
+      "peakHeadwayMin": 10.6,
       "peakRangeMin": [
         11,
         11
@@ -380,7 +380,7 @@
   "reach": {
     "stations15": 29,
     "stations30": 125,
-    "stations45": 336
+    "stations45": 335
   },
   "prevSlug": "sostarici",
   "nextSlug": "sportski-centar-novi-zagreb-zapad"

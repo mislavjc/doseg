@@ -11,7 +11,7 @@
   "busLines": [
     "164"
   ],
-  "firstDeparture": "4:39",
+  "firstDeparture": "4:14",
   "lastDeparture": "0:14",
   "directionGroups": 2,
   "lines": [
@@ -207,8 +207,8 @@
   },
   "reach": {
     "stations15": 10,
-    "stations30": 32,
-    "stations45": 96
+    "stations30": 22,
+    "stations45": 87
   },
   "prevSlug": "n-s-knjiznica",
   "nextSlug": "nadlug"

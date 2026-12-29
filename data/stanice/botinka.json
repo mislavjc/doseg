@@ -11,7 +11,7 @@
   "busLines": [
     "111"
   ],
-  "firstDeparture": "4:32",
+  "firstDeparture": "4:31",
   "lastDeparture": "23:32",
   "directionGroups": 1,
   "lines": [
@@ -243,8 +243,8 @@
   },
   "reach": {
     "stations15": 16,
-    "stations30": 35,
-    "stations45": 130
+    "stations30": 33,
+    "stations45": 116
   },
   "prevSlug": "botinec",
   "nextSlug": "bozidara-magovca"

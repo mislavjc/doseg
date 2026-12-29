@@ -12,8 +12,8 @@
     "311",
     "313"
   ],
-  "firstDeparture": "6:07",
-  "lastDeparture": "21:17",
+  "firstDeparture": "3:53",
+  "lastDeparture": "23:11",
   "directionGroups": 1,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 182.0
+      "allDayHeadwayMin": 144.8
     },
     {
       "broj": "313",
@@ -36,7 +36,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 90.0
+      "allDayHeadwayMin": 303.4
     }
   ],
   "neighbors": [

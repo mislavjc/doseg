@@ -11,8 +11,8 @@
   "busLines": [
     "274"
   ],
-  "firstDeparture": "4:40",
-  "lastDeparture": "0:05",
+  "firstDeparture": "4:13",
+  "lastDeparture": "0:07",
   "directionGroups": 2,
   "lines": [
     {
@@ -312,7 +312,7 @@
   "reach": {
     "stations15": 11,
     "stations30": 39,
-    "stations45": 155
+    "stations45": 145
   },
   "prevSlug": "sibice-dom",
   "nextSlug": "siletici"

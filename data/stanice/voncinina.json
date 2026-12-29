@@ -15,7 +15,7 @@
   ],
   "busLines": [],
   "firstDeparture": "4:18",
-  "lastDeparture": "0:52",
+  "lastDeparture": "0:42",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,12 +25,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.1,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "11",
@@ -44,7 +44,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.3
     },
     {
       "broj": "12",
@@ -53,7 +53,7 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.9,
+      "peakHeadwayMin": 6.8,
       "peakRangeMin": [
         7,
         7
@@ -1531,7 +1531,7 @@
   "reach": {
     "stations15": 58,
     "stations30": 220,
-    "stations45": 593
+    "stations45": 585
   },
   "prevSlug": "voltino",
   "nextSlug": "vrapcanska"

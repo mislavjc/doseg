@@ -39,7 +39,7 @@
     "177"
   ],
   "firstDeparture": "4:20",
-  "lastDeparture": "1:35",
+  "lastDeparture": "2:45",
   "directionGroups": 3,
   "lines": [
     {
@@ -4329,8 +4329,8 @@
   },
   "reach": {
     "stations15": 50,
-    "stations30": 261,
-    "stations45": 517
+    "stations30": 260,
+    "stations45": 513
   },
   "prevSlug": "crnkovecka-pescenica-zitnjak-2",
   "nextSlug": "cucerje"

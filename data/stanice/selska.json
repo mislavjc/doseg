@@ -17,7 +17,7 @@
     "109"
   ],
   "firstDeparture": "3:57",
-  "lastDeparture": "0:48",
+  "lastDeparture": "0:47",
   "directionGroups": 4,
   "lines": [
     {
@@ -80,7 +80,7 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.5,
+      "peakHeadwayMin": 7.9,
       "peakRangeMin": [
         7,
         8
@@ -928,8 +928,8 @@
   },
   "reach": {
     "stations15": 24,
-    "stations30": 207,
-    "stations45": 539
+    "stations30": 206,
+    "stations45": 525
   },
   "prevSlug": "selnica-put-za-bapce",
   "nextSlug": "senscak-i-odvojak"

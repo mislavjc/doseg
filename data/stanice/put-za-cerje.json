@@ -11,7 +11,7 @@
   "busLines": [
     "269"
   ],
-  "firstDeparture": "4:26",
+  "firstDeparture": "4:13",
   "lastDeparture": "1:01",
   "directionGroups": 2,
   "lines": [
@@ -155,7 +155,7 @@
   "reach": {
     "stations15": 8,
     "stations30": 19,
-    "stations45": 82
+    "stations45": 74
   },
   "prevSlug": "put-za-bedice",
   "nextSlug": "put-za-franje"

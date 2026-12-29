@@ -12,8 +12,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:41",
-  "lastDeparture": "0:11",
+  "firstDeparture": "4:53",
+  "lastDeparture": "23:05",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 106.4
+      "allDayHeadwayMin": 113.6
     },
     {
       "broj": "308",
@@ -409,8 +409,8 @@
   },
   "reach": {
     "stations15": 19,
-    "stations30": 53,
-    "stations45": 200
+    "stations30": 51,
+    "stations45": 193
   },
   "prevSlug": "micevec-centar",
   "nextSlug": "mihaljevac"

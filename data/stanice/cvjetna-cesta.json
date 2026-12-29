@@ -11,7 +11,7 @@
   "busLines": [
     "263"
   ],
-  "firstDeparture": "4:40",
+  "firstDeparture": "4:09",
   "lastDeparture": "0:40",
   "directionGroups": 2,
   "lines": [
@@ -254,8 +254,8 @@
   },
   "reach": {
     "stations15": 21,
-    "stations30": 47,
-    "stations45": 129
+    "stations30": 45,
+    "stations45": 124
   },
   "prevSlug": "culinecka-119",
   "nextSlug": "cvjetna-ulica"

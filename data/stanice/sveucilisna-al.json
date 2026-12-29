@@ -14,8 +14,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:17",
-  "lastDeparture": "0:52",
+  "firstDeparture": "4:14",
+  "lastDeparture": "0:51",
   "directionGroups": 2,
   "lines": [
     {
@@ -58,7 +58,7 @@
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "33",
@@ -69,7 +69,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.5
+      "allDayHeadwayMin": 48.7
     }
   ],
   "neighbors": [
@@ -1219,7 +1219,7 @@
   "reach": {
     "stations15": 33,
     "stations30": 215,
-    "stations45": 510
+    "stations45": 496
   },
   "prevSlug": "svetosimunska-trgov",
   "nextSlug": "svilkovici-stenjevec"

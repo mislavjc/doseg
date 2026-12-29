@@ -11,8 +11,8 @@
   "busLines": [
     "168"
   ],
-  "firstDeparture": "5:12",
-  "lastDeparture": "0:17",
+  "firstDeparture": "5:13",
+  "lastDeparture": "0:18",
   "directionGroups": 1,
   "lines": [
     {
@@ -24,8 +24,8 @@
       "bothDirections": false,
       "peakHeadwayMin": 52.5,
       "peakRangeMin": [
-        51,
-        54
+        50,
+        55
       ],
       "allDayHeadwayMin": 44.0
     }
@@ -198,8 +198,8 @@
   },
   "reach": {
     "stations15": 16,
-    "stations30": 54,
-    "stations45": 204
+    "stations30": 51,
+    "stations45": 189
   },
   "prevSlug": "jezdovecka",
   "nextSlug": "jezdovecka-16"

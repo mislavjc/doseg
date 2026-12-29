@@ -12,7 +12,7 @@
     "230"
   ],
   "firstDeparture": "4:31",
-  "lastDeparture": "0:55",
+  "lastDeparture": "0:54",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "peakHeadwayMin": 20.0,
       "peakRangeMin": [
         15,
-        20
+        21
       ],
       "allDayHeadwayMin": 26.9
     }
@@ -403,7 +403,7 @@
   "reach": {
     "stations15": 20,
     "stations30": 56,
-    "stations45": 279
+    "stations45": 278
   },
   "prevSlug": "sisacka-nadv-sjever",
   "nextSlug": "skabrnjska"

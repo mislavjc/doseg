@@ -11,7 +11,7 @@
   "busLines": [
     "123"
   ],
-  "firstDeparture": "4:39",
+  "firstDeparture": "4:28",
   "lastDeparture": "0:04",
   "directionGroups": 2,
   "lines": [
@@ -531,7 +531,7 @@
   "reach": {
     "stations15": 23,
     "stations30": 74,
-    "stations45": 263
+    "stations45": 240
   },
   "prevSlug": "kameniti-stol-14",
   "nextSlug": "kamenolom-sesvete"

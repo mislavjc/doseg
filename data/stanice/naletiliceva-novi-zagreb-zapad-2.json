@@ -14,7 +14,7 @@
     "163",
     "315"
   ],
-  "firstDeparture": "4:36",
+  "firstDeparture": "4:09",
   "lastDeparture": "23:46",
   "directionGroups": 2,
   "lines": [
@@ -30,7 +30,7 @@
         38,
         53
       ],
-      "allDayHeadwayMin": 45.2
+      "allDayHeadwayMin": 45.3
     },
     {
       "broj": "160",
@@ -41,7 +41,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 50.5
+      "allDayHeadwayMin": 49.0
     },
     {
       "broj": "163",
@@ -52,7 +52,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 79.2
+      "allDayHeadwayMin": 75.1
     },
     {
       "broj": "315",
@@ -928,8 +928,8 @@
   },
   "reach": {
     "stations15": 63,
-    "stations30": 262,
-    "stations45": 486
+    "stations30": 261,
+    "stations45": 471
   },
   "prevSlug": "naletiliceva-novi-zagreb-zapad",
   "nextSlug": "nehajska"

@@ -12,8 +12,8 @@
     "307",
     "308"
   ],
-  "firstDeparture": "4:37",
-  "lastDeparture": "0:07",
+  "firstDeparture": "4:50",
+  "lastDeparture": "23:07",
   "directionGroups": 2,
   "lines": [
     {
@@ -25,7 +25,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 106.4
+      "allDayHeadwayMin": 113.6
     },
     {
       "broj": "308",
@@ -473,8 +473,8 @@
   },
   "reach": {
     "stations15": 10,
-    "stations30": 29,
-    "stations45": 71
+    "stations30": 26,
+    "stations45": 64
   },
   "prevSlug": "beciceve-stube",
   "nextSlug": "belostenceva"

@@ -13,7 +13,7 @@
     "160",
     "163"
   ],
-  "firstDeparture": "4:39",
+  "firstDeparture": "4:12",
   "lastDeparture": "0:15",
   "directionGroups": 2,
   "lines": [
@@ -51,7 +51,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 81.8
+      "allDayHeadwayMin": 81.5
     }
   ],
   "neighbors": [
@@ -662,8 +662,8 @@
   },
   "reach": {
     "stations15": 32,
-    "stations30": 101,
-    "stations45": 318
+    "stations30": 96,
+    "stations45": 299
   },
   "prevSlug": "inst-r-boskovic",
   "nextSlug": "islandska"

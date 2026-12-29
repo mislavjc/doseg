@@ -12,8 +12,8 @@
     "114",
     "134"
   ],
-  "firstDeparture": "5:14",
-  "lastDeparture": "0:40",
+  "firstDeparture": "4:31",
+  "lastDeparture": "0:41",
   "directionGroups": 1,
   "lines": [
     {
@@ -28,7 +28,7 @@
         39,
         40
       ],
-      "allDayHeadwayMin": 40.0
+      "allDayHeadwayMin": 39.8
     },
     {
       "broj": "134",
@@ -42,7 +42,7 @@
         20,
         25
       ],
-      "allDayHeadwayMin": 21.3
+      "allDayHeadwayMin": 21.0
     }
   ],
   "neighbors": [
@@ -384,7 +384,7 @@
   "reach": {
     "stations15": 14,
     "stations30": 73,
-    "stations45": 244
+    "stations45": 242
   },
   "prevSlug": "donjostupnicka",
   "nextSlug": "dotrscina"

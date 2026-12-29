@@ -3,10 +3,9 @@
 //! The inverse pivot of [`crate::line_pages`]: instead of "one line, its stops",
 //! this groups the dominant tram/bus patterns into PHYSICAL stops (clustering the
 //! per-direction platforms that share a name) and, for each, computes the lines
-//! that stop there, the at-stop headway / first-last (scheduled passing time =
-//! terminal departure + this stop's offset, scoped to direction + day type), the
-//! neighbouring stops, and the 15/30/45-minute reachability bands from the
-//! isochrone server. Run with
+//! that stop there, the at-stop headway / first-last (each trip's own scheduled
+//! time at the stop), the neighbouring stops, and the 15/30/45-minute
+//! reachability bands from the isochrone server. Run with
 //! `cargo run --release --bin transit-scorer -- --stop-pages`.
 //!
 //! Honesty constraints (see the stop-pages spec): never a live "next departure"
@@ -24,7 +23,7 @@ use ts_rs::TS;
 use crate::districts::{District, load_districts, point_in_polygon};
 use crate::geo::fast_dist_km;
 use crate::line_pages::{
-    DAY_RADNI, LineBuild, LineMode, MergedPattern, ServiceDates, assert_reach_day,
+    DAY_RADNI, LineBuild, LineMode, MergedPattern, MergedStop, ServiceDates, assert_reach_day,
     direction_departures, dominant_lines, fetch_and_merge, numeric_sort_key, round5,
     stop_offsets_sec,
 };
@@ -47,10 +46,11 @@ const HERO_CLIP_KM: f64 = 1.6;
 /// height fits at z18 in the wide desktop band (else buildCrop drops to z17 and
 /// the crop reads ~2.4 km instead of the intended ~1.2 km).
 const HERO_WINDOW_KM: f64 = 0.16;
-/// Departures past this GTFS time (02:00 next day) are the overnight tail of a
-/// near-24h line — kept out of the "first/last" daytime-window fact so a hub
-/// doesn't read as "4:17–4:46". Night lines still appear in `lines`.
-const NIGHT_TAIL_CUTOFF: f64 = 26.0 * 3600.0;
+/// A stop's day runs from 3:00 to 3:00: a departure before that belongs to the
+/// night that is ending, whichever way the feed writes it (24:30, or 0:30 on the
+/// next service day). The line pages use the same hour (app/linije/copy.ts).
+const DAY_START: f64 = 3.0 * 3600.0;
+const DAY: f64 = 24.0 * 3600.0;
 
 // ---------------------------------------------------------------------------
 // Output types (exported to TypeScript via ts-rs)
@@ -321,6 +321,8 @@ struct DirInfo {
     is_self: bool,
     is_loop: bool,
     times: Vec<f64>,
+    /// Trips the direction runs from its terminal.
+    line_trips: usize,
 }
 
 /// Single-linkage clustering inside one same-name group (groups are tiny, so the
@@ -355,19 +357,48 @@ fn cluster_group(occs: &[Occ], idxs: &[usize]) -> Vec<Vec<usize>> {
     clusters
 }
 
-/// Passing times (seconds) at this stop for one line/direction/day = pooled
-/// terminal departures + this stop's offset.
-fn passing_times(
+/// When the trips of one line and direction are at a stop on an ordinary
+/// weekday: seconds, each trip's own times.
+#[derive(Default)]
+struct Calls {
+    /// One per trip that goes on to another stop: when it first leaves.
+    trips: Vec<f64>,
+    /// Every departure, so a trip that passes twice counts twice.
+    departures: Vec<f64>,
+    /// Trips that end here.
+    arrivals: Vec<f64>,
+}
+
+/// `here` tells the stop's platforms.
+fn calls_at(
     line_patterns: &[&MergedPattern],
-    dominant_first: (f64, f64),
     direction: usize,
-    day: usize,
-    offset_sec: f64,
-) -> Vec<f64> {
-    direction_departures(line_patterns, dominant_first, direction, day)
-        .iter()
-        .map(|&t| t as f64 + offset_sec)
-        .collect()
+    here: impl Fn(&MergedStop) -> bool,
+) -> Calls {
+    let mut calls = Calls::default();
+    for p in line_patterns.iter().filter(|p| p.direction == direction) {
+        let times = |pos: usize| {
+            p.trips[DAY_RADNI]
+                .iter()
+                .filter_map(move |trip| trip[pos])
+                .map(|t| t as f64)
+        };
+        let positions: Vec<usize> = (0..p.stops.len()).filter(|&i| here(&p.stops[i])).collect();
+        let leaving: Vec<usize> = positions
+            .iter()
+            .copied()
+            .filter(|&i| !p.stops[i..].iter().all(&here))
+            .collect();
+        match (leaving.first(), positions.first()) {
+            (Some(&first), _) => calls.trips.extend(times(first)),
+            (None, Some(&end)) => calls.arrivals.extend(times(end)),
+            (None, None) => {}
+        }
+        calls.departures.extend(leaving.into_iter().flat_map(times));
+    }
+    calls.trips.sort_by(f64::total_cmp);
+    calls.arrivals.sort_by(f64::total_cmp);
+    calls
 }
 
 /// One pattern's route shape clipped to the contiguous run within `clip_km` of
@@ -771,6 +802,23 @@ impl Ctx<'_> {
                     .or_insert(oi);
             }
 
+            let here = |s: &MergedStop| {
+                slugify(&s.name) == *self_key
+                    && cluster.occ_idxs.iter().any(|&oi| {
+                        let known = &self.occs[oi];
+                        fast_dist_km(s.lat, s.lon, known.lat, known.lon) <= CLUSTER_KM
+                    })
+            };
+            // Both directions, also one whose usual route passes this stop by.
+            // Night lines (31–34) would stretch "first/last" across the small
+            // hours and make the daytime window look absurd — exclude them from
+            // the window fact (they still appear in `lines`).
+            if !line.is_night {
+                for direction in 0..2 {
+                    first_last.extend(calls_at(lp, direction, here).departures);
+                }
+            }
+
             // Per boarding direction: weekday passing times + a useful headsign.
             let mut per_dir: Vec<DirInfo> = Vec::new();
             let can_board = |oi: usize| {
@@ -783,8 +831,16 @@ impl Ctx<'_> {
             for &oi in by_dir.values() {
                 let o = &self.occs[oi];
                 let dom = self.patterns[o.pi];
+                let calls = calls_at(lp, o.direction, here);
+                // At a line's last stop, arrivals say how often it comes.
+                let times = if calls.trips.is_empty() {
+                    calls.arrivals
+                } else {
+                    calls.trips
+                };
                 let dominant_first = (dom.stops[0].lat, dom.stops[0].lon);
-                let times = passing_times(lp, dominant_first, o.direction, DAY_RADNI, o.offset_sec);
+                let line_trips =
+                    direction_departures(lp, dominant_first, o.direction, DAY_RADNI).len();
 
                 // Outbound bearing for the distinct-direction count: toward the
                 // next stop in travel direction, stepping past any platform within
@@ -836,6 +892,7 @@ impl Ctx<'_> {
                     is_self,
                     is_loop,
                     times,
+                    line_trips,
                 });
             }
 
@@ -848,8 +905,8 @@ impl Ctx<'_> {
 
             // Primary direction = the one a boarding rider cares about: headed AWAY
             // from here (not this stop's own name — matters at terminals), then the
-            // busier platform.
-            per_dir.sort_by_key(|d| (d.is_self, std::cmp::Reverse(d.times.len())));
+            // busier direction.
+            per_dir.sort_by_key(|d| (d.is_self, std::cmp::Reverse(d.line_trips)));
             let primary = &per_dir[0];
 
             // Hero: this line's corridor through the stop (primary direction).
@@ -865,15 +922,6 @@ impl Ctx<'_> {
                     mode: LineMode::from_otp(&line.mode),
                     shape,
                 });
-            }
-
-            for d in &per_dir {
-                // Night lines (31–34) would stretch "first/last" across the small
-                // hours and make the daytime window look absurd — exclude them from
-                // the window fact (they still appear in `lines`).
-                if !line.is_night {
-                    first_last.extend(d.times.iter());
-                }
             }
 
             let peak_headway_min =
@@ -914,21 +962,9 @@ impl Ctx<'_> {
         };
         let both_directions = stop_lines.iter().any(|l| l.both_directions);
 
-        first_last.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        // Drop the deep-overnight tail so the window reads as a real day (sorted,
-        // so the kept times are a prefix); fall back to all for a night-only stop.
-        let window: Vec<f64> = first_last
-            .iter()
-            .copied()
-            .filter(|&t| t < NIGHT_TAIL_CUTOFF)
-            .collect();
-        let span = if window.is_empty() {
-            &first_last
-        } else {
-            &window
-        };
-        let first_departure = format_clock(span.first().copied().unwrap_or(0.0));
-        let last_departure = format_clock(span.last().copied().unwrap_or(0.0));
+        let (first, last) = first_and_last(&first_last);
+        let first_departure = format_clock(first);
+        let last_departure = format_clock(last);
         let direction_groups = distinct_directions(&outbound_bearings);
 
         // Hero crop = a fixed window around the stop (constant zoom); the clipped
@@ -1002,6 +1038,26 @@ impl Ctx<'_> {
     }
 }
 
+/// First and last departure of a stop's day. The feed's times of the next
+/// morning (28:15) count only where there is nothing else.
+fn first_and_last(times: &[f64]) -> (f64, f64) {
+    let day: Vec<f64> = times
+        .iter()
+        .map(|&t| if t < DAY_START { t + DAY } else { t })
+        .collect();
+    let within: Vec<f64> = day
+        .iter()
+        .copied()
+        .filter(|&t| t < DAY + DAY_START)
+        .collect();
+    let mut span = if within.is_empty() { day } else { within };
+    span.sort_by(f64::total_cmp);
+    (
+        span.first().copied().unwrap_or(0.0),
+        span.last().copied().unwrap_or(0.0),
+    )
+}
+
 /// Wall-clock "H:MM", wrapping GTFS hours past midnight (29:23 → 5:23), no
 /// leading zero on the hour to match the mockup's "4:18" / "0:24".
 fn format_clock(seconds: f64) -> String {
@@ -1009,4 +1065,76 @@ fn format_clock(seconds: f64) -> String {
     let h = (total / 3600) % 24;
     let m = (total % 3600) / 60;
     format!("{h}:{m:02}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pattern(names: &[&str], trips: &[&[i64]]) -> MergedPattern {
+        MergedPattern {
+            mode: "BUS".into(),
+            broj: "163".into(),
+            direction: 0,
+            headsign: None,
+            stops: names
+                .iter()
+                .map(|name| MergedStop {
+                    name: (*name).into(),
+                    lat: 45.0,
+                    lon: 16.0,
+                })
+                .collect(),
+            geometry: None,
+            trips: [
+                trips
+                    .iter()
+                    .map(|t| t.iter().map(|&s| Some(s)).collect())
+                    .collect(),
+                Vec::new(),
+                Vec::new(),
+            ],
+        }
+    }
+
+    #[test]
+    fn a_stops_times_are_those_of_trips_that_call_there() {
+        let whole = pattern(&["A", "B", "C"], &[&[100, 160, 200], &[300, 390, 400]]);
+        let short = pattern(&["A", "B"], &[&[900, 950]]);
+        let turns_early = pattern(&["A", "D"], &[&[1000, 1050]]);
+        let from_further = pattern(&["E", "B", "C"], &[&[10, 50, 90]]);
+        let twice = pattern(&["B", "F", "B", "C"], &[&[500, 550, 600, 650]]);
+        let calls = calls_at(
+            &[&whole, &short, &turns_early, &from_further, &twice],
+            0,
+            |s| s.name == "B",
+        );
+        assert_eq!(calls.trips, [50.0, 160.0, 390.0, 500.0]);
+        assert!(calls.departures.contains(&600.0));
+        assert_eq!(calls.departures.len(), 5);
+        assert_eq!(calls.arrivals, [950.0]);
+    }
+
+    #[test]
+    fn a_stops_day_runs_from_three_to_three() {
+        let span = |times: &[(u32, u32)]| {
+            let seconds: Vec<f64> = times
+                .iter()
+                .map(|&(h, m)| f64::from(h * 3600 + m * 60))
+                .collect();
+            let (first, last) = first_and_last(&seconds);
+            (format_clock(first), format_clock(last))
+        };
+        let is = |first: &str, last: &str| (first.to_string(), last.to_string());
+        // Glavni kolodvor: line 268 writes its night trips as 0:30 and 2:40.
+        assert_eq!(
+            span(&[(0, 30), (2, 40), (3, 45), (12, 0), (25, 30)]),
+            is("3:45", "2:40")
+        );
+        assert_eq!(span(&[(4, 10), (23, 50)]), is("4:10", "23:50"));
+        assert_eq!(span(&[(3, 0), (26, 59), (27, 0)]), is("3:00", "2:59"));
+        assert_eq!(span(&[(4, 20), (28, 15)]), is("4:20", "4:20"));
+        assert_eq!(span(&[(28, 15), (29, 0)]), is("4:15", "5:00"));
+        assert_eq!(span(&[]), is("0:00", "0:00"));
+    }
 }

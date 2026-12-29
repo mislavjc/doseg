@@ -11,8 +11,8 @@
   "busLines": [
     "172"
   ],
-  "firstDeparture": "5:09",
-  "lastDeparture": "1:59",
+  "firstDeparture": "4:16",
+  "lastDeparture": "1:53",
   "directionGroups": 1,
   "lines": [
     {
@@ -22,12 +22,12 @@
       "headsign": "Zaprešić",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 7.9,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
-        7,
+        8,
         9
       ],
-      "allDayHeadwayMin": 12.6
+      "allDayHeadwayMin": 12.4
     }
   ],
   "neighbors": [
@@ -238,8 +238,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 66,
-    "stations45": 255
+    "stations30": 57,
+    "stations45": 210
   },
   "prevSlug": "zelengaj-gornji-grad-medvescak",
   "nextSlug": "zeljeznicka-stanica-2"

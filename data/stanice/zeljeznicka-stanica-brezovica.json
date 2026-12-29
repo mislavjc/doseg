@@ -11,7 +11,7 @@
   "busLines": [
     "164"
   ],
-  "firstDeparture": "4:35",
+  "firstDeparture": "4:17",
   "lastDeparture": "0:10",
   "directionGroups": 2,
   "lines": [
@@ -247,8 +247,8 @@
   },
   "reach": {
     "stations15": 12,
-    "stations30": 42,
-    "stations45": 226
+    "stations30": 38,
+    "stations45": 204
   },
   "prevSlug": "zeljeznicka-stanica-2",
   "nextSlug": "zenki"

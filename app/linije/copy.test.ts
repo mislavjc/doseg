@@ -4,17 +4,21 @@ import {
   clockTime,
   departureTerminals,
   downstreamTerminal,
+  introText,
   lineMetaDescription,
   lineTitle,
   numberWord,
   numberWordF,
+  nightAnswer,
   peakRange,
   plural,
   routeName,
   serviceHistogram,
   serviceSpan,
+  unevenPeakText,
 } from "./copy"
 import { pinnedLine } from "./pinned-line"
+import { buildFaq, frekvencijaCopy } from "./sections"
 
 it("distinguishes the Iver origin from the 269 route name", () => {
   const data = pinnedLine("269")
@@ -173,7 +177,6 @@ describe("peakRange()", () => {
   it("returns null when fewer than 4 departures in peak window", () => {
     // 3 departures in 06:30–09:30 window
     const data = makeLinePageData([{ hour: 7, minutes: [0, 20, 40] }])
-    // @ts-expect-error partial type for testing
     expect(peakRange(data)).toBeNull()
   })
 
@@ -182,7 +185,6 @@ describe("peakRange()", () => {
     const data = makeLinePageData([
       { hour: 7, minutes: [0, 10, 20, 30, 40, 50] },
     ])
-    // @ts-expect-error partial type for testing
     const result = peakRange(data)
     expect(result).not.toBeNull()
     expect(Array.isArray(result)).toBe(true)
@@ -197,8 +199,55 @@ describe("peakRange()", () => {
       { hour: 17, minutes: [0, 15, 30, 45] },
       { hour: 18, minutes: [0, 15, 30, 45] },
     ])
-    // @ts-expect-error partial type for testing
     expect(peakRange(data)).toBeNull()
+  })
+})
+
+const every = (min: number) =>
+  [6, 7, 8, 9].map((hour) => ({
+    hour,
+    minutes: Array.from({ length: 60 / min }, (_, i) => i * min),
+  }))
+
+const unevenLine = (first: number, second: number) => {
+  const data = pinnedLine("269")
+  return {
+    ...data,
+    timetable: { ...data.timetable, radniDan: [every(first), every(second)] },
+  }
+}
+
+const answer = (second: number) =>
+  buildFaq(unevenLine(15, 15), unevenLine(15, second).timetable).find((item) =>
+    item.q.startsWith("Koliko često")
+  )!.a
+
+describe("a line that runs more often one way", () => {
+  const [there, back] = pinnedLine("269").directions.map((d) => d.headsign)
+
+  it("gives both intervals only when they are far apart", () => {
+    expect(unevenPeakText(unevenLine(15, 30))).toBe(
+      `svakih 15 minuta u smjeru ${there}, a svakih 30 minuta u smjeru ${back}`
+    )
+    expect(unevenPeakText(unevenLine(15, 20))).toBeNull()
+    expect(unevenPeakText(unevenLine(15, 15))).toBeNull()
+  })
+
+  it("says so in the intro, the section and the answer", () => {
+    const both = unevenPeakText(unevenLine(30, 15))!
+    expect(introText(unevenLine(30, 15))).toContain(both)
+    expect(frekvencijaCopy(unevenLine(30, 15))!.body).toContain(both)
+    expect(frekvencijaCopy(unevenLine(30, 15))!.body).toContain(
+      `po satu, u smjeru ${back}.`
+    )
+    expect(frekvencijaCopy(unevenLine(15, 15))!.body).toContain(
+      "u jednom smjeru."
+    )
+  })
+
+  it("answers from the timetable the page shows", () => {
+    expect(answer(30)).toContain(`svakih 30 minuta u smjeru ${back}`)
+    expect(answer(15)).not.toContain("u smjeru")
   })
 })
 
@@ -242,6 +291,44 @@ describe("serviceHistogram()", () => {
     const hist = serviceHistogram(data)
     expect(hist).toHaveLength(24)
     expect(hist.every((v) => v === 0)).toBe(true)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// nightAnswer() - both directions, whichever way the feed writes the night
+// ---------------------------------------------------------------------------
+
+const nightOf = (
+  there: Array<{ hour: number; minutes: Array<number> }>,
+  back: Array<{ hour: number; minutes: Array<number> }>,
+  isNight = false
+) =>
+  nightAnswer({
+    isNight,
+    terminals: ["A", "B"],
+    directions: [{ stops: [{ name: "A" }] }, { stops: [{ name: "B" }] }],
+    timetable: { radniDan: [there, back], subota: [], nedjelja: [] },
+    // @ts-expect-error partial type for testing
+  } satisfies Partial<LinePageData>)
+
+describe("nightAnswer()", () => {
+  const day = [{ hour: 4, minutes: [1] }]
+  it("sees the later end when only it runs past midnight", () => {
+    const late = [...day, { hour: 24, minutes: [3] }]
+    expect(nightOf([...day, { hour: 23, minutes: [20] }], late)).toBe(
+      "Ne cijelu noć. Radnim danom zadnji polazak je s terminala A u 23:20, a s terminala B u 0:03. Prvi je s terminala A u 4:01, a s terminala B u 4:01."
+    )
+  })
+
+  it("does not call a 0:30 run the first of the day", () => {
+    expect(nightOf([{ hour: 0, minutes: [30] }, ...day], day)).toMatch(
+      /s terminala A u 0:30, .*Prvi je s terminala A u 4:01/u
+    )
+  })
+
+  it("answers no and yes", () => {
+    expect(nightOf(day, day)).toMatch(/^Ne\./u)
+    expect(nightOf(day, day, true)).toMatch(/^Da\./u)
   })
 })
 

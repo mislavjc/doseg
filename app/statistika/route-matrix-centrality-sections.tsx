@@ -94,8 +94,9 @@ function TravelMatrixHeader({ travelMatrix }: { travelMatrix: TravelMatrix }) {
       <div>
         <StatModuleTitle>Matrica putovanja</StatModuleTitle>
         <p className="mt-4 max-w-xl text-body text-ink-2">
-          Vrijeme putovanja javnim prijevozom između središta svakog kvarta,
-          polazak u {travelMatrix.departureTime}. Boja označava trajanje - od
+          Najbrži put radnim danom između najbolje povezanih točaka kvartova, s
+          polaskom između {travelMatrix.departureTime}. Vrijeme teče od izlaska
+          iz kuće i uključuje hodanje i presjedanja. Boja označava trajanje - od
           plave (brzo) do sive (sporo).
         </p>
       </div>
@@ -561,7 +562,7 @@ export function TransferDependencySection({
           <StatModuleTitle>Ovisnost o presjedanjima</StatModuleTitle>
           <p className="mt-4 max-w-xl text-body text-ink-2">
             Koliko presjedanja zahtijeva tipično putovanje između zagrebačkih
-            kvartova? Svako presjedanje dodaje prosječno 8-12 minuta čekanja.
+            kvartova?
           </p>
         </div>
       </div>
@@ -603,8 +604,8 @@ export function TransferDependencySection({
               ) traje{" "}
               <strong className="font-medium text-ink">
                 {td.worstPairs[0].time} minuta
-              </strong>{" "}
-              - svako presjedanje dodaje nepredvidivo čekanje.
+              </strong>
+              .
             </>
           )}
         </p>
@@ -799,8 +800,7 @@ export function CentralitySection() {
                   {betweenness[0].name}
                 </strong>{" "}
                 je najvažnije čvorište - najveći udio svih najkraćih puteva
-                prolazi upravo kroz njega. Ako se ta stanica zatvori, tisuće
-                putnika mora tražiti alternativnu rutu.
+                prolazi upravo kroz njega.
               </>
             )}
           </p>

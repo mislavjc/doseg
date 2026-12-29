@@ -11,8 +11,8 @@
   "busLines": [
     "163"
   ],
-  "firstDeparture": "4:48",
-  "lastDeparture": "0:00",
+  "firstDeparture": "4:21",
+  "lastDeparture": "21:15",
   "directionGroups": 1,
   "lines": [
     {
@@ -24,7 +24,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 81.8
+      "allDayHeadwayMin": 75.4
     }
   ],
   "neighbors": [
@@ -427,8 +427,8 @@
   },
   "reach": {
     "stations15": 7,
-    "stations30": 26,
-    "stations45": 61
+    "stations30": 24,
+    "stations45": 49
   },
   "prevSlug": "odranska-dacka",
   "nextSlug": "odvojak-reber"

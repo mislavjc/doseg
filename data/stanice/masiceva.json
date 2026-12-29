@@ -16,8 +16,8 @@
     "34"
   ],
   "busLines": [],
-  "firstDeparture": "4:07",
-  "lastDeparture": "1:13",
+  "firstDeparture": "4:06",
+  "lastDeparture": "0:54",
   "directionGroups": 2,
   "lines": [
     {
@@ -27,12 +27,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.1,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         8,
         10
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "5",
@@ -55,7 +55,7 @@
       "headsign": "Dubrava",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.7,
+      "peakHeadwayMin": 6.8,
       "peakRangeMin": [
         7,
         7
@@ -74,7 +74,7 @@
         6,
         6
       ],
-      "allDayHeadwayMin": 7.1
+      "allDayHeadwayMin": 7.3
     },
     {
       "broj": "12",
@@ -1565,7 +1565,7 @@
   "reach": {
     "stations15": 44,
     "stations30": 238,
-    "stations45": 584
+    "stations45": 578
   },
   "prevSlug": "marohniceva",
   "nextSlug": "mate-lovraka"

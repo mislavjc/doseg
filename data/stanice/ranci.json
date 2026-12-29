@@ -22,9 +22,9 @@
       "headsign": "Dumovec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 35.0,
+      "peakHeadwayMin": 40.7,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 44.8
+      "allDayHeadwayMin": 44.7
     }
   ],
   "neighbors": [
@@ -271,8 +271,8 @@
   },
   "reach": {
     "stations15": 12,
-    "stations30": 47,
-    "stations45": 164
+    "stations30": 44,
+    "stations45": 151
   },
   "prevSlug": "rakusina",
   "nextSlug": "ratarska"

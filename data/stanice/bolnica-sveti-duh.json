@@ -11,7 +11,7 @@
   "busLines": [
     "128"
   ],
-  "firstDeparture": "4:33",
+  "firstDeparture": "4:32",
   "lastDeparture": "0:22",
   "directionGroups": 2,
   "lines": [
@@ -386,8 +386,8 @@
   },
   "reach": {
     "stations15": 38,
-    "stations30": 173,
-    "stations45": 389
+    "stations30": 172,
+    "stations45": 384
   },
   "prevSlug": "bolnica-srebrnjak",
   "nextSlug": "bolnica-vrapce"

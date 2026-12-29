@@ -14,7 +14,7 @@
     "168"
   ],
   "firstDeparture": "4:50",
-  "lastDeparture": "0:10",
+  "lastDeparture": "0:11",
   "directionGroups": 2,
   "lines": [
     {
@@ -48,8 +48,8 @@
       "bothDirections": false,
       "peakHeadwayMin": 52.5,
       "peakRangeMin": [
-        51,
-        54
+        50,
+        55
       ],
       "allDayHeadwayMin": 44.0
     }
@@ -410,8 +410,8 @@
   },
   "reach": {
     "stations15": 22,
-    "stations30": 88,
-    "stations45": 231
+    "stations30": 82,
+    "stations45": 214
   },
   "prevSlug": "lucko",
   "nextSlug": "lucko-centar-novi-zagreb-zapad-2"

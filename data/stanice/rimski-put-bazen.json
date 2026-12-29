@@ -14,7 +14,7 @@
     "282"
   ],
   "firstDeparture": "4:38",
-  "lastDeparture": "0:11",
+  "lastDeparture": "0:13",
   "directionGroups": 2,
   "lines": [
     {
@@ -408,8 +408,8 @@
   },
   "reach": {
     "stations15": 18,
-    "stations30": 77,
-    "stations45": 269
+    "stations30": 76,
+    "stations45": 257
   },
   "prevSlug": "rim-put-dj-igraliste",
   "nextSlug": "rockefellerova"

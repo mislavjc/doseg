@@ -37,6 +37,9 @@ next-env.d.ts
 
 # data files (download separately)
 data/gtfs/*.zip
+data/gtfs/*.zip.new
+data/gtfs/*.zip.bak
+data/gtfs/applying
 data/osm/*.osm.pbf
 data/graph.obj
 data/walk-graph.bin

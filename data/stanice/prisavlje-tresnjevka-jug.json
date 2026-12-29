@@ -15,8 +15,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:52",
-  "lastDeparture": "1:10",
+  "firstDeparture": "4:23",
+  "lastDeparture": "0:39",
   "directionGroups": 2,
   "lines": [
     {
@@ -26,12 +26,12 @@
       "headsign": "Savski most",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 8.8,
+      "peakHeadwayMin": 9.5,
       "peakRangeMin": [
         8,
-        9
+        11
       ],
-      "allDayHeadwayMin": 10.3
+      "allDayHeadwayMin": 10.4
     },
     {
       "broj": "5",
@@ -59,7 +59,7 @@
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -84,7 +84,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.1
     }
   ],
   "neighbors": [
@@ -1100,7 +1100,7 @@
   "reach": {
     "stations15": 34,
     "stations30": 190,
-    "stations45": 501
+    "stations45": 488
   },
   "prevSlug": "prilesje-suma",
   "nextSlug": "prisavlje-trnje"

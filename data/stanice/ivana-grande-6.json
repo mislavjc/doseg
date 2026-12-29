@@ -11,8 +11,8 @@
   "busLines": [
     "274"
   ],
-  "firstDeparture": "4:43",
-  "lastDeparture": "0:08",
+  "firstDeparture": "4:10",
+  "lastDeparture": "0:11",
   "directionGroups": 2,
   "lines": [
     {
@@ -312,7 +312,7 @@
   "reach": {
     "stations15": 16,
     "stations30": 55,
-    "stations45": 180
+    "stations45": 168
   },
   "prevSlug": "islandska",
   "nextSlug": "ivana-pavla-ii"

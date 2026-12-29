@@ -11,7 +11,7 @@
   "busLines": [
     "159"
   ],
-  "firstDeparture": "5:04",
+  "firstDeparture": "4:17",
   "lastDeparture": "23:54",
   "directionGroups": 1,
   "lines": [
@@ -27,7 +27,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 45.2
+      "allDayHeadwayMin": 45.3
     }
   ],
   "neighbors": [
@@ -319,7 +319,7 @@
   "reach": {
     "stations15": 20,
     "stations30": 72,
-    "stations45": 144
+    "stations45": 137
   },
   "prevSlug": "vurnovec-b-b-kusova",
   "nextSlug": "zadvorska-54"

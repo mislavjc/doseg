@@ -13,8 +13,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "5:03",
-  "lastDeparture": "1:05",
+  "firstDeparture": "4:28",
+  "lastDeparture": "0:34",
   "directionGroups": 2,
   "lines": [
     {
@@ -38,7 +38,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.3,
+      "peakHeadwayMin": 7.2,
       "peakRangeMin": [
         7,
         7
@@ -849,8 +849,8 @@
   },
   "reach": {
     "stations15": 33,
-    "stations30": 159,
-    "stations45": 450
+    "stations30": 157,
+    "stations45": 437
   },
   "prevSlug": "hondlova",
   "nextSlug": "horvati-hercegi"

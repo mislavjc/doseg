@@ -12,7 +12,7 @@
     "310"
   ],
   "firstDeparture": "4:49",
-  "lastDeparture": "23:19",
+  "lastDeparture": "22:55",
   "directionGroups": 2,
   "lines": [
     {
@@ -22,12 +22,9 @@
       "headsign": "Gl.kolodvor",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 40.0,
-      "peakRangeMin": [
-        35,
-        45
-      ],
-      "allDayHeadwayMin": 55.5
+      "peakHeadwayMin": null,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 61.7
     }
   ],
   "neighbors": [
@@ -318,8 +315,8 @@
   },
   "reach": {
     "stations15": 14,
-    "stations30": 19,
-    "stations45": 54
+    "stations30": 18,
+    "stations45": 27
   },
   "prevSlug": "ljudevita-posavskog",
   "nextSlug": "lomnica-dom-zdravlja"

@@ -13,7 +13,7 @@
     "262",
     "263"
   ],
-  "firstDeparture": "4:28",
+  "firstDeparture": "4:06",
   "lastDeparture": "0:45",
   "directionGroups": 2,
   "lines": [
@@ -26,7 +26,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 60.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 51.4
+      "allDayHeadwayMin": 51.5
     },
     {
       "broj": "262",
@@ -635,7 +635,7 @@
   "reach": {
     "stations15": 38,
     "stations30": 71,
-    "stations45": 164
+    "stations45": 159
   },
   "prevSlug": "marina-tartaglie",
   "nextSlug": "markov-trg"

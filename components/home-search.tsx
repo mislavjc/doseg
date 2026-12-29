@@ -13,7 +13,7 @@ import { UnlessSuspended } from "@/app/linije/unless-suspended"
 import { LineBadge } from "@/app/statistika/editorial/blocks"
 import { PlatformLabel } from "@/components/platform-label"
 import { responseJson } from "@/lib/json"
-import { norm } from "@/lib/normalize"
+import { matchesWords, searchKey, searchWords } from "@/lib/normalize"
 import { STOP_ALIASES } from "@/lib/stop-aliases"
 import { useEarlyInput } from "@/lib/use-early-input"
 
@@ -21,8 +21,8 @@ import { useEarlyInput } from "@/lib/use-early-input"
  * Homepage search over lines + stops (Paper "Home v1.1 — Imenik") plus
  * geocoded addresses. The line/stop index is lazy-fetched on first focus
  * (~1200 stop names — too heavy to inline) and normalized once on arrival,
- * so per-keystroke matching is plain startsWith/includes over precomputed
- * strings. Address rows come from the baked DGU index (/api/adrese,
+ * so per-keystroke matching is plain string work over precomputed
+ * words. Address rows come from the baked DGU index (/api/adrese,
  * throttled by the in-flight request) and are appended under the local hits. EVERY row is a plain
  * link — stops and lines to their pages, addresses to /adresa/[slug] — so
  * the input has exactly one verb. Filtering stays ours (mode="none"); Base
@@ -42,23 +42,40 @@ type Result = {
   direction?: string
 }
 
-type IndexedStop = SearchIndexPayload["stops"][number] & {
-  nameNorm: string
+interface Name {
+  norm: string
+  words: Array<string>
 }
 
+const indexName = (s: string): Name => ({
+  norm: searchKey(s),
+  words: searchWords(s),
+})
+
+type IndexedStop = SearchIndexPayload["stops"][number] & { search: Name }
+
 type SearchIndex = {
-  lines: Array<{ broj: string; label: string; terminalsNorm: Array<string> }>
+  lines: Array<{ broj: string; label: string; terminals: Array<Name> }>
+  kvartovi: Array<{ slug: string; name: string; search: Name }>
   stops: Array<IndexedStop>
   aliases: Array<{ alias: string; stop: IndexedStop }>
 }
 
 function buildIndex(payload: SearchIndexPayload): SearchIndex {
-  const stops = payload.stops.map((s) => ({ ...s, nameNorm: norm(s.name) }))
+  const stops = payload.stops.map((s) => ({
+    ...s,
+    search: indexName(s.name),
+  }))
   return {
     lines: payload.lines.map((l) => ({
       broj: l.broj,
       label: `${l.terminals[0]} - ${l.terminals[1]}`,
-      terminalsNorm: l.terminals.map(norm),
+      terminals: l.terminals.map((t) => indexName(t)),
+    })),
+    kvartovi: (payload.kvartovi ?? []).map(({ slug, name }) => ({
+      slug,
+      name,
+      search: indexName(name),
     })),
     stops,
     aliases: STOP_ALIASES.flatMap((a) => {
@@ -71,6 +88,7 @@ function buildIndex(payload: SearchIndexPayload): SearchIndex {
 const MAX_RESULTS = 12
 /** Line rows shown alongside stop matches on a text (non-digit) query. */
 const LINE_SLOTS = 3
+const KVART_SLOTS = 2
 /** Address rows appended under the local hits. */
 const ADDR_SLOTS = 4
 const ADDR_MIN_CHARS = 3
@@ -91,7 +109,7 @@ const stopResult = (s: IndexedStop): Result => ({
 })
 
 function search(index: SearchIndex, rawQuery: string): Array<Result> {
-  const q = norm(rawQuery.trim())
+  const q = searchKey(rawQuery.trim())
   if (!q) {
     return []
   }
@@ -109,7 +127,11 @@ function search(index: SearchIndex, rawQuery: string): Array<Result> {
   }
 
   // Text — alias targets first (e.g. "kvatrić" means Kvaternikov trg), then
-  // stop names (startsWith beats includes), then line terminals.
+  // stop names (startsWith beats the rest), kvartovi, then line terminals.
+  const words = searchWords(q)
+  const matches = (name: Name) =>
+    name.norm.includes(q) ||
+    (words.length > 0 && matchesWords(name.words, words))
   const aliasHits =
     q.length >= 3
       ? index.aliases
@@ -120,12 +142,12 @@ function search(index: SearchIndex, rawQuery: string): Array<Result> {
   const starts: Array<Result> = []
   const contains: Array<Result> = []
   for (const s of index.stops) {
-    if (s.nameNorm.startsWith(q)) {
+    if (s.search.norm.startsWith(q)) {
       starts.push(stopResult(s))
       if (starts.length >= MAX_RESULTS) {
         break
       }
-    } else if (contains.length < MAX_RESULTS && s.nameNorm.includes(q)) {
+    } else if (contains.length < MAX_RESULTS && matches(s.search)) {
       contains.push(stopResult(s))
     }
   }
@@ -135,15 +157,27 @@ function search(index: SearchIndex, rawQuery: string): Array<Result> {
     if (lineHits.length >= LINE_SLOTS) {
       break
     }
-    if (l.terminalsNorm.some((t) => t.includes(q))) {
+    if (l.terminals.some((t) => matches(t))) {
       lineHits.push(lineResult(l))
     }
   }
 
+  const kvartHits = index.kvartovi
+    .filter((k) => matches(k.search))
+    .slice(0, KVART_SLOTS)
+    .map(({ slug, name }) => ({
+      href: `/kvartovi/${slug}`,
+      broj: null,
+      label: name,
+      meta: null,
+      chip: "kvart",
+    }))
+
   const stopHits = [...aliasHits, ...starts, ...contains].filter(
     (r, i, arr) => arr.findIndex((x) => x.href === r.href) === i
   )
-  return [...stopHits.slice(0, MAX_RESULTS - lineHits.length), ...lineHits]
+  const room = MAX_RESULTS - lineHits.length - kvartHits.length
+  return [...stopHits.slice(0, room), ...kvartHits, ...lineHits]
 }
 
 // ── Address lookup (baked DGU index, /api/adrese) ─────────────────────────────
@@ -376,6 +410,8 @@ function renderResult(r: Result) {
 /** The field's text, including any typed before the page finished loading. */
 function useSearchText(runSearch: (value: string) => void) {
   const [value, setValue] = useState("")
+  // Base UI opens the list on a keystroke it saw; early text had none.
+  const [open, setOpen] = useState(false)
   const type = (next: string) => {
     setValue(next)
     runSearch(next)
@@ -384,9 +420,10 @@ function useSearchText(runSearch: (value: string) => void) {
   useEarlyInput(inputRef, (early) => {
     if (early) {
       type(early)
+      setOpen(true)
     }
   })
-  return { inputRef, value, type }
+  return { inputRef, value, type, open, setOpen }
 }
 
 function Suggestions() {
@@ -406,7 +443,7 @@ function Suggestions() {
 export function HomeSearch() {
   const router = useRouter()
   const { results, notice, runSearch, retry, loadIndex } = useHomeSearch()
-  const { inputRef, value, type } = useSearchText(runSearch)
+  const { inputRef, value, type, open, setOpen } = useSearchText(runSearch)
   // Base UI auto-highlights on keystrokes only; address rows that arrive
   // async (geocode fetch) can leave the list with NO highlight, making
   // Enter a no-op. Track the highlight so Enter can fall back to the top row.
@@ -431,6 +468,8 @@ export function HomeSearch() {
       autoHighlight
       value={value}
       onValueChange={type}
+      open={open}
+      onOpenChange={setOpen}
       onItemHighlighted={(item) => {
         highlightedRef.current = item
       }}

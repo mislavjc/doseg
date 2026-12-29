@@ -11,7 +11,7 @@
   "busLines": [
     "133"
   ],
-  "firstDeparture": "5:10",
+  "firstDeparture": "4:40",
   "lastDeparture": "23:55",
   "directionGroups": 2,
   "lines": [
@@ -22,12 +22,9 @@
       "headsign": "Čehi",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 23.8,
-      "peakRangeMin": [
-        19,
-        30
-      ],
-      "allDayHeadwayMin": 27.6
+      "peakHeadwayMin": 64.8,
+      "peakRangeMin": null,
+      "allDayHeadwayMin": 40.4
     }
   ],
   "neighbors": [
@@ -363,7 +360,7 @@
   "reach": {
     "stations15": 15,
     "stations30": 61,
-    "stations45": 247
+    "stations45": 244
   },
   "prevSlug": "mrksina-65-crkva",
   "nextSlug": "mrksina-raskrizje"

@@ -11,7 +11,7 @@
   "busLines": [
     "177"
   ],
-  "firstDeparture": "4:55",
+  "firstDeparture": "4:35",
   "lastDeparture": "23:45",
   "directionGroups": 2,
   "lines": [
@@ -235,8 +235,8 @@
   },
   "reach": {
     "stations15": 3,
-    "stations30": 13,
-    "stations45": 34
+    "stations30": 6,
+    "stations45": 19
   },
   "prevSlug": "brez-pod-kestenima",
   "nextSlug": "brezje"

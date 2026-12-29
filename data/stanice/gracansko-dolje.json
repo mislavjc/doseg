@@ -16,7 +16,7 @@
     "233"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "1:40",
+  "lastDeparture": "2:48",
   "directionGroups": 3,
   "lines": [
     {
@@ -1256,7 +1256,7 @@
   "reach": {
     "stations15": 29,
     "stations30": 104,
-    "stations45": 232
+    "stations45": 231
   },
   "prevSlug": "gracanske-stube",
   "nextSlug": "grad-mladih"

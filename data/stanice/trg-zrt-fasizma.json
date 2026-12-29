@@ -15,8 +15,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "4:30",
-  "lastDeparture": "0:58",
+  "firstDeparture": "4:26",
+  "lastDeparture": "0:39",
   "directionGroups": 3,
   "lines": [
     {
@@ -31,7 +31,7 @@
         12,
         13
       ],
-      "allDayHeadwayMin": 14.5
+      "allDayHeadwayMin": 14.6
     },
     {
       "broj": "9",
@@ -40,7 +40,7 @@
       "headsign": "Borongaj",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 9.3,
+      "peakHeadwayMin": 9.2,
       "peakRangeMin": [
         9,
         9
@@ -54,12 +54,12 @@
       "headsign": "Kvat. trg",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 12.9,
+      "peakHeadwayMin": 13.2,
       "peakRangeMin": [
         13,
         13
       ],
-      "allDayHeadwayMin": 14.9
+      "allDayHeadwayMin": 15.0
     },
     {
       "broj": "17",
@@ -84,7 +84,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 48.2
+      "allDayHeadwayMin": 48.5
     }
   ],
   "neighbors": [
@@ -2060,7 +2060,7 @@
   "reach": {
     "stations15": 59,
     "stations30": 222,
-    "stations45": 599
+    "stations45": 595
   },
   "prevSlug": "trg-volovcica",
   "nextSlug": "trnava"

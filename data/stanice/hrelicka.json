@@ -12,8 +12,8 @@
     "109",
     "220"
   ],
-  "firstDeparture": "4:51",
-  "lastDeparture": "1:47",
+  "firstDeparture": "4:22",
+  "lastDeparture": "1:42",
   "directionGroups": 2,
   "lines": [
     {
@@ -42,7 +42,7 @@
         13,
         15
       ],
-      "allDayHeadwayMin": 15.3
+      "allDayHeadwayMin": 15.2
     }
   ],
   "neighbors": [
@@ -408,7 +408,7 @@
   "reach": {
     "stations15": 20,
     "stations30": 97,
-    "stations45": 282
+    "stations45": 273
   },
   "prevSlug": "hrastovicka",
   "nextSlug": "hrgovici"

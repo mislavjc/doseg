@@ -12,7 +12,7 @@
     "119"
   ],
   "firstDeparture": "4:11",
-  "lastDeparture": "0:23",
+  "lastDeparture": "0:24",
   "directionGroups": 2,
   "lines": [
     {
@@ -329,9 +329,9 @@
     ]
   },
   "reach": {
-    "stations15": 77,
-    "stations30": 253,
-    "stations45": 506
+    "stations15": 76,
+    "stations30": 248,
+    "stations45": 475
   },
   "prevSlug": "vrapcanska-aleja",
   "nextSlug": "vrbani"

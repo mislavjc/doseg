@@ -13,8 +13,8 @@
     "32"
   ],
   "busLines": [],
-  "firstDeparture": "5:01",
-  "lastDeparture": "1:05",
+  "firstDeparture": "4:29",
+  "lastDeparture": "0:32",
   "directionGroups": 2,
   "lines": [
     {
@@ -38,7 +38,7 @@
       "headsign": "Prečko",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.3,
+      "peakHeadwayMin": 7.2,
       "peakRangeMin": [
         7,
         7
@@ -861,8 +861,8 @@
   },
   "reach": {
     "stations15": 39,
-    "stations30": 161,
-    "stations45": 444
+    "stations30": 159,
+    "stations45": 431
   },
   "prevSlug": "sredisce",
   "nextSlug": "sruki"

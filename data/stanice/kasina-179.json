@@ -11,7 +11,7 @@
   "busLines": [
     "263"
   ],
-  "firstDeparture": "4:36",
+  "firstDeparture": "4:14",
   "lastDeparture": "0:36",
   "directionGroups": 2,
   "lines": [
@@ -239,7 +239,7 @@
   "reach": {
     "stations15": 10,
     "stations30": 26,
-    "stations45": 74
+    "stations45": 67
   },
   "prevSlug": "kasina-128",
   "nextSlug": "kasina-centar"

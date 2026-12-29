@@ -13,7 +13,7 @@
     "161",
     "162"
   ],
-  "firstDeparture": "4:28",
+  "firstDeparture": "4:06",
   "lastDeparture": "1:18",
   "directionGroups": 3,
   "lines": [
@@ -649,8 +649,8 @@
   },
   "reach": {
     "stations15": 15,
-    "stations30": 88,
-    "stations45": 305
+    "stations30": 86,
+    "stations45": 292
   },
   "prevSlug": "barutanski-jarak-96",
   "nextSlug": "bastaliceva-ii"

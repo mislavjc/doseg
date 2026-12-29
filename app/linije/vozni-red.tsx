@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { noticeOn } from "@/lib/suspensions"
 import type { Suspension } from "@/lib/suspensions"
 import { cn } from "@/lib/utils"
 
@@ -241,7 +242,7 @@ function DayTabs({
   onSelect: (key: TableKey) => void
 }) {
   return (
-    <div className="flex gap-5 border-b border-hairline-strong noscript:hidden">
+    <div className="flex flex-wrap gap-x-5 border-b border-hairline-strong noscript:hidden">
       {groups.map(({ key, tab }) => (
         <button
           key={key}
@@ -298,6 +299,7 @@ function Timetable({
   const date = now && serviceDateAt(schedule, now)
   const today = date === null ? null : tableKeyOn(schedule, date)
   const suspension = suspensionOf(schedule, date)
+  const standIn = noticeOn(schedule.suspensions ?? [], date)?.notice?.standIn
   const active =
     [picked, today].find((key) => groups.some((g) => g.key === key)) ??
     groups[0].key
@@ -347,7 +349,9 @@ function Timetable({
               <SuspensionNote suspension={suspension} date={date} />
             ) : (
               <p className="font-mono text-label text-ink-faint">
-                ne vozi {group.on}
+                {standIn
+                  ? `${group.on} vozi linija ${standIn}`
+                  : `ne vozi ${group.on}`}
               </p>
             )}
             <div className="pt-3">

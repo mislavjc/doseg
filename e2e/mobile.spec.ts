@@ -1,5 +1,8 @@
 import { expect, test } from "./test"
 
+// See phone.spec.ts: the map is drawn in software.
+test.use({ deviceScaleFactor: 1 })
+
 test("/karta: the mobile sheet opens and closes", async ({
   page,
   problems,

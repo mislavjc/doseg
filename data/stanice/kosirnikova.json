@@ -12,7 +12,7 @@
     "141"
   ],
   "firstDeparture": "6:26",
-  "lastDeparture": "23:01",
+  "lastDeparture": "23:06",
   "directionGroups": 1,
   "lines": [
     {
@@ -615,7 +615,7 @@
   "reach": {
     "stations15": 48,
     "stations30": 186,
-    "stations45": 460
+    "stations45": 455
   },
   "prevSlug": "konzum",
   "nextSlug": "kosirnikova-12"

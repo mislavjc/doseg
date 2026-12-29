@@ -13,8 +13,8 @@
   "busLines": [
     "118"
   ],
-  "firstDeparture": "4:42",
-  "lastDeparture": "0:44",
+  "firstDeparture": "4:26",
+  "lastDeparture": "0:38",
   "directionGroups": 2,
   "lines": [
     {
@@ -725,7 +725,7 @@
   "reach": {
     "stations15": 37,
     "stations30": 209,
-    "stations45": 518
+    "stations45": 504
   },
   "prevSlug": "hladnjaca",
   "nextSlug": "hondlova"

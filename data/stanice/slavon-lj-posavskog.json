@@ -12,7 +12,7 @@
     "281"
   ],
   "firstDeparture": "4:39",
-  "lastDeparture": "0:10",
+  "lastDeparture": "0:11",
   "directionGroups": 2,
   "lines": [
     {
@@ -143,7 +143,7 @@
   "reach": {
     "stations15": 26,
     "stations30": 93,
-    "stations45": 321
+    "stations45": 310
   },
   "prevSlug": "slavenskoga-jug",
   "nextSlug": "slavonska-culinecka-pescenica-zitnjak"

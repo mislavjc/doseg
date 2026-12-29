@@ -6,6 +6,7 @@ import {
   SectionHeader,
 } from "@/app/statistika/editorial/blocks"
 import { CestaPitanja, faqJsonLd } from "@/app/statistika/editorial/faq"
+import type { FaqItem } from "@/app/statistika/editorial/faq"
 import { Footer } from "@/app/statistika/editorial/footer"
 import {
   JsonLd,
@@ -156,17 +157,8 @@ function VozniRedSection({
   )
 }
 
-/** Title, next departures, stops and timetable: the part that follows the
- *  stop the rider picks. */
-function Departures({
-  data,
-  index,
-  stopSlugs,
-}: {
-  data: LinePageData
-  index: LinePagesIndex
-  stopSlugs: Record<string, string>
-}) {
+/** What the line runs, and from its terminals, as its timetable shows it. */
+function runs(data: LinePageData, index: LinePagesIndex) {
   const suspensions = suspensionsOf(data.broj)
   const line: LineCalls = {
     stopTimes: data.stopTimes,
@@ -187,6 +179,21 @@ function Departures({
       feedDates: index.feedDates,
     }
   )
+  return { line, schedule }
+}
+
+/** Title, next departures, stops and timetable: the part that follows the
+ *  stop the rider picks. */
+function Departures({
+  data,
+  index,
+  stopSlugs,
+}: {
+  data: LinePageData
+  index: LinePagesIndex
+  stopSlugs: Record<string, string>
+}) {
+  const { line, schedule } = runs(data, index)
   return (
     <MyStopProvider broj={data.broj} line={line}>
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
@@ -222,8 +229,13 @@ function Ucestalost({ data }: { data: LinePageData }) {
   )
 }
 
-function Pitanja({ data }: { data: LinePageData }) {
-  const items = buildFaq(data)
+function Pitanja({
+  data,
+  items,
+}: {
+  data: LinePageData
+  items: Array<FaqItem>
+}) {
   return (
     <Section
       width="article"
@@ -249,6 +261,8 @@ export default async function LinijaPage({
     notFound()
   }
   const index = loadLineIndex()
+  const { timetable } = runs(data, index).schedule
+  const faq = buildFaq(data, timetable)
   const suspensions = suspensionsOf(data.broj)
   const route = ordinaryCopy("route", suspensions)
   // Link each stop to its own page; duplicate names resolve by nearest coords.
@@ -269,7 +283,7 @@ export default async function LinijaPage({
   return (
     <EditorialShell>
       <LineService broj={data.broj}>
-        <JsonLd data={faqJsonLd(buildFaq(data))} />
+        <JsonLd data={faqJsonLd(faq)} />
         <JsonLd
           data={breadcrumbJsonLd([
             { name: "Linije", path: "/linije" },
@@ -312,9 +326,9 @@ export default async function LinijaPage({
           <DosegLinije data={data} />
         </Section>
 
-        <Ucestalost data={data} />
+        <Ucestalost data={{ ...data, timetable }} />
 
-        <Pitanja data={data} />
+        <Pitanja data={data} items={faq} />
 
         <Section width="article" className="pb-0 sm:pb-0">
           <PovezaneLinije data={data} />

@@ -12,7 +12,7 @@
     "281"
   ],
   "firstDeparture": "5:12",
-  "lastDeparture": "0:07",
+  "lastDeparture": "0:08",
   "directionGroups": 1,
   "lines": [
     {
@@ -123,7 +123,7 @@
   "reach": {
     "stations15": 27,
     "stations30": 100,
-    "stations45": 302
+    "stations45": 297
   },
   "prevSlug": "resnik-i-kbr-47",
   "nextSlug": "resnik-iii-pescenica-zitnjak-2"

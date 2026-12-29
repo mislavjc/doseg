@@ -12,7 +12,7 @@
     "161",
     "162"
   ],
-  "firstDeparture": "4:52",
+  "firstDeparture": "4:07",
   "lastDeparture": "0:27",
   "directionGroups": 2,
   "lines": [
@@ -388,8 +388,8 @@
   },
   "reach": {
     "stations15": 14,
-    "stations30": 88,
-    "stations45": 306
+    "stations30": 87,
+    "stations45": 291
   },
   "prevSlug": "brezovicka-28",
   "nextSlug": "brezovicka-ambulanta"

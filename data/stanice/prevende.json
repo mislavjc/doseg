@@ -27,7 +27,7 @@
         30,
         30
       ],
-      "allDayHeadwayMin": 31.2
+      "allDayHeadwayMin": 31.1
     }
   ],
   "neighbors": [
@@ -455,7 +455,7 @@
   "reach": {
     "stations15": 16,
     "stations30": 62,
-    "stations45": 165
+    "stations45": 164
   },
   "prevSlug": "prevendari",
   "nextSlug": "pri-kolaru"

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use graphql_client::GraphQLQuery;
+use serde::Deserialize;
 
 use crate::geo::fast_dist_km;
 use crate::transit_graph::{
@@ -44,6 +45,52 @@ struct RawStop {
     name: String,
     lat: f64,
     lon: f64,
+    closed: bool,
+}
+
+/// An entry of lib/suspensions.json, whose fields lib/suspensions.ts describes.
+#[derive(Deserialize)]
+pub struct Suspension {
+    broj: String,
+    first: String,
+    last: Option<String>,
+    partial: Option<Closure>,
+    notice: Option<Closure>,
+}
+
+#[derive(Deserialize)]
+struct Closure {
+    unserved: Vec<ClosedStop>,
+}
+
+#[derive(Deserialize)]
+struct ClosedStop {
+    stop: String,
+    toward: Option<String>,
+}
+
+/// Drops the trips of lines suspended on a service date and marks the stops
+/// that a shortened or diverted line does not serve.
+fn suspend(patterns: &mut [RawPattern], date: &str, suspensions: &[Suspension]) {
+    for pattern in patterns {
+        let end = pattern.stops.last().map(|s| s.name.clone());
+        for s in suspensions.iter().filter(|s| {
+            s.broj == pattern.route_short_name
+                && s.first.as_str() <= date
+                && s.last.as_deref().is_none_or(|last| date <= last)
+        }) {
+            let Some(closure) = s.partial.as_ref().or(s.notice.as_ref()) else {
+                pattern.trips.clear();
+                continue;
+            };
+            for stop in &mut pattern.stops {
+                stop.closed |= closure
+                    .unserved
+                    .iter()
+                    .any(|u| u.stop == stop.name && (u.toward.is_none() || u.toward == end));
+            }
+        }
+    }
 }
 
 struct RawTrip {
@@ -71,6 +118,51 @@ pub fn fetch_and_build_graph(otp_url: &str, service_date: Option<&str>) -> Trans
     };
 
     build_graph(&raw_patterns)
+}
+
+const DAY_SECONDS: i64 = 86_400;
+
+/// The transit graph of a calendar day, or None when nothing runs on it.
+/// `dates` are the day before, the day and the day after. ZET keeps the trips
+/// after midnight (24:00 to 29:59) under the day before, and a late trip can
+/// change to the first departures of the next one. Times count from the day's
+/// midnight: below 0 the evening before, from 86400 on the day after.
+#[allow(dead_code)]
+pub fn fetch_calendar_day_graph(
+    otp_url: &str,
+    dates: [&str; 3],
+    suspensions: &[Suspension],
+) -> Option<TransitGraphJson> {
+    let [before, day, after] = dates.map(|date| {
+        let mut patterns = fetch_patterns_for_date(otp_url, date);
+        suspend(&mut patterns, date, suspensions);
+        patterns
+    });
+    let any_trip = day.iter().any(|p| !p.trips.is_empty());
+    any_trip.then(|| build_graph(&join_days(before, day, after)))
+}
+
+fn join_days(
+    before: Vec<RawPattern>,
+    mut day: Vec<RawPattern>,
+    after: Vec<RawPattern>,
+) -> Vec<RawPattern> {
+    for (patterns, shift) in [(before, -DAY_SECONDS), (after, DAY_SECONDS)] {
+        // OTP lists every pattern on every date, in the same order.
+        assert_eq!(patterns.len(), day.len(), "OTP patterns changed");
+        for (pattern, other) in day.iter_mut().zip(patterns) {
+            assert_eq!(pattern.stops.len(), other.stops.len());
+            for mut trip in other.trips {
+                for time in trip.stoptimes.iter_mut().flatten() {
+                    *time += shift;
+                }
+                if trip.stoptimes.iter().flatten().any(|&time| time >= 0) {
+                    pattern.trips.push(trip);
+                }
+            }
+        }
+    }
+    day
 }
 
 pub fn is_hrelic_tram(number: &str, name: &str) -> bool {
@@ -153,6 +245,7 @@ fn fetch_patterns(otp_url: &str) -> Vec<RawPattern> {
                         name: s.name,
                         lat: s.lat.unwrap_or(0.0),
                         lon: s.lon.unwrap_or(0.0),
+                        closed: false,
                     })
                     .collect(),
                 p.trips
@@ -198,6 +291,7 @@ fn fetch_patterns_for_date(otp_url: &str, service_date: &str) -> Vec<RawPattern>
                         name: s.name,
                         lat: s.lat.unwrap_or(0.0),
                         lon: s.lon.unwrap_or(0.0),
+                        closed: false,
                     })
                     .collect(),
                 p.trips_for_date
@@ -246,10 +340,12 @@ fn build_graph(raw_patterns: &[RawPattern]) -> TransitGraphJson {
                 patterns: Vec::new(),
                 nearby_stop_indices: Vec::new(),
             });
-            stop.patterns.push(StopPattern {
-                pattern_idx,
-                stop_idx,
-            });
+            if !s.closed {
+                stop.patterns.push(StopPattern {
+                    pattern_idx,
+                    stop_idx,
+                });
+            }
         }
 
         // Extract departures from first stoptime of each trip
@@ -337,6 +433,7 @@ fn build_graph(raw_patterns: &[RawPattern]) -> TransitGraphJson {
             stop_offsets,
             geometry_encoded: p.geometry_points.clone(),
             trip_ids,
+            closed: (0..n_stops).filter(|&i| p.stops[i].closed).collect(),
         });
     }
 
@@ -586,6 +683,7 @@ mod tests {
             name: name.into(),
             lat,
             lon: 16.0,
+            closed: false,
         }
     }
 
@@ -645,5 +743,87 @@ mod tests {
         assert_eq!(pattern.mode, "TRAM");
         assert_eq!(pattern.departures, [85_200.0, 85_200.0, 90_000.0]);
         assert_eq!(pattern.trip_ids, ["first", "second", "late"]);
+    }
+
+    #[test]
+    fn a_calendar_day_has_the_night_before_and_the_next_morning() {
+        let day = |trips: &[(&str, i64)]| {
+            let trips = trips
+                .iter()
+                .map(|&(id, dep)| RawTrip {
+                    gtfs_id: id.into(),
+                    stoptimes: vec![Some(dep), Some(dep + 600)],
+                })
+                .collect();
+            let stops = vec![stop("A", 45.8), stop("B", 45.81)];
+            vec![build_raw_pattern(None, None, None, None, stops, trips)]
+        };
+        let graph = build_graph(&join_days(
+            day(&[
+                ("evening", 80_000),
+                ("under way", 86_100),
+                ("night", 90_000),
+            ]),
+            day(&[("noon", 43_200)]),
+            day(&[("morning", 16_000)]),
+        ));
+        let pattern = &graph.patterns[0];
+        assert_eq!(pattern.departures, [-300.0, 3_600.0, 43_200.0, 102_400.0]);
+        assert_eq!(pattern.trip_ids, ["under way", "night", "noon", "morning"]);
+        assert_eq!(pattern.stop_offsets, [0.0, 600.0]);
+    }
+
+    #[test]
+    fn suspended_lines_and_closed_stops_are_left_out_on_their_days() {
+        let list: Vec<Suspension> = serde_json::from_str(
+            r#"[
+              {"broj": "236", "first": "2026-12-24", "last": "2027-01-05"},
+              {"broj": "128", "first": "2026-12-05", "last": null,
+               "partial": {"unserved": [{"stop": "C"}]}},
+              {"broj": "229", "first": "2026-12-05", "last": null,
+               "notice": {"unserved": [{"stop": "B", "toward": "A"}]}}
+            ]"#,
+        )
+        .unwrap();
+        let on = |date: &str, line: &str| {
+            let stops = vec![stop("A", 45.8), stop("B", 45.81), stop("C", 45.82)];
+            let trips = vec![RawTrip {
+                gtfs_id: "t".into(),
+                stoptimes: vec![Some(0), Some(60), Some(120)],
+            }];
+            let mut patterns = [build_raw_pattern(
+                None,
+                Some(line.into()),
+                None,
+                None,
+                stops,
+                trips,
+            )];
+            suspend(&mut patterns, date, &list);
+            let graph = build_graph(&patterns);
+            let boardable: Vec<bool> = graph.stops.iter().map(|s| !s.patterns.is_empty()).collect();
+            let pattern = &graph.patterns[0];
+            (pattern.departures.len(), pattern.closed.clone(), boardable)
+        };
+        let ordinary = (1, vec![], vec![true; 3]);
+        assert_eq!(on("2026-12-23", "236"), ordinary);
+        assert_eq!(on("2026-12-24", "236").0, 0);
+        assert_eq!(on("2027-01-05", "236").0, 0);
+        assert_eq!(on("2027-01-06", "236"), ordinary);
+        assert_eq!(on("2026-12-04", "128"), ordinary);
+        assert_eq!(
+            on("2027-03-01", "128"),
+            (1, vec![2], vec![true, true, false])
+        );
+        // Closed only toward A, and this trip goes toward C.
+        assert_eq!(on("2026-12-29", "229"), ordinary);
+        assert_eq!(on("2026-12-29", "6"), ordinary);
+    }
+
+    #[test]
+    fn reads_the_list_the_site_uses() {
+        let list: Vec<Suspension> =
+            serde_json::from_str(include_str!("../../lib/suspensions.json")).unwrap();
+        assert!(!list.is_empty());
     }
 }

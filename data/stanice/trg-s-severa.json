@@ -12,7 +12,7 @@
     "125",
     "151"
   ],
-  "firstDeparture": "5:10",
+  "firstDeparture": "4:34",
   "lastDeparture": "0:30",
   "directionGroups": 2,
   "lines": [
@@ -28,7 +28,7 @@
         20,
         25
       ],
-      "allDayHeadwayMin": 21.9
+      "allDayHeadwayMin": 21.7
     },
     {
       "broj": "151",
@@ -835,8 +835,8 @@
   },
   "reach": {
     "stations15": 16,
-    "stations30": 64,
-    "stations45": 234
+    "stations30": 61,
+    "stations45": 221
   },
   "prevSlug": "trg-rep-hrvatske",
   "nextSlug": "trg-svetog-simuna"

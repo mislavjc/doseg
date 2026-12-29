@@ -11,7 +11,7 @@
   "busLines": [
     "174"
   ],
-  "firstDeparture": "5:02",
+  "firstDeparture": "4:31",
   "lastDeparture": "22:57",
   "directionGroups": 2,
   "lines": [
@@ -24,7 +24,7 @@
       "bothDirections": true,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 67.2
+      "allDayHeadwayMin": 67.3
     }
   ],
   "neighbors": [
@@ -279,8 +279,8 @@
   },
   "reach": {
     "stations15": 17,
-    "stations30": 48,
-    "stations45": 76
+    "stations30": 44,
+    "stations45": 72
   },
   "prevSlug": "veliki-dol-30",
   "nextSlug": "veliko-polje"

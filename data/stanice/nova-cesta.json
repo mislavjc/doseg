@@ -12,7 +12,7 @@
     "284"
   ],
   "firstDeparture": "4:48",
-  "lastDeparture": "23:43",
+  "lastDeparture": "23:44",
   "directionGroups": 2,
   "lines": [
     {
@@ -252,7 +252,7 @@
   "reach": {
     "stations15": 16,
     "stations30": 65,
-    "stations45": 205
+    "stations45": 197
   },
   "prevSlug": "ninska",
   "nextSlug": "nova-kosnica-66"

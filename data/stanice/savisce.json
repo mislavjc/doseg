@@ -16,7 +16,7 @@
     "217",
     "290"
   ],
-  "firstDeparture": "4:17",
+  "firstDeparture": "4:16",
   "lastDeparture": "0:51",
   "directionGroups": 3,
   "lines": [
@@ -684,8 +684,8 @@
   },
   "reach": {
     "stations15": 33,
-    "stations30": 101,
-    "stations45": 299
+    "stations30": 100,
+    "stations45": 288
   },
   "prevSlug": "savica-i",
   "nextSlug": "savska"

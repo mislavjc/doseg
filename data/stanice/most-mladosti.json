@@ -15,8 +15,8 @@
     "35"
   ],
   "busLines": [],
-  "firstDeparture": "4:26",
-  "lastDeparture": "0:47",
+  "firstDeparture": "4:25",
+  "lastDeparture": "0:33",
   "directionGroups": 2,
   "lines": [
     {
@@ -26,7 +26,7 @@
       "headsign": "Sopot",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 6.3,
+      "peakHeadwayMin": 6.2,
       "peakRangeMin": [
         6,
         6
@@ -70,7 +70,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.1
     },
     {
       "broj": "35",
@@ -1580,8 +1580,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 141,
-    "stations45": 363
+    "stations30": 144,
+    "stations45": 355
   },
   "prevSlug": "moravce-benkova",
   "nextSlug": "mrksina"

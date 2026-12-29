@@ -28,7 +28,7 @@
     "163",
     "168"
   ],
-  "firstDeparture": "4:11",
+  "firstDeparture": "4:00",
   "lastDeparture": "1:10",
   "directionGroups": 3,
   "lines": [
@@ -72,7 +72,7 @@
         7,
         8
       ],
-      "allDayHeadwayMin": 8.8
+      "allDayHeadwayMin": 9.2
     },
     {
       "broj": "17",
@@ -97,7 +97,7 @@
       "bothDirections": true,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 53.2
+      "allDayHeadwayMin": 52.3
     },
     {
       "broj": "32",
@@ -117,9 +117,9 @@
       "headsign": "Črnomerec",
       "isLoop": false,
       "bothDirections": true,
-      "peakHeadwayMin": 7.6,
+      "peakHeadwayMin": 8.1,
       "peakRangeMin": [
-        7,
+        8,
         8
       ],
       "allDayHeadwayMin": 10.5
@@ -173,12 +173,12 @@
       "headsign": "Čehi",
       "isLoop": false,
       "bothDirections": false,
-      "peakHeadwayMin": 23.8,
+      "peakHeadwayMin": 24.0,
       "peakRangeMin": [
         19,
         30
       ],
-      "allDayHeadwayMin": 27.6
+      "allDayHeadwayMin": 26.4
     },
     {
       "broj": "159",
@@ -192,7 +192,7 @@
         38,
         53
       ],
-      "allDayHeadwayMin": 45.2
+      "allDayHeadwayMin": 45.3
     },
     {
       "broj": "160",
@@ -203,7 +203,7 @@
       "bothDirections": false,
       "peakHeadwayMin": 70.0,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 50.5
+      "allDayHeadwayMin": 49.0
     },
     {
       "broj": "161",
@@ -217,7 +217,7 @@
         40,
         40
       ],
-      "allDayHeadwayMin": 38.0
+      "allDayHeadwayMin": 37.6
     },
     {
       "broj": "162",
@@ -228,7 +228,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 62.1
+      "allDayHeadwayMin": 62.9
     },
     {
       "broj": "163",
@@ -239,7 +239,7 @@
       "bothDirections": false,
       "peakHeadwayMin": null,
       "peakRangeMin": null,
-      "allDayHeadwayMin": 79.2
+      "allDayHeadwayMin": 75.1
     },
     {
       "broj": "168",
@@ -3625,8 +3625,8 @@
   },
   "reach": {
     "stations15": 68,
-    "stations30": 276,
-    "stations45": 569
+    "stations30": 275,
+    "stations45": 551
   },
   "prevSlug": "sruki",
   "nextSlug": "stadion"

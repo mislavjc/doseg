@@ -13,8 +13,8 @@
     "33"
   ],
   "busLines": [],
-  "firstDeparture": "4:49",
-  "lastDeparture": "0:38",
+  "firstDeparture": "4:28",
+  "lastDeparture": "0:33",
   "directionGroups": 2,
   "lines": [
     {
@@ -1118,7 +1118,7 @@
   "reach": {
     "stations15": 67,
     "stations30": 218,
-    "stations45": 504
+    "stations45": 496
   },
   "prevSlug": "grizanska",
   "nextSlug": "gumerec"

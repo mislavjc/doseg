@@ -5,6 +5,10 @@ import { expect, test } from "./test"
 
 // Runs on an Android phone (Chromium) and an iPhone (WebKit).
 
+// CI draws the map in software. At a phone's real density it has about 7 to 9
+// times the pixels, and a tap can take half of the 30s limit.
+test.use({ deviceScaleFactor: 1 })
+
 const JELACIC = { latitude: 45.8131, longitude: 15.9775 }
 const SPLIT = { latitude: 43.5081, longitude: 16.4402 }
 
@@ -759,6 +763,12 @@ test("/karta: the minute turning during the load changes only the clock", async 
   const input = page.getByRole("textbox", { name: "Polazište" })
   await input.fill("Ilica 5")
   const field = await input.elementHandle()
+  // The button gets narrower when its font arrives, so measure it after that.
+  await page.waitForFunction(() =>
+    [...document.fonts].every(
+      (font) => font.family !== "heros" || font.status === "loaded"
+    )
+  )
   const before = await time.boundingBox()
   await page.evaluate(() => {
     // Every time shown from here on, frame by frame.

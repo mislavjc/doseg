@@ -174,7 +174,7 @@ test("/karta: a long route ends above the site links", async ({ page }) => {
     const step = await leg.boundingBox()
     const links = await sheet.getByRole("navigation").boundingBox()
     expect(step!.y + step!.height).toBeLessThanOrEqual(links!.y)
-  }).toPass({ timeout: 5000 })
+  }).toPass()
 })
 
 test.describe("on a phone set to another timezone", () => {

@@ -71,6 +71,30 @@ describe("/api/geocode", () => {
     ])
   })
 
+  it("suggests the kvart before a street with a similar name", async () => {
+    const kvart = json({
+      features: [
+        {
+          properties: {
+            name: "Trešnjevka - jug",
+            city: "Zagreb",
+            osm_key: "boundary",
+          },
+          geometry: { coordinates: [15.9249, 45.7887] },
+        },
+      ],
+    })
+    stubSources(kvart, down)
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const { body } = await search("Trešnjevka")
+    expect(body).toMatchObject([
+      { display_name: "Park Stara Trešnjevka, Trešnjevka - sjever" },
+      { display_name: "Trešnjevka - jug, Zagreb" },
+      { display_name: "Trešnjevac, Trešnjevka - sjever" },
+      { display_name: "Trešnjevački trg, Trešnjevka - sjever" },
+    ])
+  })
+
   it.each<[string, Reply]>([
     ["replies with XML", xml],
     ["is unreachable", down],

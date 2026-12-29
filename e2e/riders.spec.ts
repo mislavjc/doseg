@@ -262,6 +262,34 @@ for (const submit of ["Enter", "Traži"]) {
   })
 }
 
+test("home: search finds a stop by its words and a kvart by its name", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const input = page.getByLabel("Pretraži adrese, linije i stanice")
+  const options = page.getByRole("option")
+  await input.fill("trg jelacica")
+  await expect(options.first()).toContainText("Trg bana J. Jelačića")
+  await expect(options.first()).toContainText("stanica")
+  await input.fill("Trešnjevka")
+  await expect(options.first()).toContainText(/^kvart\s*Trešnjevka - /u)
+  await options.first().click()
+  await expect(page).toHaveURL(/\/kvartovi\/tresnjevka-(?:jug|sjever)$/u)
+})
+
+test("home: search works with an index the browser cached before kvartovi", async ({
+  page,
+}) => {
+  await page.route("**/api/search-index", (route) =>
+    route.fulfill({
+      json: { lines: [{ broj: "107", terminals: ["A", "B"] }], stops: [] },
+    })
+  )
+  await page.goto("/")
+  await page.getByLabel("Pretraži adrese, linije i stanice").fill("107")
+  await expect(page.getByRole("option").first()).toContainText("107")
+})
+
 test("home: fast typing supersedes a pending geocode and a late index", async ({
   page,
 }) => {

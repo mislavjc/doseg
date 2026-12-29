@@ -2,6 +2,10 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { z } from "zod"
 
+import { loadAdrese } from "@/lib/adresa"
+import { fastDistKm } from "@/lib/geo"
+import { loadStopIndex } from "@/lib/stop-data"
+
 const PHOTON_REVERSE = "https://photon.komoot.io/reverse"
 const NOMINATIM_REVERSE = "https://nominatim.openstreetmap.org/reverse"
 const ZAGREB_CENTER = { lat: 45.815, lon: 15.982 }
@@ -13,6 +17,7 @@ const PhotonFeatureSchema = z.object({
     street: z.string().optional(),
     housenumber: z.string().optional(),
     city: z.string().optional(),
+    type: z.string().optional(),
   }),
   geometry: z.object({
     coordinates: z.tuple([z.number(), z.number()]).rest(z.number()),
@@ -64,6 +69,36 @@ function photonLabel(p: PhotonFeature["properties"]): string {
   return parts.join(", ")
 }
 
+const ADDRESS_MAX_KM = 0.1
+const STOP_MAX_KM = 0.2
+
+/** The nearest address in the state register, or else the nearest stop. */
+function nearestOwnName(lat: number, lon: number): string | null {
+  let best: string | null = null
+  let km = ADDRESS_MAX_KM
+  for (const { name, naselje, addrs } of loadAdrese()) {
+    for (const [number, alat, alon] of addrs) {
+      const d = fastDistKm(lat, lon, alat, alon)
+      if (d < km) {
+        km = d
+        best = `${name} ${number}, ${naselje}`
+      }
+    }
+  }
+  if (best) {
+    return best
+  }
+  km = STOP_MAX_KM
+  for (const stop of loadStopIndex().stops) {
+    const d = fastDistKm(lat, lon, stop.lat, stop.lon)
+    if (d < km) {
+      km = d
+      best = stop.name
+    }
+  }
+  return best
+}
+
 export async function GET(req: NextRequest) {
   const latStr = req.nextUrl.searchParams.get("lat")
   const lonStr = req.nextUrl.searchParams.get("lon")
@@ -113,7 +148,9 @@ async function reversePhoton(lat: number, lon: number): Promise<string | null> {
     if (!isNearby(flat, flon)) {
       return null
     }
-    return photonLabel(f.properties) || null
+    // On an open square the nearest thing can be the city itself.
+    const own = f.properties.type === "city" ? nearestOwnName(lat, lon) : null
+    return own ?? (photonLabel(f.properties) || null)
   } catch {
     return null
   }

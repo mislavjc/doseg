@@ -90,6 +90,7 @@ it("gives a line page every view with its days, none of them overlapping", () =>
 
 it("puts above the departures only what changes where the line runs", () => {
   expect(isMajor({ broj: "236", suspended: true })).toBe(true)
+  expect(isMajor({ broj: "6", detour: true, note: "Obilazi." })).toBe(true)
   expect(isMajor({ broj: "221", notice: { unserved: [] } })).toBe(false)
   expect(isMajor({ broj: "6", note: "Vozi rjeđe." })).toBe(false)
 })

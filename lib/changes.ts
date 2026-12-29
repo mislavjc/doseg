@@ -68,6 +68,9 @@ export interface ChangedLine extends Effect {
   note?: string
   /** The line does not run at all. */
   suspended?: boolean
+  /** The line runs, or may run, another way than our times and stops say, and
+   *  only the note tells: it stands above the departures. */
+  detour?: boolean
 }
 
 export interface Effect {
@@ -289,9 +292,15 @@ export function lineViews(change: Change, from: string): Array<LineView> {
 
 /** Whether what a change does to the line belongs above its departures: the
  *  line does not run, runs otherwise, or skips stops. */
-export function isMajor({ suspended, partial, notice }: ChangedLine): boolean {
+export function isMajor({
+  suspended,
+  detour,
+  partial,
+  notice,
+}: ChangedLine): boolean {
   return (
     suspended === true ||
+    detour === true ||
     partial !== undefined ||
     (notice !== undefined &&
       (notice.unserved.length > 0 || notice.standIn !== undefined))

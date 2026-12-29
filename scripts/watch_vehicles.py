@@ -435,9 +435,10 @@ def compare(table, now, entries):
     start = now - WINDOW * HOUR
     seen = Seen([fetch(f"/api/rt/trips-seen?from={at}&to={at + SHORT * HOUR}")
                  for at in range(start, now, SHORT * HOUR)], start, now)
+    # Dark lines are judged by line number, so a feed that changed since still counts for them.
     known = sum(trip in table.trips for trip in seen.trips)
-    if seen.trips and known < len(seen.trips) / 2:
-        sys.exit("::error::Most live trips are not in this timetable; nothing was compared")
+    if known < len(seen.trips) / 2:
+        print(f"::warning::Only {known} of {len(seen.trips)} live trips are in this timetable, so detours may be missed")
 
     def away(line, day):
         return any(entry["broj"] == line and replaced(entry) and in_force(entry, day) for entry in entries)

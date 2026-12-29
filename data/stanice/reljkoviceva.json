@@ -1449,8 +1449,8 @@
   },
   "reach": {
     "stations15": 72,
-    "stations30": 255,
-    "stations45": 546
+    "stations30": 251,
+    "stations45": 535
   },
   "prevSlug": "rebro-5",
   "nextSlug": "remete"

@@ -1,11 +1,14 @@
+import { readFileSync } from "node:fs"
 import { createServer } from "node:http"
 import type { IncomingMessage, ServerResponse } from "node:http"
+import { join } from "node:path"
 
 import { expect, test as base } from "@playwright/test"
 import type { Page } from "@playwright/test"
 
 import { lineViews } from "@/lib/changes"
-import { CHANGES, CHECKED } from "@/lib/suspensions"
+import type { ChangeList } from "@/lib/changes"
+import { parseJson } from "@/lib/json"
 
 import { BASE_URL } from "./env"
 import { CSP } from "./test"
@@ -209,14 +212,24 @@ test("a page stored before midnight opens on the new day", async ({
   expect(timetable).toBe(await holidayTimetable(page))
 })
 
+const { checked, changes } = parseJson<ChangeList>(
+  readFileSync(
+    join(import.meta.dirname, "..", "lib", "suspensions.json"),
+    "utf8"
+  )
+)
 /** ZET's next change on a line that begins on a known day. */
-const begins = CHANGES.flatMap((change) =>
-  change.night
-    ? []
-    : lineViews(change, CHECKED.slice(0, 10))
-        .filter(({ date, from }) => !date && from > CHECKED.slice(0, 10))
-        .flatMap(({ from }) => change.lines.map(({ broj }) => ({ broj, from })))
-).at(0)
+const begins = changes
+  .flatMap((change) =>
+    change.night
+      ? []
+      : lineViews(change, checked.slice(0, 10))
+          .filter(({ date, from }) => !date && from > checked.slice(0, 10))
+          .flatMap(({ from }) =>
+            change.lines.map(({ broj }) => ({ broj, from }))
+          )
+  )
+  .at(0)
 
 /** First and last day of each notice on the screen. */
 const notices = (page: Page) =>

@@ -21,7 +21,8 @@ from zipfile import ZipFile
 from zet_service import service_days
 
 KM_PER_DEGREE = 111.195
-NIGHT_TAIL = 26 * 60
+# A stop's day runs from 3:00 to 3:00, however the feed writes a night trip: 24:30, or 0:30 on the next service day.
+DAY, DAY_START = 24 * 60, 3 * 60
 # Share of stop pages whose first or last departure may differ: which platforms make up a stop is a judgement.
 MAX_STOP_DRIFT = 0.01
 
@@ -138,7 +139,8 @@ def check_stops(trips, stops, days, load):
     problems = []
     for page in (page for same in pages.values() for page in same):
         day_lines = {line["broj"] for line in page["lines"] if not line["isNight"]}
-        minutes = [m for m, line in found[page["slug"]] if line in day_lines and m < NIGHT_TAIL] or [0]
+        minutes = [m + DAY if m < DAY_START else m for m, line in found[page["slug"]] if line in day_lines]
+        minutes = [m for m in minutes if m < DAY + DAY_START] or minutes or [0]
         real = [f"{m // 60 % 24}:{m % 60:02}" for m in (min(minutes), max(minutes))]
         shown = [page["firstDeparture"], page["lastDeparture"]]
         if shown != real:

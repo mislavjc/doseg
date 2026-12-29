@@ -12,7 +12,7 @@ PAGE = {"slug": "b", "lat": 45.8, "lon": 16, "firstDeparture": "8:05", "lastDepa
 
 
 class CheckDeparturesTests(unittest.TestCase):
-    def problems(self, line=None, page=None):
+    def problems(self, line=None, page=None, hours=(8, 24)):
         """A line 7 from A over B to C at 8:00 and 24:00 on Thursday, January 7."""
         with tempfile.TemporaryDirectory() as root:
             path = Path(root, "zet.zip")
@@ -24,7 +24,7 @@ class CheckDeparturesTests(unittest.TestCase):
                                         "a,A,45.7,16\nb,B,45.8,16\nc,C,45.9,16\n")
                 z.writestr("stop_times.txt", "trip_id,departure_time,stop_id,stop_sequence\n" + "".join(
                     f"{trip},{hour:02}:{5 * n:02}:00,{stop},{n}\n"
-                    for trip, hour in (("x", 8), ("y", 24)) for n, stop in enumerate("abc")))
+                    for trip, hour in zip("xy", hours) for n, stop in enumerate("abc")))
             files = {
                 "data/linije/index.json": {"lines": [{"broj": "7"}]},
                 "data/linije/7.json": {"stopTimes": LINE | (line or {})},
@@ -49,6 +49,11 @@ class CheckDeparturesTests(unittest.TestCase):
     def test_a_wrong_last_departure_is_named(self):
         self.assertEqual(self.problems(page={"lastDeparture": "0:35"}),
                          ["stop b: page says 8:05 to 0:35, the feed 8:05 to 0:05"])
+
+    def test_a_stops_day_runs_from_three_to_three(self):
+        for hours, table, last in (((0, 8), "0:0 480", "0:05"), ((2, 8), "0:120 360", "2:05"),
+                                   ((8, 26), "0:480 1080", "2:05"), ((8, 28), "0:480 1200", "8:05")):
+            self.assertEqual(self.problems({"tables": [table]}, {"lastDeparture": last}, hours), [])
 
 
 if __name__ == "__main__":

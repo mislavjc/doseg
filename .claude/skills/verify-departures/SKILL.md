@@ -39,7 +39,7 @@ the decision itself.
 | Outside the feed's days, and at night after the clocks change, the answer is `unknown`                | every-departure.test.ts |
 | A page in view is right; after a wake nobody announced, within 5 seconds                              | every-minute.tla.ts     |
 | Every departure on a line page is in ZET's feed for that day, direction and stop, and none is missing | check_departures.py     |
-| A stop page's first and last weekday departure are those of its lines in the feed                     | check_departures.py     |
+| A stop page's first and last weekday departure are those of its lines in the feed; its day runs from 3:00 to 3:00 | check_departures.py     |
 
 `every-departure.test.ts` works out each answer a second way: it writes down the
 instant of every departure in the feed and reads off the first ones. It shares

@@ -550,6 +550,25 @@ for (const [path, label, search] of [
   })
 }
 
+test("home: text typed before the page finished loading gets its suggestions", async ({
+  page,
+}) => {
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto("/", { waitUntil: "commit" })
+  const input = page.getByLabel("Pretraži adrese, linije i stanice")
+  await input.tap()
+  await input.fill("dugave")
+  release()
+  const line = page.getByRole("option", { name: /Črnomerec - Dugave/u })
+  await expect(line).toBeVisible()
+  await input.press("Escape")
+  await expect(line).toBeHidden()
+})
+
 test("/karta: the minute turning during the load changes only the clock", async ({
   page,
   problems,

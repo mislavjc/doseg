@@ -1,7 +1,9 @@
+import { weekdayTimes } from "@/app/stanice/line-days"
 import { districtAt } from "@/lib/district-at"
 import { loadScores, reachKm2 } from "@/lib/district-scores"
 import { fastDistKm, walkMin } from "@/lib/geo"
 import type { StopIndexEntry } from "@/lib/generated/StopIndexEntry"
+import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
 import { loadStopData, loadStopIndex, serviceWindow } from "@/lib/stop-data"
 import {
@@ -91,6 +93,25 @@ function callsAt(
     : "none"
 }
 
+/** A stop's first and last departure, unless one of them is, or may be, by a
+ *  line ZET has changed. */
+function unchangedWindow(data: StopPageData, date: string) {
+  const window = serviceWindow(data)
+  const { changed = [], ordinary = [] } = Object.groupBy(data.lines, (l) =>
+    callsAt(l.broj, data.name, date) === "ordinary" ? "ordinary" : "changed"
+  )
+  if (!window || changed.length === 0) {
+    return window
+  }
+  const leaves = (lines: typeof data.lines, time: string) =>
+    lines.some((l) => weekdayTimes(l.broj, data.name).has(time))
+  return [window.first, window.last].every(
+    (time) => leaves(ordinary, time) && !leaves(changed, time)
+  )
+    ? window
+    : null
+}
+
 /** Stops within walking range, nearest first, with the lines that call there
  *  on `date`. */
 function stopsInRange(
@@ -143,7 +164,7 @@ function nearbyBlock(
   const nearby: Array<NearbyStop> = []
   let window: { first: string; last: string } | null = null
   let windowStop: string | null = null
-  for (const { s, km, data, lines, lineCount } of inRange) {
+  for (const { s, km, data, lineCount } of inRange) {
     if (seen.has(s.name)) {
       continue
     }
@@ -161,12 +182,8 @@ function nearbyBlock(
     // walk outward through the other nearby stops (all a few minutes away)
     // rather than showing nothing: a handful of stops carry degenerate data,
     // and a window may rest on a line ZET has changed.
-    if (
-      !window &&
-      data?.lines.length === lines.length &&
-      lines.every((l) => l.calls === "ordinary")
-    ) {
-      window = serviceWindow(data)
+    if (!window && data) {
+      window = unchangedWindow(data, date)
       windowStop = window && nearby.length > 1 ? s.name : null
     }
     if (nearby.length >= NEARBY_MAX) {

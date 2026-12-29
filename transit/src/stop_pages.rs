@@ -46,10 +46,11 @@ const HERO_CLIP_KM: f64 = 1.6;
 /// height fits at z18 in the wide desktop band (else buildCrop drops to z17 and
 /// the crop reads ~2.4 km instead of the intended ~1.2 km).
 const HERO_WINDOW_KM: f64 = 0.16;
-/// Departures past this GTFS time (02:00 next day) are the overnight tail of a
-/// near-24h line — kept out of the "first/last" daytime-window fact so a hub
-/// doesn't read as "4:17–4:46". Night lines still appear in `lines`.
-const NIGHT_TAIL_CUTOFF: f64 = 26.0 * 3600.0;
+/// A stop's day runs from 3:00 to 3:00: a departure before that belongs to the
+/// night that is ending, whichever way the feed writes it (24:30, or 0:30 on the
+/// next service day). The line pages use the same hour (app/linije/copy.ts).
+const DAY_START: f64 = 3.0 * 3600.0;
+const DAY: f64 = 24.0 * 3600.0;
 
 // ---------------------------------------------------------------------------
 // Output types (exported to TypeScript via ts-rs)
@@ -961,21 +962,9 @@ impl Ctx<'_> {
         };
         let both_directions = stop_lines.iter().any(|l| l.both_directions);
 
-        first_last.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        // Drop the deep-overnight tail so the window reads as a real day (sorted,
-        // so the kept times are a prefix); fall back to all for a night-only stop.
-        let window: Vec<f64> = first_last
-            .iter()
-            .copied()
-            .filter(|&t| t < NIGHT_TAIL_CUTOFF)
-            .collect();
-        let span = if window.is_empty() {
-            &first_last
-        } else {
-            &window
-        };
-        let first_departure = format_clock(span.first().copied().unwrap_or(0.0));
-        let last_departure = format_clock(span.last().copied().unwrap_or(0.0));
+        let (first, last) = first_and_last(&first_last);
+        let first_departure = format_clock(first);
+        let last_departure = format_clock(last);
         let direction_groups = distinct_directions(&outbound_bearings);
 
         // Hero crop = a fixed window around the stop (constant zoom); the clipped
@@ -1049,6 +1038,26 @@ impl Ctx<'_> {
     }
 }
 
+/// First and last departure of a stop's day. The feed's times of the next
+/// morning (28:15) count only where there is nothing else.
+fn first_and_last(times: &[f64]) -> (f64, f64) {
+    let day: Vec<f64> = times
+        .iter()
+        .map(|&t| if t < DAY_START { t + DAY } else { t })
+        .collect();
+    let within: Vec<f64> = day
+        .iter()
+        .copied()
+        .filter(|&t| t < DAY + DAY_START)
+        .collect();
+    let mut span = if within.is_empty() { day } else { within };
+    span.sort_by(f64::total_cmp);
+    (
+        span.first().copied().unwrap_or(0.0),
+        span.last().copied().unwrap_or(0.0),
+    )
+}
+
 /// Wall-clock "H:MM", wrapping GTFS hours past midnight (29:23 → 5:23), no
 /// leading zero on the hour to match the mockup's "4:18" / "0:24".
 fn format_clock(seconds: f64) -> String {
@@ -1104,5 +1113,28 @@ mod tests {
         assert!(calls.departures.contains(&600.0));
         assert_eq!(calls.departures.len(), 5);
         assert_eq!(calls.arrivals, [950.0]);
+    }
+
+    #[test]
+    fn a_stops_day_runs_from_three_to_three() {
+        let span = |times: &[(u32, u32)]| {
+            let seconds: Vec<f64> = times
+                .iter()
+                .map(|&(h, m)| f64::from(h * 3600 + m * 60))
+                .collect();
+            let (first, last) = first_and_last(&seconds);
+            (format_clock(first), format_clock(last))
+        };
+        let is = |first: &str, last: &str| (first.to_string(), last.to_string());
+        // Glavni kolodvor: line 268 writes its night trips as 0:30 and 2:40.
+        assert_eq!(
+            span(&[(0, 30), (2, 40), (3, 45), (12, 0), (25, 30)]),
+            is("3:45", "2:40")
+        );
+        assert_eq!(span(&[(4, 10), (23, 50)]), is("4:10", "23:50"));
+        assert_eq!(span(&[(3, 0), (26, 59), (27, 0)]), is("3:00", "2:59"));
+        assert_eq!(span(&[(4, 20), (28, 15)]), is("4:20", "4:20"));
+        assert_eq!(span(&[(28, 15), (29, 0)]), is("4:15", "5:00"));
+        assert_eq!(span(&[]), is("0:00", "0:00"));
     }
 }

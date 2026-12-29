@@ -15,7 +15,7 @@
     "116"
   ],
   "firstDeparture": "4:35",
-  "lastDeparture": "1:07",
+  "lastDeparture": "2:11",
   "directionGroups": 1,
   "lines": [
     {
@@ -498,7 +498,7 @@
   "reach": {
     "stations15": 38,
     "stations30": 163,
-    "stations45": 419
+    "stations45": 417
   },
   "prevSlug": "dragutina-golika-tresnjevka-jug",
   "nextSlug": "draskoviceva"

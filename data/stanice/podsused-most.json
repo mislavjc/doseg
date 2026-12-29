@@ -13,7 +13,7 @@
     "119"
   ],
   "firstDeparture": "4:05",
-  "lastDeparture": "1:50",
+  "lastDeparture": "2:30",
   "directionGroups": 1,
   "lines": [
     {
@@ -167,8 +167,8 @@
   },
   "reach": {
     "stations15": 43,
-    "stations30": 154,
-    "stations45": 347
+    "stations30": 151,
+    "stations45": 325
   },
   "prevSlug": "podsused-centar",
   "nextSlug": "podsusedsko-dolje"

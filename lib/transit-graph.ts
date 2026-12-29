@@ -1,7 +1,8 @@
 import { responseJson } from "./json"
 import { snapToStreet, walksFrom } from "./street-path"
 import type { StreetSnap } from "./street-path"
-import { noticeOn, passesBy, suspensionOn, suspensionsOf } from "./suspensions"
+import { suspensionsOf } from "./suspensions"
+import { noticeOn, passesBy, suspensionOn } from "./suspension-rules"
 import type { TransitMode } from "./transit"
 import { getWalkGraph } from "./walk-graph"
 

@@ -1,50 +1,70 @@
 import { clsx } from "clsx"
 
 import { hhmm, whenLabel } from "./departures"
-import type { Now, Upcoming } from "./departures"
+import type { Answer, Departure, Now } from "./departures"
+
+function label({ time, depot, end }: Departure): string {
+  return `${hhmm(time)}${depot ? "S" : ""}${end === undefined ? "" : "*"}`
+}
+
+function sentence(answer: Exclude<Answer, { kind: "next" }>): string {
+  return answer.kind === "none"
+    ? "nema polazaka"
+    : answer.why === "clocks"
+      ? "ne znamo, noćas se pomiče sat"
+      : "ne znamo, nemamo vozni red"
+}
 
 /** One boarding place's next departures in a fixed-height line: the first as a
  *  blue chip with how long it is until then, later ones after it. Null `now` is
  *  the server's placeholder. */
 export function NextTimes({
   now,
-  up,
+  answer,
 }: {
   now: Now | null
-  up: Upcoming | null
+  answer: Answer | null
 }) {
-  const label = (t: number) =>
-    `${hhmm(t)}${up?.depotTimes?.includes(t) ? "S" : ""}${up?.ends?.[t] ? "*" : ""}`
-  if (now && !up) {
+  if (answer && answer.kind !== "next") {
     return (
-      <p className="h-6 font-heros text-body text-ink-muted">nema polazaka</p>
+      <p className="min-h-6 font-heros text-body text-ink-muted">
+        {sentence(answer)}
+      </p>
     )
   }
+  const first = answer?.departures.at(0)
+  const later = answer?.departures.slice(1) ?? []
+  // The later times need no width at 12px, where the row must stay on one line,
+  // and five characters at 24px, where they may take a line of their own.
   return (
-    <p className="flex h-6 items-center gap-3 whitespace-nowrap">
+    <p className="flex min-h-6 flex-wrap items-center gap-x-3 whitespace-nowrap">
       <span
         className={clsx(
           "px-1.5 font-mono text-body font-bold tabular-nums",
-          up ? "bg-zg-blue text-white" : "bg-surface text-ink-ghost"
+          first ? "bg-zg-blue text-white" : "bg-surface text-ink-ghost"
         )}
       >
-        {up ? label(up.times[0]) : "--:--"}
+        {first ? label(first) : "--:--"}
       </span>
-      {now && up && (
+      {now && first && (
         <>
           <span className="font-heros text-body text-ink-2">
-            {whenLabel(now, up)}
+            {whenLabel(now, first)}
           </span>
-          <span className="min-w-0 truncate pl-1 font-mono text-label text-ink-muted tabular-nums">
-            {up.times
-              .slice(1)
-              .map((t) => label(t))
-              .join("  ")}
+          <span className="min-w-[calc(10ch-72px)] flex-1 truncate indent-1 font-mono text-label text-ink-muted tabular-nums">
+            {later.map((departure) => label(departure)).join("  ")}
           </span>
         </>
       )}
     </p>
   )
+}
+
+/** The last stops the asterisks on an answer's times stand for. */
+export function shownEnds(answer: Answer | null): Array<string> {
+  return answer?.kind === "next"
+    ? answer.departures.flatMap(({ end }) => end ?? [])
+    : []
 }
 
 /** What the asterisk on a shown time means, or nothing. */

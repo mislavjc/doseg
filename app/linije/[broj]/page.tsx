@@ -35,6 +35,8 @@ import {
   vozniRedNote,
   routeName,
 } from "../copy"
+import { LineChangeMap, LineChanges, LineNotice } from "../line-changes"
+import { lineChangesOf } from "../line-changes-data"
 import { LineHero, LineNav } from "../line-hero"
 import { LineService } from "../line-service"
 import { MyStopProvider } from "../my-stop"
@@ -168,6 +170,7 @@ function runs(data: LinePageData, index: LinePagesIndex) {
     })),
     feedDates: index.feedDates,
     serviceDates: index.serviceDates,
+    published: index.generatedAt.slice(0, 10),
     ...(suspensions.length > 0 && { suspensions }),
   }
   const schedule = terminalSchedule(
@@ -194,12 +197,16 @@ function Departures({
   stopSlugs: Record<string, string>
 }) {
   const { line, schedule } = runs(data, index)
+  const changes = lineChangesOf(data.broj)
   return (
     <MyStopProvider broj={data.broj} line={line}>
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
         <Naslov data={data} />
         <div className="mt-7">
+          <LineNotice {...changes} />
           <Polasci data={data} schedule={schedule} />
+          <LineChangeMap {...changes} />
+          <LineChanges {...changes} />
         </div>
       </Section>
       <StopsSection data={data} stopSlugs={stopSlugs} />
@@ -261,7 +268,8 @@ export default async function LinijaPage({
     notFound()
   }
   const index = loadLineIndex()
-  const faq = buildFaq(data, runs(data, index).schedule.timetable)
+  const { timetable } = runs(data, index).schedule
+  const faq = buildFaq(data, timetable)
   const suspensions = suspensionsOf(data.broj)
   const route = ordinaryCopy("route", suspensions)
   // Link each stop to its own page; duplicate names resolve by nearest coords.
@@ -281,7 +289,7 @@ export default async function LinijaPage({
 
   return (
     <EditorialShell>
-      <LineService broj={data.broj}>
+      <LineService suspensions={suspensions}>
         <JsonLd data={faqJsonLd(faq)} />
         <JsonLd
           data={breadcrumbJsonLd([
@@ -325,7 +333,7 @@ export default async function LinijaPage({
           <DosegLinije data={data} />
         </Section>
 
-        <Ucestalost data={data} />
+        <Ucestalost data={{ ...data, timetable }} />
 
         <Pitanja data={data} items={faq} />
 

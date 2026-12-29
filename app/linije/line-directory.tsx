@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { plural, routeName } from "./copy"
 import { directHit, findLines } from "./find-lines"
 import type { DirectoryLine, LineMatch } from "./find-lines"
+import { atStop } from "./stop-choice"
 import { UnlessSuspended } from "./unless-suspended"
 
 /**
@@ -52,7 +53,7 @@ function Row({ line, stop }: LineMatch) {
   return (
     <li>
       <Link
-        href={`/linije/${line.broj}`}
+        href={stop ? atStop(line.broj, stop) : `/linije/${line.broj}`}
         // 155 rows: prefetching each one that scrolls past costs a rider
         // more data than the page itself.
         prefetch={false}
@@ -72,8 +73,8 @@ function Row({ line, stop }: LineMatch) {
             </span>
           )}
         </span>{" "}
-        <span className="shrink-0 font-mono text-label text-ink-muted tabular-nums">
-          <UnlessSuspended broj={line.broj}>
+        <span className="max-w-[60%] shrink-0 text-right font-mono text-label text-ink-muted tabular-nums">
+          <UnlessSuspended suspensions={line.suspensions ?? []}>
             {count && `${count} `}
             {wide && <span className="max-sm:sr-only">{wide} </span>}
             {unit}
@@ -129,7 +130,7 @@ function SectionList({ section }: { section: DirectorySection }) {
   const count = groups.reduce((n, g) => n + g.lines.length, 0)
   return (
     <section id={id} className="scroll-mt-4 pt-10">
-      <div className="flex items-baseline gap-3 border-b border-ink pb-2">
+      <div className="flex flex-wrap items-baseline gap-x-3 border-b border-ink pb-2">
         <Hook>{title}</Hook>
         <MonoLabel>{countLabel(count)}</MonoLabel>
         <MonoLabel className="ml-auto">koliko često</MonoLabel>

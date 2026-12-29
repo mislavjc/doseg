@@ -1,8 +1,9 @@
 import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { ServiceDates } from "@/lib/generated/ServiceDates"
 import type { StopTimes } from "@/lib/generated/StopTimes"
-import { passesBy } from "@/lib/suspensions"
-import type { ShortTimetable, Suspension } from "@/lib/suspensions"
+import { passesBy } from "@/lib/suspension-rules"
+import type { ShortTimetable } from "@/lib/suspensions"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import { addDays, ordinaryKey, tableKeyOn, tableRows } from "./service-day"
 import type { LineSchedule, OrdinaryKey, TimetableRow } from "./service-day"
@@ -14,6 +15,7 @@ export interface LineCalls {
   directions: Array<{ headsign: string; end: string }>
   feedDates: FeedDates
   serviceDates: ServiceDates
+  published?: string
   suspensions?: Array<Suspension>
 }
 
@@ -143,7 +145,7 @@ function tableOf(
 /** Sort the feed's days into the ordinary tables and the dates that differ. */
 function scheduleOf(
   tables: Array<Array<Array<TimetableRow>>>,
-  { stopTimes, feedDates, serviceDates, suspensions }: LineCalls
+  { stopTimes, feedDates, serviceDates, published, suspensions }: LineCalls
 ): LineSchedule {
   const tableOn = (date: string) =>
     Number.parseInt(
@@ -190,6 +192,7 @@ function scheduleOf(
     },
     specialDays: { dates, variants: variants.map((v) => tables[v]) },
     feedDates,
+    ...(published && { published }),
     ...(suspensions && { suspensions }),
   }
 }

@@ -56,6 +56,11 @@ function wordMatch(t: string, w: string): boolean {
   return i >= 7
 }
 
+/** Whether a token matches the street only by a shared stem: "tresnjevka" and
+ *  Trešnjevac. */
+const isLoose = (street: IndexedStreet, tokens: Array<string>) =>
+  !tokens.every((t) => street.words.some((w) => w.startsWith(t)))
+
 /** Every query token must match some word of the street name. */
 function matchesStreet(street: IndexedStreet, tokens: Array<string>): boolean {
   return tokens.every((t) => street.words.some((w) => wordMatch(t, w)))
@@ -81,11 +86,13 @@ export interface AdresaHit {
   lon: number
   kind: ResolvedAdresa["kind"]
   kvart: string | null
+  /** Found by a shared stem only, so a place with the typed name is likelier. */
+  loose: boolean
 }
 
 const MAX_HITS = 5
 
-function streetHit(street: IndexedStreet): AdresaHit {
+function streetHit(street: IndexedStreet, loose: boolean): AdresaHit {
   const [, lat, lon] = centroid(street)
   return {
     label: street.name,
@@ -94,6 +101,7 @@ function streetHit(street: IndexedStreet): AdresaHit {
     lon,
     kind: "ulica",
     kvart: districtAt(lat, lon),
+    loose,
   }
 }
 
@@ -142,6 +150,7 @@ export function searchAdrese(raw: string): Array<AdresaHit> {
     .filter((s) => matchesStreet(s, streetTokens))
     .toSorted(
       (a, b) =>
+        Number(isLoose(a, streetTokens)) - Number(isLoose(b, streetTokens)) ||
         rank(a, joined) - rank(b, joined) ||
         a.name.length - b.name.length ||
         elsewhere(a) - elsewhere(b) ||
@@ -169,10 +178,11 @@ export function searchAdrese(raw: string): Array<AdresaHit> {
           lon,
           kind: "adresa",
           kvart: districtAt(lat, lon),
+          loose: isLoose(street, streetTokens),
         })
       }
     } else {
-      hits.push(streetHit(street))
+      hits.push(streetHit(street, isLoose(street, streetTokens)))
     }
   }
 
@@ -181,7 +191,7 @@ export function searchAdrese(raw: string): Array<AdresaHit> {
   // ulica rows for the top matches.
   if (hits.length === 0 && houseNum) {
     for (const street of matched.slice(0, MAX_HITS)) {
-      hits.push(streetHit(street))
+      hits.push(streetHit(street, isLoose(street, streetTokens)))
     }
   }
 

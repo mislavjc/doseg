@@ -1,0 +1,136 @@
+{
+  "id": "128-kliziste",
+  "alt": "Karta: linija 128 vozi od Črnomerca do Trsja, 128A od Lukšića do Prevoja. Između Trsja i Prevoja autobus ne vozi, stanice Bijenik - crkva i Čičkovina su zatvorene.",
+  "fit": [
+    "Trsje",
+    "Prevoj"
+  ],
+  "phone": {
+    "h": 460,
+    "min": 2.4,
+    "pad": {
+      "t": 120,
+      "r": 90,
+      "b": 130,
+      "l": 90
+    }
+  },
+  "points": {
+    "Prevoj": {
+      "streets": [
+        "Bijenik",
+        "Prevoj"
+      ]
+    }
+  },
+  "lines": [
+    {
+      "kind": "closed",
+      "line": "128",
+      "toward": "Lukšić",
+      "from": "Trsje",
+      "to": "Prevoj",
+      "say": "{length} bez\nautobusa",
+      "side": "right"
+    },
+    {
+      "kind": "runs",
+      "line": "128",
+      "toward": "Lukšić",
+      "to": "Trsje",
+      "tag": "128",
+      "leaves": "bottom",
+      "note": "za Črnomerec"
+    },
+    {
+      "kind": "runs",
+      "line": "128",
+      "toward": "Lukšić",
+      "from": "Prevoj",
+      "tag": "128A",
+      "leaves": "top",
+      "note": "za Lukšić"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Trsje",
+      "kind": "end",
+      "box": "end",
+      "side": "left",
+      "badge": "128",
+      "note": "zadnja stanica"
+    },
+    {
+      "name": "Prevoj",
+      "kind": "end",
+      "box": "end",
+      "side": "right",
+      "badge": "128A",
+      "note": "zadnja stanica"
+    },
+    {
+      "name": "Bijenik - crkva",
+      "text": "Bijenik-crkva",
+      "kind": "closed",
+      "side": "right"
+    },
+    {
+      "name": "Čičkovina",
+      "kind": "closed",
+      "side": "right"
+    },
+    {
+      "name": "Črnomerec",
+      "kind": "end",
+      "box": "plain",
+      "side": "left"
+    },
+    {
+      "name": "Lukšić-okretište",
+      "text": "Lukšić",
+      "kind": "end",
+      "box": "plain",
+      "side": "left"
+    },
+    {
+      "name": "Bolnica Sveti Duh",
+      "kind": "runs"
+    },
+    {
+      "name": "Orahovac",
+      "kind": "runs"
+    },
+    {
+      "name": "Čukovići",
+      "kind": "runs"
+    },
+    {
+      "name": "Viktora Vide",
+      "kind": "runs"
+    },
+    {
+      "name": "Treščak",
+      "kind": "runs"
+    },
+    {
+      "name": "Selišće",
+      "kind": "runs"
+    },
+    {
+      "name": "Trpučev breg",
+      "kind": "runs"
+    },
+    {
+      "name": "Lukšić",
+      "kind": "runs"
+    }
+  ],
+  "places": [],
+  "streets": [
+    "Bijenik"
+  ],
+  "water": [],
+  "legend": [],
+  "relief": true
+}

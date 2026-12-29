@@ -18,7 +18,7 @@
     "177"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "1:44",
+  "lastDeparture": "2:54",
   "directionGroups": 2,
   "lines": [
     {
@@ -1038,8 +1038,8 @@
   },
   "reach": {
     "stations15": 59,
-    "stations30": 153,
-    "stations45": 342
+    "stations30": 151,
+    "stations45": 317
   },
   "prevSlug": "gajci-lovre-sedinica",
   "nextSlug": "gajnicki-vidikovac"

@@ -17,7 +17,7 @@
     "177"
   ],
   "firstDeparture": "4:05",
-  "lastDeparture": "1:47",
+  "lastDeparture": "2:57",
   "directionGroups": 3,
   "lines": [
     {
@@ -1446,7 +1446,7 @@
   "reach": {
     "stations15": 32,
     "stations30": 129,
-    "stations45": 308
+    "stations45": 289
   },
   "prevSlug": "pri-spoljaru",
   "nextSlug": "prigornica-sjever"

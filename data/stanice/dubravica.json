@@ -18,7 +18,7 @@
     "177"
   ],
   "firstDeparture": "4:30",
-  "lastDeparture": "1:45",
+  "lastDeparture": "2:55",
   "directionGroups": 2,
   "lines": [
     {
@@ -1153,9 +1153,9 @@
     ]
   },
   "reach": {
-    "stations15": 65,
-    "stations30": 185,
-    "stations45": 462
+    "stations15": 64,
+    "stations30": 181,
+    "stations45": 429
   },
   "prevSlug": "dubrava",
   "nextSlug": "dudovec"

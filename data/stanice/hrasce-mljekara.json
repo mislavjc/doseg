@@ -329,8 +329,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 96,
-    "stations45": 290
+    "stations30": 91,
+    "stations45": 255
   },
   "prevSlug": "hrasce-centar",
   "nextSlug": "hrasce-turopolj"

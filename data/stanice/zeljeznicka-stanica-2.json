@@ -12,7 +12,7 @@
     "172"
   ],
   "firstDeparture": "4:39",
-  "lastDeparture": "1:49",
+  "lastDeparture": "2:10",
   "directionGroups": 1,
   "lines": [
     {
@@ -278,8 +278,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 73,
-    "stations45": 276
+    "stations30": 71,
+    "stations45": 245
   },
   "prevSlug": "zeljeznicka-stanica",
   "nextSlug": "zeljeznicka-stanica-brezovica"

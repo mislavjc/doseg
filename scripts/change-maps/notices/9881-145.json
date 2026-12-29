@@ -1,0 +1,97 @@
+{
+  "id": "9881-145",
+  "alt": "Karta: ukinuta linija 145 vozila je od terminala Vrapčanska aleja do Oranica.",
+  "fit": [
+    "Vrapčanska aleja",
+    "Rob. Frangeša Mih.9",
+    "Ratarska"
+  ],
+  "phone": {
+    "h": 460,
+    "pad": {
+      "t": 60,
+      "r": 50,
+      "b": 70,
+      "l": 30
+    }
+  },
+  "desktop": {
+    "h": 460,
+    "pad": {
+      "t": 60,
+      "r": 30,
+      "b": 70,
+      "l": 30
+    }
+  },
+  "lines": [
+    {
+      "kind": "closed",
+      "line": "geom/9881-145",
+      "toward": "old",
+      "say": "više ne vozi",
+      "side": "left"
+    }
+  ],
+  "stops": [
+    {
+      "name": "Vrapčanska aleja",
+      "kind": "closed",
+      "box": "plain",
+      "at": {
+        "phone": [
+          46,
+          -26
+        ]
+      }
+    },
+    {
+      "name": "Ratarska",
+      "kind": "closed",
+      "box": "plain",
+      "at": {
+        "phone": [
+          12,
+          -27
+        ]
+      }
+    },
+    {
+      "name": "Vrapčanska",
+      "kind": "closed"
+    },
+    {
+      "name": "Medarska",
+      "kind": "closed"
+    },
+    {
+      "name": "Rob. Frangeša Mih.9",
+      "text": "R. Frangeša Mih. 9",
+      "kind": "closed",
+      "at": {
+        "phone": [
+          -10,
+          33
+        ],
+        "desktop": [
+          0,
+          33
+        ]
+      }
+    },
+    {
+      "name": "Zagrebačka",
+      "kind": "closed",
+      "side": "left"
+    }
+  ],
+  "places": [
+    "Malešnica",
+    "Oranice"
+  ],
+  "streets": [
+    "Ilica"
+  ],
+  "water": [],
+  "legend": []
+}

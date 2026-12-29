@@ -1,5 +1,5 @@
-import { passesBy } from "@/lib/suspensions"
-import type { Suspension } from "@/lib/suspensions"
+import { passesBy } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import { dayMonth, WEEKDAY_GEN, weekdayOf } from "./service-day"
 
@@ -28,45 +28,36 @@ export function suspendedLabel(
   return date === last ? "danas ne vozi" : `ne vozi do ${dayMonth(last)}`
 }
 
-function sentence({ last }: Suspension, date: string): string {
-  const until =
-    last === null
-      ? "privremeno ne vozi"
-      : date === last
-        ? "danas ne vozi"
-        : `ne vozi do ${WEEKDAY_GEN[weekdayOf(last)]} ${dayMonth(last).replace(" ", "\u00A0")}`
-  return `Prema objavi ZET-a linija ${until}.`
-}
-
 const LINK =
   "text-zg-blue underline underline-offset-2 transition-colors hover:text-navy"
 
-/** Says that ZET, not the timetable, stopped, shortened or rerouted the line,
- *  and where that is written. No hooks: see NextDepartures. */
+/** In the timetable, instead of the tables that do not hold: that the line does
+ *  not run, or ZET's sheets of what runs instead. */
 export function SuspensionNote({
-  suspension,
+  suspension: { last, partial },
   date,
 }: {
   suspension: Suspension
   date: string
 }) {
-  const { source, partial, notice } = suspension
   const sheets = [...new Map(partial?.timetables.map((t) => [t.url, t.broj]))]
   return (
     <p className="font-heros text-body text-ink-2">
-      {`${(partial ?? notice)?.note ?? sentence(suspension, date)} `}
+      {partial
+        ? "Polasci su iz ZET-ovih voznih redova: "
+        : last === null
+          ? "Linija privremeno ne vozi."
+          : date === last
+            ? "Linija danas ne vozi."
+            : `Linija ne vozi do ${WEEKDAY_GEN[weekdayOf(last)]} ${dayMonth(last).replace(" ", "\u00A0")}.`}
       {sheets.map(([url, broj], i) => (
         <span key={url}>
           <a href={url} className={LINK}>
             {broj}
           </a>
-          {i === sheets.length - 1 ? ". " : ", "}
+          {i === sheets.length - 1 ? "." : ", "}
         </span>
       ))}
-      {"Izvor: "}
-      <a href={source} className={LINK}>
-        {new URL(source).hostname.replace("www.", "")}
-      </a>
     </p>
   )
 }

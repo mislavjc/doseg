@@ -25,7 +25,7 @@
     "172"
   ],
   "firstDeparture": "4:13",
-  "lastDeparture": "1:39",
+  "lastDeparture": "2:49",
   "directionGroups": 4,
   "lines": [
     {
@@ -3884,8 +3884,8 @@
   },
   "reach": {
     "stations15": 87,
-    "stations30": 202,
-    "stations45": 391
+    "stations30": 198,
+    "stations45": 376
   },
   "prevSlug": "voncinina",
   "nextSlug": "vrapcanska-269"

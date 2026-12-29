@@ -2,8 +2,9 @@ import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import type { SpecialDays } from "@/lib/generated/SpecialDays"
-import { suspensionOn } from "@/lib/suspensions"
-import type { ShortTimetable, Suspension } from "@/lib/suspensions"
+import { intervalOn, suspensionOn } from "@/lib/suspension-rules"
+import type { ShortTimetable } from "@/lib/suspensions"
+import type { Suspension } from "@/lib/suspension-rules"
 
 /** One hour of departures. `ends` names the last stop of the trips, by minute,
  *  that do not run to the end of the line. */
@@ -18,7 +19,10 @@ export interface LineSchedule {
     dates: SpecialDays["dates"]
     variants: Array<Array<Array<TimetableRow>>>
   }
+  /** The days this schedule speaks for. On any other day it knows nothing. */
   feedDates: FeedDates
+  /** Date the timetable was read from ZET, "2026-12-27". */
+  published?: string
   /** Days ZET has cancelled outside the feed; they win over it. */
   suspensions?: Array<Suspension>
 }
@@ -28,6 +32,10 @@ export type OrdinaryKey = keyof LineTimetable
 export type TableKey = string
 /** The empty table of a suspended day. */
 const SUSPENDED: TableKey = "obustava"
+/** No table: the day is outside the feed, or ZET runs the line in another way. */
+export const UNKNOWN: TableKey = "nepoznato"
+/** No table: ZET gives an interval instead of times. */
+export const INTERVAL: TableKey = "razmak"
 
 /** Calendar date `days` after an ISO date. */
 export function addDays(date: string, days: number): string {
@@ -56,10 +64,25 @@ export function suspensionOf(
   return suspensionOn(suspensions, date)
 }
 
+/** Which table runs on a date. Never guesses: a day nobody gave us a timetable
+ *  for is UNKNOWN, not an ordinary one. */
 export function tableKeyOn(schedule: LineSchedule, date: string): TableKey {
-  return suspensionOf(schedule, date)
-    ? SUSPENDED
+  const suspension = suspensionOf(schedule, date)
+  if (suspension) {
+    return suspension.partial ? UNKNOWN : SUSPENDED
+  }
+  const { first, last } = schedule.feedDates
+  return date < first || date > last
+    ? UNKNOWN
     : (schedule.specialDays.dates[date] ?? ordinaryKey(date))
+}
+
+/** The table whose times hold on a date: that of tableKeyOn, unless ZET gives
+ *  only an interval. */
+export function timesKeyOn(schedule: LineSchedule, date: string): TableKey {
+  return intervalOn(schedule.suspensions, date) === undefined
+    ? tableKeyOn(schedule, date)
+    : INTERVAL
 }
 
 /** Departures of one table, per direction. */
@@ -79,7 +102,8 @@ export function runs(rows: Array<Array<HourRow>>): boolean {
 export function isSpecial(schedule: LineSchedule, date: string): boolean {
   return (
     date in schedule.specialDays.dates ||
-    suspensionOf(schedule, date) !== undefined
+    suspensionOf(schedule, date) !== undefined ||
+    intervalOn(schedule.suspensions, date) !== undefined
   )
 }
 
@@ -143,13 +167,16 @@ function printedRows(table: string): Array<TimetableRow> {
   })
 }
 
-/** The schedule of a ZET timetable that stands in for the line's own. Its
- *  Sunday table runs on the weekdays on which `line` runs like on Sunday. */
+/** The schedule of a ZET timetable that stands in for the line's own while
+ *  `suspension` lasts. Its Sunday table runs on the weekdays on which `line`
+ *  runs like on Sunday. */
 export function shortSchedule(
   { tables }: ShortTimetable,
-  line: LineSchedule
+  line: LineSchedule,
+  { first, last }: Suspension
 ): LineSchedule {
   const feed = { ...line, suspensions: undefined }
+  const days = line.feedDates
   return {
     timetable: {
       radniDan: tables.radniDan.map((table) => printedRows(table)),
@@ -164,7 +191,11 @@ export function shortSchedule(
       ),
       variants: [],
     },
-    feedDates: line.feedDates,
+    feedDates: {
+      first: first > days.first ? first : days.first,
+      last: last !== null && last < days.last ? last : days.last,
+    },
+    published: line.published,
   }
 }
 
@@ -214,6 +245,19 @@ function timetableName(schedule: LineSchedule, date: string): string {
     : "izmijenjenom voznom redu"
 }
 
+/** Days after which a timetable we have not replaced is likely an old one: in
+ *  late 2026 ZET issued a new one about every two weeks. */
+const OLD_AFTER = 35
+
+function oldTimetableNote(
+  { published }: LineSchedule,
+  today: string
+): string | null {
+  return published !== undefined && addDays(published, OLD_AFTER) < today
+    ? `Raspored je od ${dayMonth(published)}, ZET ga je otad mogao promijeniti.`
+    : null
+}
+
 /**
  * What a rider should know about the timetable of service day `date`, or null
  * when it is the ordinary one. `today` is the calendar date: after midnight
@@ -225,14 +269,14 @@ export function serviceDayNote(
   today: string
 ): string | null {
   const { first, last } = schedule.feedDates
-  if (date < first || date > last) {
-    return "Za danas nemamo ZET-ov raspored, pa prikazujemo uobičajeni vozni red."
+  if (today < first || today > last) {
+    return `Za danas nemamo ZET-ov raspored${today > last ? `. Zadnji je vrijedio do ${dayMonth(last)}` : ""}.`
   }
   if (!runs(tableRows(schedule, tableKeyOn(schedule, date)))) {
     return "Linija danas ne vozi."
   }
   if (!isSpecial(schedule, date)) {
-    return null
+    return oldTimetableNote(schedule, today)
   }
   const name = timetableName(schedule, date)
   if (date !== today) {

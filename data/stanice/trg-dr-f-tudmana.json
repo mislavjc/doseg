@@ -2338,8 +2338,8 @@
   },
   "reach": {
     "stations15": 69,
-    "stations30": 256,
-    "stations45": 553
+    "stations30": 255,
+    "stations45": 541
   },
   "prevSlug": "trg-bana-j-jelacica",
   "nextSlug": "trg-dr-tudmana"

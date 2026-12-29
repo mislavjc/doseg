@@ -376,10 +376,11 @@ class DeployTests(Server):
         self.tool("docker", SERVER + """
             case "$*" in
               *build*) ls data/linije > "$ROOT/built"; [ ! -f "$ROOT/nobuild" ] || exit 1;;&
-              *"up -d --build"*) echo "$GIT_SHA" > "$ROOT/served"
+              *"up -d --build"*) echo "$GIT_SHA" | tee "$ROOT/served" >> "$ROOT/replaced"
                 # Compose waits for the app because Caddy depends on it healthy.
                 if grep -q "$GIT_SHA" "$ROOT/bad"; then exit 1; fi;;
-              inspect*) echo healthy;;
+              *"caddy reload"*) cat >> "$ROOT/caddy"; [[ "$*" != *--force* ]] || echo forced >> "$ROOT/caddy";;
+              inspect*) grep -qs "$GIT_SHA" "$ROOT/dead" && echo unhealthy || echo healthy;;
               *"exec -T app"*) served=$(cat "$ROOT/served")
                 grep -q "$served" "$ROOT/bad" && status=degraded || status=ok
                 printf '{"status":"%s","commit":"%s"}' "$status" "$served";;
@@ -390,11 +391,11 @@ class DeployTests(Server):
     def deploy(self):
         return self.run_script(str(self.root / "deploy"))
 
-    def push(self, text, bad=False, feeds=None):
+    def push(self, text, bad=False, feeds=None, path="app.ts"):
         clone = self.root / "clone"
         if not clone.exists():
             self.git("clone", "-q", str(self.root / "origin.git"), str(clone), cwd=self.root)
-        (clone / "app.ts").write_text(text)
+        (clone / path).write_text(text)
         if feeds:
             self.manifest(*feeds, root=clone)
         self.git("add", "-A", cwd=clone)
@@ -418,6 +419,18 @@ class DeployTests(Server):
         self.push("broken", bad=True)
         self.assertNotEqual(self.deploy().returncode, 0)
         self.assertEqual((self.served(), self.git("rev-parse", "HEAD")), (self.base, self.base))
+
+    def test_a_build_that_never_answers_does_not_replace_the_old_app(self):
+        (self.root / "dead").write_text(self.push("out of memory", feeds=(self.next_feed(), self.rail_sha)))
+        self.assertNotEqual(self.deploy().returncode, 0)
+        self.assertEqual(set(self.log("replaced")), {self.base})
+        self.assertEqual((self.served(), self.serving()), (self.base, self.old))
+        self.assertEqual(self.log(), ["rebuild"] * 2)
+
+    def next_feed(self):
+        new = zet(self.root / "zet", "000401")
+        self.assertEqual(self.sync(new).returncode, 0)
+        return new
 
     def test_routing_moves_with_the_pages_and_back_with_them(self):
         new = zet(self.root / "zet", "000401")
@@ -448,6 +461,14 @@ class DeployTests(Server):
         (self.root / "nobuild").touch()
         self.assertNotEqual(self.deploy().returncode, 0)
         self.assertEqual((self.log(), self.git("rev-parse", "HEAD")), ([], self.base))
+
+    def test_caddy_gets_every_new_config_and_the_old_one_back_on_rollback(self):
+        self.push("good\n", path="Caddyfile")
+        self.assertEqual(self.deploy().returncode, 0)
+        self.push("broken\n", bad=True, path="Caddyfile")
+        self.assertNotEqual(self.deploy().returncode, 0)
+        # Never forced: Caddy itself skips a config it already runs.
+        self.assertEqual(self.log("caddy"), ["good", "broken", "good"])
 
     def test_generated_files_that_main_lacks_are_not_built_in(self):
         self.write("data/linije/999.json", "rejected")

@@ -49,15 +49,22 @@ jobs:
             # build starts beside the old one as app-next, and Caddy turns to it
             # while app itself is replaced. Caddy reloads in place, through stdin
             # because its mount still shows the file from before `git reset`.
+            # Without --force it skips a config it already runs: every reload can
+            # cut off a visitor who is just connecting.
             switch_over() {
-              docker compose exec -T caddy caddy reload --force --adapter caddyfile --config - < Caddyfile || return 1
+              docker compose exec -T caddy caddy reload --adapter caddyfile --config - < Caddyfile || return 1
               DOCKER_BUILDKIT=1 docker compose build || return 1
               docker rm -f app-next 2>/dev/null || true
               docker compose run -d --no-deps --name app-next app
-              for i in $(seq 1 60); do
+              for i in $(seq 1 120); do
                 [ "$(docker inspect -f '{{.State.Health.Status}}' app-next)" = healthy ] && break
                 sleep 1
               done
+              # A build that cannot answer beside the old app never replaces it.
+              if [ "$(docker inspect -f '{{.State.Health.Status}}' app-next)" != healthy ]; then
+                docker rm -f app-next
+                return 1
+              fi
               # Compose fails when the app is unhealthy; the check below decides.
               docker compose up -d --build --remove-orphans || true
               docker rm -f app-next

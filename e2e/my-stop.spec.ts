@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { expect, test } from "./test"
+import { expect, test, timetableMorning } from "./test"
 
 // Runs on the committed timetable, so it asserts behaviour, never exact times:
 // app/linije/stop-times.test.ts covers those.
@@ -18,6 +18,10 @@ async function open(page: Page, path: string) {
 }
 
 test.use({ viewport: { width: 320, height: 660 }, hasTouch: true })
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(timetableMorning())
+})
 
 test("a stop tapped in the list answers in place, at the top and next time", async ({
   page,
@@ -81,6 +85,25 @@ test.describe("najbliža stanica", () => {
     await context.setGeolocation({ latitude: 45.8003, longitude: 15.9427 })
     await open(page, "/linije/109")
     await page.getByRole("button", { name: "najbliža stanica" }).tap()
+    await expect(page.getByText(/ je \d+ m od tebe\.$/u)).toBeVisible()
+    await expect(page).toHaveURL(/\?stanica=/u)
+  })
+
+  test("finds the stop when tapped before the page has loaded", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["geolocation"])
+    await context.setGeolocation({ latitude: 45.8003, longitude: 15.9427 })
+    const { promise: held, resolve: release } = Promise.withResolvers<void>()
+    await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+      await held
+      await route.fallback()
+    })
+    await page.goto("/linije/109", { waitUntil: "commit" })
+    await page.getByRole("button", { name: "najbliža stanica" }).tap()
+    await expect(page.getByRole("button", { name: "tražim te" })).toBeVisible()
+    release()
     await expect(page.getByText(/ je \d+ m od tebe\.$/u)).toBeVisible()
     await expect(page).toHaveURL(/\?stanica=/u)
   })

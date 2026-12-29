@@ -34,6 +34,9 @@ import {
   nightAnswer,
   numberWord,
   peakRange,
+  unevenPeak,
+  unevenPeakText,
+  busierDirection,
   plural,
   routeHeading,
   serviceHistogram,
@@ -173,6 +176,11 @@ function FactGroup({ label }: { label: string }) {
 
 export function Cinjenice({ data }: { data: LinePageData }) {
   const range = peakRange(data)
+  const peaks =
+    unevenPeak(data)?.map(({ headsign, range: minutes }) => ({
+      label: `razmak u špici · smjer ${headsign}`,
+      range: minutes,
+    })) ?? (range ? [{ label: "razmak u špici", range }] : [])
   const status = serviceStatus(data)
   const km = data.stats.distanceKm.toLocaleString("hr-HR", {
     maximumFractionDigits: 1,
@@ -185,16 +193,13 @@ export function Cinjenice({ data }: { data: LinePageData }) {
         <FactGroup label="usluga" />
         {status === "weekday" ? (
           <>
-            {range && (
+            {peaks.map(({ label, range: [lo, hi] }) => (
               <FactRow
-                label="razmak u špici"
-                value={
-                  range[0] === range[1]
-                    ? `${range[0]} min`
-                    : `${range[0]}-${range[1]} min`
-                }
+                key={label}
+                label={label}
+                value={lo === hi ? `${lo} min` : `${lo}-${hi} min`}
               />
-            )}
+            ))}
             <FactRow
               label="polazaka radnim danom"
               value={String(data.stats.dailyDepartures)}
@@ -236,7 +241,7 @@ export function Frekvencija({ data }: { data: LinePageData }) {
     : Array.from({ length: 20 }, (_, i) => i + 4)
   const max = Math.max(...hist, 1)
   return (
-    <div className="flex items-end justify-between gap-px">
+    <div className="-mx-4 flex items-end justify-between gap-px overflow-x-auto px-4">
       {hours.map((h) => {
         const count = hist[h]
         const height = count > 0 ? Math.max((count / max) * 84, 6) : 2
@@ -276,7 +281,11 @@ export function frekvencijaCopy(data: LinePageData): {
   const dayLabel = status === "weekendOnly" ? "vikendom" : "radnim danom"
   // Single busier direction (the number a rider experiences), not both summed —
   // so no "oba smjera" claim here.
-  const body = `Polasci ${dayLabel} po satu, u jednom smjeru.${busiest.length <= 2 ? ` Najgušće vozi oko ${busiest.join(" i ")} h.` : ""}`
+  const uneven = status === "weekday" ? unevenPeakText(data) : null
+  const smjer = uneven
+    ? `u smjeru ${data.directions[busierDirection(data)].headsign}`
+    : "u jednom smjeru"
+  const body = `Polasci ${dayLabel} po satu, ${smjer}.${busiest.length <= 2 ? ` Najgušće vozi oko ${busiest.join(" i ")} h.` : ""}${uneven ? ` U špici vozi ${uneven}.` : ""}`
   return { hook, body }
 }
 
@@ -346,9 +355,12 @@ function suspendedFaq(
 
 function frequencyAnswer(data: LinePageData): string {
   const range = peakRange(data)
+  const uneven = unevenPeakText(data)
 
   const freqParts: Array<string> = []
-  if (range) {
+  if (uneven) {
+    freqParts.push(`Radnim danom u špici vozi ${uneven}`)
+  } else if (range) {
     freqParts.push(
       range[0] === range[1]
         ? `Radnim danom svakih ${range[0]} minuta u špici`
@@ -400,7 +412,10 @@ export function buildFaq(
   items.push(
     {
       q: `Koliko često vozi linija ${data.broj}?`,
-      a: frequencyAnswer(data),
+      a: frequencyAnswer({
+        ...data,
+        timetable: { ...data.timetable, radniDan: timetable.radniDan },
+      }),
       className,
     },
     {

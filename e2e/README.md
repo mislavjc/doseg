@@ -10,6 +10,7 @@ run by the `e2e` job in `.github/workflows/ci.yml` on every PR.
 | `mobile.spec.ts`        | the `/karta` bottom sheet opens and closes (Pixel 7)                                                                                                               |
 | `my-stop.spec.ts`       | on a line page: picking a stop, remembering, sharing and clearing it, geolocation outcomes, offline, no JavaScript, no sideways scroll at 320px                    |
 | `early-departures.spec.ts` | on a line page: the next departures show before the scripts load, and React takes over without a change, an error or a CSP violation |
+| `changes.spec.ts`       | `/promjene`: one line's changes, opening a change, an old list, no JavaScript |
 | `svg-text-size.spec.ts` | every SVG chart label on `/statistika/podaci` renders at 12 or 16px, at 390 and 1440 wide, with all sections expanded                                              |
 | `budget.spec.ts`        | a line page stays within its script and image weight on a phone, and nothing in its head blocks the first paint                                                     |
 | `visual.spec.ts`        | full-page screenshots of the editorial pages, the line directory and three line pages on a pinned timetable, desktop and Pixel 7                                   |
@@ -49,6 +50,10 @@ it with the change.
   or copy change does.
 - **Committed `data/`** (port 3200) for every other test, so a refresh PR still
   has to build and render its own data.
+
+`changes.json` exists only here: a made-up list of ZET's changes around
+`E2E_NOW`, which `/promjene` reads instead of `lib/suspensions.json`, so an edit
+of the real list does not move its screenshot.
 
 The pinned files are copies from commit 5d2c5a6 (feed of 2026-12-17). Data that
 no refresh touches (`districts.geojson`, `promjene/`, POIs) is symlinked to
@@ -90,6 +95,9 @@ nothing leaves the machine during a run:
   adds the production CSP, read from the `Caddyfile`, to every document.
 - Anything the fixture server has no recording for answers 504 and is listed
   when the run ends; `e2e/teardown.ts` fails the run on any such miss.
+- `e2e/upstream/preload.ts` also reports what Next finds wrong while rendering a
+  route ("Next.js encountered..."), which `next start` only logs behind a page
+  that answers 200. `e2e/teardown.ts` fails the run on it.
 - Overpass always answers 503 (a real answer makes `lib/overpass.ts` rewrite
   `data/poi-snapshot.json`), so POIs come from the committed snapshot.
   Plausible is answered with an empty 202 and never recorded.

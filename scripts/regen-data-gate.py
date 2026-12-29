@@ -35,6 +35,7 @@ from datetime import date, timedelta
 from itertools import accumulate
 from zipfile import ZipFile
 
+from check_departures import check as compare_departures
 from zet_service import service_days
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,6 +48,9 @@ MIN_LINE_AREA_MEDIAN = float(os.environ.get("GATE_MIN_LINE_AREA", "10"))
 MIN_STOP_STATIONS_MEDIAN = float(os.environ.get("GATE_MIN_STOP_STATIONS", "12"))
 # Share of the feed's trips on a date that stopTimes may miss or add.
 MAX_TRIP_DRIFT = float(os.environ.get("GATE_MAX_TRIP_DRIFT", "0.01"))
+# A stop's day starts at 3:00 (transit/src/stop_pages.rs, DAY_START). A stop that only a night trip calls at may
+# start before that; more than this share means trips just after midnight are taken for the start of the day.
+MAX_NIGHT_START_SHARE = float(os.environ.get("GATE_MAX_NIGHT_START_SHARE", "0.005"))
 # Hero maps: share of pixels that are building (blue). Medians run 7-15% per
 # set; a few rural stop crops are legitimately empty, but a broken map source
 # blanks (or floods) nearly all of them at once.
@@ -137,6 +141,8 @@ def main():
     check_service_dates()
     check_special_days()
     check_stop_times()
+    check_departures()
+    check_stop_days(stop_files)
 
     # --- 5. Hero maps: none missing, none blank (a broken map source) ---
     check_heroes()
@@ -280,6 +286,21 @@ def check_stop_times():
             fail(f"stopTimes hold {published[day]} trips on {day}, the feed {expected}")
 
 
+def check_stop_days(stop_files):
+    """First departures before 3:00 are the end of the night, not the start of the day."""
+    night = []
+    for f in stop_files:
+        page = load(f"data/stanice/{f}")
+        first, last = page["firstDeparture"], page["lastDeparture"]
+        # Both 0:00: no line leaves from here by day, and the page names no times.
+        if (first, last) != ("0:00", "0:00") and int(first.split(":")[0]) < 3:
+            night.append(f"{page['slug']} ({first} to {last})")
+    if len(night) > len(stop_files) * MAX_NIGHT_START_SHARE:
+        fail(f"{len(night)} stops start their day before 3:00, first: {', '.join(night[:3])}")
+    for stop in night:
+        print(f"GATE WARN: {stop} starts its day before 3:00")
+
+
 def unfilter(ftype, row, prev, bpp):
     """Undo one PNG scanline filter (spec section 9)."""
     out = bytearray(row)
@@ -337,6 +358,16 @@ def hero_coverage(path, data=None):
         ones += bits.bit_count()
     set_px = ones if white == 0 else width * height - ones
     return set_px / (width * height)
+
+
+def check_departures():
+    """Every departure on the pages is one of the raw feed's, and none of those is missing."""
+    fatal, minor, summary = compare_departures()
+    for problem in minor:
+        print(f"GATE WARN: {problem}")
+    if fatal:
+        fail(f"{len(fatal)} departures differ from ZET's feed, first: {'; '.join(fatal[:3])}")
+    print(summary)
 
 
 def check_heroes():

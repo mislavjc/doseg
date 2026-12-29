@@ -41,6 +41,10 @@ The Central icon package's preinstall license check wants
 - Regenerate both when the GTFS feed rolls (feed window is visible in
   `data/linije/index.json`), then commit the outputs — prod gets data and
   images via git → Docker, no upload step.
+- **Maps of ZET's changes** (`/promjene`, line pages) come from
+  `bun run build:change-maps`: one notice file each in
+  `scripts/change-maps/notices/`, the same OSM file as the heroes, images in
+  `public/promjene/`. How to add one: `docs/changes-list.md`.
 - **POI popup photos** come from `bun run build:poi-photos` — Overpass
   (POIs with a `wikidata` tag) → Wikidata P18 → Commons thumb URL + credit,
   written to `data/poi-photos.json` (keyed by OSM id, joined at runtime in
@@ -56,15 +60,17 @@ The Central icon package's preinstall license check wants
   bundled from the same components, `app/linije/early/`. After changing
   anything `early/show.tsx` imports, run `bun scripts/build-early-departures.ts`
   and commit `script.generated.ts`; `bun run test` fails when it is stale.
-- **Lines ZET suspends or shortens without changing its feed** go in
-  `lib/suspensions.json` (fields: `lib/suspensions.ts`). Without a known end,
-  the health watchdog raises an alert from the `review` date. Line pages, lists and `/karta` directions
-  follow it and return to the feed by date; the `/karta` reach area does not.
+- **What ZET changes without changing its feed** (suspended or shortened lines,
+  detours, closed stops, holiday timetables) goes in `lib/suspensions.json`, the
+  one list behind `/promjene`, line pages, line lists and `/karta` directions. How
+  to add, end and check an entry: `docs/changes-list.md`; fields: `lib/changes.ts`.
+  Entries end by date without a deploy. Without a known end, the health watchdog
+  raises an alert from the `review` date. The `/karta` reach area follows from
+  the next daily restart of the isochrone service; generated pages never do.
   New line-page copy about how often, when or how far the bus runs takes a class
   from `ordinaryCopy()`, which hides it in the browser meanwhile.
-  A `notice` entry is for detours, closed stops and trips run by another line:
-  the times stay. `scripts/compare-zet-timetables.ts` finds where our pages
-  differ from ZET's printed timetables.
+  `scripts/compare-zet-timetables.ts` finds where our pages differ from ZET's
+  printed timetables.
 - **`.dockerignore` allowlists `data/`** — if a page needs a new data file
   at build time, add it there or the server build fails while local builds
   pass.

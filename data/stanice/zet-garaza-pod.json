@@ -13,7 +13,7 @@
     "119"
   ],
   "firstDeparture": "4:02",
-  "lastDeparture": "1:51",
+  "lastDeparture": "2:31",
   "directionGroups": 2,
   "lines": [
     {
@@ -284,7 +284,7 @@
   "reach": {
     "stations15": 27,
     "stations30": 115,
-    "stations45": 295
+    "stations45": 277
   },
   "prevSlug": "zerjavinec",
   "nextSlug": "zg-velesajam"

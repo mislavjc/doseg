@@ -13,8 +13,8 @@
     "290",
     "330"
   ],
-  "firstDeparture": "1:03",
-  "lastDeparture": "0:39",
+  "firstDeparture": "3:13",
+  "lastDeparture": "2:08",
   "directionGroups": 1,
   "lines": [
     {
@@ -520,8 +520,8 @@
   },
   "reach": {
     "stations15": 23,
-    "stations30": 46,
-    "stations45": 184
+    "stations30": 43,
+    "stations45": 164
   },
   "prevSlug": "veterinarski-f",
   "nextSlug": "vicebani-mataki"

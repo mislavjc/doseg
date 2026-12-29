@@ -24,8 +24,8 @@
     "268",
     "281"
   ],
-  "firstDeparture": "0:33",
-  "lastDeparture": "1:57",
+  "firstDeparture": "3:34",
+  "lastDeparture": "2:43",
   "directionGroups": 4,
   "lines": [
     {
@@ -2199,8 +2199,8 @@
   },
   "reach": {
     "stations15": 78,
-    "stations30": 261,
-    "stations45": 598
+    "stations30": 260,
+    "stations45": 573
   },
   "prevSlug": "muzej-suv-umjetnosti",
   "nextSlug": "nabrezje"

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { useMyStop } from "./my-stop"
 import { distanceLabel, nearestStop } from "./nearest-stop"
@@ -94,6 +94,14 @@ export function StopPicker({ places }: { places: Array<Place> }) {
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 }
     )
   }
+
+  // A tap from before React loaded, see early/show.tsx.
+  useEffect(() => {
+    if (document.querySelector(".peer[data-locating]")) {
+      locate()
+    }
+    // oxlint-disable-next-line react/exhaustive-deps -- once, on arrival
+  }, [])
 
   return (
     <StopQuestion

@@ -1,4 +1,4 @@
-import { serviceOn } from "@/lib/suspensions"
+import { serviceOn } from "@/lib/suspension-rules"
 
 import { currentNow } from "../departures"
 import { everyMinute } from "../every-minute"
@@ -32,6 +32,7 @@ export function show({ broj, line, schedule, terminals }: EarlyData) {
   const stop = chosenStop(broj, line)
   const board = stop === null ? null : stopBoard(line, stop)
   const page = target.closest<HTMLElement>("[data-service]")
+  let searching = false
   const update = () => {
     if (!target.isConnected) {
       end()
@@ -51,10 +52,19 @@ export function show({ broj, line, schedule, terminals }: EarlyData) {
         line={line}
         board={board}
         clock={clock}
-        picker={<StopQuestion stop={stop} />}
+        picker={<StopQuestion stop={stop} searching={searching} />}
       />
     )
   }
+  // React has no handler here yet: StopPicker finds this mark and searches.
+  target.addEventListener("click", (tap) => {
+    const locate = target.querySelector("[data-locate]")
+    if (locate && tap.composedPath().includes(locate)) {
+      searching = true
+      target.toggleAttribute("data-locating", true)
+      update()
+    }
+  })
   const end = everyMinute(update)
   update()
 }

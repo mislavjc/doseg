@@ -65,7 +65,7 @@ function StopRow({
               {stop.name}
             </span>
             {stop.kvart && (
-              <span className="shrink-0 font-mono text-label text-ink-faint">
+              <span className="max-w-full shrink-0 font-mono text-label text-ink-faint">
                 {stop.kvart}
               </span>
             )}

@@ -12,7 +12,7 @@
     "233"
   ],
   "firstDeparture": "4:59",
-  "lastDeparture": "1:36",
+  "lastDeparture": "2:54",
   "directionGroups": 2,
   "lines": [
     {
@@ -314,7 +314,7 @@
   },
   "reach": {
     "stations15": 29,
-    "stations30": 125,
+    "stations30": 124,
     "stations45": 288
   },
   "prevSlug": "gracani",

@@ -6,18 +6,19 @@
 
 import { color } from "@/lib/design-tokens"
 
+import type { ChangeMapData } from "./map-types"
+
 export const INK = color.ink,
   MUTE = color.inkMuted,
   FAINT = "#6E757C",
   OLD = "#565E68",
   BLUE = color.zgBlue,
-  GROUND = color.ground,
   HAIR = "#E5E8EC",
-  DOT = "#D8DCE2",
-  KEPT = "#A3A9B0"
+  DOT = "#D8DCE2"
 
 type LonLat = [number, number]
 type Pt = { lat: number; lon: number; name: string }
+
 export interface Geom {
   line: string
   mode: "diff" | "new" | "removed"
@@ -103,8 +104,10 @@ export interface Candidates {
 
 export interface MapEntryData {
   line: string
-  geom: Geom
+  map: ChangeMapData
   stat: Stat
+  /** Lengths measured from stop to stop. */
+  approximate: boolean
 }
 
 /** A line change rich enough to feature: it has at least one before/after map.
@@ -224,7 +227,7 @@ export const hrWord = (n: number) =>
   n >= 0 && n < WORDS.length ? WORDS[n] : String(n)
 
 export const isTram = (l: string) =>
-  /^\d+$/u.test(l) && (+l <= 17 || (+l >= 31 && +l <= 34))
+  /^\d+$/u.test(l) && (+l <= 17 || (+l >= 31 && +l <= 35))
 const joinLines = (ls: Array<string>) =>
   ls.length <= 1
     ? (ls[0] ?? "")

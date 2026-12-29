@@ -1,27 +1,30 @@
 "use client"
 
 import { useState } from "react"
-import { noticeOn } from "@/lib/suspensions"
-import type { Suspension } from "@/lib/suspensions"
+import { noticeOn } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 import { cn } from "@/lib/utils"
 
 import {
   currentNow,
+  nextDepartures,
   serviceDateAt,
   tableMinute,
-  upcomingDepartures,
 } from "./departures"
 import type { Now } from "./departures"
 import { useMyStop } from "./my-stop"
 import { EndsNote } from "./next-times"
 import {
+  INTERVAL,
   isSpecial,
   longDay,
   runs,
+  serviceDayNote,
   shortSchedule,
   suspensionOf,
-  tableKeyOn,
   tableRows,
+  timesKeyOn,
+  UNKNOWN,
 } from "./service-day"
 import type { LineSchedule, TableKey, TimetableRow } from "./service-day"
 import { SmjerToggle } from "./smjer-toggle"
@@ -61,7 +64,7 @@ function dayGroups(
   if (!date || !isSpecial(schedule, date)) {
     return DAY_GROUPS
   }
-  const key = tableKeyOn(schedule, date)
+  const key = timesKeyOn(schedule, date)
   const usual = DAY_GROUPS.find((group) => group.key === key)
   const day = date === now.date ? `danas, ${longDay(date)}` : longDay(date)
   return [
@@ -242,7 +245,7 @@ function DayTabs({
   onSelect: (key: TableKey) => void
 }) {
   return (
-    <div className="flex gap-5 border-b border-hairline-strong noscript:hidden">
+    <div className="flex flex-wrap gap-x-5 border-b border-hairline-strong noscript:hidden">
       {groups.map(({ key, tab }) => (
         <button
           key={key}
@@ -279,6 +282,30 @@ function useTimetable(lineSchedule: LineSchedule, terminals: Array<string>) {
   }
 }
 
+/** Said above a timetable that does not cover today. */
+function UnknownToday({
+  schedule,
+  now,
+}: {
+  schedule: LineSchedule
+  now: Now | null
+}) {
+  return now ? (
+    <p className="pb-3 font-heros text-body text-ink-2">
+      {serviceDayNote(schedule, now.date, now.date)}
+    </p>
+  ) : null
+}
+
+/** What a day without a table has instead. */
+function withoutTable({ key, on }: DayGroup, notice: Suspension["notice"]) {
+  return key === INTERVAL
+    ? notice?.interval
+    : notice?.standIn
+      ? `${on} vozi linija ${notice.standIn}`
+      : `ne vozi ${on}`
+}
+
 /** One timetable with its tabs, per day type and direction. */
 function Timetable({
   schedule,
@@ -297,18 +324,20 @@ function Timetable({
   const activeDir = dir < heads.length ? dir : 0
   const groups = dayGroups(schedule, now)
   const date = now && serviceDateAt(schedule, now)
-  const today = date === null ? null : tableKeyOn(schedule, date)
+  const today = date === null ? null : timesKeyOn(schedule, date)
   const suspension = suspensionOf(schedule, date)
-  const standIn = noticeOn(schedule.suspensions ?? [], date)?.notice?.standIn
+  const notice = noticeOn(schedule.suspensions ?? [], date)?.notice
   const active =
     [picked, today].find((key) => groups.some((g) => g.key === key)) ??
     groups[0].key
-  const upcoming = heads.map(
-    (_, i) => now && upcomingDepartures(schedule, i, now, 1)
-  )
+  const next = heads.map((_, i) => {
+    const answer = now && nextDepartures(schedule, i, now, 1)
+    return answer?.kind === "next" ? answer.departures[0] : null
+  })
 
   return (
     <div>
+      {today === UNKNOWN && <UnknownToday schedule={schedule} now={now} />}
       {toggles.length > 1 && (
         <div className="pb-3">
           <SmjerToggle labels={toggles} active={activeDir} onSelect={setDir} />
@@ -340,8 +369,10 @@ function Timetable({
                 heads={heads}
                 now={now}
                 dayKey={group.key}
-                nextDeps={upcoming.map((up) =>
-                  up?.serviceDay === group.key ? up.serviceMinute : null
+                nextDeps={next.map((departure) =>
+                  departure?.table === group.key
+                    ? departure.serviceMinute
+                    : null
                 )}
                 activeDir={activeDir}
               />
@@ -349,9 +380,7 @@ function Timetable({
               <SuspensionNote suspension={suspension} date={date} />
             ) : (
               <p className="font-mono text-label text-ink-faint">
-                {standIn
-                  ? `${group.on} vozi linija ${standIn}`
-                  : `ne vozi ${group.on}`}
+                {withoutTable(group, notice)}
               </p>
             )}
             <div className="pt-3">
@@ -390,7 +419,7 @@ function ShortTimetables({
               {`Linija ${broj}: ${ends.map(({ name }) => name).join(" - ")}`}
             </h3>
             <Timetable
-              schedule={shortSchedule(timetable, schedule)}
+              schedule={shortSchedule(timetable, schedule, suspension)}
               heads={heads}
               toggles={heads}
             />

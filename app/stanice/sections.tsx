@@ -34,6 +34,7 @@ import {
   subtitle,
 } from "./copy"
 import { lineDays } from "./line-days"
+import { LineLink } from "./line-link"
 import { LineToday } from "./line-today"
 import { cap, numberWordF, plural } from "../linije/copy"
 import { ordinaryCopy } from "../linije/ordinary-copy"
@@ -45,9 +46,9 @@ import { ordinaryCopy } from "../linije/ordinary-copy"
  * no live "next departure" — headway only.
  */
 
-/** Class for a stop's times and intervals when its only line is one ZET has
+/** Class for a stop's times, intervals and reach when its only line is one ZET has
  *  suspended or shortened: see app/linije/ordinary-copy.ts. */
-function serviceCopy(data: StopPageData): string | undefined {
+export function serviceCopy(data: StopPageData): string | undefined {
   const broj = onlyChangedLine(data)
   return broj ? ordinaryCopy("runs", suspensionsOf(broj)) : undefined
 }
@@ -130,8 +131,9 @@ function LinijaRow({
   const hw = lineHeadway(line)
   return (
     <li>
-      <Link
-        href={`/linije/${line.broj}`}
+      <LineLink
+        broj={line.broj}
+        stop={stop}
         className="group flex items-center gap-3.5 border-b border-hairline py-2.5"
       >
         <LineBadge broj={line.broj} />
@@ -150,7 +152,7 @@ function LinijaRow({
             className={`shrink-0 font-mono text-label ${hw ? "text-ink-muted" : "text-ink-faint"}`}
           >
             <LineToday
-              broj={line.broj}
+              suspensions={suspensionsOf(line.broj)}
               stop={stop}
               line={lineDays(line.broj, stop)}
             >
@@ -158,7 +160,7 @@ function LinijaRow({
             </LineToday>
           </span>
         </span>
-      </Link>
+      </LineLink>
     </li>
   )
 }
@@ -205,7 +207,7 @@ export function DosegOdavde({ data }: { data: StopPageData }) {
       <SectionHeader eyebrow="doseg odavde" hook={copy.hook}>
         {copy.lede}
       </SectionHeader>
-      <div className="flex gap-6 sm:gap-10">
+      <div className="flex flex-wrap gap-6 sm:gap-10">
         {bands.map(([label, count]) => (
           <div key={label} className="flex-1 border-t-2 border-zg-blue pt-3">
             <p className="font-mono text-label text-ink-faint">{label}</p>

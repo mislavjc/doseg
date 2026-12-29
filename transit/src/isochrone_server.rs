@@ -115,10 +115,22 @@ struct AppState {
     /// True when the graph was built for a day other than today because today
     /// had no scheduled service — i.e. the feed is stale right now.
     feed_fallback: bool,
+    /// Days since 1970 of the graph's date, or None when it stands in for
+    /// another day (`feed_fallback` or a pinned `SERVICE_DATE`).
+    service_day: Option<i64>,
     /// Days until the loaded feed's last service date (negative = already
     /// expired). None if OTP didn't report a service range. Surfaced on
     /// /health so monitoring can alert before the feed runs dry.
     feed_runway_days: Option<i64>,
+}
+
+/// A Zagreb time of day on the clock of a graph built for `service_day`. The
+/// graph is rebuilt a few hours into the new day; until then the new day is the
+/// one after it, which the graph also holds.
+fn graph_clock(seconds: f64, now: i64, service_day: Option<i64>) -> f64 {
+    let today = (now + zagreb_offset(now)).div_euclid(86400);
+    let days = service_day.map_or(0, |day| (today - day).clamp(0, 1));
+    seconds + days as f64 * 86400.0
 }
 
 /// Shared BAJS station status store.
@@ -358,6 +370,10 @@ fn get_expected_wait(
     if lo >= departures.len() {
         return None;
     }
+    // The average below says nothing about a line that stopped for the night.
+    if departures[lo] - target > MAX_WAIT {
+        return None;
+    }
     let headway = if lo > 0 {
         departures[lo] - departures[lo - 1]
     } else if lo + 1 < departures.len() {
@@ -365,7 +381,7 @@ fn get_expected_wait(
     } else {
         3600.0
     };
-    let wait = (headway.min(1800.0) / 2.0).min(MAX_WAIT);
+    let wait = headway.min(1800.0) / 2.0;
     Some((wait, lo))
 }
 
@@ -563,6 +579,9 @@ fn compute_travel_times(
 
                 // Use stop_indices to get destination stop keys
                 for i in (sp.stop_idx + 1)..pattern.stop_indices.len() {
+                    if pattern.closed.contains(&i) {
+                        continue;
+                    }
                     let dest_idx = pattern.stop_indices[i];
                     let dest_key = &graph.stops[dest_idx].key;
                     let mut travel_time = board_time + (pattern.stop_offsets[i] - board_offset);
@@ -1549,6 +1568,7 @@ async fn handle_isochrone(
 
     // Snap departure time to 5-minute intervals for better cache hits
     let departure_time = (departure_time / 300.0).round() * 300.0;
+    let departure_time = graph_clock(departure_time, unix_now(), state.service_day);
 
     let use_bajs = params.bajs.as_deref() == Some("1");
     let routing_mode = params.routing.as_deref().unwrap_or("full");
@@ -1740,6 +1760,11 @@ fn zagreb_offset(epoch: i64) -> i64 {
         _ => false, // Nov-Dec
     };
     if is_summer { 7200 } else { 3600 }
+}
+
+fn date_string(days: u64) -> String {
+    let (y, m, d) = days_to_ymd(days);
+    format!("{y:04}-{m:02}-{d:02}")
 }
 
 fn days_to_ymd(days: u64) -> (u64, u64, u64) {
@@ -1941,7 +1966,11 @@ struct FleetDeploymentResponse {
 async fn handle_fleet_deployment(State(state): State<Arc<AppState>>) -> Response {
     // Get current time-of-day in seconds since midnight (Zagreb = UTC+1, or UTC+2 in summer)
     let now_epoch = unix_now();
-    let now_seconds = ((now_epoch + zagreb_offset(now_epoch)) % 86400) as f64;
+    let now_seconds = graph_clock(
+        ((now_epoch + zagreb_offset(now_epoch)) % 86400) as f64,
+        now_epoch,
+        state.service_day,
+    );
 
     // Collect active trip IDs from RT store — clone keys and drop lock immediately
     let rt_trip_ids: HashSet<String> = {
@@ -3579,6 +3608,19 @@ fn fetch_feed_end_epoch(otp_url: &str) -> Option<i64> {
     resp["data"]["serviceTimeRange"]["end"].as_i64()
 }
 
+/// What ZET says about its lines that the feed leaves out. The map works
+/// without it, only with lines that do not run.
+fn load_suspensions() -> Vec<otp::Suspension> {
+    let path = std::env::var("SUSPENSIONS").unwrap_or_else(|_| "lib/suspensions.json".to_string());
+    let list = std::fs::read_to_string(&path)
+        .map_err(|e| e.to_string())
+        .and_then(|json| otp::read_suspensions(&json).map_err(|e| e.to_string()));
+    list.unwrap_or_else(|e| {
+        eprintln!("Warning: {path}: {e}. Suspended lines count as running.");
+        Vec::new()
+    })
+}
+
 #[tokio::main]
 async fn main() {
     let otp_url = otp::otp_url_from_env();
@@ -3602,28 +3644,31 @@ async fn main() {
         let now = unix_now();
         ((now + zagreb_offset(now)) as u64) / 86400
     };
+    // The pages describe ordinary service, so a pinned day keeps every line.
+    let suspensions = if pinned.is_none() {
+        load_suspensions()
+    } else {
+        Vec::new()
+    };
     let t0 = Instant::now();
-    let mut transit_graph;
-    let mut svc_days = today_days;
-    loop {
-        let (y, m, d) = days_to_ymd(svc_days);
-        let date = pinned
-            .clone()
-            .unwrap_or_else(|| format!("{y:04}-{m:02}-{d:02}"));
+    let mut svc_days = pinned.as_deref().map_or(today_days, |date| {
+        (0..100_000)
+            .find(|&day| date_string(day) == date)
+            .expect("SERVICE_DATE must be YYYY-MM-DD")
+    });
+    let mut transit_graph = loop {
+        let date = date_string(svc_days);
         println!("Loading transit graph from OTP at {otp_url} for {date}...");
-        transit_graph = otp::fetch_and_build_graph(&otp_url, Some(&date));
-        let departures: usize = transit_graph
-            .patterns
-            .iter()
-            .map(|p| p.departures.len())
-            .sum();
-        if departures > 0 {
-            if svc_days != today_days {
+        let (before, after) = (date_string(svc_days - 1), date_string(svc_days + 1));
+        if let Some(graph) =
+            otp::fetch_calendar_day_graph(&otp_url, [&before, &date, &after], &suspensions)
+        {
+            if pinned.is_none() && svc_days != today_days {
                 println!(
-                    "  today has no scheduled service — fell back to {date} ({departures} departures). Refresh the GTFS feed."
+                    "  today has no scheduled service — fell back to {date}. Refresh the GTFS feed."
                 );
             }
-            break;
+            break graph;
         }
         assert!(
             pinned.is_none(),
@@ -3635,15 +3680,15 @@ async fn main() {
             eprintln!(
                 "Warning: no scheduled service found within 8 weeks before today — transit reach will be empty (stale/missing GTFS feed?)"
             );
-            break;
+            break otp::fetch_and_build_graph(&otp_url, Some(&date));
         }
         svc_days -= 7;
-    }
+    };
     // Freshness signals for /health: the date actually used, whether it's a
     // fallback, and how many days of schedule the feed still has.
-    let (sy, sm, sd) = days_to_ymd(svc_days);
-    let feed_service_date = pinned.unwrap_or_else(|| format!("{sy:04}-{sm:02}-{sd:02}"));
-    let feed_fallback = svc_days != today_days;
+    let feed_service_date = date_string(svc_days);
+    let feed_fallback = pinned.is_none() && svc_days != today_days;
+    let service_day = (pinned.is_none() && svc_days == today_days).then_some(svc_days as i64);
     let feed_runway_days = fetch_feed_end_epoch(&otp_url).map(|end| (end - unix_now()) / 86400);
     if let Some(days) = feed_runway_days {
         if days < 14 {
@@ -3837,6 +3882,7 @@ async fn main() {
         bajs_fleet,
         feed_service_date,
         feed_fallback,
+        service_day,
         feed_runway_days,
     });
 
@@ -3892,6 +3938,27 @@ mod tests {
             minutes,
             worst_gap_sec: 60,
         }
+    }
+
+    #[test]
+    fn the_clock_runs_on_into_the_day_after_the_graphs_date() {
+        let new_year = 1_798_758_000; // 2027-01-01 00:00 in Zagreb
+        let day = Some(20_818); // 2026-12-31
+        assert_eq!(date_string(20_818), "2026-12-31");
+        assert_eq!(graph_clock(2_400.0, new_year - 60, day), 2_400.0);
+        assert_eq!(graph_clock(2_400.0, new_year + 60, day), 88_800.0);
+        assert_eq!(graph_clock(2_400.0, new_year + 60, None), 2_400.0);
+    }
+
+    #[test]
+    fn a_change_does_not_count_on_a_bus_hours_away() {
+        // The last run in the evening, then the first in the morning.
+        let departures = [84_000.0, 85_800.0, 102_600.0, 104_400.0];
+        assert_eq!(
+            get_expected_wait(&departures, 0.0, 84_600.0),
+            Some((900.0, 1))
+        );
+        assert_eq!(get_expected_wait(&departures, 0.0, 86_400.0), None);
     }
 
     #[test]

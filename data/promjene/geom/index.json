@@ -5,7 +5,7 @@
       "change": "terminus",
       "len_old_km": 4.9,
       "len_new_km": 11,
-      "added": 8,
+      "added": 6,
       "removed": 0,
       "oldTipName": "Ivanja Reka-okret.",
       "newTipName": "Dumovec okretište",
@@ -43,7 +43,7 @@
       "change": "midroute",
       "len_old_km": 7.3,
       "len_new_km": 9.3,
-      "added": 8,
+      "added": 3,
       "removed": 0,
       "oldTipName": "Kvat. trg",
       "newTipName": "Kvat. trg",
@@ -61,6 +61,19 @@
       "oldTipName": "Pantovčak",
       "newTipName": "Šestine",
       "relacija": "Britanski trg – Šestine"
+    }
+  },
+  "10246": {
+    "8": {
+      "mode": "diff",
+      "change": "terminus",
+      "len_old_km": 8.1,
+      "len_new_km": 9.7,
+      "added": 3,
+      "removed": 0,
+      "oldTipName": "Zapruđe",
+      "newTipName": "Hrelić",
+      "relacija": "Mihaljevac – Hrelić"
     }
   }
 }

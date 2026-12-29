@@ -48,14 +48,55 @@ struct RawStop {
     closed: bool,
 }
 
-/// An entry of lib/suspensions.json, whose fields lib/suspensions.ts describes.
+/// lib/suspensions.json, whose fields lib/changes.ts describes.
 #[derive(Deserialize)]
+struct ChangeList {
+    changes: Vec<Change>,
+}
+
+#[derive(Deserialize)]
+struct Change {
+    first: String,
+    last: Option<String>,
+    lines: Vec<ChangedLine>,
+}
+
+#[derive(Deserialize)]
+struct ChangedLine {
+    broj: String,
+    #[serde(default)]
+    suspended: bool,
+    partial: Option<Closure>,
+    notice: Option<Closure>,
+}
+
+/// What a change does to one line that the feed does not say.
 pub struct Suspension {
     broj: String,
     first: String,
     last: Option<String>,
-    partial: Option<Closure>,
-    notice: Option<Closure>,
+    /// None when the line does not run at all.
+    closure: Option<Closure>,
+}
+
+#[allow(dead_code)]
+pub fn read_suspensions(json: &str) -> Result<Vec<Suspension>, serde_json::Error> {
+    let list: ChangeList = serde_json::from_str(json)?;
+    let mut suspensions = Vec::new();
+    for change in list.changes {
+        for line in change.lines {
+            let closure = line.partial.or(line.notice);
+            if line.suspended || closure.is_some() {
+                suspensions.push(Suspension {
+                    broj: line.broj,
+                    first: change.first.clone(),
+                    last: change.last.clone(),
+                    closure,
+                });
+            }
+        }
+    }
+    Ok(suspensions)
 }
 
 #[derive(Deserialize)]
@@ -79,7 +120,7 @@ fn suspend(patterns: &mut [RawPattern], date: &str, suspensions: &[Suspension]) 
                 && s.first.as_str() <= date
                 && s.last.as_deref().is_none_or(|last| date <= last)
         }) {
-            let Some(closure) = s.partial.as_ref().or(s.notice.as_ref()) else {
+            let Some(closure) = &s.closure else {
                 pattern.trips.clear();
                 continue;
             };
@@ -775,14 +816,16 @@ mod tests {
 
     #[test]
     fn suspended_lines_and_closed_stops_are_left_out_on_their_days() {
-        let list: Vec<Suspension> = serde_json::from_str(
-            r#"[
-              {"broj": "236", "first": "2026-12-24", "last": "2027-01-05"},
-              {"broj": "128", "first": "2026-12-05", "last": null,
-               "partial": {"unserved": [{"stop": "C"}]}},
-              {"broj": "229", "first": "2026-12-05", "last": null,
-               "notice": {"unserved": [{"stop": "B", "toward": "A"}]}}
-            ]"#,
+        let list = read_suspensions(
+            r#"{"checked": "2026-12-29T14:35", "changes": [
+              {"first": "2026-12-24", "last": "2027-01-05",
+               "lines": [{"broj": "236", "suspended": true}]},
+              {"first": "2026-12-05", "last": null, "lines": [
+               {"broj": "128", "partial": {"unserved": [{"stop": "C"}]}},
+               {"broj": "229", "notice": {"unserved": [{"stop": "B", "toward": "A"}]}}]},
+              {"first": "2026-12-05", "last": null, "lines": [{"broj": "6"}]},
+              {"first": "2026-12-29", "last": "2026-12-29", "all": true, "lines": []}
+            ]}"#,
         )
         .unwrap();
         let on = |date: &str, line: &str| {
@@ -822,8 +865,7 @@ mod tests {
 
     #[test]
     fn reads_the_list_the_site_uses() {
-        let list: Vec<Suspension> =
-            serde_json::from_str(include_str!("../../lib/suspensions.json")).unwrap();
+        let list = read_suspensions(include_str!("../../lib/suspensions.json")).unwrap();
         assert!(!list.is_empty());
     }
 }

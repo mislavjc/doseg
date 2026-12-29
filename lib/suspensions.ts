@@ -1,75 +1,53 @@
+import type { Change, ChangeList, Effect } from "./changes"
 import list from "./suspensions.json"
 
+export type { ShortTimetable } from "./changes"
+
 /**
- * What ZET says about its lines that its GTFS feed leaves out.
+ * The one list of what ZET changes on its lines: /promjene, line pages, line
+ * lists and /karta directions all read it, and so does the /karta reach area
+ * (transit/src/otp.rs, when the service starts). lib/changes.ts has its fields,
+ * docs/changes-list.md how to add and end an entry.
  *
- * To add a line, append an entry to suspensions.json: `first` and `last` are
- * the first and last day it applies, `source` is a page quoting ZET. Line
- * pages, line lists and /karta directions follow it from `first` and go back
- * to the feed's timetable by themselves the day after `last`. When ZET gives no
- * end, `last` is null and `review` is the day to check again: the health
- * watchdog raises an alert from then on, until the entry goes or `review` moves.
- *
- * `partial` is for a line that still runs, on part of its route or split in
- * two. The feed's times describe the whole route, so the page shows ZET's own
- * timetables instead, copied from its PDFs (pdftotext -layout).
- *
- * `notice` is for a line that keeps its times but goes another way, skips
- * stops, or has trips under another number: the page keeps the feed's times,
- * says what ZET says, and gives no times where the bus does not stop. /karta
- * directions do not use those stops.
- *
- * The /karta reach area leaves out suspended lines and the stops in `unserved`:
- * transit/src/otp.rs reads this list when the service starts.
+ * This file answers what the GTFS feed leaves out: a line that does not run, runs
+ * on part of its route, or skips stops, from the first day to the last. After
+ * that the feed's timetable is back by itself. Without an end, the health
+ * watchdog raises an alert from the `review` date until the entry goes or the
+ * date moves.
  *
  * scripts/compare-zet-timetables.ts finds lines whose times differ from ZET's.
  *
- * Nothing here is generated, so timetable refreshes neither read nor rewrite
- * it. Entries in the past have no effect and can go.
+ * Nothing here is generated, so timetable refreshes neither read nor rewrite it.
  */
-export interface Suspension {
+export const { checked: CHECKED, changes: CHANGES }: ChangeList = list
+
+/** What a change does to one line that the feed does not say. With neither
+ *  `partial` nor `notice` the line does not run. */
+export interface Suspension extends Effect {
   broj: string
-  /** "2026-12-24" */
   first: string
   last: string | null
-  review?: string
-  source: string
-  partial?: {
-    /** What runs instead. Links to `timetables` follow it. */
-    note: string
-    unserved: Array<UnservedStop>
-    timetables: Array<ShortTimetable>
-  }
-  notice?: {
-    note: string
-    /** Line that runs the departures on days on which this one has none. */
-    standIn?: string
-    unserved: Array<UnservedStop>
-  }
 }
 
-/** A stop the line does not call at. `toward` is the last stop of the
- *  direction, for one that is closed one way only. As the feed names them. */
-interface UnservedStop {
-  stop: string
-  toward?: string
+function suspensionsIn(changes: Array<Change>): Array<Suspension> {
+  return changes.flatMap(({ first, last, lines }) =>
+    lines.flatMap(({ broj, suspended, partial, notice }) =>
+      suspended === true || partial !== undefined || notice !== undefined
+        ? [
+            {
+              broj,
+              first,
+              last,
+              ...(partial && { partial }),
+              ...(notice && { notice }),
+            },
+          ]
+        : []
+    )
+  )
 }
 
-/** One ZET timetable of what runs instead: departures from both ends, which
- *  are the only stops ZET gives times for. */
-export interface ShortTimetable {
-  broj: string
-  url: string
-  /** As ZET names them; `stop` where the feed's name differs. One end when
-   *  the bus runs in a circle. */
-  ends: Array<{ name: string; stop?: string }>
-  /** Stops of the line that this bus reaches and the line itself does not. */
-  stops?: Array<string>
-  /** Per end, "hour: minutes" as printed. Holidays run the Sunday table. */
-  tables: Record<"radniDan" | "subota" | "nedjelja", Array<string>>
-}
-
-export const SUSPENSIONS: ReadonlyArray<Suspension> = list
+export const SUSPENSIONS: ReadonlyArray<Suspension> = suspensionsIn(CHANGES)
 
 export function suspensionsOf(broj: string): Array<Suspension> {
   return SUSPENSIONS.filter((s) => s.broj === broj)

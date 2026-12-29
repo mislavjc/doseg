@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { MonoLabel } from "@/components/home/ui"
 import { Breadcrumb } from "@/app/statistika/editorial/blocks"
+import { COPERNICUS_NOTICE } from "@/app/promjene/change-map"
 import { Footer } from "@/app/statistika/editorial/footer"
 import { Hero } from "@/app/statistika/editorial/hero"
 import { Body } from "@/app/statistika/editorial/primitives"
@@ -86,6 +87,9 @@ export default function AboutPage() {
         </div>
 
         <Signature />
+        <p className="pt-10 font-mono text-label text-ink-faint">
+          Reljef na kartama izmjena: <span lang="en">{COPERNICUS_NOTICE}</span>.
+        </p>
       </main>
 
       <Footer updated={updated} />

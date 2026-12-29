@@ -1,4 +1,4 @@
-import { serviceOn } from "@/lib/suspensions"
+import { serviceOn } from "@/lib/suspension-rules"
 
 import { currentNow } from "../departures"
 import { everyMinute } from "../every-minute"

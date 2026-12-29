@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { noticeOn } from "@/lib/suspensions"
-import type { Suspension } from "@/lib/suspensions"
+import { noticeOn } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 import { cn } from "@/lib/utils"
 
 import {

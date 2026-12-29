@@ -2,8 +2,9 @@ import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { HourRow } from "@/lib/generated/HourRow"
 import type { LineTimetable } from "@/lib/generated/LineTimetable"
 import type { SpecialDays } from "@/lib/generated/SpecialDays"
-import { suspensionOn } from "@/lib/suspensions"
-import type { ShortTimetable, Suspension } from "@/lib/suspensions"
+import { suspensionOn } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
+import type { ShortTimetable } from "@/lib/suspensions"
 
 /** One hour of departures. `ends` names the last stop of the trips, by minute,
  *  that do not run to the end of the line. */

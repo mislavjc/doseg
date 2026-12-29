@@ -2,6 +2,8 @@ import { jsonResponse } from "@/lib/api-response"
 import { loadKvartIndex } from "@/lib/kvart-data"
 import { loadLineIndex } from "@/lib/line-data"
 import { loadStopIndex, platformDirections } from "@/lib/stop-data"
+import type { Suspension } from "@/lib/suspension-rules"
+import { listedSuspensions } from "@/lib/suspensions"
 
 /**
  * Compact line + stop index for the homepage search box. Lazy-fetched by
@@ -11,7 +13,11 @@ import { loadStopIndex, platformDirections } from "@/lib/stop-data"
  */
 
 export interface SearchIndexPayload {
-  lines: Array<{ broj: string; terminals: Array<string> }>
+  lines: Array<{
+    broj: string
+    terminals: Array<string>
+    suspensions?: Array<Suspension>
+  }>
   stops: Array<{
     slug: string
     name: string
@@ -41,6 +47,7 @@ export function GET() {
     lines: loadLineIndex().lines.map((l) => ({
       broj: l.broj,
       terminals: l.terminals,
+      suspensions: listedSuspensions(l.broj),
     })),
     stops,
     kvartovi: loadKvartIndex(),

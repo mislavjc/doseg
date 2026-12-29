@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
-import { noticeOn, passesBy } from "@/lib/suspensions"
-import type { Suspension } from "@/lib/suspensions"
+import { noticeOn, passesBy } from "@/lib/suspension-rules"
+import type { Suspension } from "@/lib/suspension-rules"
 
 import {
   currentNow,

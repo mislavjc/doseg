@@ -6,7 +6,7 @@ import type { KeyboardEvent, MouseEvent, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 import type { LineStop } from "@/lib/generated/LineStop"
-import { noticeOn, passesBy, suspensionOn } from "@/lib/suspensions"
+import { noticeOn, passesBy, suspensionOn } from "@/lib/suspension-rules"
 
 import { currentNow, nextDepartures, serviceDateAt } from "./departures"
 import { useMyStop } from "./my-stop"

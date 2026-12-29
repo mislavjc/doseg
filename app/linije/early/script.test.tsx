@@ -206,7 +206,9 @@ describe("ordinary copy while ZET has a line suspended or shortened", () => {
     ["236", "suspended", "2027-01-05T23:59", "2027-01-06T00:00", "ordinary"],
     ["128", "shortened", "2026-12-28T08:00", "2027-02-01T08:00", "shortened"],
   ])("linija %s is %s", async (broj, service, during, later, then) => {
-    const wrapped = () => <LineService broj={broj}>{page(broj)}</LineService>
+    const wrapped = () => (
+      <LineService suspensions={suspensionsOf(broj)}>{page(broj)}</LineService>
+    )
     vi.setSystemTime(new Date(`${during}:00+01:00`))
     const html = serverHtml(broj, wrapped())
     expect(html).toContain('data-service=""')
@@ -228,7 +230,9 @@ describe("ordinary copy while ZET has a line suspended or shortened", () => {
   })
 
   it("needs no wrapper on other lines", () => {
-    expect(serverHtml("109", <LineService broj="109">x</LineService>)).toBe("x")
+    expect(
+      serverHtml("109", <LineService suspensions={[]}>x</LineService>)
+    ).toBe("x")
   })
 })
 

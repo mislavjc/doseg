@@ -1,17 +1,10 @@
 import { expect, it } from "vitest"
 
 import { loadLineData, loadLineIndex } from "./line-data"
-import {
-  CHANGES,
-  CHECKED,
-  noticeOn,
-  passesBy,
-  SUSPENSIONS,
-  suspensionOn,
-  suspensionsOf,
-} from "./suspensions"
+import { CHANGES, CHECKED, SUSPENSIONS, suspensionsOf } from "./suspensions"
+import { noticeOn, passesBy, suspensionOn } from "./suspension-rules"
 import type { Change } from "./changes"
-import type { Suspension } from "./suspensions"
+import type { Suspension } from "./suspension-rules"
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/u
 

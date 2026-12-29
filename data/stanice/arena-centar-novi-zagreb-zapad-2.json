@@ -651,8 +651,8 @@
   },
   "reach": {
     "stations15": 30,
-    "stations30": 155,
-    "stations45": 430
+    "stations30": 149,
+    "stations45": 411
   },
   "prevSlug": "arena-centar-novi-zagreb-zapad",
   "nextSlug": "arena-zagreb"

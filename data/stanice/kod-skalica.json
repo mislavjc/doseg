@@ -512,8 +512,8 @@
   },
   "reach": {
     "stations15": 14,
-    "stations30": 36,
-    "stations45": 76
+    "stations30": 32,
+    "stations45": 72
   },
   "prevSlug": "kod-ilenica",
   "nextSlug": "kodrmanova"

@@ -1196,7 +1196,7 @@
     {
       "name": "120",
       "mode": "BUS",
-      "distanceKm": 11.56,
+      "distanceKm": 11.76,
       "stops": 19,
       "dailyDepartures": 34,
       "firstDeparture": "04:40",
@@ -1204,7 +1204,7 @@
       "serviceHours": 18.8,
       "depPerHour": 1.8,
       "travelTimeMin": 25.0,
-      "commercialSpeedKmh": 27.7,
+      "commercialSpeedKmh": 28.2,
       "peakHeadwayMin": 37.5,
       "avgHeadwayMin": 34.2,
       "patterns": 5
@@ -1420,7 +1420,7 @@
     {
       "name": "224",
       "mode": "BUS",
-      "distanceKm": 6.83,
+      "distanceKm": 7.2,
       "stops": 15,
       "dailyDepartures": 28,
       "firstDeparture": "04:30",
@@ -1428,7 +1428,7 @@
       "serviceHours": 19.4,
       "depPerHour": 1.4,
       "travelTimeMin": 16.7,
-      "commercialSpeedKmh": 24.6,
+      "commercialSpeedKmh": 25.9,
       "peakHeadwayMin": 45.0,
       "avgHeadwayMin": 43.1,
       "patterns": 2
@@ -2076,7 +2076,7 @@
     {
       "name": "174",
       "mode": "BUS",
-      "distanceKm": 12.95,
+      "distanceKm": 13.44,
       "stops": 19,
       "dailyDepartures": 17,
       "firstDeparture": "04:45",
@@ -2084,7 +2084,7 @@
       "serviceHours": 17.9,
       "depPerHour": 0.9,
       "travelTimeMin": 25.7,
-      "commercialSpeedKmh": 30.3,
+      "commercialSpeedKmh": 31.4,
       "peakHeadwayMin": 70.0,
       "avgHeadwayMin": 67.2,
       "patterns": 3

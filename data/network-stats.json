@@ -2,9 +2,9 @@
   "generatedAt": "2026-12-27T00:00:00.000Z",
   "vehicleKm": {
     "tram": 38689,
-    "bus": 83055,
+    "bus": 83086,
     "rail": 30138,
-    "total": 151883
+    "total": 151914
   },
   "routes": [
     {
@@ -1754,7 +1754,7 @@
       ],
       "headwayCv": 0.31,
       "peakHeadwayCv": 0.07,
-      "tortuosity": 3.3,
+      "tortuosity": 3.36,
       "straightLineKm": 3.5,
       "stopSpacing": {
         "avgM": 632,
@@ -3470,7 +3470,7 @@
       ],
       "headwayCv": 0.19,
       "peakHeadwayCv": null,
-      "tortuosity": 1.36,
+      "tortuosity": 1.41,
       "straightLineKm": 9.51,
       "stopSpacing": {
         "avgM": 662,
@@ -4658,7 +4658,7 @@
       ],
       "headwayCv": 0.06,
       "peakHeadwayCv": 0.0,
-      "tortuosity": 2.55,
+      "tortuosity": 2.68,
       "straightLineKm": 2.68,
       "stopSpacing": {
         "avgM": 419,

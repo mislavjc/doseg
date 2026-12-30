@@ -536,11 +536,7 @@ test("a page that keeps failing is not loaded over and over", async ({
   await expect(title(page)).toBeAttached()
   await expect(note(page)).toHaveCount(0)
   expect(loads()).toBe(3)
-  expect(
-    await page.evaluate(() =>
-      Object.keys(sessionStorage).filter((key) => key.startsWith("doseg-note"))
-    )
-  ).toEqual([])
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
 })
 
 test("a map page that never arrives ends in the note", async ({
@@ -685,6 +681,31 @@ test("a page from the server never waits", async ({ page, site, problems }) => {
   }
   expect(site.live.asked).not.toContain("/api/build")
   expect(problems).toEqual([])
+})
+
+test("a list opened again after 10 minutes does not wait for a slow check", async ({
+  page,
+  site,
+}) => {
+  const url = `${site.url}/promjene`
+  await page.goto(url)
+  await hydrated(page)
+  silence(site)
+  site.live.asked.length = 0
+  // Playwright's clock would take performance.navigation away.
+  await page.addInitScript(() => {
+    const { now } = Date
+    Date.now = () => now() + 11 * 60_000
+  })
+  await page.goto(url)
+  await expect(page.locator("html")).not.toHaveAttribute("data-timetable-held")
+  await expect(title(page)).toBeVisible()
+  await expect(page.getByText("od 2017.", { exact: true })).toBeVisible()
+  // Nor does the note come when the check stays without an answer.
+  await page.waitForTimeout(6000)
+  await expect(title(page)).toBeVisible()
+  await expect(note(page)).toHaveCount(0)
+  expect(site.live.asked).not.toContain("/api/build")
 })
 
 for (const path of [

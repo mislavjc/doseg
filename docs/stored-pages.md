@@ -73,8 +73,9 @@ A browser that is closed and opened again, or goes back to a page, may show its
 own copy without asking the server. No header prevents that in Safari. Such a
 page counts as never confirmed: its times wait for the answer, and without one
 the note shows. `lib/stored-pages/restored.ts` recognises it before the first
-paint. A first open, a tap and a reload are not affected, and a page from the
-worker is released by the worker, which has just asked.
+paint, by what the browser says. An ordinary open, a tap and a reload are not
+affected, and a page from the worker is released by the worker, which has just
+asked.
 
 `/promjene` is not stored, but it has a cut too, so its list follows the same
 rules as the timetables.

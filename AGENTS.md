@@ -76,6 +76,8 @@ The Central icon package's preinstall license check wants
   the timetable", with an entry per line. A dark line is not proof that it does
   not run (buses drop out of ZET's data for hours or days): check ZET before
   editing `lib/suspensions.json`. It never changes pages.
+  Where ZET's route line itself is wrong, it uses `lib/route-lines.json`
+  ([docs/route-lines.md](docs/route-lines.md)).
 - **`.dockerignore` allowlists `data/`** — if a page needs a new data file
   at build time, add it there or the server build fails while local builds
   pass.

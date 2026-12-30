@@ -32,6 +32,7 @@ from zet_service import calendar
 ZAGREB = ZoneInfo("Europe/Zagreb")
 SITE = "https://doseg.hr"
 LIST = Path(__file__).resolve().parent.parent / "lib" / "suspensions.json"
+ROUTE_LINES = LIST.with_name("route-lines.json")
 TITLE = "Live vehicles do not match the timetable"
 
 HOUR = 3600
@@ -52,6 +53,8 @@ FEW_MOVING, MANY_STUCK = 0.3, 0.3
 # positions are within 6 m of the route three times in four.
 ASTRAY, NEAR = 200, 150
 SAME_PLACE = 500
+# ZET's route line counts as unchanged within this distance.
+SAME_LINE = 25
 MIN_ASTRAY_TRIPS, ASTRAY_SHARE = 3, 0.1
 # Positions a part of the route should have had before none means something.
 MIN_EXPECTED = 20
@@ -317,6 +320,44 @@ def distance(point, path):
     return best
 
 
+def nearest(point, path):
+    """Where on the path a point falls: the corner before it, and the place itself."""
+    best = (math.inf, 0, path[0])
+    for index, (a, b) in enumerate(zip(path, path[1:])):
+        (x1, y1), (x2, y2) = metres(point, a), metres(point, b)
+        dx, dy = x2 - x1, y2 - y1
+        length = dx * dx + dy * dy
+        along = 0 if length == 0 else max(0, min(1, -(x1 * dx + y1 * dy) / length))
+        place = (a[0] + along * (b[0] - a[0]), a[1] + along * (b[1] - a[1]))
+        best = min(best, (math.hypot(x1 + along * dx, y1 + along * dy), index, place))
+    return best[1:]
+
+
+def driven(path, feed, streets):
+    """The path with its stretch `feed` replaced by the streets the buses take, or
+    None when the path does not have that stretch."""
+    start, first = nearest(feed[0], path)
+    end, last = nearest(feed[-1], path[start:])
+    stretch = [first, *path[start + 1:start + end + 1], last]
+    if any(distance(point, feed) > SAME_LINE for point in stretch) or any(
+            distance(point, stretch) > SAME_LINE for point in feed):
+        return None
+    return path[:start + 1] + streets + path[start + end + 1:]
+
+
+def correct(table, entries):
+    """Put the streets of lib/route-lines.json into ZET's route lines. An entry whose
+    stretch ZET has changed does nothing and is reported."""
+    for entry in entries:
+        feed, streets = ([(lat, lon) for lon, lat in entry[key]] for key in ("feed", "driven"))
+        for line in entry["lines"]:
+            shapes = [shape for shape in table.routes.get(line, ()) if shape in table.shapes]
+            fixed = {shape: path for shape in shapes if (path := driven(table.shapes[shape], feed, streets))}
+            table.shapes.update(fixed)
+            if shapes and not fixed:
+                yield Finding(line, "outdated", f"towards {entry['toward']}, {entry['streets']}.")
+
+
 def underway(table, seen):
     """Positions of vehicles between the first and the last stop, by line and trip."""
     found = defaultdict(lambda: defaultdict(list))
@@ -484,6 +525,7 @@ def compare(table, now, entries):
         found.append(Finding(line, kind, f"{what}. Before that it was seen in at least {usual:.0%} of the half-hours "
                                          f"with a departure on three days of four."))
     today = local(now).date()
+    found += correct(table, json.loads(ROUTE_LINES.read_text()))
     found += suspended_but_running(table, seen, entries, today)
     # Positions go back days, so a detour that ended meanwhile still explains them.
     told = {entry["broj"] for entry in entries if rerouted(entry)
@@ -500,6 +542,7 @@ KINDS = {
     "running": "Vehicles run where we say none do.",
     "elsewhere": "Vehicles away from the route we show. Probably a detour.",
     "unvisited": "Vehicles stay away from part of the route we show. Probably shortened, split or detoured.",
+    "outdated": "ZET changed the route line we correct. Check the new one, then remove the entry from `lib/route-lines.json`.",
 }
 
 

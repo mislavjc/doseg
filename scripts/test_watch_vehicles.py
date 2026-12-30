@@ -1,6 +1,7 @@
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
+import math
 import tempfile
 import unittest
 from unittest import mock
@@ -177,6 +178,31 @@ class VehicleTests(unittest.TestCase):
         entry = {"notice": {"interval": "svakih 20 minuta", "unserved": []}}
         self.assertTrue(watch.replaced(entry))
         self.assertFalse(watch.rerouted(entry))
+
+    def test_a_wrong_route_line_is_corrected_until_zet_changes_it(self):
+        east = [(45.8 + stop / 111.32, 16.01) for stop in range(3, STOPS)]
+        entry = {"lines": ["1"], "toward": "Stop 7", "streets": "x",
+                 "feed": [(16, 45.8 + stop / 111.32) for stop in range(3, STOPS)], "driven": [(b, a) for a, b in east]}
+        moved = watch.underway(self.table, self.seen(self.run_of({"1"}, east=0.01)))
+        usual = watch.underway(self.table, self.seen(self.run_of({"1"})))
+        with mock.patch.dict(self.table.shapes):
+            self.assertEqual(list(watch.correct(self.table, [entry])), [])
+            self.assertEqual(self.table.shapes["road"][3:-1], east)
+            self.assertEqual(list(watch.astray(self.table, moved)), [])
+            self.assertEqual([item.kind for item in watch.astray(self.table, usual)], ["elsewhere"])
+            corrected = list(self.table.shapes["road"])
+            self.assertEqual([item.kind for item in watch.correct(self.table, [entry])], ["outdated"])
+            self.assertEqual(self.table.shapes["road"], corrected)
+        back = {**entry, "feed": entry["feed"][::-1]}
+        with mock.patch.dict(self.table.shapes):
+            self.assertEqual([item.kind for item in watch.correct(self.table, [back])], ["outdated"])
+
+    def test_the_real_route_lines_join_the_stretch_they_replace(self):
+        for entry in watch.json.loads(watch.ROUTE_LINES.read_text()):
+            feed, streets = ([(lat, lon) for lon, lat in entry[key]] for key in ("feed", "driven"))
+            self.assertLess(max(math.hypot(*watch.metres(feed[end], streets[end])) for end in (0, -1)), 25)
+            self.assertGreater(max(watch.distance(point, feed) for point in streets), 75)
+            self.assertEqual(watch.driven(feed, feed, streets)[1:-1], streets)
 
     def test_a_change_can_apply_on_some_days_only(self):
         entry = {"first": "2026-11-28", "last": "2027-01-07", "on": {"weekdays": [0, 5, 6], "dates": ["2027-01-06"]}}

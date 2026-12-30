@@ -8,6 +8,8 @@ export const color = {
   inkMuted: "#5d646b",
   zgBlue: "#0e51c9",
   navy: "#0e3fb0",
+  bluePale: "#c2d2f2",
+  surfaceBlue: "#eaf0fa",
   rank0: "#f4f8fe",
   rank100: "#0e3fb0",
 } as const

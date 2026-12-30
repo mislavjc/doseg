@@ -1,0 +1,255 @@
+{
+  "names": {"Trg bana J. Jelačića": "Trg bana Jelačića", "Branim. tržnica": "Branimirova tržnica", "Autobusni kol.": "Autobusni kolodvor", "Trg žrt. fašizma": "Trg žrtava fašizma", "Trg hr. velikana": "Trg hrvatskih velikana", "Učit. fakultet": "Učiteljski fakultet", "St. dom S. Radić": "Studentski dom Stjepan Radić", "Muzej suv.umjetnosti": "Muzej suvremene umjetnosti", "Radić. šetalište": "Radićevo šetalište", "Grač. Mihaljevac": "Gračanski Mihaljevac", "Sveučilišna al.": "Sveučilišna aleja", "Trg Rep. Hrvatske": "Trg Republike Hrvatske", "Trg dr. F. Tuđmana": "Trg dr. Franje Tuđmana", "Trg P. Krešimira": "Trg Petra Krešimira", "Kamenarka": "Kamenarka (Hrelić)", "HNK 2 - Adžijina": "Adžijina"},
+  "sava": [[-190, 49.6], [-93, 49.6], [-54, 88.6], [6, 88.6], [11, 83.6], [64, 83.6], [170, 189.6]],
+  "parks": [[-16.6, 11.4, 4, 5.4], [-16.6, 17.8, 4, 3], [-16.6, 21.8, 4, 2.6], [-16.6, 34, 9.4, 4], [-2.8, 9.6, 4, 6.2], [-2.8, 16.8, 4, 3.2], [-2.8, 21, 4, 3.4]],
+  "streets": [
+    {"text": "Ilica", "x": -28, "y": 0, "long": 9, "side": "below"},
+    {"text": "Ilica", "x": -15.5, "y": 0, "long": 9, "side": "above"},
+    {"text": "Vlaška", "x": 15.5, "y": 0, "long": 9, "side": "below"},
+    {"text": "Maksimirska", "x": 31.86, "y": 0, "long": 12, "side": "below"},
+    {"text": "Dubrava", "x": 42.41, "y": 0, "long": 12, "side": "below"},
+    {"text": "Ozaljska", "x": -31, "y": 29, "long": 14, "side": "below"},
+    {"text": "Mihanovićeva", "x": -13.5, "y": 29, "long": 13, "side": "below"},
+    {"text": "Branimirova", "x": 14.5, "y": 29, "long": 13, "side": "above"},
+    {"text": "Ulica grada Vukovara", "x": 1, "y": 47, "long": 34, "side": "below"},
+    {"text": "Ulica grada Vukovara", "x": 34.3, "y": 47, "long": 24, "side": "below"},
+    {"text": "Horvaćanska", "x": -35.62, "y": 76.25, "long": 20, "side": "above"},
+    {"text": "Avenija Dubrovnik", "x": 1, "y": 100.3, "long": 26, "side": "above"},
+    {"text": "Zvonimirova", "x": 30.24, "y": 17, "long": 12, "side": "below"},
+    {"text": "Frankopanska", "x": -21, "y": 10.5, "long": 14, "side": "right"},
+    {"text": "Savska", "x": -21, "y": 38, "long": 14, "side": "right"},
+    {"text": "Savska", "x": -21, "y": 63.9, "long": 14, "side": "right"},
+    {"text": "Praška", "x": -6, "y": 11, "long": 12, "side": "left"},
+    {"text": "Draškovićeva", "x": 6, "y": 19.5, "long": 14, "side": "right"},
+    {"text": "Ribnjak", "x": 6, "y": -8.8, "long": 8, "side": "right"},
+    {"text": "Šubićeva", "x": 23, "y": 8, "long": 12, "side": "left"},
+    {"text": "Držićeva", "x": 23, "y": 38, "long": 14, "side": "left"},
+    {"text": "Držićeva", "x": 23, "y": 55.45, "long": 14, "side": "left"}
+  ],
+  "corridors": {
+    "ilica": {
+      "y": 0,
+      "stops": [
+        {"stop": "Črnomerec", "at": -41.56, "lines": ["11", "6", "2"], "name": "left", "hub": true},
+        {"stop": "Sveti Duh", "at": -40.32, "lines": ["11", "6", "2"], "name": "up"},
+        {"stop": "Mandaličina", "at": -39.08, "lines": ["11", "6", "2"], "name": "up"},
+        {"stop": "Slovenska", "at": -37.84, "lines": ["11", "6", "2"], "name": "up"},
+        {"stop": "Trg dr. F. Tuđmana", "at": -36.6, "lines": ["11", "6", "2"], "name": "up", "hub": true},
+        {"stop": "Trg dr. F. Tuđmana", "at": -28.8, "lines": ["1"]},
+        {"stop": "Britanski trg", "at": -25, "lines": ["11", "6", "1"], "name": "up"},
+        {"stop": "Frankopanska", "at": -13.8, "lines": ["12", "14", "11", "6", "1", "17", "13"], "name": "down", "hub": true},
+        {"stop": "Trg bana J. Jelačića", "at": -10, "lines": ["12", "14", "11", "6", "1", "17", "13"], "name": "over", "hub": true},
+        {"stop": "Draškovićeva", "at": 11.3, "lines": ["12", "4", "11"], "name": "up", "hub": true},
+        {"stop": "Vončinina", "at": 14.6, "lines": ["12", "4", "11"], "name": "up"},
+        {"stop": "Petrova", "at": 17.9, "lines": ["12", "4", "11"], "name": "up"},
+        {"stop": "Kvaternikov trg", "at": 22, "lines": ["12", "4", "11"], "name": "up", "hub": true},
+        {"stop": "Kvaternikov trg", "at": 27.6, "lines": ["7", "5"], "hub": true},
+        {"stop": "Mašićeva", "at": 29.16, "lines": ["12", "4", "11", "7", "5"], "name": "up"},
+        {"stop": "Jordanovac", "at": 30.6, "lines": ["12", "4", "11", "7", "5"], "name": "up"},
+        {"stop": "Park Maksimir", "at": 32.04, "lines": ["12", "4", "11", "7", "5"], "name": "up", "hub": true},
+        {"stop": "Hondlova", "at": 33.48, "lines": ["12", "4", "11", "7"], "name": "up"},
+        {"stop": "Ravnice", "at": 34.92, "lines": ["12", "4", "11", "7"], "name": "up"},
+        {"stop": "Dubrava", "at": 36.36, "lines": ["12", "4", "11", "7"], "name": "up", "hub": true},
+        {"stop": "Ljubijska", "at": 37.8, "lines": ["4", "11"], "name": "up"},
+        {"stop": "Kapucinska", "at": 39.24, "lines": ["4", "11"], "name": "up"},
+        {"stop": "Grižanska", "at": 40.68, "lines": ["4", "11"], "name": "up"},
+        {"stop": "Dankovečka", "at": 42.12, "lines": ["4", "11"], "name": "up"},
+        {"stop": "Čulinečka", "at": 43.56, "lines": ["4", "11"], "name": "up"},
+        {"stop": "Aleja javora", "at": 45, "lines": ["4", "11"], "name": "up"},
+        {"stop": "Poljanice IV", "at": 46.44, "lines": ["4", "11"], "name": "up"},
+        {"stop": "Dubec", "at": 47.88, "lines": ["4", "11"], "name": "right", "hub": true}
+      ]
+    },
+    "zvonimirova": {
+      "y": 17,
+      "stops": [
+        {"stop": "Trg žrt. fašizma", "at": 15, "lines": ["13", "1", "17", "9"], "name": "down"},
+        {"stop": "Šubićeva", "at": 18.2, "lines": ["13", "1", "17", "9"], "name": "up", "hub": true},
+        {"stop": "Tuškanova", "at": 27.24, "lines": ["1", "17", "9"], "name": "up"},
+        {"stop": "Heinzelova-sjever", "at": 28.68, "lines": ["1", "17", "9"], "name": "up"},
+        {"stop": "Šulekova", "at": 30.12, "lines": ["1", "17", "9"], "name": "up"},
+        {"stop": "Harambašićeva", "at": 31.56, "lines": ["1", "17", "9"], "name": "up"},
+        {"stop": "Svetice", "at": 33, "lines": ["1", "17", "9"], "name": "up"},
+        {"stop": "Borongaj", "at": 34.44, "lines": ["1", "17", "9"], "name": "right", "hub": true}
+      ]
+    },
+    "kolodvor": {
+      "y": 29,
+      "stops": [
+        {"stop": "Ljubljanica", "at": -37.18, "lines": ["12", "9", "3"], "name": "left", "hub": true},
+        {"stop": "Selska", "at": -35.74, "lines": ["12", "9", "3"], "name": "up"},
+        {"stop": "Nehajska", "at": -34.3, "lines": ["12", "9", "3"], "name": "up"},
+        {"stop": "Trešnjevački trg", "at": -32.1, "lines": ["12", "9", "3"], "name": "up"},
+        {"stop": "Badalićeva", "at": -29.7, "lines": ["12", "9", "3"], "name": "up"},
+        {"stop": "Tehnički muzej", "at": -27.3, "lines": ["12", "9", "3"], "name": "down", "hub": true},
+        {"stop": "Vodnikova", "at": -11.4, "lines": ["4", "9", "2"], "hub": true},
+        {"stop": "Botanički vrt", "at": -8, "lines": ["4", "9", "2"], "name": "down"},
+        {"stop": "Glavni kolodvor", "at": -1.3, "lines": ["13", "4", "9", "2", "6"], "name": "down", "hub": true},
+        {"stop": "Branimir centar", "at": 1.6, "lines": ["13", "4", "9"], "name": "none", "hub": true},
+        {"stop": "Branimir centar", "at": 10.2, "lines": ["2", "6", "8"], "name": "down", "hub": true},
+        {"stop": "Branim. tržnica", "at": 14.2, "lines": ["2", "6", "8"], "name": "down"}
+      ]
+    },
+    "vukovarska": {
+      "y": 47,
+      "stops": [
+        {"stop": "Zagrepčanka", "at": -13.6, "lines": ["13", "3"], "hub": true},
+        {"stop": "Vrbik", "at": -9.4, "lines": ["13", "3", "5"], "name": "up"},
+        {"stop": "Sveučilišna al.", "at": -5, "lines": ["13", "3", "5"], "name": "up"},
+        {"stop": "Miramarska", "at": -0.6, "lines": ["13", "3", "5"], "name": "up"},
+        {"stop": "Lisinski", "at": 3.8, "lines": ["13", "3", "5"], "name": "up"},
+        {"stop": "Kruge", "at": 8.2, "lines": ["13", "3", "5"], "name": "up"},
+        {"stop": "Strojarska", "at": 12.6, "lines": ["13", "3", "5"], "name": "up"},
+        {"stop": "Držićeva", "at": 17, "lines": ["13", "3"], "hub": true},
+        {"stop": "Olipska", "at": 28.44, "lines": ["13", "3", "2"], "name": "up"},
+        {"stop": "Radnička", "at": 29.88, "lines": ["13", "3", "2"], "name": "up"},
+        {"stop": "Heinzelova", "at": 31.32, "lines": ["13", "3", "2"], "name": "up"},
+        {"stop": "Donje Svetice", "at": 32.76, "lines": ["13", "3", "2"], "name": "up"},
+        {"stop": "Ivanićgradska", "at": 34.2, "lines": ["13", "3", "2"], "name": "up"},
+        {"stop": "Ferenščica", "at": 35.64, "lines": ["13", "3", "2"], "name": "up"},
+        {"stop": "Getaldićeva", "at": 37.08, "lines": ["13", "3", "2"], "name": "up"},
+        {"stop": "Čavićeva", "at": 38.52, "lines": ["13", "3", "2"], "name": "up"},
+        {"stop": "Žitnjak", "at": 39.96, "lines": ["13", "3", "2"], "name": "up", "hub": true}
+      ]
+    },
+    "precko": {
+      "y": 76.25,
+      "stops": [
+        {"stop": "Prečko", "at": -44.2, "lines": ["17", "5"], "name": "left", "hub": true},
+        {"stop": "Slavenskoga-jug", "at": -42.76, "lines": ["17", "5"], "name": "up"},
+        {"stop": "Marijane Radev", "at": -41.32, "lines": ["17", "5"], "name": "up"},
+        {"stop": "Petrovaradinska", "at": -39.88, "lines": ["17", "5"], "name": "up"},
+        {"stop": "Vrbani", "at": -38.44, "lines": ["17", "5"], "name": "up"},
+        {"stop": "Jarun-zapad", "at": -37, "lines": ["17", "5"], "name": "up"},
+        {"stop": "Hrgovići", "at": -35.56, "lines": ["17", "5"], "name": "up"},
+        {"stop": "Srednjaci", "at": -34.12, "lines": ["17", "5"], "name": "up"},
+        {"stop": "Horvati", "at": -31.8, "lines": ["17", "5"], "name": "up"},
+        {"stop": "Knežija", "at": -29.4, "lines": ["17", "5"], "name": "up"}
+      ]
+    },
+    "savski-most": {
+      "y": 76.25,
+      "stops": [
+        {"stop": "Savski most", "at": -12, "lines": ["4", "7"], "name": "right", "hub": true}
+      ]
+    },
+    "dubrovnik": {
+      "y": 100.3,
+      "stops": [
+        {"stop": "Savski gaj-rotor", "at": -9.5, "lines": ["7", "14"], "name": "up"},
+        {"stop": "Savski gaj", "at": -6.8, "lines": ["7", "14"], "name": "up"},
+        {"stop": "Trnsko", "at": -4.1, "lines": ["7", "14"], "name": "up"},
+        {"stop": "Velesajam", "at": -1.4, "lines": ["7", "14"], "name": "up"},
+        {"stop": "Muzej suv.umjetnosti", "at": 1.3, "lines": ["7", "14"], "name": "up"},
+        {"stop": "Sopot", "at": 4, "lines": ["6", "7", "14"], "name": "up", "hub": true},
+        {"stop": "Središće", "at": 6.7, "lines": ["6", "7", "14"], "name": "up"},
+        {"stop": "Utrina", "at": 9.4, "lines": ["6", "7", "14"], "name": "up"},
+        {"stop": "Zapruđe", "at": 12.1, "lines": ["6", "7", "14"], "name": "down", "hub": true}
+      ]
+    },
+    "savska": {
+      "x": -21,
+      "stops": [
+        {"stop": "Trg Rep. Hrvatske", "at": 14, "lines": ["12", "14", "17", "13"], "name": "right"},
+        {"stop": "Vodnikova", "at": 20.4, "lines": ["12", "14", "17", "13"], "name": "right", "hub": true},
+        {"stop": "Studentski centar", "at": 38, "lines": ["3", "14", "17", "13", "4"], "name": "left", "hub": true},
+        {"stop": "Zagrepčanka", "at": 54.8, "lines": ["14", "17", "5", "4"], "name": "left", "hub": true},
+        {"stop": "Učit. fakultet", "at": 57.92, "lines": ["14", "17", "5", "4"], "name": "right"},
+        {"stop": "Vjesnik", "at": 61.04, "lines": ["14", "17", "5", "4"], "name": "right"},
+        {"stop": "Prisavlje", "at": 64.16, "lines": ["14", "17", "5", "4"], "name": "right"},
+        {"stop": "Veslačka", "at": 67.28, "lines": ["14", "17", "5", "4"], "name": "right"},
+        {"stop": "St. dom S. Radić", "at": 70.4, "lines": ["14", "17", "5"], "name": "left", "hub": true},
+        {"stop": "St. dom S. Radić", "at": 84.96, "lines": ["7"]}
+      ]
+    },
+    "praska": {
+      "x": -6,
+      "stops": [
+        {"stop": "Zrinjevac", "at": 16.5, "lines": ["13", "6"], "name": "right"}
+      ]
+    },
+    "draskoviceva": {
+      "x": 6,
+      "stops": [
+        {"stop": "Gračansko dolje", "at": -32.34, "lines": ["15"], "name": "right", "hub": true},
+        {"stop": "Gračani", "at": -29.7, "lines": ["15"], "name": "right"},
+        {"stop": "Grač. Mihaljevac", "at": -27.06, "lines": ["15"], "name": "right"},
+        {"stop": "Gračanske stube", "at": -24.42, "lines": ["15"], "name": "right"},
+        {"stop": "Mihaljevac", "at": -21.78, "lines": ["14", "8", "15"], "name": "right", "hub": true},
+        {"stop": "Jandrićeva", "at": -19.14, "lines": ["14", "8"], "name": "right"},
+        {"stop": "Radić. šetalište", "at": -16.5, "lines": ["14", "8"], "name": "right"},
+        {"stop": "Gupčeva zvijezda", "at": -13.86, "lines": ["14", "8"], "name": "right"},
+        {"stop": "Belostenčeva", "at": -11.22, "lines": ["14", "8"], "name": "right"},
+        {"stop": "Grškovićeva", "at": -8.58, "lines": ["14", "8"], "name": "right"},
+        {"stop": "Draškovićeva", "at": -4.4, "lines": ["14", "8"], "hub": true},
+        {"stop": "Traumatologija", "at": 14.5, "lines": ["8", "4"], "name": "right"},
+        {"stop": "Sheraton", "at": 24, "lines": ["13", "8", "4", "9"], "name": "right", "hub": true}
+      ]
+    },
+    "drziceva": {
+      "x": 23,
+      "stops": [
+        {"stop": "Kvaternikov trg", "at": 3, "lines": ["13"], "hub": true},
+        {"stop": "Tržnica Kvatrić", "at": 11, "lines": ["13", "7", "5"], "name": "right"},
+        {"stop": "Šubićeva", "at": 23.6, "lines": ["7", "5"], "hub": true},
+        {"stop": "Trg P. Krešimira", "at": 28.6, "lines": ["7", "5"], "name": "right"},
+        {"stop": "Autobusni kol.", "at": 39, "lines": ["8", "6", "7", "5", "2"], "name": "right", "hub": true},
+        {"stop": "Držićeva", "at": 42.6, "lines": ["8", "6", "7", "5", "2"], "name": "right", "hub": true},
+        {"stop": "Držićeva-petlja", "at": 54.8, "lines": ["8", "6", "7"], "name": "right"},
+        {"stop": "Folnegovićevo", "at": 61.3, "lines": ["8", "6", "7"], "name": "right"},
+        {"stop": "Borovje", "at": 67.8, "lines": ["8", "6", "7"], "name": "right"},
+        {"stop": "Most mladosti", "at": 74.3, "lines": ["8", "6", "7"], "name": "right"},
+        {"stop": "Zapruđe", "at": 102.9, "lines": ["8"], "hub": true},
+        {"stop": "Ukrajinska", "at": 106.28, "lines": ["8"], "name": "right"},
+        {"stop": "Murati", "at": 109.66, "lines": ["8"], "name": "right"},
+        {"stop": "Kamenarka", "at": 113.04, "lines": ["8"], "name": "right", "hub": true}
+      ]
+    },
+    "talovceva": {
+      "x": -33,
+      "stops": [
+        {"stop": "Talovčeva", "at": 8.2, "lines": ["2", "1"], "name": "left"},
+        {"stop": "Zapadni kolodvor", "at": 11, "lines": ["1"], "name": "right", "hub": true}
+      ]
+    },
+    "jukiceva": {
+      "diag": [-14.5, 29],
+      "stops": [
+        {"stop": "Jagićeva", "at": -31, "lines": ["2"], "name": "left"},
+        {"stop": "HNK 2 - Adžijina", "at": -26.5, "lines": ["2"], "name": "left"}
+      ]
+    },
+    "rackoga": {
+      "diag": [-3.5, 0],
+      "stops": [
+        {"stop": "Trg hr. velikana", "at": 1.2, "lines": ["1", "17"], "name": "right"}
+      ]
+    },
+    "savisce": {
+      "x": 43.2,
+      "stops": [
+        {"stop": "Elka", "at": 58.7, "lines": ["2", "3"], "name": "right"},
+        {"stop": "Munja", "at": 61.82, "lines": ["2", "3"], "name": "right"},
+        {"stop": "Koledovčina", "at": 64.94, "lines": ["2", "3"], "name": "right"},
+        {"stop": "Savišće", "at": 68.06, "lines": ["2", "3"], "name": "right", "hub": true}
+      ]
+    }
+  },
+  "lines": {
+    "1": {"start": 11, "path": ["talovceva", "ilica", "rackoga", "zvonimirova"], "end": 34.44},
+    "2": {"start": -41.56, "path": ["ilica", "talovceva", "jukiceva", "kolodvor", "drziceva", "vukovarska", "savisce"], "end": 68.06},
+    "3": {"start": -37.18, "path": ["kolodvor", "savska", "vukovarska", "savisce"], "end": 68.06},
+    "4": {"start": -12, "path": ["savski-most", "savska", "kolodvor", "draskoviceva", "ilica"], "end": 47.88},
+    "5": {"start": -44.2, "path": ["precko", "savska", "vukovarska", "drziceva", "ilica"], "end": 32.04},
+    "6": {"start": -41.56, "path": ["ilica", "praska", "kolodvor", "drziceva", "dubrovnik"], "end": 4},
+    "7": {"start": -12, "path": ["savski-most", "savska", "dubrovnik", "drziceva", "ilica"], "end": 36.36},
+    "8": {"start": -21.78, "path": ["draskoviceva", "kolodvor", "drziceva"], "end": 113.04},
+    "9": {"start": -37.18, "path": ["kolodvor", "draskoviceva", "zvonimirova"], "end": 34.44},
+    "11": {"start": -41.56, "path": ["ilica"], "end": 47.88},
+    "12": {"start": -37.18, "path": ["kolodvor", "savska", "ilica"], "end": 36.36},
+    "13": {"start": 39.96, "path": ["vukovarska", "savska", "ilica", "praska", "kolodvor", "draskoviceva", "zvonimirova", "drziceva"], "end": 3},
+    "14": {"start": -21.78, "path": ["draskoviceva", "ilica", "savska", "dubrovnik"], "end": 12.1},
+    "15": {"start": -21.78, "path": ["draskoviceva"], "end": -32.34},
+    "17": {"start": -44.2, "path": ["precko", "savska", "ilica", "rackoga", "zvonimirova"], "end": 34.44}
+  }
+}

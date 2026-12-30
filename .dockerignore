@@ -25,3 +25,4 @@ data/*
 .DS_Store
 *.pem
 .env*.local
+!data/tramvaji-u-pokretu

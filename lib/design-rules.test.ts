@@ -80,7 +80,7 @@ const colourLiteralCeiling = new Map(
     "app/promjene/timeline.tsx": 1,
     "app/statistika/bajs-station-map.tsx": 1,
     "components/home/map-canvas.tsx": 4,
-    "lib/design-tokens.ts": 7,
+    "lib/design-tokens.ts": 9,
     "lib/map-styles.ts": 1,
     "lib/mode-colors.ts": 14,
     "lib/reach-ramp.ts": 7,

@@ -5,9 +5,11 @@ every bus takes other streets, and those are the regular route. Such stretches
 are listed by hand in `lib/route-lines.json`. This is not for detours, which go
 in `lib/suspensions.json` (`docs/changes-list.md`).
 
-`scripts/watch_vehicles.py` compares vehicles with the corrected line, so it is
-quiet about these stretches and still notices a real detour there. Pages and
-maps draw ZET's line as it is.
+The Rust crate puts the right streets into the line before anything uses it
+(`transit/src/route_lines.rs`): line pages, stop pages, lengths, `/statistika`
+and the lines on `/karta`. Generated pages follow at the next regeneration.
+`scripts/watch_vehicles.py` compares vehicles with the same line, so it is quiet
+about these stretches and still notices a real detour there.
 
 - `lines` and `toward`: the lines, and the last stop of the direction.
 - `streets`: the streets the buses take, in order.

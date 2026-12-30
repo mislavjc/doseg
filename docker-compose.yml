@@ -30,9 +30,11 @@ services:
       - RT_DB_DIR=/app/rt-db
       - PORT=3001
       - SUSPENSIONS=/app/suspensions.json
+      - ROUTE_LINES=/app/route-lines.json
     volumes:
       - ./data:/app/data
       - ./lib/suspensions.json:/app/suspensions.json:ro
+      - ./lib/route-lines.json:/app/route-lines.json:ro
       - rt_db:/app/rt-db
     depends_on:
       otp:
@@ -65,8 +67,10 @@ services:
     environment:
       - OTP_URL=http://otp:8080
       - ISOCHRONE_URL=http://isochrone:3001
+      - ROUTE_LINES=/app/route-lines.json
     volumes:
       - ./data:/app/data
+      - ./lib/route-lines.json:/app/route-lines.json:ro
     restart: "no"
 
   app:

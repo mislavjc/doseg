@@ -14,6 +14,7 @@ mod line_pages;
 mod network_stats;
 mod osm;
 mod otp;
+mod route_lines;
 mod route_stats;
 mod service_days;
 mod stop_pages;
@@ -584,6 +585,9 @@ fn main() {
     if std::env::args().any(|a| a == "--ordinary-weekday") {
         println!("{}", ordinary_date(service_days::WEEKDAYS));
         return;
+    }
+    if let Some(problem) = route_lines::problem() {
+        panic!("{problem}");
     }
     let args = parse_args();
 

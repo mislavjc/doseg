@@ -63,10 +63,15 @@ function show(next: Timetable) {
   }
 }
 
+/** The page is the browser's own copy, not confirmed by anyone
+ *  (lib/stored-pages/restored.ts). */
+const isHeld = () =>
+  Object.hasOwn(document.documentElement.dataset, "timetableHeld")
+
 let tab: ReturnType<typeof watchTab> | undefined
 const openTab = () =>
   (tab ??= watchTab({
-    opened: Date.now(),
+    opened: isHeld() ? 0 : Date.now(),
     ask,
     leave: () => void leave(),
     show,
@@ -81,6 +86,12 @@ const openTab = () =>
 export function OpenTabCheck() {
   const pathname = usePathname()
   const checked = useRef(pathname)
+
+  useLayoutEffect(() => {
+    if (tab === undefined && isHeld()) {
+      openTab().returned()
+    }
+  }, [])
 
   // Before the new page is painted, in case its times have to wait.
   useLayoutEffect(() => {
@@ -133,9 +144,11 @@ function subscribe(listener: () => void) {
 export function TimetableNote({
   className,
   floats,
+  isList,
 }: {
   className: string
   floats: boolean
+  isList: boolean
 }) {
   const now = useSyncExternalStore(
     subscribe,
@@ -168,8 +181,8 @@ export function TimetableNote({
       )}
     >
       {now.kind === "old"
-        ? `Nema veze. Vozni red je zadnji put provjeren u ${zagrebTime(now.checked).slice(11)}.`
-        : "Nema veze, pa ne možemo provjeriti vozni red."}{" "}
+        ? `Nema veze. ${isList ? "Popis" : "Vozni red"} je zadnji put provjeren u ${zagrebTime(now.checked).slice(11)}.`
+        : `Nema veze, pa ne možemo provjeriti ${isList ? "popis" : "vozni red"}.`}{" "}
       <button
         type="button"
         onClick={() => openTab().returned()}

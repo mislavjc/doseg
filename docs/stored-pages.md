@@ -69,6 +69,17 @@ shows before the answer depends on when this tab last had its build confirmed
 | longer ago, and the page was opened by a tap  | the part above the cut                                         | a note in place of the timetable, with a retry                             |
 | on another service day, which changes at 3:00 | the part above the cut                                         | the note                                                                   |
 
+A browser that is closed and opened again, or goes back to a page, may show its
+own copy without asking the server. No header prevents that in Safari. Such a
+page counts as never confirmed: its times wait for the answer, and without one
+the note shows. `lib/stored-pages/restored.ts` recognises it before the first
+paint, by what the browser says. An ordinary open, a tap and a reload are not
+affected, and a page from the worker is released by the worker, which has just
+asked.
+
+`/promjene` is not stored, but it has a cut too, so its list follows the same
+rules as the timetables.
+
 A late answer still counts. A tab in front asks again every 9 minutes, so a rider
 who is using the site never waits, and every minute while nobody answers. The
 worst case is a rider without a signal: the timetable they see can be replaced on

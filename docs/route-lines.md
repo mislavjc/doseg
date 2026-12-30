@@ -6,8 +6,9 @@ are listed by hand in `lib/route-lines.json`. This is not for detours, which go
 in `lib/suspensions.json` (`docs/changes-list.md`).
 
 The Rust crate puts the right streets into the line before anything uses it
-(`transit/src/route_lines.rs`): line pages, stop pages, lengths, `/statistika`
-and the lines on `/karta`. Generated pages follow at the next regeneration.
+(`transit/src/route_lines.rs`): line pages, stop pages, lengths and
+`/statistika`, which follow at the next regeneration. `/karta` never draws ZET's
+line: its directions join the stops with straight lines.
 `scripts/watch_vehicles.py` compares vehicles with the same line, so it is quiet
 about these stretches and still notices a real detour there.
 

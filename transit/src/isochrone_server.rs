@@ -8,6 +8,7 @@ mod heap;
 #[allow(dead_code)]
 mod osm;
 mod otp;
+mod route_lines;
 #[allow(dead_code)]
 mod route_stats;
 #[allow(dead_code)]
@@ -3672,6 +3673,9 @@ fn load_suspensions() -> Vec<otp::Suspension> {
 
 #[tokio::main]
 async fn main() {
+    if let Some(problem) = route_lines::problem() {
+        eprintln!("Warning: {problem}. ZET's route lines are drawn as they are.");
+    }
     let otp_url = otp::otp_url_from_env();
     let data_dir = std::env::var("DATA_DIR").unwrap_or_else(|_| "data".to_string());
     let port: u16 = std::env::var("PORT")

@@ -438,13 +438,15 @@ pub(crate) fn merge_patterns(
                 continue;
             }
 
+            let geometry =
+                crate::route_lines::correct(&broj, pattern_geometry.and_then(|g| g.points));
             let entry = merged.entry(code).or_insert_with(|| MergedPattern {
                 mode,
                 broj,
                 direction: direction_id.map_or(0, |d| usize::from(d == 1)),
                 headsign,
                 stops,
-                geometry: pattern_geometry.and_then(|g| g.points),
+                geometry,
                 trips: [Vec::new(), Vec::new(), Vec::new()],
             });
 

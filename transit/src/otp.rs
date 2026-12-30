@@ -221,6 +221,7 @@ fn build_raw_pattern(
 ) -> RawPattern {
     let route_short_name = route_short_name.unwrap_or_default();
     let route_long_name = route_long_name.unwrap_or_default();
+    let geometry_points = crate::route_lines::correct(&route_short_name, geometry_points);
     let mut route_mode = route_mode.unwrap_or_else(|| "BUS".into());
     if is_hrelic_tram(&route_short_name, &route_long_name) {
         route_mode = "TRAM".into();

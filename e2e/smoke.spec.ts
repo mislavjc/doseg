@@ -45,6 +45,45 @@ for (const path of PAGES) {
   })
 }
 
+// Safari shows its old copy first when stale-while-revalidate allows it, and
+// no-store would keep a page out of the back/forward cache.
+for (const path of [
+  "/",
+  "/linije",
+  "/linije/109",
+  "/stanice/jalsevec",
+  "/kvartovi/trnje",
+  "/promjene",
+]) {
+  test(`${path} is asked for again on every visit`, async ({ request }) => {
+    const first = await request.get(path)
+    const { etag, ...headers } = first.headers()
+    expect(headers["cache-control"]).toBe("no-cache")
+    expect(headers["x-nextjs-cache"]).toBe("HIT")
+    const again = await request.get(path, {
+      headers: { "if-none-match": etag },
+    })
+    expect(again.status()).toBe(304)
+    expect(again.headers()["cache-control"]).toBe("no-cache")
+  })
+}
+
+test("scripts stay cached for a year, search lists for minutes", async ({
+  request,
+}) => {
+  const html = await (await request.get("/linije")).text()
+  const [script] = /\/_next\/static\/[^"\\]+\.js/u.exec(html) ?? [""]
+  for (const [path, value] of [
+    [script, "public, max-age=31536000, immutable"],
+    ["/api/search-index", "public, max-age=300"],
+    ["/api/line-stops", "public, max-age=300"],
+  ]) {
+    // oxlint-disable-next-line no-await-in-loop -- three small requests
+    const response = await request.get(path)
+    expect(response.headers()["cache-control"]).toBe(value)
+  }
+})
+
 for (const path of IMAGES) {
   test(`${path} renders an image`, async ({ request }) => {
     const response = await request.get(path)

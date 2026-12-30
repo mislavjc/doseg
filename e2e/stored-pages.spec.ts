@@ -28,12 +28,24 @@ async function startServer() {
     asked: [] as Array<string>,
     /** Holds the answer about the build until it resolves. */
     hold: Promise.resolve(),
+    /** Answers this page with something else, or not at all. Dropping it would
+     *  not do: browsers ask again by themselves, many times in a moment. */
+    fails: "",
+    hangs: "",
     /** Holds every other answer too. */
     holdAll: false,
   }
   const answer = async (request: IncomingMessage, response: ServerResponse) => {
     const path = request.url ?? "/"
     live.asked.push(path)
+    if (path === live.hangs) {
+      return
+    }
+    if (path === live.fails) {
+      response.setHeader("content-type", "text/html")
+      response.end("<h1>Prijava na wifi</h1>")
+      return
+    }
     if (live.down) {
       response.destroy()
       return
@@ -502,6 +514,40 @@ for (const holdAll of [false, true]) {
     expect(problems).toEqual([])
   })
 }
+
+test("a page that keeps failing is not loaded over and over", async ({
+  page,
+  site,
+}) => {
+  await visitOnce(page, `${site.url}/karta`)
+  site.live.fails = "/karta"
+  site.live.asked.length = 0
+  const loads = () => site.live.asked.filter((path) => path === "/karta").length
+  await page.goto(`${site.url}/karta`)
+  await expect(note(page)).toBeVisible()
+  // By itself once after 3 seconds, and then not before 10 more.
+  await expect.poll(loads).toBe(2)
+  await page.waitForTimeout(8000)
+  expect(loads()).toBe(2)
+
+  // The rider does not have to wait.
+  site.live.fails = ""
+  await page.getByRole("link", { name: "Pokušaj ponovno" }).click()
+  await expect(title(page)).toBeAttached()
+  await expect(note(page)).toHaveCount(0)
+  expect(loads()).toBe(3)
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+})
+
+test("a map page that never arrives ends in the note", async ({
+  page,
+  site,
+}) => {
+  await visitOnce(page, `${site.url}/karta`)
+  site.live.hangs = "/karta"
+  await page.goto(`${site.url}/karta`, { waitUntil: "commit" })
+  await expect(note(page)).toBeVisible({ timeout: 13_000 })
+})
 
 test("without a signal it says so, and loads when the signal is back", async ({
   page,

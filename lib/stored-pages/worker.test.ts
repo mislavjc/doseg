@@ -4,6 +4,8 @@ import { runInNewContext } from "node:vm"
 
 import { describe, expect, it } from "vitest"
 
+import { parseJson } from "@/lib/json"
+
 // The staleness rules of docs/stored-pages.md, on the worker file riders get.
 const SOURCE = readFileSync(join(import.meta.dirname, "worker.js"), "utf8")
 const ORIGIN = "https://doseg.hr"
@@ -277,6 +279,78 @@ describe("a server that takes the question and never answers", () => {
   )
 })
 
+/** Runs the script of a note that has reloaded its page `count` times, with a
+ *  server that answers, and returns when it asked and what it then counted. */
+async function runNote(body: string | null, count: number, minutesAgo = 0) {
+  const script = /<script>(\{[^]*?\})<\/script>/u.exec(body ?? "")?.[1] ?? ""
+  const session = new Map<string, string>()
+  const key = "doseg-note /karta"
+  if (count > 0) {
+    const at = Date.now() - minutesAgo * 60_000
+    session.set(key, JSON.stringify({ count, at }))
+  }
+  const timers: Array<{ run: () => void; ms: number }> = []
+  const reloaded = Promise.withResolvers<void>()
+  runInNewContext(script, {
+    addEventListener: () => {},
+    AbortSignal,
+    document: { hidden: false },
+    fetch: () =>
+      Promise.resolve(Response.json({ build: "build-one", storedPages: true })),
+    location: { pathname: "/karta", reload: reloaded.resolve },
+    navigator: { serviceWorker: {} },
+    sessionStorage: {
+      getItem: (name: string) => session.get(name) ?? null,
+      setItem: (name: string, value: string) => session.set(name, value),
+    },
+    setTimeout: (run: () => void, ms: number) => timers.push({ run, ms }),
+  })
+  const [first] = timers
+  first.run()
+  await reloaded.promise
+  const { count: next } = parseJson<{ count: number }>(session.get(key) ?? "{}")
+  return { seconds: first.ms / 1000, next }
+}
+
+describe("a page that fails while the server answers", () => {
+  it.each([
+    [0, 0, 3, 3, 1],
+    [1, 0, 10, 15, 2],
+    [2, 0, 30, 45, 3],
+    [3, 0, 60, 90, 4],
+    [9, 0, 60, 90, 10],
+    // An old count is of another outage.
+    [3, 6, 3, 3, 1],
+  ])(
+    "after %i reloads, %i minutes ago, its note asks in %i to %i seconds",
+    async (count, minutesAgo, least, most, counted) => {
+      const worker = install(karta("build-one", "08:10"))
+      await worker.read("/karta")
+      worker.state.server = offline
+      const body = await worker.read("/karta")
+      const { seconds, next } = await runNote(body, count, minutesAgo)
+      expect(seconds).toBeGreaterThanOrEqual(least)
+      expect(seconds).toBeLessThanOrEqual(most)
+      expect(next).toBe(counted)
+    }
+  )
+
+  it("/karta that hangs ends in the note too", async () => {
+    const worker = install(karta("build-one", "08:10"))
+    await worker.read("/karta")
+    worker.state.server = kartaHangs
+    expect(await worker.read("/karta")).toContain("Nema veze")
+  })
+
+  it("starts to count anew once the page came through", async () => {
+    const worker = install(on("build-one", "08:10"))
+    await worker.read("/linije/109")
+    expect(await worker.read("/linije/109")).toContain(
+      "sessionStorage.removeItem"
+    )
+  })
+})
+
 it("what a note was told counts for one visit", async () => {
   const worker = install(on("build-one", "08:10"))
   await worker.read("/linije/109")
@@ -315,6 +389,11 @@ const karta =
     path === "/api/build"
       ? Response.json({ build, storedPages: true })
       : html(page(build, clock), { "x-nextjs-postponed": "1" })
+
+const kartaHangs: Server = (path) =>
+  path === "/api/build"
+    ? Response.json({ build: "build-one", storedPages: true })
+    : new Promise(() => {})
 
 /** What the outage fallback answers (workers/outage-fallback). */
 const mapDown: Server = (path) =>

@@ -2,6 +2,7 @@ import { getBajsData } from "./bajs"
 import type { BajsStation } from "./bajs"
 import { getRealtimeData, waitForLive } from "./gtfs-rt"
 import type { TripRT } from "./gtfs-rt"
+import { missedStopOf } from "./missed-stop"
 import type { Itinerary, Leg, Place } from "./otp"
 import {
   appendCoord,
@@ -109,6 +110,8 @@ function transitLeg(
   for (const idx of pattern.stopIndices.slice(boardIdx, alightIdx + 1)) {
     appendCoord(coords, graph.stops[idx].lon, graph.stops[idx].lat)
   }
+  const missed = missedStopOf(pattern.route)
+  const end = graph.stops[pattern.stopIndices[pattern.stopIndices.length - 1]]
   return {
     mode: pattern.mode,
     from,
@@ -116,6 +119,10 @@ function transitLeg(
     duration,
     distance: Math.round(sumCoordDistance(coords)),
     route: pattern.route || undefined,
+    note:
+      missed?.toward === end.name && [from.name, to.name].includes(missed.stop)
+        ? missed.note
+        : undefined,
     legGeometry: { points: "", coords },
   }
 }

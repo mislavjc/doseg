@@ -1,6 +1,7 @@
 import type { FeedDates } from "@/lib/generated/FeedDates"
 import type { ServiceDates } from "@/lib/generated/ServiceDates"
 import type { StopTimes } from "@/lib/generated/StopTimes"
+import type { MissedStop } from "@/lib/missed-stop"
 import { passesBy } from "@/lib/suspension-rules"
 import type { ShortTimetable } from "@/lib/suspensions"
 import type { Suspension } from "@/lib/suspension-rules"
@@ -17,6 +18,18 @@ export interface LineCalls {
   serviceDates: ServiceDates
   published?: string
   suspensions?: Array<Suspension>
+  missed?: MissedStop
+}
+
+/** What to know before waiting for the line at `stop` towards `end`. */
+export function missedNote(
+  { missed }: Pick<LineCalls, "missed">,
+  stop: string,
+  end: string
+): string | undefined {
+  return missed?.stop === stop && missed.toward === end
+    ? missed.note
+    : undefined
 }
 
 /** One way to board at a stop. `next` tells apart the calls of a line that

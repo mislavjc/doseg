@@ -20,6 +20,12 @@ about these stretches and still notices a real detour there.
 - `driven`: the right one from OpenStreetMap, in the driving direction. It
   begins and ends where `feed` does.
 
+- `missedStop`, optional: a stop in the timetable that the buses turn off before.
+  Its `note` is shown on that stop's page, in that direction on the line pages and
+  in `/karta` directions (`lib/missed-stop.ts`). It says only what was seen, and
+  when. It goes with the entry, and by itself once the line we draw passes the
+  stop.
+
 **Add one** only when no vehicle was seen on the feed's stretch, many were seen
 on the other streets, and a source gives those as the regular route.
 

@@ -18,6 +18,7 @@ import { canPickStop } from "./stop-choice"
 import {
   boardingAt,
   boardingLabel,
+  missedNote,
   shortenedAt,
   shortLabel,
 } from "./stop-times"
@@ -183,6 +184,7 @@ function StopRow({
   isLast,
   slug,
   boarding,
+  note,
 }: {
   stop: ListedDirection["stops"][number]
   transfers?: string
@@ -191,6 +193,7 @@ function StopRow({
   slug?: string
   /** Which boarding of the picked stop this row is; undefined on other rows. */
   boarding?: number
+  note?: string
 }) {
   const { line } = useMyStop()
   const picked = boarding !== undefined
@@ -239,6 +242,7 @@ function StopRow({
             </span>
           )}
         </StopButton>
+        {note && <p className="pb-3 font-heros text-body text-ink-2">{note}</p>}
         {picked && (
           <>
             {boarding === -1 ? (
@@ -317,6 +321,7 @@ function DirectionColumn({
             isFirst={i === 0}
             isLast={i === stops.length - 1}
             slug={stopSlugs[stop.name]}
+            note={missedNote(line, stop.name, end)}
             boarding={
               board && picked === stop.name
                 ? boardingAt(board, dir, stops, i)

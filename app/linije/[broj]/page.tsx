@@ -18,6 +18,7 @@ import { RememberPage } from "@/components/remember-page"
 import type { LinePageData } from "@/lib/generated/LinePageData"
 import type { LinePagesIndex } from "@/lib/generated/LinePagesIndex"
 import { loadHeroMeta, loadLineData, loadLineIndex } from "@/lib/line-data"
+import { missedStopOf } from "@/lib/missed-stop"
 import { AfterFirstPaint } from "@/components/after-first-paint"
 import { TimetableCut } from "@/components/timetable-cut"
 import { pseoMetadata } from "@/lib/pseo-metadata"
@@ -164,6 +165,7 @@ function VozniRedSection({
 /** What the line runs, and from its terminals, as its timetable shows it. */
 function runs(data: LinePageData, index: LinePagesIndex) {
   const suspensions = suspensionsOf(data.broj)
+  const missed = missedStopOf(data.broj, data)
   const line: LineCalls = {
     stopTimes: data.stopTimes,
     directions: data.directions.map(({ headsign, stops }) => ({
@@ -174,6 +176,9 @@ function runs(data: LinePageData, index: LinePagesIndex) {
     serviceDates: index.serviceDates,
     published: index.generatedAt.slice(0, 10),
     ...(suspensions.length > 0 && { suspensions }),
+    ...(missed && {
+      missed: { stop: missed.stop, toward: missed.toward, note: missed.note },
+    }),
   }
   const schedule = terminalSchedule(
     line,

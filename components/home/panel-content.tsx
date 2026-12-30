@@ -405,8 +405,11 @@ function LegRow({
           {legTitle(leg)}
         </span>
         <span className="font-heros text-body text-ink-faint">{sub}</span>
+        {leg.note && (
+          <span className="font-heros text-body text-ink-2">{leg.note}</span>
+        )}
       </div>
-      <span className="font-mono text-label text-ink-muted">
+      <span className="shrink-0 font-mono text-label text-ink-muted">
         {Math.max(1, Math.round(leg.duration / 60))} min
       </span>
     </div>

@@ -4,8 +4,9 @@
  *
  *   bun .claude/skills/verify-timetable-update/check.ts
  */
-import { spawnSync } from "node:child_process"
+import { execFile } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { availableParallelism } from "node:os"
 import { join } from "node:path"
 
 const SAFEGUARDS: Record<string, string> = {
@@ -13,20 +14,24 @@ const SAFEGUARDS: Record<string, string> = {
   "conflict between refreshes": "neverOlder",
   "interruption marker": "routingMatchesDisk",
   "separate checkout": "refusedPagesNeverLive",
-  "lock on manual refresh": "pagesComeFromTheirFeed",
+  "second OTP": "pagesComeFromTheirFeed",
+  "routing waits for pages": "pagesMatchRouting",
+  "routing follows the deploy": "pagesMatchRouting",
+  "rollback moves routing back": "pagesMatchRouting",
+  "running-out rule": "routingIsNeverLeftToRunOut",
+  "no switch to an ending feed": "routingIsNeverLeftToRunOut",
   "fast-forward": "mergedIsWhatWasChecked",
   "live off switch": "offSwitchHolds",
   "healthy commit record": "rollbackIsHealthy",
   "alert on cancel": "failuresAlert",
 }
-const KNOWN = "nothing, but compare pages with routing"
 
 const model = readFileSync(join(import.meta.dirname, "model.tla.ts"), "utf8")
 // Beside the model, so the import of "tla" resolves.
 const scratch = mkdtempSync(join(import.meta.dirname, ".check-"))
 
-function run(without: string) {
-  const file = join(scratch, "model.tla.ts")
+async function run(without: string) {
+  const file = join(scratch, `${without.replaceAll(/\W/gu, "-")}.tla.ts`)
   const line = 'const without: string = ""'
   if (!model.includes(line)) {
     throw new Error(`model.tla.ts no longer has the line ${line}`)
@@ -36,8 +41,20 @@ function run(without: string) {
     model.replace(line, `const without: string = "${without}"`)
   )
   const tla = join(import.meta.dirname, "../../../node_modules/.bin/tla")
-  const { status, stdout, stderr } = spawnSync(tla, [file], {
-    encoding: "utf8",
+  // oxlint-disable-next-line promise/avoid-new -- execFile rejects on the exit codes read here
+  const { status, stdout, stderr } = await new Promise<{
+    status: number
+    stdout: string
+    stderr: string
+  }>((resolve) => {
+    execFile(
+      tla,
+      [file, "-workers", "1"],
+      { maxBuffer: 64 * 1024 * 1024 },
+      (error, out, err) => {
+        resolve({ status: error ? 1 : 0, stdout: out, stderr: err })
+      }
+    )
   })
   return {
     status,
@@ -52,28 +69,33 @@ function run(without: string) {
 }
 
 let failed = false
+const queue = ["", ...Object.keys(SAFEGUARDS)]
+
+async function work() {
+  for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+    const { status, output, broken, skipped, steps, size } = await run(next)
+    const path = `\n      ${steps.join(" > ")}`
+    if (next === "") {
+      const holds = status === 0 && size && !skipped
+      failed ||= !holds
+      console.log(
+        holds
+          ? `PASS  every rule holds (${size})`
+          : `FAIL  ${skipped ?? broken ?? output}${path}`
+      )
+    } else {
+      const caught = broken === SAFEGUARDS[next]
+      failed ||= !caught
+      console.log(
+        `${caught ? "PASS " : "FAIL "} without "${next}", ${broken ?? `nothing breaks: ${output.slice(-400)}`}${path}`
+      )
+    }
+  }
+}
+
 try {
-  const whole = run("")
-  if (whole.status === 0 && whole.size && !whole.skipped) {
-    console.log(`PASS  every rule holds (${whole.size})`)
-  } else {
-    failed = true
-    console.log(
-      `FAIL  ${whole.skipped ?? whole.broken ?? whole.output}\n      ${whole.steps.join(" > ")}`
-    )
-  }
-  for (const [safeguard, rule] of Object.entries(SAFEGUARDS)) {
-    const { broken, steps, output } = run(safeguard)
-    const caught = broken === rule
-    failed ||= !caught
-    console.log(
-      `${caught ? "PASS " : "FAIL "} without "${safeguard}", ${broken ?? `nothing breaks: ${output.slice(-400)}`}\n      ${steps.join(" > ")}`
-    )
-  }
-  const known = run(KNOWN)
-  failed ||= known.broken !== "pagesMatchRouting"
-  console.log(
-    `${known.broken === "pagesMatchRouting" ? "KNOWN FINDING" : "CHANGED"}  pagesMatchRouting\n      ${known.steps.join(" > ")}`
+  await Promise.all(
+    Array.from({ length: Math.min(4, availableParallelism()) }, work)
   )
 } finally {
   rmSync(scratch, { recursive: true })

@@ -24,20 +24,24 @@ TODAY = datetime.now(ZoneInfo("Europe/Zagreb")).date()
 content = runpy.run_path(str(SCRIPTS / "gtfs-content.py"))["digest"]
 
 
-def zet(path, version, days=60):
+def feed(path, kind, version=None, days=60):
     with ZipFile(path, "w") as z:
-        z.writestr("routes.txt", "route_id,route_type\n8,0\n")
-        z.writestr("trips.txt", "route_id,service_id\n8,tram\n")
+        z.writestr("routes.txt", f"route_id,route_type\n8,{kind}\n")
+        z.writestr("trips.txt", "route_id,service_id\n8,daily\n")
         z.writestr("calendar.txt", "service_id,start_date,end_date,monday,tuesday,wednesday,thursday,friday,"
-                   f"saturday,sunday\ntram,{TODAY:%Y%m%d},{TODAY + timedelta(days=days):%Y%m%d},1,1,1,1,1,1,1\n")
+                   f"saturday,sunday\ndaily,{TODAY - timedelta(days=9):%Y%m%d},{TODAY + timedelta(days=days):%Y%m%d},"
+                   "1,1,1,1,1,1,1\n")
         if version:
             z.writestr("feed_info.txt", f'feed_publisher_name,feed_version\nZET,"{version}"\n')
+
+
+def zet(path, version, days=60):
+    feed(path, 0, version, days)
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def rail(path, text):
-    with ZipFile(path, "w") as z:
-        z.writestr("calendar.txt", text)
+def rail(path, days=60):
+    feed(path, 2, days=days)
     return content(path)
 
 
@@ -63,13 +67,14 @@ class Server(unittest.TestCase):
         self.write("data/stanice/trg.json", "main")
         self.write("data/district-scores.json", "main")
         self.write("data/osm/.gitkeep", "")
-        self.write("data/gtfs/checksums.sha256", "")
-        self.write("data/gtfs/hzpp-content.sha256", "")
-        self.base = self.commit("base")
-        for name in ("walk-graph.bin", "osm/croatia.osm.pbf"):
-            self.write(f"data/{name}", "graph")
+        self.write("data/gtfs/.gitkeep", "")
         self.zet, self.rail = (self.live / "data/gtfs" / name for name in ("zet.zip", "hzpp-zagreb.zip"))
-        self.zet_sha, self.rail_sha = zet(self.zet, "000400"), rail(self.rail, "old")
+        self.zet_sha, self.rail_sha = zet(self.zet, "000400"), rail(self.rail)
+        self.manifest(self.zet_sha, self.rail_sha)
+        self.base = self.commit("base")
+        for name in ("walk-graph.bin", "osm/croatia.osm.pbf", "osm/zagreb.osm.pbf"):
+            self.write(f"data/{name}", "graph")
+        self.old = self.disk()
         self.health(TODAY)
         self.env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}", "ROOT": str(self.root),
                     "LIVE": str(self.live), "REGEN_LOCK": str(self.root / "doseg.lock"), "GITHUB_SHA": self.base,
@@ -84,9 +89,24 @@ class Server(unittest.TestCase):
         (self.live / path).parent.mkdir(parents=True, exist_ok=True)
         (self.live / path).write_text(text)
 
+    def manifest(self, zet_sha, rail_sha, root=None):
+        gtfs = (root or self.live) / "data/gtfs"
+        (gtfs / "checksums.sha256").write_text(f"{zet_sha}  zet.zip\nraw  hzpp.zip\nzip-{rail_sha}  hzpp-zagreb.zip\n")
+        (gtfs / "hzpp-content.sha256").write_text(f"zip-{rail_sha}  {rail_sha}\n")
+
+    def disk(self):
+        return hashlib.sha256(self.zet.read_bytes() + self.rail.read_bytes()).hexdigest()
+
+    def serving(self):
+        return self.log("serving")[0].split()[0]
+
+    def sync(self, zet_sha=None, rail_sha=None, **env):
+        return self.run_script("scripts/refresh-gtfs.sh", "--sync", ZET_SHA=zet_sha or self.zet_sha,
+                               RAIL_SHA=rail_sha or self.rail_sha, **env)
+
     def commit(self, message):
         self.git("add", "-A")
-        self.git("commit", "-q", "-m", message)
+        self.git("commit", "-q", "--allow-empty", "-m", message)
         self.git("push", "-q", "origin", "HEAD:main")
         return self.git("rev-parse", "HEAD")
 
@@ -106,53 +126,98 @@ class Server(unittest.TestCase):
         return path.read_text().splitlines() if path.exists() else []
 
 
+SERVER = """
+    case "$*" in
+      *"exec -T isochrone"*) cat "$ROOT/health"; exit;;
+      *"--no-deps --force-recreate"*) echo day >> "$ROOT/log"; sed -i "s/[0-9-]\\{10\\}/$(TZ=Europe/Zagreb date +%F)/" "$ROOT/health"; exit;;
+      *"rm -sf isochrone otp"*) rm -f "$ROOT/two-containers"; exit;;
+      *"force-recreate --wait"*) echo rebuild >> "$ROOT/log"
+        if [ -f "$ROOT/two-containers" ]; then exit 1; fi
+        if [ -f "$ROOT/hang" ]; then rm "$ROOT/hang"; touch "$ROOT/hanging" "$ROOT/two-containers"; exec sleep 60; fi
+        cat data/gtfs/zet.zip data/gtfs/hzpp-zagreb.zip | sha256sum > "$ROOT/serving"
+        ! grep -qs "$(cut -d' ' -f1 "$ROOT/serving")" "$ROOT/broken"; exit;;
+    esac"""
+CURL = """
+    out=/dev/null
+    while [ $# -gt 0 ]; do [ "$1" = -o ] && out="$2"; url="$1"; shift; done
+    case "$url" in *hzpp*) from=hzpp;; *) from=zet;; esac
+    [ -f "$ROOT/$from" ] || exit 28
+    cp "$ROOT/$from" "$out"; echo "x-fetched-at: $(date +%s)" """
+
+
 class RefreshTests(Server):
     """scripts/refresh-gtfs.sh. OTP serves whatever feeds were on disk when it last started."""
 
     def setUp(self):
         super().setUp()
-        self.tool("docker", """
-            if [ "$2" = exec ]; then cat "$ROOT/health"; exit; fi
-            case "$*" in
-              *--no-deps*) echo day >> "$ROOT/log"; sed -i "s/[0-9-]\\{10\\}/$(TZ=Europe/Zagreb date +%F)/" "$ROOT/health";;
-              *"rm -sf isochrone otp"*) rm -f "$ROOT/two-containers";;
-              *) echo rebuild >> "$ROOT/log"
-                 if [ -f "$ROOT/two-containers" ]; then exit 1; fi
-                 if [ -f "$ROOT/hang" ]; then rm "$ROOT/hang"; touch "$ROOT/hanging" "$ROOT/two-containers"; exec sleep 60; fi
-                 cat data/gtfs/zet.zip data/gtfs/hzpp-zagreb.zip | sha256sum > "$ROOT/serving";;
-            esac""")
-        self.tool("curl", """
-            out=/dev/null
-            while [ $# -gt 0 ]; do [ "$1" = -o ] && out="$2"; url="$1"; shift; done
-            case "$url" in *hzpp*) from=hzpp;; *) from=zet;; esac
-            [ -f "$ROOT/$from" ] || exit 28
-            cp "$ROOT/$from" "$out"; echo "x-fetched-at: $(date +%s)" """)
+        self.tool("docker", SERVER)
+        self.tool("curl", CURL)
         self.write("scripts/filter-hzpp-gtfs.py", "import shutil, sys; shutil.copy(sys.argv[1], sys.argv[2])")
-        self.commit_scripts()
-        self.old = self.disk()
-
-    def commit_scripts(self):
         self.env["GITHUB_SHA"] = self.commit("scripts")
 
-    def disk(self):
-        return hashlib.sha256(self.zet.read_bytes() + self.rail.read_bytes()).hexdigest()
+    def publish(self, zet_sha, rail_sha):
+        self.manifest(zet_sha, rail_sha)
+        self.env["GITHUB_SHA"] = self.commit("data")
 
-    def serving(self):
-        return self.log("serving")[0].split()[0]
+    def activate(self, revision="HEAD"):
+        return self.run_script("scripts/refresh-gtfs.sh", "--activate", revision)
 
-    def sync(self, zet_sha=None, rail_sha=None, **env):
-        return self.run_script("scripts/refresh-gtfs.sh", "--sync", ZET_SHA=zet_sha or self.zet_sha,
-                               RAIL_SHA=rail_sha or self.rail_sha, **env)
-
-    def test_a_newer_feed_replaces_the_current_one(self):
-        new = zet(self.root / "zet", "000401")
-        run = self.sync(new)
+    def test_routing_keeps_its_feeds_until_their_pages_are_deployed(self):
+        new, new_rail = zet(self.root / "zet", "000401"), rail(self.root / "hzpp", 50)
+        run = self.sync(new, new_rail)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertNotEqual(self.disk(), self.old)
-        self.assertEqual(self.serving(), self.disk())
-        self.assertEqual(sorted(path.name for path in self.zet.parent.iterdir()),
-                         [".gitkeep"] * (self.zet.parent / ".gitkeep").exists()
-                         + ["checksums.sha256", "hzpp-content.sha256", "hzpp-zagreb.zip", "zet.zip"])
+        self.assertEqual((self.log(), self.disk()), ([], self.old))
+        self.assertEqual(self.activate().returncode, 0)
+        self.assertEqual(self.log(), [])
+
+        previous = self.env["GITHUB_SHA"]
+        self.publish(new, new_rail)
+        self.assertEqual(self.activate().returncode, 0)
+        self.assertEqual((self.log(), self.serving()), (["rebuild"], self.disk()))
+        self.assertEqual((content(self.rail), hashlib.sha256(self.zet.read_bytes()).hexdigest()), (new_rail, new))
+        self.assertEqual(self.activate(previous).returncode, 0)
+        self.assertEqual((self.serving(), self.disk()), (self.old, self.old))
+        self.assertEqual([path.name for path in self.zet.parent.iterdir() if path.suffix in (".new", ".bak")], [])
+
+    def test_a_held_refresh_never_lets_routing_run_past_its_last_day(self):
+        for days, moves in ((60, False), (2, False), (1, True), (0, True), (-1, True)):
+            for down in (False, True):
+                with self.subTest(days=days, down=down):
+                    self.zet_sha = zet(self.zet, "000400", days)
+                    self.old = self.disk()
+                    shutil.rmtree(self.live / "data/gtfs/feeds", ignore_errors=True)
+                    (self.live / "data/gtfs/next").unlink(missing_ok=True)
+                    (self.root / "log").write_text("")
+                    self.publish(self.zet_sha, self.rail_sha)
+                    new = zet(self.root / "zet", "000401")
+                    if down:
+                        (self.live / "data/gtfs/feeds").mkdir()
+                        shutil.copy(self.root / "zet", self.live / f"data/gtfs/feeds/zet-{new}.zip")
+                        self.write("data/gtfs/next", f"{new} {self.rail_sha}\n")
+                        run = self.sync(ZET_UNREACHABLE="true")
+                    else:
+                        run = self.sync(new)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertEqual(self.log(), ["rebuild"] if moves else [])
+                    self.assertEqual(self.disk() != self.old, moves)
+                    # A code deploy meanwhile must not take routing back to the feed that runs out.
+                    self.assertEqual(self.activate().returncode, 0)
+                    self.assertEqual(self.disk() != self.old, moves)
+
+    def test_a_feed_accepted_but_not_yet_live_still_counts_as_the_newest(self):
+        self.assertEqual(self.sync(zet(self.root / "zet", "000402")).returncode, 0)
+        self.assertNotEqual(self.sync(zet(self.root / "zet", "000401")).returncode, 0)
+        self.assertNotEqual(self.sync().returncode, 0)
+
+    def test_an_unhealthy_new_feed_is_undone(self):
+        new = zet(self.root / "zet", "000401")
+        self.sync(new)
+        self.publish(new, self.rail_sha)
+        (self.root / "broken").write_text(
+            hashlib.sha256((self.root / "zet").read_bytes() + self.rail.read_bytes()).hexdigest())
+        self.assertNotEqual(self.activate().returncode, 0)
+        self.assertEqual((self.serving(), self.disk()), (self.old, self.old))
+        self.assertFalse((self.live / "data/gtfs/applying").exists())
 
     def test_an_older_or_unnumbered_feed_never_replaces_a_newer_one(self):
         self.health(TODAY - timedelta(days=1))
@@ -175,11 +240,13 @@ class RefreshTests(Server):
 
     def test_a_rebuild_cut_off_midway_never_leaves_feeds_that_otp_does_not_serve(self):
         new = zet(self.root / "zet", "000401")
+        self.sync(new)
+        self.publish(new, self.rail_sha)
         for kill in (signal.SIGTERM, signal.SIGKILL):
             with self.subTest(kill):
                 (self.root / "hang").touch()
-                run = subprocess.Popen(["bash", "scripts/refresh-gtfs.sh", "--sync"], cwd=self.live,
-                                       env={**self.env, "ZET_SHA": new, "RAIL_SHA": self.rail_sha},
+                run = subprocess.Popen(["bash", "scripts/refresh-gtfs.sh", "--activate", "HEAD"], cwd=self.live,
+                                       env=self.env,
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
                 while not (self.root / "hanging").exists():
                     self.assertIsNone(run.poll(), "the refresh ended without rebuilding OTP")
@@ -218,12 +285,18 @@ class RegenTests(Server):
               *--ordinary-weekday) echo 2026-12-14;;
               "exec doseg-regen-reach"*) echo '{"serviceDate":"2026-12-14"}';;
               *"exec -T isochrone"*) cat "$ROOT/health";;
-              *--line-pages) echo new > data/linije/1.json; echo new > data/linije/999.json
+              *"--name doseg-regen-otp otp") sha256sum < data/gtfs/zet.zip > "$ROOT/staged"; ls data/osm > "$ROOT/osm";;
+              inspect*doseg-regen-otp) echo healthy;;
+              *--line-pages) echo "$*" > "$ROOT/scorer"; echo new > data/linije/1.json; echo new > data/linije/999.json
                              echo new > data/district-scores.json; snapshot
                              [ ! -f "$ROOT/swap" ] || { cp "$ROOT/swap" "$LIVE/data/gtfs/zet.zip.new"
                                mv "$LIVE/data/gtfs/zet.zip.new" "$LIVE/data/gtfs/zet.zip"; };;
               "run --rm"*) mkdir -p public/linije; echo png > public/linije/hero-999.png; snapshot;;
             esac""")
+        self.new = zet(self.root / "zet", "000401")
+        (self.live / "data/gtfs/feeds").mkdir()
+        shutil.copy(self.root / "zet", self.live / f"data/gtfs/feeds/zet-{self.new}.zip")
+        shutil.copy(self.rail, self.live / f"data/gtfs/feeds/rail-{self.rail_sha}.zip")
         self.clean = self.live_state()
 
     def live_state(self):
@@ -231,8 +304,8 @@ class RegenTests(Server):
         return hashlib.sha256(files).hexdigest(), self.git("rev-parse", "HEAD")
 
     def regen(self, **env):
-        checksums = f"{self.zet_sha}  zet.zip\nraw  hzpp.zip\narchive  hzpp-zagreb.zip"
-        return self.run_script("scripts/regen-data.sh", ZET_SHA=self.zet_sha, RAIL_SHA=self.rail_sha,
+        checksums = f"{self.new}  zet.zip\nraw  hzpp.zip\narchive  hzpp-zagreb.zip"
+        return self.run_script("scripts/regen-data.sh", ZET_SHA=self.new, RAIL_SHA=self.rail_sha,
                                CHECKSUMS=checksums, **env)
 
     def pass_gate(self):
@@ -247,6 +320,9 @@ class RegenTests(Server):
         self.pass_gate()
         run = self.regen()
         self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual((self.log("staged")[0].split()[0], self.disk()), (self.new, self.old))
+        self.assertEqual(self.log("osm"), ["croatia.osm.pbf", "zagreb.osm.pbf"])
+        self.assertIn("OTP_URL=http://doseg-regen-otp:8080", self.log("scorer")[0])
         self.assertEqual({line.split()[0] for line in self.log("live")}, {self.clean[0]})
         self.assertEqual(self.live_state(), self.clean)
         self.assertFalse((self.root / "doseg-regen").exists())
@@ -271,7 +347,7 @@ class RegenTests(Server):
         self.env["GITHUB_SHA"] = self.commit("gate")
         zet(self.root / "swap", "000401")
         self.assertEqual(self.regen().returncode, 0)
-        self.assertEqual(self.log("gated"), [self.zet_sha])
+        self.assertEqual(self.log("gated"), [self.new])
 
     def test_refuses_an_interrupted_refresh_and_another_revision(self):
         self.pass_gate()
@@ -298,13 +374,14 @@ class DeployTests(Server):
         script = textwrap.dedent(text.split("script: |\n")[1]).replace("/opt/doseg", str(self.live))
         (self.root / "deploy").write_text(script)
         self.tool("sleep", "")
-        self.tool("docker", """
+        self.tool("curl", CURL)
+        self.tool("docker", SERVER + """
             case "$*" in
-              *"up -d --build"*) echo "$GIT_SHA" | tee "$ROOT/served" >> "$ROOT/replaced"; ls data/linije > "$ROOT/built"
+              *build*) ls data/linije > "$ROOT/built"; [ ! -f "$ROOT/nobuild" ] || exit 1;;&
+              *"up -d --build"*) echo "$GIT_SHA" | tee "$ROOT/served" >> "$ROOT/replaced"
                 # Compose waits for the app because Caddy depends on it healthy.
                 if grep -q "$GIT_SHA" "$ROOT/bad"; then exit 1; fi;;
               *"caddy reload"*) cat >> "$ROOT/caddy"; [[ "$*" != *--force* ]] || echo forced >> "$ROOT/caddy";;
-              *build*) [ ! -f "$ROOT/nobuild" ] || exit 1;;
               inspect*) grep -qs "$GIT_SHA" "$ROOT/dead" && echo unhealthy || echo healthy;;
               *"exec -T app"*) served=$(cat "$ROOT/served")
                 grep -q "$served" "$ROOT/bad" && status=degraded || status=ok
@@ -316,11 +393,13 @@ class DeployTests(Server):
     def deploy(self):
         return self.run_script(str(self.root / "deploy"))
 
-    def push(self, text, bad=False, path="app.ts"):
+    def push(self, text, bad=False, feeds=None, path="app.ts"):
         clone = self.root / "clone"
         if not clone.exists():
             self.git("clone", "-q", str(self.root / "origin.git"), str(clone), cwd=self.root)
         (clone / path).write_text(text)
+        if feeds:
+            self.manifest(*feeds, root=clone)
         self.git("add", "-A", cwd=clone)
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", text, cwd=clone)
         self.git("push", "-q", "origin", "main", cwd=clone)
@@ -344,10 +423,47 @@ class DeployTests(Server):
         self.assertEqual((self.served(), self.git("rev-parse", "HEAD")), (self.base, self.base))
 
     def test_a_build_that_never_answers_does_not_replace_the_old_app(self):
-        (self.root / "dead").write_text(self.push("out of memory"))
+        (self.root / "dead").write_text(self.push("out of memory", feeds=(self.next_feed(), self.rail_sha)))
         self.assertNotEqual(self.deploy().returncode, 0)
         self.assertEqual(set(self.log("replaced")), {self.base})
+        self.assertEqual((self.served(), self.serving()), (self.base, self.old))
+        self.assertEqual(self.log(), ["rebuild"] * 2)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.base)
+
+    def next_feed(self):
+        new = zet(self.root / "zet", "000401")
+        self.assertEqual(self.sync(new).returncode, 0)
+        return new
+
+    def test_routing_moves_with_the_pages_and_back_with_them(self):
+        new = zet(self.root / "zet", "000401")
+        self.assertEqual(self.sync(new).returncode, 0)
+        self.assertEqual(self.disk(), self.old)
+        bad = self.push("bad data", bad=True, feeds=(new, self.rail_sha))
+        self.assertNotEqual(self.deploy().returncode, 0)
+        self.assertEqual((self.served(), self.disk(), self.serving()), (self.base, self.old, self.old))
+        self.assertEqual(self.log(), ["rebuild"] * 2)
+
+        good = self.push("good data")
+        self.assertEqual(self.deploy().returncode, 0)
+        self.assertNotEqual(good, bad)
+        self.assertEqual((self.served(), self.serving()), (good, self.disk()))
+        self.assertNotEqual(self.disk(), self.old)
+
+    def test_a_feed_otp_cannot_serve_stops_the_deploy_with_the_old_pair_live(self):
+        new = zet(self.root / "zet", "000401")
+        self.sync(new)
+        (self.root / "broken").write_text(
+            hashlib.sha256((self.root / "zet").read_bytes() + self.rail.read_bytes()).hexdigest())
+        self.push("data", feeds=(new, self.rail_sha))
+        self.assertNotEqual(self.deploy().returncode, 0)
+        self.assertEqual((self.served(), self.serving()), (self.base, self.old))
+
+    def test_a_failed_build_changes_nothing_that_is_live(self):
+        self.push("data", feeds=(zet(self.root / "zet", "000401"), self.rail_sha))
+        (self.root / "nobuild").touch()
+        self.assertNotEqual(self.deploy().returncode, 0)
+        self.assertEqual((self.log(), self.git("rev-parse", "HEAD")), ([], self.base))
 
     def test_a_failed_build_returns_the_checkout_to_the_served_commit(self):
         self.push("does not build")
@@ -377,7 +493,8 @@ class DeployTests(Server):
         regen = SCRIPTS.parent / ".github/workflows/update-data.yml"
         longest = max(int(part.split("m")[0]) for part in regen.read_text().split("command_timeout: ")[1:])
         self.assertGreater(wait, longest)
-        self.assertGreaterEqual(minutes, wait + 10)
+        # Two OTP rebuilds of up to 10 minutes each when a deploy is rolled back, and two builds.
+        self.assertGreaterEqual(minutes, wait + 40)
 
 
 class RunwayTests(unittest.TestCase):

@@ -40,6 +40,8 @@ data/gtfs/*.zip
 data/gtfs/*.zip.new
 data/gtfs/*.zip.bak
 data/gtfs/applying
+data/gtfs/feeds/
+data/gtfs/next
 data/osm/*.osm.pbf
 data/graph.obj
 data/walk-graph.bin

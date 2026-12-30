@@ -15,12 +15,14 @@ interface Commit {
 const without: string = ""
 
 let zet = 1
-// The server: feed on disk, feed OTP serves, .bak while data/gtfs/applying exists.
+// Newest feed accepted on the server (data/gtfs/next). Routing does not use it yet.
+let next = 1
+// Feeds up to this one are about to run out: zet_service.py --running-out.
+let ending = 0
+// Feed on disk, feed OTP serves, .bak while data/gtfs/applying exists.
 let disk = 1
 let otp = 1
 let backup = 0
-// Newest feed whose rebuild passed its health check.
-let routed = 1
 let lock: string = "free"
 // Files the gate has not passed, in the folder the live app reads and deploys build.
 let unchecked = false
@@ -46,6 +48,9 @@ let publishedWhileOff = false
 // Open refresh PRs for feeds 2 and 3: the feed main had when each was made.
 let openPrs = { two: 0, three: 0 }
 let silentFailure = false
+let leftToRunOut = false
+// Routing moved without its pages, by the running-out rule or by hand.
+let ahead = false
 
 const same = (a: Commit, b: Commit) => a.data === b.data && a.code === b.code
 
@@ -54,6 +59,7 @@ const endRun = () => {
   feed = 0
   base = { data: 0, code: 0 }
   madeFrom = 0
+  approved = { data: 0, code: 0 }
 }
 
 /** The "Open or refresh failed roll issue" step. */
@@ -79,7 +85,7 @@ export const runStarts = (got: Feed) => {
   phase = "fetched"
   feed = got
   base = { ...main }
-  runMayPublish = !off
+  runMayPublish = without !== "live off switch" || !off
 }
 
 /** Any refused check, failed download, or timeout. */
@@ -95,7 +101,30 @@ export const runFails = () => {
   fail(false)
 }
 
-/** refresh-gtfs.sh --sync up to and including the mv in apply(). */
+/** A routing switch by refresh-gtfs.sh: the start of apply(), up to and including the mv. */
+const startSwitch = (to: number) => {
+  if (without !== "interruption marker") {
+    backup = disk
+  }
+  disk = to
+}
+
+/** The start of every refresh-gtfs.sh mode that finds data/gtfs/applying. */
+const recover = () => {
+  if (backup !== 0) {
+    disk = backup
+    otp = backup
+    backup = 0
+  }
+}
+
+export const timetableNearsItsEnd = (last: 1 | 2) => {
+  if (last > ending && last < zet) {
+    ending = last
+  }
+}
+
+/** refresh-gtfs.sh --sync: accept and store the feed, and switch only if the one in use runs out. */
 export const syncStarts = () => {
   if (phase !== "fetched" || lock !== "free") {
     return
@@ -104,23 +133,23 @@ export const syncStarts = () => {
     fail(false)
     return
   }
-  if (backup !== 0) {
-    disk = backup
-    otp = backup
-    backup = 0
-  }
-  if (feed === disk) {
-    phase = "synced"
-    return
-  }
-  if (feed < disk && without !== "version check") {
+  recover()
+  if (feed < next && without !== "version check") {
     fail(false)
     return
   }
-  if (without !== "interruption marker") {
-    backup = disk
+  next = feed
+  const switches =
+    without === "routing waits for pages"
+      ? feed > disk
+      : feed !== disk && disk <= ending
+  if (!switches || without === "running-out rule") {
+    leftToRunOut = leftToRunOut || switches
+    phase = "synced"
+    return
   }
-  disk = feed
+  ahead = ahead || without !== "routing waits for pages"
+  startSwitch(feed)
   lock = "run"
   phase = "applying"
 }
@@ -131,7 +160,6 @@ export const syncSucceeds = () => {
     return
   }
   otp = disk
-  routed = disk
   backup = 0
   lock = "free"
   phase = "synced"
@@ -142,9 +170,7 @@ export const syncUndone = () => {
   if (phase !== "applying" || backup === 0) {
     return
   }
-  disk = backup
-  otp = backup
-  backup = 0
+  recover()
   lock = "free"
   fail(false)
 }
@@ -170,13 +196,14 @@ export const generationStarts = () => {
     endRun()
     return
   }
-  if (!same(main, base) || !same(head, base) || disk !== feed || backup !== 0) {
+  if (!same(main, base) || !same(head, base) || backup !== 0) {
     fail(false)
     return
   }
   lock = "run"
   phase = "generating"
-  madeFrom = otp
+  // A second OTP, started on the stored feed.
+  madeFrom = without === "second OTP" ? otp : feed
   unchecked = unchecked || without === "separate checkout"
 }
 
@@ -185,8 +212,6 @@ export const generationPasses = () => {
   if (phase !== "generating") {
     return
   }
-  // Pages are read from OTP throughout, so a swap in the middle shows here.
-  madeFrom = madeFrom === otp ? otp : 0
   unchecked = false
   lock = "free"
   openPrs =
@@ -283,7 +308,7 @@ export const switchedOff = () => {
   off = true
 }
 
-/** deploy.yml: git reset and clean. */
+/** deploy.yml: git reset, clean and image build. */
 export const deployStarts = () => {
   if (deploy !== "queued" || lock !== "free") {
     return
@@ -294,10 +319,37 @@ export const deployStarts = () => {
   deploy = "reset"
 }
 
-export const deployBuilds = () => {
+/** queue(): the feed of these pages, unless it is about to run out. */
+const wanted = (pages: number) => {
+  if (without === "routing follows the deploy" || pages === disk) {
+    return disk
+  }
+  return pages <= ending && without !== "no switch to an ending feed"
+    ? disk
+    : pages
+}
+
+/** refresh-gtfs.sh --activate, up to the mv. */
+export const deployMovesRouting = () => {
   if (deploy !== "reset") {
     return
   }
+  recover()
+  const to = wanted(head.data)
+  if (to !== disk) {
+    switchedToEnding = switchedToEnding || to <= ending
+    startSwitch(to)
+  }
+  deploy = "routing"
+}
+
+/** OTP is healthy on the feed, then the app is replaced. */
+export const deployBuilds = () => {
+  if (deploy !== "routing") {
+    return
+  }
+  otp = disk
+  backup = 0
   app = { ...head, unchecked }
   deploy = "built"
 }
@@ -307,20 +359,29 @@ export const deployHealthy = () => {
     return
   }
   healthy = { ...head }
+  ahead = ahead && app.data !== otp
   lock = "free"
   deploy = "none"
 }
 
 let rollbackTarget: Commit = { data: 1, code: 1 }
 let rolledBackWrong = false
+let switchedToEnding = false
 
+/** Unhealthy app or OTP: --activate for the previous commit, then its app. */
 export const deployUnhealthy = () => {
-  if (deploy !== "built") {
+  if (deploy !== "built" && deploy !== "routing") {
     return
   }
+  recover()
   const target = without === "healthy commit record" ? rollbackTarget : healthy
   rolledBackWrong = rolledBackWrong || !same(target, healthy)
   head = { ...target }
+  const to =
+    without === "rollback moves routing back" ? disk : wanted(target.data)
+  switchedToEnding = switchedToEnding || (to !== disk && to <= ending)
+  disk = to
+  otp = to
   app = { ...target, unchecked: false }
   lock = "free"
   deploy = "none"
@@ -328,28 +389,28 @@ export const deployUnhealthy = () => {
 
 /** cancel-in-progress: a newer deploy replaces this one at any point. */
 export const deployCancelled = () => {
-  if (deploy !== "reset" && deploy !== "built") {
+  if (deploy !== "reset" && deploy !== "routing" && deploy !== "built") {
     return
   }
-  rollbackTarget = { ...head }
+  if (without === "healthy commit record") {
+    rollbackTarget = { ...head }
+  }
   lock = "free"
   deploy = "queued"
 }
 
 /** refresh-gtfs.sh --download, run by hand. */
 export const manualRefresh = (got: Feed) => {
-  if (got > zet || got <= disk || backup !== 0) {
+  if (got > zet || got < next || got === disk || backup !== 0) {
     return
   }
-  if (lock !== "free" && without !== "lock on manual refresh") {
+  if (lock !== "free") {
     return
   }
-  if (phase === "applying") {
-    return
-  }
+  next = got
   disk = got
   otp = got
-  routed = got
+  ahead = true
 }
 
 /** Pages the gate or CI refused are never in the folder riders are served from. */
@@ -364,7 +425,7 @@ export const pagesComeFromTheirFeed = () =>
 
 /** Outside a refresh, OTP serves the feed on disk, or the marker says it may not. */
 export const routingMatchesDisk = () =>
-  phase === "applying" || backup !== 0 || otp === disk
+  phase === "applying" || deploy === "routing" || backup !== 0 || otp === disk
 
 /** A failed deploy goes back to a commit that passed its health check. */
 export const rollbackIsHealthy = () => !rolledBackWrong
@@ -373,16 +434,25 @@ export const offSwitchHolds = () => !publishedWhileOff
 
 export const failuresAlert = () => !silentFailure
 
-/** Feeds that went live are only ever replaced by newer ones. */
+/** Accepted and published feeds are only ever replaced by newer ones. */
 export const neverOlder = TLA.always(
-  (before: { routed: number; main: Commit }) =>
-    routed >= before.routed && main.data >= before.main.data
+  (before: { next: number; main: Commit }) =>
+    next >= before.next && main.data >= before.main.data
 )
 
-/** Known finding, not fixed: checked only when check.ts asks for it. */
+/** The daily run moves routing off a feed that runs out, and nothing moves it onto one. */
+export const routingIsNeverLeftToRunOut = () =>
+  !leftToRunOut && !switchedToEnding
+
+/**
+ * Pages and routing come from the same feed whenever no deploy is under way. The
+ * exceptions are routing that had to move on alone, and a deploy that would have
+ * moved it to a feed about to run out.
+ */
 export const pagesMatchRouting = () =>
-  without !== "nothing, but compare pages with routing" ||
-  runs === 0 ||
-  phase !== "idle" ||
   deploy !== "none" ||
+  phase === "applying" ||
+  backup !== 0 ||
+  ahead ||
+  app.data <= ending ||
   app.data === otp

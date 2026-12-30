@@ -17,8 +17,9 @@
 #
 # Everything is generated in a separate checkout (/opt/doseg-regen). The app reads
 # /opt/doseg/data while it runs and deploys build from that folder, so files the
-# gate has not passed must never be there. The run holds a flock shared with
-# deploy.yml and refresh-gtfs.sh, so routing cannot change underneath it.
+# gate has not passed must never be there. Pages come from a second OTP that serves
+# the new feeds, while live routing stays on the old ones until deploy.yml moves both.
+# The run holds a flock shared with deploy.yml and refresh-gtfs.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -55,18 +56,25 @@ WORK="${REGEN_WORK:-$LIVE-regen}"
 echo "==> Checking out origin/main in $WORK"
 clean() {
   cd "$LIVE"
-  docker rm -f "$REACH" >/dev/null 2>&1 || true
+  docker rm -f "$REACH" "$OTP" >/dev/null 2>&1 || true
   rm -rf "$WORK"
   git worktree prune
 }
 REACH=doseg-regen-reach
+OTP=doseg-regen-otp
 trap clean EXIT
 clean
 git worktree add --force --detach "$WORK" origin/main
-# Hard links: the same feeds for the whole run, whatever happens to the live files.
-ln "$LIVE"/data/gtfs/{zet,hzpp-zagreb}.zip "$WORK/data/gtfs/"
+# Hard links: the same feeds for the whole run. By hand, without shas, the live ones.
+FEEDS="$LIVE/data/gtfs/feeds"
+if [ -n "${RAIL_SHA:-}" ]; then
+  ln "$FEEDS/zet-$ZET_SHA.zip" "$WORK/data/gtfs/zet.zip"
+  ln "$FEEDS/rail-$RAIL_SHA.zip" "$WORK/data/gtfs/hzpp-zagreb.zip"
+else
+  ln "$LIVE"/data/gtfs/{zet,hzpp-zagreb}.zip "$WORK/data/gtfs/"
+fi
 ln "$LIVE/data/walk-graph.bin" "$WORK/data/"
-ln "$LIVE/data/osm/croatia.osm.pbf" "$WORK/data/osm/"
+ln "$LIVE"/data/osm/*.osm.pbf "$WORK/data/osm/"
 mkdir -p "$LIVE/.cache" "$LIVE/node_modules"
 cd "$WORK"
 # Same project, so the scorer joins the network of the running otp and isochrone.
@@ -94,15 +102,23 @@ docker compose --profile tools build scorer
 export GENERATED_AT="$(date -u +%Y-%m-%dT00:00:00.000Z)"
 scorer() {
   docker compose --profile tools run --rm -e "GENERATED_AT=$GENERATED_AT" \
-    -e "ISOCHRONE_URL=http://$REACH:3001" scorer "$@"
+    -e "ISOCHRONE_URL=http://$REACH:3001" -e "OTP_URL=http://$OTP:8080" scorer "$@"
 }
+
+echo "==> Starting a second OTP on the new feeds"
+docker compose run -d --name "$OTP" otp
+for _ in $(seq 120); do
+  [ "$(docker inspect -f '{{.State.Health.Status}}' "$OTP")" = healthy ] && break
+  sleep 5
+done
+test "$(docker inspect -f '{{.State.Health.Status}}' "$OTP")" = healthy
 
 # The live server routes on today, which may be a holiday. RT_DB_DIR keeps this
 # one's realtime observations out of the production database.
 WEEKDAY="$(docker compose --profile tools run --rm -T scorer --ordinary-weekday)"
 echo "==> Starting a reach server for the ordinary weekday $WEEKDAY"
 docker compose --profile tools run -d --name "$REACH" --entrypoint isochrone-server \
-  -e "SERVICE_DATE=$WEEKDAY" -e DATA_DIR=/app/data -e RT_DB_DIR=/tmp -e PORT=3001 scorer
+  -e "SERVICE_DATE=$WEEKDAY" -e "OTP_URL=http://$OTP:8080" -e DATA_DIR=/app/data -e RT_DB_DIR=/tmp -e PORT=3001 scorer
 for _ in $(seq 60); do
   docker exec "$REACH" curl -sf http://localhost:3001/health && break
   sleep 5

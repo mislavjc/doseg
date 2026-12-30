@@ -25,7 +25,7 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           # Longer than the lock wait below plus a build, or a deploy that waits for
           # page generation is cut off and the server stays on the old commit.
-          command_timeout: 100m
+          command_timeout: 130m
           script: |
             set -e
 
@@ -74,8 +74,14 @@ jobs:
               docker compose up -d --build --remove-orphans || true
               docker rm -f app-next
             }
+            docker rm -f doseg-regen-otp doseg-regen-reach >/dev/null 2>&1 || true # left by a killed run
+
+            # Routing moves to the feeds these pages were made from just before the
+            # app is replaced. Usually they are the same and nothing restarts.
             shipped=1
-            switch_over || shipped=0
+            DOCKER_BUILDKIT=1 docker compose build &&
+              bash scripts/refresh-gtfs.sh --activate "$GIT_SHA" &&
+              switch_over || shipped=0
             docker image prune -f
 
             # Poll health checks (up to 2 minutes)
@@ -94,6 +100,7 @@ jobs:
 
             # Rollback on failure
             echo "Health check failed — rolling back to $PREV_SHA"
+            bash scripts/refresh-gtfs.sh --activate "$PREV_SHA" || true
             git reset --hard "$PREV_SHA"
             export GIT_SHA="$PREV_SHA"
             switch_over || docker compose up -d --build --remove-orphans

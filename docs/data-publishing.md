@@ -60,9 +60,16 @@ that contains it, and alerts if it does not.
 - A failed deploy returns to `refs/deployed/healthy`, the last commit that passed its
   health check there.
 
-Routing switches to a new feed before its pages are generated and checked. Pages follow
-in under an hour on a weekday, on Monday after a weekend, and not at all while a data PR
-is held or failed.
+Routing and pages change together. The daily run only stores new feeds
+(`data/gtfs/feeds`, newest pair in `data/gtfs/next`) and generates their pages from a
+second OTP, which needs up to 3 GB while it runs. The deploy then moves routing to the
+feeds recorded in the commit it ships, and moves it back if it rolls back. The map is
+unavailable for the minute or two OTP takes to start, as before.
+
+The exception is a held or failed data PR. When the feed in use has no service on one
+of the next three days, counting today, the daily run moves routing on without waiting,
+and pages stay behind until the PR is merged. Deploys never move routing to a feed that
+is about to run out.
 
 After changing any of this, use the `verify-timetable-update` skill.
 
@@ -101,6 +108,7 @@ Wait for CI and merge that PR yourself; your merge deploys normally. Check that
 `git diff <previous published commit> origin/main -- data public` is empty if no other
 data has landed since.
 
-This reverts pages only. Live routing keeps the newer feed, so the health watchdog
-reports a mismatch after 24 hours until corrected data is published. Afterwards run
+The deploy also moves routing back to the older feed, if it was used in the last 90 days
+and is not about to run out. The health watchdog reports after 24 hours that a newer
+feed is waiting, until corrected data is published. Afterwards run
 `gh variable set DATA_AUTO_PUBLISH --body on`.

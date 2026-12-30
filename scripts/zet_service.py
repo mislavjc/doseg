@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 import io
 import os
 import sys
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
 
@@ -28,18 +28,18 @@ def service_days(path):
     return {day: frozenset(services) for day, services in days.items()}
 
 
-def schedule(path):
-    active, trips, start = calendar(path)
+def schedule(path, kinds=("0", "3")):
+    active, trips, start = calendar(path, kinds)
     return set().union(*active.values()), trips, start
 
 
-def calendar(path):
+def calendar(path, kinds=("0", "3")):
     with ZipFile(path) as archive:
         def rows(name):
             with archive.open(name) as source:
                 yield from csv.DictReader(io.TextIOWrapper(source, "utf-8-sig"))
 
-        routes = {row["route_id"] for row in rows("routes.txt") if row["route_type"] in ("0", "3")}
+        routes = {row["route_id"] for row in rows("routes.txt") if row["route_type"] in kinds}
         services = set()
         trips = 0
         for trip in rows("trips.txt"):
@@ -98,6 +98,16 @@ def coverage(path, today, until=None):
     return last, trips
 
 
+def running_out(path, today):
+    """No service on one of the next three days, counting today, or no readable calendar. The refresh
+    runs daily, so this leaves two more runs before the last day of service has passed."""
+    try:
+        days, _, _ = schedule(path, ("0", "2", "3"))
+    except (BadZipFile, KeyError, OSError, ValueError):
+        return True
+    return any(today + n * DAY not in days for n in range(3))
+
+
 def version(path):
     """ZET numbers its timetables ("000400"); None when the feed has no such number."""
     with ZipFile(path) as archive:
@@ -127,11 +137,14 @@ if __name__ == "__main__":
     mode.add_argument("--candidate", action="store_true")
     mode.add_argument("--watch", action="store_true")
     mode.add_argument("--replaces")
+    mode.add_argument("--running-out", action="store_true", help="exit 0 when it is")
     args = parser.parse_args()
     if args.replaces:
         replaces(args.path, args.replaces)
         sys.exit()
     today = datetime.now(ZoneInfo("Europe/Zagreb")).date()
+    if args.running_out:
+        sys.exit(not running_out(args.path, today))
     if args.until:
         last, trips = coverage(args.path, today, args.until)
         first = today

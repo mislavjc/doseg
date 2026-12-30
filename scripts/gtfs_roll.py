@@ -134,6 +134,12 @@ def publish(head, date, last, trips, defer_until=None, active_trains=None):
     check_ci(pr, attempts=7, dispatch=True)
 
 
+def check_routing(live, selected, deployed):
+    """Deploys move routing together with the pages, so once both are published they must agree."""
+    if selected == main_feeds() == deployed != live:
+        sys.exit(f"::error::Pages of {deployed} are published but routing serves {live}. Rerun Deploy.")
+
+
 def publication_start(mtime):
     day = datetime.fromtimestamp(mtime, ZAGREB).date()
     if day.weekday() < 5:
@@ -170,6 +176,9 @@ if __name__ == "__main__":
         step(tuple(args), os.environ.get("DEFER_UNTIL"), int(os.environ.get("ACTIVE_TRAINS", "0")))
     elif command == "publish":
         publish(*args, defer_until=os.environ.get("DEFER_UNTIL"), active_trains=os.environ.get("ACTIVE_TRAINS"))
+    elif command == "feeds":
+        print(*main_feeds(lambda name: subprocess.check_output(
+            ["git", "show", f"{args[0]}:data/gtfs/{name}"], text=True)))
     elif command == "service":
         health = json.load(sys.stdin)
         feed = health["feed"]
@@ -177,8 +186,11 @@ if __name__ == "__main__":
                 or feed["serviceDate"] != datetime.now(ZAGREB).date().isoformat()):
             sys.exit("Unhealthy, degraded or stale isochrone service day")
     elif command == "watch":
-        line = next(row for row in os.environ["PROBE"].splitlines() if row.startswith("GTFS "))
-        _, zet, rail, page_zet, page_rail, ztime, rtime = line.split()
-        watch((zet, rail), (page_zet, rail_content(page_rail)), (int(ztime), int(rtime)))
+        rows = {row.split()[0]: row.split()[1:] for row in os.environ["PROBE"].splitlines()
+                if row.startswith(("GTFS ", "ROUTING "))}
+        zet, rail, page_zet, page_rail, ztime, rtime = rows["GTFS"]
+        deployed = (page_zet, rail_content(page_rail))
+        watch((zet, rail), deployed, (int(ztime), int(rtime)))
+        check_routing(tuple(rows["ROUTING"]), (zet, rail), deployed)
     else:
         sys.exit("Unknown command")

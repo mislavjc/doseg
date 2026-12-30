@@ -129,6 +129,8 @@ export interface Leg {
   duration: number
   distance: number
   route?: string
+  /** That the vehicle was seen turning off before one of its two stops. */
+  note?: string
   legGeometry: {
     points: string
     coords?: Array<[number, number]>

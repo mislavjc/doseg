@@ -6,6 +6,10 @@
     "evidence": "33 of 43 trips of line 120 and 21 of 28 of line 168 seen on Svilkovići or Ronjgova, none on the feed's stretch; the rest had no position there",
     "sources": ["https://www.zagreb.info/zagrebacke-price/od-danas-u-funkciji-nova-zet-ova-linija-120-evo-koja-je-nova-trasa/236389/", "https://hr.wikipedia.org/wiki/Autobusna_linija_br._168_u_Zagrebu"],
     "seen": "2026-12-30",
+    "missedStop": {
+      "name": "Svilkovići",
+      "note": "Autobusi 120 i 168 u smjeru Prečko viđeni su 29. i 30. prosinca kako skreću prije stanice Svilkovići."
+    },
     "feed": [[15.89221, 45.79707], [15.89373, 45.79703], [15.89607, 45.79696], [15.89992, 45.79677], [15.89986, 45.79621], [15.89972, 45.79544], [15.89966, 45.79487]],
     "driven": [[15.89221, 45.79708], [15.8922, 45.79674], [15.89194, 45.79565], [15.89193, 45.79527], [15.89203, 45.79483], [15.89222, 45.79426], [15.89228, 45.79417], [15.89239, 45.79411], [15.89253, 45.79411], [15.89363, 45.79432], [15.89406, 45.79444], [15.89451, 45.79452], [15.89532, 45.7946], [15.89613, 45.79462], [15.89685, 45.79458], [15.89746, 45.7945], [15.89778, 45.79444], [15.89817, 45.79434], [15.89916, 45.79403], [15.89943, 45.79447], [15.89961, 45.79487]]
   },

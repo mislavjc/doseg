@@ -21,7 +21,12 @@ import {
   tableRows,
 } from "./service-day"
 import type { LineSchedule } from "./service-day"
-import { boardingLabel, shortenedAt, shortLabel } from "./stop-times"
+import {
+  boardingLabel,
+  missedNote,
+  shortenedAt,
+  shortLabel,
+} from "./stop-times"
 import type { LineCalls, StopBoard } from "./stop-times"
 
 /**
@@ -43,11 +48,13 @@ function DepartureRow({
   now,
   schedule,
   dir,
+  note,
 }: {
   label: string
   now: Now | null
   schedule: LineSchedule
   dir: number
+  note?: string
 }) {
   const interval =
     now && intervalOn(schedule.suspensions, serviceDateAt(schedule, now))
@@ -60,6 +67,7 @@ function DepartureRow({
       <p className="font-mono text-label text-ink-faint">{label}</p>
       <NextTimes now={now} answer={answer} />
       <EndsNote ends={shownEnds(answer)} />
+      {note && <p className="font-heros text-body text-ink-2">{note}</p>}
     </div>
   )
 }
@@ -142,6 +150,7 @@ function StopRows({
             now={now}
             schedule={board.schedule}
             dir={i}
+            note={missedNote(line, board.stop, end)}
           />
         ) : null
       )

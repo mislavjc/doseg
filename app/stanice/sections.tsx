@@ -13,8 +13,10 @@ import type { FaqItem } from "@/app/statistika/editorial/faq"
 import { Body, Hook, PageTitle } from "@/app/statistika/editorial/primitives"
 import { TimetableCut } from "@/components/timetable-cut"
 import { fmtDist } from "@/lib/format"
+import { fastDistKm } from "@/lib/geo"
 import type { StopPageData } from "@/lib/generated/StopPageData"
 import { kvartSlug } from "@/lib/kvart-slug"
+import { missedStopOf } from "@/lib/missed-stop"
 import { loadStopData, serviceWindow } from "@/lib/stop-data"
 import type { SiblingStop } from "@/lib/stop-data"
 import { suspensionsOf } from "@/lib/suspensions"
@@ -167,6 +169,19 @@ function LinijaRow({
   )
 }
 
+/** What to know before waiting here for a line that turns off before the stop. */
+function missedNotes({ name, lat, lon, lines }: StopPageData): Array<string> {
+  const notes = lines.flatMap(({ broj }) => {
+    const missed = missedStopOf(broj)
+    // The stop across the road has the same name.
+    return missed?.stop === name &&
+      fastDistKm(lat, lon, missed.lat, missed.lon) < 0.05
+      ? [missed.note]
+      : []
+  })
+  return [...new Set(notes)]
+}
+
 export function LinijeKojeStaju({ data }: { data: StopPageData }) {
   const n = data.lineCount
   const dir = directionLabel(data)
@@ -179,6 +194,11 @@ export function LinijeKojeStaju({ data }: { data: StopPageData }) {
         Svaka linija vodi na svoju stranicu s punim voznim redom. Brojke su
         tipičan razmak vozila radnim danom u špici.
       </SectionHeader>
+      {missedNotes(data).map((note) => (
+        <Body key={note} className="pb-4">
+          {note}
+        </Body>
+      ))}
       <ul>
         {data.lines.map((line) => (
           <LinijaRow

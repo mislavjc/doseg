@@ -81,6 +81,17 @@ function line(
   }
 }
 
+let notesShown: Array<string> = []
+async function notes(
+  patterns: Array<ReturnType<typeof line>>,
+  from: number,
+  to: number
+) {
+  vi.resetModules()
+  await directions(patterns, "08:00", from, to)
+  return notesShown
+}
+
 /** What the panel would show for a trip asked for at `time`. */
 async function directions(
   patterns: Array<ReturnType<typeof line>>,
@@ -100,6 +111,7 @@ async function directions(
     departure: clock(time),
     useBajs: false,
   })
+  notesShown = trip?.legs.flatMap((leg) => leg.note ?? []) ?? []
   return (
     trip && {
       polazak: shown(trip.startTime),
@@ -245,4 +257,22 @@ it("adds a live delay to today's run only", async () => {
 
 it("has no answer where nothing runs", async () => {
   expect(await directions([], "08:00")).toBeNull()
+})
+
+it("says that the bus was seen turning off before the rider's stop", async () => {
+  const bus = line(
+    "120",
+    [0, 4000, 8000],
+    [["day", "a", ["08:40", "08:50", "09:00"]]]
+  )
+  const names = ["Savska Opatovina", "Svilkovići", "Prečko-terminal"]
+  const stopping = (order: Array<string>) => ({
+    ...bus,
+    stops: order.map((name, i) => ({ name, ...at(i * 4000) })),
+  })
+  const towards = stopping(names)
+  const back = stopping(names.toReversed())
+  expect(await notes([towards], 0, 4000)).toEqual([expect.any(String)])
+  expect(await notes([towards], 0, 8000)).toEqual([])
+  expect(await notes([back], 0, 4000)).toEqual([])
 })

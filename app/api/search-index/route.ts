@@ -52,8 +52,5 @@ export function GET() {
     stops,
     kvartovi: loadKvartIndex(),
   }
-  return jsonResponse(
-    payload,
-    "public, max-age=3600, stale-while-revalidate=86400"
-  ).response
+  return jsonResponse(payload, "public, max-age=300").response
 }

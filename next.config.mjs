@@ -30,6 +30,18 @@ const nextConfig = {
       "@central-icons-react/square-outlined-radius-0-stroke-2",
     ],
   },
+  // Next writes the lifetime of its own copy of a page into Cache-Control, for a
+  // CDN. Safari takes stale-while-revalidate for itself and shows its old copy
+  // first. Browsers have to ask each time; Next's copy lives by cacheLife all
+  // the same. /karta and /bajs are rendered per request and stay no-store.
+  headers() {
+    return [
+      {
+        source: "/:page((?!api/|_next/|karta$|bajs$|adresa/|.*[.]).*)",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+    ]
+  },
   redirects() {
     // The interactive map moved from / to /karta; shared map links carry
     // ?lat (origin) or ?dlat (destination) — send both to the new home.

@@ -28,11 +28,13 @@ detach it afterwards.
 | every page in the sitemap except `/karta`, with its scripts, fonts and images | saved copy, 200 |
 | `/karta`, address pages, unknown paths | notice in Croatian, 503 with `Retry-After: 600` |
 | in-app navigation (RSC) | 503, which makes Next.js load the full page |
-| `/api/search-index`, `/api/line-stops` | saved copy |
+| `/api/build`, `/api/search-index`, `/api/line-stops` | saved copy |
 | the rest of `/api/*` | not routed here, so Cloudflare's own error |
 
 Copies and notices are `no-store` and carry `X-Doseg-Fallback`. Nothing the
-server answers gets that header. Pages hold the whole timetable and the browser
+server answers gets that header. Phones that keep pages of their own
+(`docs/stored-pages.md`) ask `/api/build` first: a stored page of the same build
+shows in full, any other is replaced by the copy. Pages hold the whole timetable and the browser
 picks the day, so a copy stays right past midnight. It goes out of date when the
 site is **deployed**: refresh it then.
 
@@ -57,9 +59,9 @@ the next turn.
 ```js
 const r = await tools.capy.bash({ timeout: 900, command: `
 tree=/home/user/.capy/work/doseg-fallback-src; out=/home/user/.capy/work/doseg-fallback-out
-cd /workspace/doseg && git fetch -q origin feat/outage-fallback \
-&& { test -d $tree || git worktree add -f --detach $tree origin/feat/outage-fallback; } \
-&& cd $tree && git checkout -q --detach origin/feat/outage-fallback \
+cd /workspace/doseg && git fetch -q origin main \
+&& { test -d $tree || git worktree add -f --detach $tree origin/main; } \
+&& cd $tree && git checkout -q --detach origin/main \
 && { bun install --frozen-lockfile > /dev/null 2>&1; bun workers/outage-fallback/save.ts $out; } && echo SAVED` })
 if (r.pending) await waitFor(r.pending)
 return r.output
@@ -98,6 +100,7 @@ return await tools.cloudflare.execute({ account_id: "4b193c5e8516cbd44815cc1b7ce
   if (before.length > 0) return { stopped: "routes exist already", before }
   const wanted = [
     { pattern: "doseg.hr/api/*" },
+    { pattern: "doseg.hr/api/build", script, request_limit_fail_open: true },
     { pattern: "doseg.hr/api/search-index", script, request_limit_fail_open: true },
     { pattern: "doseg.hr/api/line-stops", script, request_limit_fail_open: true },
     { pattern: "doseg.hr/*", script, request_limit_fail_open: true },
@@ -119,7 +122,7 @@ return await tools.cloudflare.execute({ account_id: "4b193c5e8516cbd44815cc1b7ce
 }` })
 ```
 
-Good: `attached` with four routes, `request_limit_fail_open: true` on the three
+Good: `attached` with five routes, `request_limit_fail_open: true` on the four
 that name the Worker. `doseg.hr/api/*` has no script on purpose.
 
 ### 3. Check they are on
@@ -134,7 +137,7 @@ const check = await tools.capy.bash({ timeout: 200, yield_seconds: 60, command: 
 w=$(curl -s -m 20 https://doseg.hr/__doseg-fallback | grep -o '"commit":"[0-9a-f]*"'); h=$(curl -s -m 20 https://doseg.hr/api/health | grep -o '"commit":"[0-9a-f]*"')
 echo "worker \${w:-NOT ATTACHED}"; echo "server \${h:-NO ANSWER}"
 [ -n "$h" ] && [ -n "$w" ] && { [ "$w" = "$h" ] && echo "copies current" || echo "copies stale: run block 1"; }
-for p in / /linije /linije/109 /linije/8 /stanice/kvaternikov-trg /karta /robots.txt /doseg-mark.png; do
+for p in / /linije /linije/109 /linije/8 /stanice/kvaternikov-trg /api/build /karta /robots.txt /doseg-mark.png; do
   curl -s -m 30 -o /dev/null -D /tmp/h -H 'Accept: text/html' -w "$p %{http_code} %{time_total}s " "https://doseg.hr$p"
   f=$(grep -i '^x-doseg-fallback' /tmp/h | tr -d '\\r'); echo "\${f:-from the server}"
 done` })
@@ -148,12 +151,12 @@ return { routes, check: check.output }
 
 ### 4. Detach everything
 
-Run block 6 first. Deletes only the four routes above.
+Run block 6 first. Deletes only the five routes above.
 
 ```js
 return await tools.cloudflare.execute({ account_id: "4b193c5e8516cbd44815cc1b7ce108c6", code: `async () => {
   const routes = "/zones/c67206394de11c49cb0e04fa46279d8c/workers/routes"
-  const ours = ["doseg.hr/*", "doseg.hr/api/line-stops", "doseg.hr/api/search-index", "doseg.hr/api/*"]
+  const ours = ["doseg.hr/*", "doseg.hr/api/build", "doseg.hr/api/line-stops", "doseg.hr/api/search-index", "doseg.hr/api/*"]
   const list = async () => (await cloudflare.request({ method: "GET", path: routes })).result
   const on = await list()
   for (const pattern of ours)

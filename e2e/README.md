@@ -12,7 +12,8 @@ run by the `e2e` job in `.github/workflows/ci.yml` on every PR.
 | `early-departures.spec.ts` | on a line page: the next departures show before the scripts load, and React takes over without a change, an error or a CSP violation |
 | `changes.spec.ts`       | `/promjene`: one line's changes, opening a change, an old list, no JavaScript |
 | `svg-text-size.spec.ts` | every SVG chart label on `/statistika/podaci` renders at 12 or 16px, at 390 and 1440 wide, with all sections expanded                                              |
-| `budget.spec.ts`        | a line page stays within its script and image weight on a phone, and nothing in its head blocks the first paint                                                     |
+| `budget.spec.ts`        | a line page stays within its script and image weight on a phone, and nothing in its head blocks the first paint                                                    |
+| `stored-pages.spec.ts`  | a second visit through the service worker: title first, departures only after the server confirms the build; midnight, a new timetable, no signal, the off switch  |
 | `visual.spec.ts`        | full-page screenshots of the editorial pages, the line directory and three line pages on a pinned timetable, desktop and Pixel 7                                   |
 
 ## Commands

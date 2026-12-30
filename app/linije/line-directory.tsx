@@ -12,6 +12,8 @@ import {
   Hook,
   MonoLabel,
 } from "@/app/statistika/editorial/primitives"
+import { AfterFirstPaint } from "@/components/after-first-paint"
+import { TimetableCut } from "@/components/timetable-cut"
 import { responseJson } from "@/lib/json"
 import { cn } from "@/lib/utils"
 
@@ -55,7 +57,7 @@ function Row({ line, stop }: LineMatch) {
       <Link
         href={stop ? atStop(line.broj, stop) : `/linije/${line.broj}`}
         // 155 rows: prefetching each one that scrolls past costs a rider
-        // more data than the page itself.
+        // more data than the page itself. PrefetchOnTouch loads the one tapped.
         prefetch={false}
         className={cn(
           "group flex items-baseline gap-3 border-b border-hairline py-2.5",
@@ -153,6 +155,20 @@ function SectionList({ section }: { section: DirectorySection }) {
         </div>
       ))}
     </section>
+  )
+}
+
+function Directory({ sections }: { sections: Array<DirectorySection> }) {
+  return (
+    <>
+      <RangeIndex sections={sections} />
+      <TimetableCut className="pt-10" />
+      <AfterFirstPaint>
+        {sections.map((s) => (
+          <SectionList key={s.id} section={s} />
+        ))}
+      </AfterFirstPaint>
+    </>
   )
 }
 
@@ -286,10 +302,7 @@ export function LineDirectory({
         )}
       </div>
       <div hidden={found !== null}>
-        <RangeIndex sections={sections} />
-        {sections.map((s) => (
-          <SectionList key={s.id} section={s} />
-        ))}
+        <Directory sections={sections} />
         <Body className="max-w-[520px] pt-10 text-ink-muted">
           Svaka linija ima svoju stranicu: polasci po satu za radni dan, subotu
           i nedjelju, popis stanica s presjedanjima i doseg s karte. Podaci

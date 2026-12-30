@@ -14,7 +14,12 @@ jobs:
     steps:
       - name: Deploy to server
         uses: appleboy/ssh-action@v1
+        env:
+          # Off switch: gh variable set STORED_PAGES --body off, then run this
+          # workflow (docs/stored-pages.md).
+          STORED_PAGES: ${{ vars.STORED_PAGES || 'on' }}
         with:
+          envs: STORED_PAGES
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}

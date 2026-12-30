@@ -22,6 +22,8 @@ const PARALLEL = 8
 /** Needs the server for everything it does, so it gets the notice instead. */
 const NOT_SAVED = new Set(["/karta"])
 const ALSO_SAVED = [
+  // Lets phones show the pages they have stored (docs/stored-pages.md).
+  "/api/build",
   "/robots.txt",
   "/sitemap.xml",
   "/llms.txt",

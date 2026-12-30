@@ -13,6 +13,7 @@ const saved: Saved = {
     "/": ["home", 0, 0],
     "/linije/8": ["line", 0, 0],
     "/doseg-mark.png": ["mark", 1, 0],
+    "/api/build": ["build", 0, 0],
   },
 }
 const server = vi.fn<typeof fetch>()
@@ -83,6 +84,14 @@ it.each([502, 503, 504, 520, 521, 522, 523, 530])(
   }
 )
 
+it("tells phones which build its copies are from", async () => {
+  server.mockImplementation(down)
+  const answer = await (await call("/api/build")).answer
+  expect(answer.status).toBe(200)
+  expect(answer.headers.get("Cache-Control")).toBe("no-store")
+  expect(await answer.text()).toContain("build")
+})
+
 it("gives a silent server three seconds", async () => {
   vi.useFakeTimers()
   server.mockImplementation(
@@ -141,7 +150,7 @@ it("says which copies it holds without asking the server", async () => {
   const answer = await (await call("/__doseg-fallback")).answer
   expect(await answer.json()).toEqual({
     commit: "abc",
-    files: 3,
+    files: 4,
     serverKnownDown: false,
   })
   expect(server).not.toHaveBeenCalled()

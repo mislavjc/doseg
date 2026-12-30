@@ -4,6 +4,7 @@ import { Suspense } from "react"
 import { preload } from "react-dom"
 
 import { Client } from "@/components/home/client"
+import { TimetableCut } from "@/components/timetable-cut"
 import { pseoMetadata } from "@/lib/pseo-metadata"
 
 /**
@@ -103,6 +104,10 @@ export default function Page() {
     <>
       <MapPlaceholder />
       <Client />
+      <TimetableCut
+        floats
+        className="fixed inset-x-4 top-20 z-50 bg-ground p-4 shadow-map"
+      />
       <Suspense>
         <RequestMarker />
       </Suspense>

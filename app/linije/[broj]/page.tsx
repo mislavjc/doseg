@@ -18,6 +18,8 @@ import { RememberPage } from "@/components/remember-page"
 import type { LinePageData } from "@/lib/generated/LinePageData"
 import type { LinePagesIndex } from "@/lib/generated/LinePagesIndex"
 import { loadHeroMeta, loadLineData, loadLineIndex } from "@/lib/line-data"
+import { AfterFirstPaint } from "@/components/after-first-paint"
+import { TimetableCut } from "@/components/timetable-cut"
 import { pseoMetadata } from "@/lib/pseo-metadata"
 import { kvartoviOnRoute, resolveStopSlugs } from "@/lib/stop-data"
 import { suspensionsOf } from "@/lib/suspensions"
@@ -202,6 +204,7 @@ function Departures({
     <MyStopProvider broj={data.broj} line={line}>
       <Section width="article" className="pt-10 pb-0 sm:pt-14 sm:pb-0">
         <Naslov data={data} />
+        <TimetableCut className="mt-7" />
         <div className="mt-7">
           <LineNotice {...changes} />
           <Polasci data={data} schedule={schedule} />
@@ -209,8 +212,10 @@ function Departures({
           <LineChanges {...changes} />
         </div>
       </Section>
-      <StopsSection data={data} stopSlugs={stopSlugs} />
-      {everRuns(data) && <VozniRedSection data={data} schedule={schedule} />}
+      <AfterFirstPaint>
+        <StopsSection data={data} stopSlugs={stopSlugs} />
+        {everRuns(data) && <VozniRedSection data={data} schedule={schedule} />}
+      </AfterFirstPaint>
     </MyStopProvider>
   )
 }
@@ -311,44 +316,46 @@ export default async function LinijaPage({
 
         <Departures data={data} index={index} stopSlugs={stopSlugs} />
 
-        <Section width="article" className="pb-0 sm:pb-0">
-          <Uvod data={data} jumps={jumps} />
-        </Section>
-
-        <div className="pt-14 sm:pt-20">
-          <LineHero data={data} meta={loadHeroMeta(broj)} />
-        </div>
-
-        <Section width="article" className={cn("pb-0 sm:pb-0", route)}>
-          <Cinjenice data={data} />
-        </Section>
-
-        {kvartovi.length > 0 && (
-          <Section id="kvartovi" width="article" className="pb-0 sm:pb-0">
-            <KvartoviNaTrasi kvartovi={kvartovi} />
+        <AfterFirstPaint>
+          <Section width="article" className="pb-0 sm:pb-0">
+            <Uvod data={data} jumps={jumps} />
           </Section>
-        )}
 
-        <Section width="article" className={cn("pb-0 sm:pb-0", route)}>
-          <DosegLinije data={data} />
-        </Section>
-
-        <Ucestalost data={{ ...data, timetable }} />
-
-        <Pitanja data={data} items={faq} />
-
-        <Section width="article" className="pb-0 sm:pb-0">
-          <PovezaneLinije data={data} />
-        </Section>
-
-        <Section width="article" className="pb-6 sm:pb-8">
-          <PrevNext data={data} />
-          <div className="pt-12">
-            <Provenijencija date={index.generatedAt} />
+          <div className="pt-14 sm:pt-20">
+            <LineHero data={data} meta={loadHeroMeta(broj)} />
           </div>
-        </Section>
 
-        <Footer updated={index.generatedAt} />
+          <Section width="article" className={cn("pb-0 sm:pb-0", route)}>
+            <Cinjenice data={data} />
+          </Section>
+
+          {kvartovi.length > 0 && (
+            <Section id="kvartovi" width="article" className="pb-0 sm:pb-0">
+              <KvartoviNaTrasi kvartovi={kvartovi} />
+            </Section>
+          )}
+
+          <Section width="article" className={cn("pb-0 sm:pb-0", route)}>
+            <DosegLinije data={data} />
+          </Section>
+
+          <Ucestalost data={{ ...data, timetable }} />
+
+          <Pitanja data={data} items={faq} />
+
+          <Section width="article" className="pb-0 sm:pb-0">
+            <PovezaneLinije data={data} />
+          </Section>
+
+          <Section width="article" className="pb-6 sm:pb-8">
+            <PrevNext data={data} />
+            <div className="pt-12">
+              <Provenijencija date={index.generatedAt} />
+            </div>
+          </Section>
+
+          <Footer updated={index.generatedAt} />
+        </AfterFirstPaint>
       </LineService>
     </EditorialShell>
   )

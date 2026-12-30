@@ -82,6 +82,8 @@ services:
       # readers fall back to localhost:3002, which is nothing inside this
       # container, and every RT-backed section renders its unavailable state.
       - ISOCHRONE_URL=http://isochrone:3001
+      # "off" removes the service worker from riders' phones: docs/stored-pages.md
+      - STORED_PAGES=${STORED_PAGES:-on}
     volumes:
       - ./data:/app/data
     depends_on:

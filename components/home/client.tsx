@@ -18,6 +18,7 @@ import {
 } from "nuqs"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 
+import { AfterFirstPaint } from "@/components/after-first-paint"
 import type { MapPoiCategory } from "@/lib/poi"
 import { DEFAULT_LAYERS, LayersControl } from "./layers-panel"
 import type { LayersState } from "./layers-panel"
@@ -382,19 +383,21 @@ function ClientInner() {
         <Link href="/promjene">Promjene i izmjene ZET linija</Link>
         <Link href="/o-projektu">O projektu</Link>
       </nav>
-      <MapCanvas
-        walkArea={flow.walkAreaFC}
-        route={flow.routeFC}
-        origin={flow.origin}
-        dest={flow.dest}
-        layers={layers}
-        pois={flow.pois}
-        bajs={flow.bajs}
-        onMapClick={flow.handleMapClick}
-        onPoiPick={(p, name) =>
-          flow.origin ? flow.startDest(p, name) : flow.startOrigin(p, name)
-        }
-      />
+      <AfterFirstPaint>
+        <MapCanvas
+          walkArea={flow.walkAreaFC}
+          route={flow.routeFC}
+          origin={flow.origin}
+          dest={flow.dest}
+          layers={layers}
+          pois={flow.pois}
+          bajs={flow.bajs}
+          onMapClick={flow.handleMapClick}
+          onPoiPick={(p, name) =>
+            flow.origin ? flow.startDest(p, name) : flow.startOrigin(p, name)
+          }
+        />
+      </AfterFirstPaint>
       {flow.panel.mode === "empty" && <RadarPulse />}
 
       <MapChrome

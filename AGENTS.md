@@ -80,6 +80,10 @@ The Central icon package's preinstall license check wants
   at build time, add it there or the server build fails while local builds
   pass.
 
+- **Repeat visits are painted by a service worker** (`lib/stored-pages/`) before
+  the network answers. Put every timetable fact below the page's
+  `<TimetableCut />`; rules and the off switch: [docs/stored-pages.md](docs/stored-pages.md).
+
 ## Verification before pushing
 
 `bun run typecheck`, `bun run lint` (oxlint), `bun run knip` and `bun run dup` (jscpd, ceiling in `.jscpd.json`) must be clean (lint caps functions at

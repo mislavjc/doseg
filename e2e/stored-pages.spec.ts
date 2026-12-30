@@ -536,7 +536,11 @@ test("a page that keeps failing is not loaded over and over", async ({
   await expect(title(page)).toBeAttached()
   await expect(note(page)).toHaveCount(0)
   expect(loads()).toBe(3)
-  expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+  expect(
+    await page.evaluate(() =>
+      Object.keys(sessionStorage).filter((key) => key.startsWith("doseg-note"))
+    )
+  ).toEqual([])
 })
 
 test("a map page that never arrives ends in the note", async ({
@@ -576,6 +580,111 @@ test("switched off, it removes itself on the next visit", async ({
   await page.goto(`${site.url}/linije/109`)
   await expect(time(page)).toBeVisible()
   expect(await page.evaluate(() => caches.keys())).toEqual([])
+})
+
+/** The list on the server changes, and with it the build. */
+function publishList(site: Site) {
+  publish(site)
+  const { edit } = site.live
+  site.live.edit = (html) => edit(html).replaceAll("od 2017.", "od 2018.")
+}
+
+/** Goes back to a page as to the browser's own copy. Playwright switches the
+ *  browser's cache off here, so the server gives out the old page once more. */
+async function openCopy(page: Page, site: Site) {
+  await page.goto("about:blank")
+  site.live.asked.length = 0
+  const { edit } = site.live
+  site.live.edit = (html) => {
+    site.live.edit = edit
+    return html
+  }
+  await page.goBack({ waitUntil: "commit" })
+}
+
+test("a copy the browser kept waits for the server before it shows a list", async ({
+  page,
+  site,
+}) => {
+  await page.goto(`${site.url}/promjene`)
+  await expect(title(page)).toBeVisible()
+  publishList(site)
+  const answer = silence(site)
+  await openCopy(page, site)
+  await expect(page.locator("template[data-timetable-cut]")).toHaveCount(1)
+  await expect.poll(() => site.live.asked).toContain("/api/build")
+  await expect(title(page)).toBeHidden()
+  await expect(page.getByText("od 2017.", { exact: true })).toBeHidden()
+  answer()
+  await expect(page.getByText("od 2018.", { exact: true })).toBeVisible()
+  await expect(title(page)).toBeVisible()
+})
+
+test("a copy the browser kept says so when nobody can be asked", async ({
+  page,
+  site,
+  problems,
+}) => {
+  await page.goto(`${site.url}/promjene`)
+  await expect(title(page)).toBeVisible()
+  silence(site)
+  await openCopy(page, site)
+  await expect(note(page)).toContainText("ne možemo provjeriti popis", {
+    timeout: 10_000,
+  })
+  await expect(title(page)).toBeHidden()
+  expect(problems).toEqual([])
+})
+
+test("going back to a stored page asks once", async ({ page, site }) => {
+  await visitOnce(page, `${site.url}/linije/109`)
+  await openCopy(page, site)
+  await expect(time(page)).toBeVisible()
+  await hydrated(page)
+  await expect(page.locator("html")).not.toHaveAttribute("data-timetable-held")
+  expect(site.live.asked.filter((path) => path === "/api/build")).toHaveLength(
+    1
+  )
+})
+
+test("going back to a stored page shows its note when the server is silent", async ({
+  page,
+  site,
+}) => {
+  await visitOnce(page, `${site.url}/linije/109`)
+  silence(site)
+  await openCopy(page, site)
+  await expect(note(page)).toBeVisible({ timeout: 10_000 })
+  await expect(time(page)).toHaveCount(0)
+})
+
+test("a page from the server never waits", async ({ page, site, problems }) => {
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      performance.mark("held")
+    }).observe(document, {
+      attributeFilter: ["data-timetable-held"],
+      subtree: true,
+    })
+  })
+  const url = `${site.url}/promjene`
+  for (const open of [
+    () => page.goto(url),
+    () => page.goto(url),
+    () => page.reload(),
+  ]) {
+    // oxlint-disable-next-line no-await-in-loop -- one visit after another
+    await open()
+    // oxlint-disable-next-line no-await-in-loop
+    await hydrated(page)
+    // oxlint-disable-next-line no-await-in-loop
+    const held = await page.evaluate(
+      () => performance.getEntriesByName("held").length
+    )
+    expect(held).toBe(0)
+  }
+  expect(site.live.asked).not.toContain("/api/build")
+  expect(problems).toEqual([])
 })
 
 for (const path of [

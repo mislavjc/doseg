@@ -3,6 +3,7 @@ import { geistMono, heros } from "@/app/fonts/root"
 import { JsonLd } from "@/app/statistika/editorial/json-ld"
 import { PlausibleProvider } from "@/components/plausible-provider"
 import { Agentation } from "@/components/agentation"
+import { HoldRestored } from "@/components/hold-restored"
 import { OpenTabCheck } from "@/components/open-tab-check"
 import { PrefetchOnTouch } from "@/components/prefetch-on-touch"
 import { ScriptRecovery } from "@/components/script-recovery"
@@ -58,9 +59,12 @@ export default function RootLayout({
   return (
     <html
       lang="hr"
+      // HoldRestored sets an attribute before React starts.
+      suppressHydrationWarning
       className={`antialiased ${geistMono.variable} ${heros.variable} font-sans`}
     >
       <head>
+        <HoldRestored />
         <ScriptRecovery />
       </head>
       <body>

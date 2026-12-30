@@ -12,10 +12,13 @@ import { TimetableNote } from "./open-tab-check"
 export function TimetableCut({
   className,
   floats = false,
+  isList = false,
 }: {
   className: string
   /** The note lies over the page, not in it. */
   floats?: boolean
+  /** The page lists changes: the note speaks of a list, not a timetable. */
+  isList?: boolean
 }) {
   return (
     <>
@@ -23,7 +26,7 @@ export function TimetableCut({
         data-timetable-cut=""
         className={`font-heros text-body text-ink-muted ${className}`}
       />
-      <TimetableNote className={className} floats={floats} />
+      <TimetableNote className={className} floats={floats} isList={isList} />
     </>
   )
 }

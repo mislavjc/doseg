@@ -18,6 +18,7 @@ import {
   WINDOW,
 } from "@/lib/changes"
 import type { Agenda, Change, Moment, Upcoming } from "@/lib/changes"
+import { TimetableCut } from "@/components/timetable-cut"
 import { cn } from "@/lib/utils"
 
 import { ChangeItem, COLUMNS } from "./change-item"
@@ -406,6 +407,7 @@ export function ChangesBoard({
               { label: "izmjene u prometu" },
             ]}
           />
+          <TimetableCut className="mt-4" isList />
           <PageTitle className={cn("mt-4", OF_TODAY)}>
             {heading(checked, today)}
           </PageTitle>

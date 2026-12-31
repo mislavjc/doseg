@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-30T07:01",
+  "checked": "2026-12-31T07:01",
   "changes": [
     {
       "id": "236-praznici",
@@ -675,7 +675,7 @@
       "night": true,
       "source": "https://www.zet.hr/aktualnosti/izmjene-u-prometu/tramvajski-promet-u-novogodisnjoj-noci/9567",
       "published": "2026-12-29",
-      "checked": "2026-12-29",
+      "checked": "2026-12-31",
       "title": "Od 18:40 voze obilazno zbog dočeka Nove godine",
       "text": "na Trgu bana J. Jelačića.",
       "one": {
@@ -716,7 +716,7 @@
         {
           "broj": "14",
           "detour": true,
-          "note": "Trasa u oba smjera: Trg žrtava fašizma, Ulica kneza Mislava, Glavni kolodvor, Vodnikova, Savska, Arena Zagreb, Zapruđe. Vremena i stanice na ovoj stranici to ne uključuju."
+          "note": "Trasa u oba smjera: Trg žrtava fašizma, Ulica kneza Mislava, Glavni kolodvor, Vodnikova, Savska, Zapruđe. Vremena i stanice na ovoj stranici to ne uključuju."
         },
         {
           "broj": "17",

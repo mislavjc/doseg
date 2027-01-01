@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { loadLineData, loadLineIndex } from "@/lib/line-data"
 import { suspensionsOf } from "@/lib/suspensions"
@@ -15,6 +15,13 @@ import type { LineSchedule } from "./service-day"
 import { stopBoard } from "./stop-times"
 import type { LineCalls } from "./stop-times"
 import { suspendedLabel } from "./suspension-note"
+
+/** Line pages leave out what ended before the last check, which moves every
+ *  day. These tests look at days since Dec 29, so they stay at that check. */
+vi.mock("@/lib/suspensions", async (original) => ({
+  ...(await original<object>()),
+  CHECKED: "2026-12-29T17:29",
+}))
 
 /** A weekday line like 236 that the feed runs every weekday but Jan 6, and
  *  ZET has suspended from Dec 24 to Jan 5. */

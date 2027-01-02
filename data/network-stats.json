@@ -2,9 +2,9 @@
   "generatedAt": "2026-12-27T00:00:00.000Z",
   "vehicleKm": {
     "tram": 38689,
-    "bus": 83086,
+    "bus": 83089,
     "rail": 30138,
-    "total": 151914
+    "total": 151917
   },
   "routes": [
     {

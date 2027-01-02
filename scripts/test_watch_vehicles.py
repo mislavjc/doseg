@@ -197,6 +197,12 @@ class VehicleTests(unittest.TestCase):
         with mock.patch.dict(self.table.shapes):
             self.assertEqual([item.kind for item in watch.correct(self.table, [back])], ["outdated"])
 
+    def test_a_straight_stretch_is_not_corrected_in_the_other_direction(self):
+        straight, streets = [(45.8, 16), (45.81, 16)], [(45.8, 16), (45.805, 16.01), (45.81, 16)]
+        path = [(45.79, 16), *straight, (45.82, 16)]
+        self.assertIn(streets[1], watch.driven(path, straight, streets))
+        self.assertIsNone(watch.driven(path[::-1], straight, streets))
+
     def test_the_real_route_lines_join_the_stretch_they_replace(self):
         for entry in watch.json.loads(watch.ROUTE_LINES.read_text()):
             feed, streets = ([(lat, lon) for lon, lat in entry[key]] for key in ("feed", "driven"))

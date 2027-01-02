@@ -337,7 +337,7 @@ def driven(path, feed, streets):
     """The path with its stretch `feed` replaced by the streets the buses take, or
     None when the path does not have that stretch."""
     start, first = nearest(feed[0], path)
-    end, last = nearest(feed[-1], path[start:])
+    end, last = nearest(feed[-1], [first, *path[start + 1:]])
     stretch = [first, *path[start + 1:start + end + 1], last]
     if any(distance(point, feed) > SAME_LINE for point in stretch) or any(
             distance(point, stretch) > SAME_LINE for point in feed):
@@ -540,7 +540,7 @@ KINDS = {
     "none": "No vehicle seen. Unconfirmed: ZET may have stopped the line, or its buses send no data.",
     "stuck": "Vehicles do not follow the timetable. Unconfirmed: the line may be split, shortened or rerouted.",
     "running": "Vehicles run where we say none do.",
-    "elsewhere": "Vehicles away from the route we show. Probably a detour.",
+    "elsewhere": "Vehicles away from the route we show. A detour, or a wrong route line in ZET's feed.",
     "unvisited": "Vehicles stay away from part of the route we show. Probably shortened, split or detoured.",
     "outdated": "ZET changed the route line we correct. Check the new one, then remove the entry from `lib/route-lines.json`.",
 }

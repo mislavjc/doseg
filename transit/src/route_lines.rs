@@ -73,7 +73,8 @@ fn correct_with(list: &[WrongStretch], line: &str, geometry: Option<String>) -> 
 fn replace(path: &[LatLon], wrong: &WrongStretch) -> Option<Vec<LatLon>> {
     let (&from, &to) = (wrong.feed.first()?, wrong.feed.last()?);
     let (_, start, first) = nearest(from, path)?;
-    let (_, length, last) = nearest(to, &path[start..])?;
+    let rest = [&[first], &path[start + 1..]].concat();
+    let (_, length, last) = nearest(to, &rest)?;
     let end = start + length;
     let stretch = [&[first], &path[start + 1..=end], &[last]].concat();
     let near = |points: &[LatLon], line: &[LatLon]| {
